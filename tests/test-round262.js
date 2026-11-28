@@ -56,19 +56,20 @@
     var N = mod.exports, D = JSON.parse(dj), B = {};
     D.builds.forEach(function (b) { B[b.key] = b; });
     T.eq((N.NOTE[MASTERS] || []).join(), 'Expensive', 'notes.js: its downside is "Expensive" (user)');
-    T.ok(N.UP_BUILD.wrack_ds && N.UP_BUILD.wrack_ds.legs === MASTERS, 'notes.js UP_BUILD: Wrack DS legs ▲ Master\'s Leggings of Shadow Wrath (+0.08 ± 0.04)');
-    T.ok(N.ALT_BUILD && N.ALT_BUILD.demo_pact_succ_sb && N.ALT_BUILD.demo_pact_succ_sb.legs === MASTERS, 'notes.js ALT_BUILD: Shadow Demo legs ▼ Master\'s Leggings of Shadow Wrath (−0.21 ± 0.06)');
-    T.eq(N.ALT[TORMENT], SKYSHROUD, 'ALT Torment → Skyshroud stays (Wrack DS\'s ▼)');
-    T.ok(/ALT_BUILD = \{\} \} = require\('\.\/notes\.js'\)/.test(aj) && /const low = ab \? \{ id: ab \} : ALT\[slots\[slot\]\]/.test(aj), 'alts.js: a per-build ▼ pick (ALT_BUILD) comes before ALT');
+    T.ok(!(N.UP_BUILD.wrack_ds && N.UP_BUILD.wrack_ds.legs), 'notes.js UP_BUILD: no Wrack DS legs pin any more (round 294 (user: \"1. yes 2. move it to alternatives\"); +0.03 ± 0.10)');
+    // round 289 (user: "the alternatives should just be the items in order up to a maximum of 15 dps loss"): ALT / ALT_BUILD gone
+    T.ok(!('ALT_BUILD' in N) && !('ALT' in N), 'round 289: no ▼ pins (ALT_BUILD, ALT); the legs ▼ come by rule');
+    T.ok(!/ALT_BUILD\[/.test(aj) && !/ALT\[slots\[slot\]\]/.test(aj), 'alts.js: no per-build / per-item ▼ pick any more');
     var wl = B.wrack_ds && B.wrack_ds.alts.legs, sl = B.demo_pact_succ_sb && B.demo_pact_succ_sb.alts.legs;
-    T.ok(wl && wl.up && wl.up.id === MASTERS, 'page: Wrack DS legs ▲ is the Shadow Wrath legs');
-    T.ok(wl && wl.up && (wl.up.minus || []).indexOf('Expensive') >= 0, 'with its downside "Expensive"');
-    T.ok(wl && wl.up && (wl.up.tie || wl.up.dps > 0), 'shown as a tie or a gain (' + (wl && wl.up && (wl.up.tie ? 'tie' : wl.up.dps)) + ')');
-    T.ok(wl && wl.alt && wl.alt.id === SKYSHROUD, 'Wrack DS legs ▼ stays Skyshroud Leggings');
-    T.ok(sl && sl.alt && sl.alt.id === MASTERS, 'page: Shadow Demo legs ▼ is the Shadow Wrath legs (was Skyshroud Leggings)');
-    T.ok(sl && sl.alt && (sl.alt.minus || []).indexOf('Expensive') >= 0, 'with its downside "Expensive"');
+    var has = function (a, id) { return a && (a.alts || []).filter(function (x) { return x.id === id; })[0]; };   // round 289: among up to five ▼
+    T.ok(wl && (!wl.up || wl.up.id !== MASTERS) && has(wl, MASTERS), 'page: Wrack DS legs: the Shadow Wrath legs among the ▼, not the ▲ (round 294 (user: \"1. yes 2. move it to alternatives\"))');
+    T.ok(has(wl, MASTERS) && (has(wl, MASTERS).minus || []).indexOf('Expensive') >= 0, 'with its downside "Expensive"');
+    T.ok(has(wl, MASTERS) && has(wl, MASTERS).tie, 'shown as about the same DPS');
+    T.ok(has(wl, SKYSHROUD), 'Wrack DS legs: Skyshroud Leggings among the ▼');
+    T.ok(has(sl, MASTERS), 'page: Shadow Demo legs: the Shadow Wrath legs among the ▼');
+    T.ok(has(sl, MASTERS) && (has(sl, MASTERS).minus || []).indexOf('Expensive') >= 0, 'with its downside "Expensive"');
     T.ok(sl && (!sl.up || sl.up.id !== MASTERS), 'Shadow Demo: not also its ▲');
-    T.ok(/var m = x\.minus \|\| \[\]/.test(tp) && /dpsPm\(alt\)/.test(tp) && /dpsPm\(up\)/.test(tp), 'the template shows the downside on the ▲ and the ▼ line');
+    T.ok(/tags\(x\.minus\)/.test(tp) && /tags\(up\.minus\)/.test(tp), 'the template shows the downside on the ▲ and each ▼ (round 289: as tags)');
     T.group('What changed');
     T.ok(N.CHANGES && /^\d{4}-\d\d-\d\d$/.test(N.CHANGES.date) && N.CHANGES.items.length >= 1 && N.CHANGES.items.length <= 8, 'notes.js CHANGES: a date and 1–8 lines');
     var CD = N.CHANGES && N.CHANGES.date;   // round 277: replaced on every BiS push, so no fixed date (2026-11-27 in round 262)
@@ -81,8 +82,8 @@
     T.group('round 262: the pre-raid page');
     var SW = function (id) { return !!(WL.ITEMS[id] && / of Shadow Wrath$/.test(WL.ITEMS[id].name)); }, bad = [];
     D.builds.forEach(function (b) { Object.keys(b.alts).forEach(function (s) { var a = b.alts[s];
-      if ([b.slots[s], a.up && a.up.id, a.alt && a.alt.id].filter(SW).length > 1) bad.push(b.key + ' ' + s); }); });
-    T.eq(bad.join(', '), '', 'still one Shadow Wrath item per slot among main / ▲ / ▼');
+      if ([b.slots[s], a.up && a.up.id].filter(SW).length > 1) bad.push(b.key + ' ' + s); }); });
+    T.eq(bad.join(', '), '', 'still one Shadow Wrath item per slot among main / ▲ (round 289: the ▼ list is "the items in order")');
     if (typeof document.createElement === 'function' && gh) T.async('round 262: the "What changed" box renders (GitHub page in a frame)', function (done) {
       var fr = document.createElement('iframe'); fr.style.cssText = 'position:absolute;left:-9999px;width:375px;height:800px'; fr.setAttribute('aria-hidden', 'true');
       fr.onload = function () { try { var d = fr.contentDocument, el = d.getElementById('changes');

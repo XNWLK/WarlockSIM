@@ -155,7 +155,7 @@ const ACTION_NOTES = {
   searingPainBrand: 'With Demonic Brand and a demon out: the brand is not on the boss, has no charges left, or has less than the build\'s number of seconds left (0 = only when it is down; Shadow Demo: 3 s).',
   soulFireShards: 'Soul Fire is off cooldown, with or without the Decimation buff.',
   wrackDots: 'The shortest of the DoTs this list keeps up (Corruption, Immolate, Siphon Life, Bane of Agony; not Bane of Doom) has more than the build\'s number of seconds left. Otherwise the list goes on to the filler below.',
-  wrack: 'Always (filler).',
+  wrack: 'Always (filler). Its number (round 288): above 0, Wrack is cast again on itself after that tick, when the global cooldown is ready and nothing above it is due: the channel is cut the channel-end delay (+ latency) after the tick and the new Wrack starts at once; the ticks after it are lost. 0 = never (every build).',
   shadowBolt: 'Always (filler).',
   incinerate: 'Always (filler).',
   drainLife: 'Always (filler).',

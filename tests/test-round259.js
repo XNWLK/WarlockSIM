@@ -53,26 +53,32 @@
     T.ok(N.UP_ONLY && N.UP_ONLY[RUNE], 'notes.js: Rune Band of Wizardry is UP_ONLY (user: "it\'s an upgrade")');
     // round 261 (user: "add it for the upgrade"): the Orb pin is back — test-round261.js checks it and its shown loss
     T.ok(!(N.UP_BUILD.demo_pact_fire && N.UP_BUILD.demo_pact_fire.neck === ORB), 'notes.js: no Fire Demo ▲ pin Orb of the Darkmoon (out in round 259, back in round 261, out again in round 264)');
-    T.ok(N.ALT[EMS] === SORROW, 'Elemental Mage Staff\'s ▼ is still Staff of Sorrow (round 251\'s "whatever comes next")');
+    // round 289: no ▼ pins; Staff of Sorrow is in Incinerate DS's ▼ list by rule
+    var idsD = D.builds.filter(function (b) { return b.key === 'destro_incin_ds'; })[0];
+    T.ok(!('ALT' in N) && idsD && (idsD.alts.mainHand.alts || []).some(function (x) { return x.id === SORROW; }), 'Elemental Mage Staff\'s ▼ list holds Staff of Sorrow (round 251\'s "whatever comes next"; by rule since round 289)');
     T.ok(D.altSeeds >= 20 && D.altFights === 1000, '▲ / ▼ numbers: ' + D.altSeeds + ' paired chunks × ' + D.altFights + ' fights (was 2 × 2,000)');
     var bad = [], runeAlt = [], ties = 0;
-    D.builds.forEach(function (b) { Object.keys(b.alts).forEach(function (s) { var a = b.alts[s];
-      if (a.alt && a.alt.dps > 0 && !a.alt.tie) bad.push(b.key + ' ' + s + ' ▼ ' + WL.ITEMS[a.alt.id].name + ' +' + a.alt.dps);
+    D.builds.forEach(function (b) { Object.keys(b.alts).forEach(function (s) { var a = b.alts[s], L = a.alts || [];   // round 289: up to five ▼
+      // round 292 (user: "yes check which ones should be upgrades", then "yes do both"): a ▼ may beat the main ("+" DPS) when it
+      // isn't the ▲ — it is behind the ▲, fails the ▲ rule (> 0.5 and > 2 se), the ▲ is the user's pin, or it is a second
+      // Shadow Wrath item; only a ▼ that should have been the ▲ is wrong
+      var pin = (N.UP_BUILD[b.key] || {})[s] || N.UP[b.slots[s]], sw = function (id) { return / of Shadow Wrath$/.test(WL.ITEMS[id].name); };
+      L.forEach(function (x, i) { if (x.dps > 0 && !x.tie && ((a.up && x.id === a.up.id) || (!pin && x.dps > 0.5 && x.dps > 2 * x.se && (!a.up || x.dps > a.up.dps) && !(sw(b.slots[s]) && sw(x.id))))) bad.push(b.key + ' ' + s + ' ▼ ' + WL.ITEMS[x.id].name + ' +' + x.dps + ' should be the ▲');
+        if (i && L[i - 1].dps < x.dps) bad.push(b.key + ' ' + s + ' ▼ not in DPS order');
+        if (x.id === RUNE) runeAlt.push(b.key + ' ' + s); if (x.tie) ties++; });   // round 289: the cloth girdle may be a ▼ by rule (it loses)
       var pin = N.UP_BUILD[b.key] && N.UP_BUILD[b.key][s] === (a.up && a.up.id);   // round 261: a hand pick may lose (Orb)
       if (a.up && !(a.up.dps > 0) && !pin) bad.push(b.key + ' ' + s + ' ▲ ' + WL.ITEMS[a.up.id].name + ' ' + a.up.dps);
       if (a.up && a.up.tie && !(a.up.dps > 0) && !pin) bad.push(   // round 262: a hand-picked ▲ tie may sit at 0 (Wrack DS's Shadow Wrath legs, 0 ± 0.09)
 b.key + ' ' + s + ' ▲ tie below 0');
-      if (a.alt && a.alt.id === RUNE) runeAlt.push(b.key + ' ' + s);
-      if (a.alt && a.alt.tie) ties++;
-      [a.up, a.alt].forEach(function (x) { if (x && (x.id === DEFILER || x.id === HIGHLANDER)) bad.push(b.key + ' ' + s + ' cloth girdle shown'); });
+      if (a.up && (a.up.id === DEFILER || a.up.id === HIGHLANDER)) bad.push(b.key + ' ' + s + ' cloth girdle ▲');
     }); });
-    T.eq(bad.join('; '), '', 'no ▼ beats the main beyond the noise, every ▲ by rule gains, the cloth girdle is not shown');
+    T.eq(bad.join('; '), '', 'no ▼ should have been the ▲ (round 292: one that beats the main but isn\'t the ▲ shows "+" DPS), the ▼ in DPS order, every ▲ by rule gains, the cloth girdle is no ▲');
     T.eq(runeAlt.join(', '), '', 'Rune Band of Wizardry is never a ▼');
     T.ok(ties >= 0, ties + ' ▼ shown as "About the same DPS"');
     var ids = D.builds.filter(function (b) { return b.key === 'destro_incin_succ'; })[0];
     T.ok(ids && ids.alts.finger1.up && ids.alts.finger1.up.id === RUNE, 'Incinerate Pandemic: Rune Band of Wizardry is the ▲ of the top ring slot');
     T.ok(/3-minute fight/.test(tp) && /var LEDE = '[^']*3-minute fight/.test(tp), 'the lede says the sims are a 3-minute fight (user)');
-    T.ok(/function dpsPm/.test(tp) && /About the same DPS/.test(tp) && !/pm\(\[f1\(up\.dps\)/.test(tp), 'the template: a tie shows "About the same DPS", a ▲ never "+ −x"');
+    T.ok(/function dpsTxt\(x\) \{ return x\.tie \? '<span class="nt">≈ About the same DPS<\/span>' : x\.dps > 0 \?/.test(tp), 'the template: a tie shows "About the same DPS", a ▲ never "+ −x" (round 289: dpsTxt, was dpsPm)');
     T.ok(/Math\.max\(0\.3, 2 \* se\)/.test(aj) && /r\.d > 0\.5 && r\.d > 2 \* r\.se/.test(aj), 'alts.js: tie = within max(0.3, 2 se); a ▲ by rule > 0.5 and > 2 se');
   });
 })();

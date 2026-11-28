@@ -3,6 +3,11 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v233
+- **Channel end delay:** a channel that runs to its end (Wrack, Drain Life, Drain Soul, Hellfire, Rain of Fire) is now followed by a 150 ms reaction before your next cast, since you can't queue a spell during a channel. Combat logs (two Forever Warlocks) showed a median of about 155 ms after a full Wrack; casts that aren't channels lose nothing. New setting "Channel end delay (ms)" next to Latency (0 = off). Custom builds and share codes without it use the new default.
+- **Reaction before cutting a channel short:** cutting Wrack (or another channel) for a higher-priority spell now takes the same reaction after the tick it is cut on. New checkbox "Reaction before cutting a channel short" (on); off = cut exactly on the tick, as before.
+- **Wrack DS** goes from 961.1 to **944.9** DPS from these two. The other builds don't channel and are unchanged. New option in the build creator: Wrack can cast itself again after a chosen tick (off by default; it gained nothing that isn't an artifact of exact timing).
+
 ## v232
 - **Shadow Demo rotation:** Searing Pain now renews Demonic Brand when it has less than 3 s left (not only once it is gone), so the Succubus spends far less time hitting an unbranded boss (brand uptime about 76% → 91%), and "Life Tap when needed" waits out the last 15 s of Bane of Doom, so Doom's explosion lands while Improved Shadow Bolt and your other bonuses are up. About **+7 DPS** (Shadow Demo 908.6 → 912.9 at the defaults). Found by comparing with another Forever sim's Shadow preset. "Searing Pain for Demonic Brand" has a new setting for it in the build creator ("seconds left on the brand", 0 = when it is down).
 - **Copies keep their gear list:** a build you copy or import into the build creator now keeps its base build's Pre-BiS gear list (before, a copy of Shadow Demo fought in the generic list, about 5 DPS lower), also in saved builds and build codes.

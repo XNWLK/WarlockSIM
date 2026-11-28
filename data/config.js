@@ -12,6 +12,8 @@ WL.DEFAULT_CONFIG = {
     executePct: 35,         // Decimation threshold [A23]; target HP falls linearly [A24]
     // Encounter options (W11, A60): all off by default = one stationary target, no reaction delay.
     latencyMs: 0,           // reaction delay after each of your casts / GCDs
+    channelEndDelayMs: 150, // round 288 (user: "yes do it as one package."): reaction delay after a channel that runs to its natural end (never after a clip); Warcraft Logs, round 286: ~155 ms after a full Wrack [A36]
+    clipReaction: true,     // round 291 (user: "yes add the clip reaction with a setting to turn it off?"): a channel cut short for a higher-priority spell is cut channelEndDelayMs (+ latency) after the tick, like a natural end; false = on the tick (before round 291) [A36]
     travelMs: 0,            // travel time of projectiles (Shadow Bolt, Soul Fire, Incinerate, Death Coil, Firebolt); 0 = right in front of the boss (user, round 39) [A65]
     precast: '',            // round 127 (user): a spell with a cast bar that you start before the pull so that it completes as the fight timer starts ('' = none; one of WL.PRECAST_SPELLS) [A87]
     moveEvery: 0,           // every N s ...

@@ -307,7 +307,13 @@ WL.ACTIONS = {
     },
   },
   // Fillers (always available).
-  wrack:       { label: 'Wrack (filler channel)', filler: true, pick: function (S) { return S.has('wrack') ? 'wrack' : null; } },
+  // Round 288 (user: "yes do it as one package."): the Wrack filler can cast Wrack again on itself after its tick N
+  // (build.params.wrack.tick; 0 = never, the default): at that tick, with the global cooldown ready and nothing above it due,
+  // the channel is cut fight.channelEndDelayMs later and a new Wrack starts (engine/sim.js RECAST / chanRecast), so the
+  // reaction delay after a full channel is not paid; the ticks after tick N are lost.
+  wrack:       { label: 'Wrack (filler channel), cast again on itself after its tick _ (0 = never)', filler: true,
+    params: [{ key: 'tick', def: 0, min: 0, max: 5, name: 'tick (1-5, 0 = never)' }],
+    pick: function (S) { return S.has('wrack') ? 'wrack' : null; } },
   shadowBolt:  { label: 'Shadow Bolt (filler)',   filler: true, pick: function () { return 'shadowBolt'; } },
   incinerate:  { label: 'Incinerate (filler)',    filler: true, pick: function (S) { return S.has('incinerate') ? 'incinerate' : null; } },
   drainLife:   { label: 'Drain Life (filler channel)', filler: true, pick: function () { return 'drainLife'; } },
@@ -464,7 +470,9 @@ WL.valText = function (x) {
   }
   return String(x);
 };
-WL.ruleText = function (r, build) { return (r.name ? r.name + ': ' : '') + ((WL.SPELLS[r.spell] || {}).name || r.spell) + (r.when ? ' if ' + WL.condText(r.when, build) : ''); };
+WL.ruleText = function (r, build) { return (r.name ? r.name + ': ' : '') + ((WL.SPELLS[r.spell] || {}).name || r.spell) + (r.when ? ' if ' + WL.condText(r.when, build) : '') + WL.recastText(r); };
+// Round 288: a Wrack line that casts Wrack again on itself after its tick N (the Wrack filler's number) says so.
+WL.recastText = function (r) { return r && r.recastTick > 0 ? ', cast again on itself after its tick ' + r.recastTick : ''; };
 // Faults in a rule's condition (unknown spell, aura, operator, variable, a number that is not one).
 WL.condErrors = function (n, build, where, depth) {
   var out = [], b = build || {}; depth = depth || 0;
@@ -538,7 +546,9 @@ WL.APL_TEMPLATES = {
   searingPainBrand: function (b) { return WL.APL_FORMS.searingPainBrand[WL.actionParams && WL.actionParams(b, 'searingPainBrand').sec > 0 ? 1 : 0].lines; },
   soulFireShards: [{ spell: 'soulFire', when: { t: 'any', c: [aplAura('decimation', '>', 0), { t: 'shards', op: '>', v: 0 }] } }],
   wrackDots: [{ spell: 'wrack', when: { t: 'minDot', op: '>', v: { param: 'sec' } } }],
-  wrack: [{ spell: 'wrack' }], shadowBolt: [{ spell: 'shadowBolt' }], incinerate: [{ spell: 'incinerate' }], drainLife: [{ spell: 'drainLife' }],
+  // round 288: with "cast again on itself after its tick _" above 0 the line carries that tick (recastTick); at 0 it stays as it was
+  wrack: function (b) { return WL.APL_FORMS.wrack[WL.actionParams && WL.actionParams(b, 'wrack').tick > 0 ? 1 : 0].lines; },
+  shadowBolt: [{ spell: 'shadowBolt' }], incinerate: [{ spell: 'incinerate' }], drainLife: [{ spell: 'drainLife' }],
   hellfire: [{ spell: 'hellfire' }], rainOfFire: [{ spell: 'rainOfFire' }], searingPain: [{ spell: 'searingPain' }],
 };
 // Round 282: an action whose lines take another form with its numbers lists every form here, each with the numbers that form
@@ -548,6 +558,9 @@ WL.APL_FORMS = {
     { lines: [{ spell: 'searingPain', when: aplAll(aplTal('demonicBrand'), { t: 'pet' }, { t: 'brand', op: '<=', v: 0 }) }], params: { sec: 0 } },
     { lines: [{ spell: 'searingPain', when: aplAll(aplTal('demonicBrand'), { t: 'pet' }, { t: 'any', c: [{ t: 'brand', op: '<=', v: 0 }, aplAura('brand', '<', { param: 'sec' })] }) }] },
   ],
+  // round 288: the Wrack filler, plain (tick 0) or cast again on itself after its tick N (a line field, not a condition: it
+  // decides when the channel ends, not when it starts)
+  wrack: [{ lines: [{ spell: 'wrack' }], params: { tick: 0 } }, { lines: [{ spell: 'wrack', recastTick: { param: 'tick' } }] }],
 };
 // The template of an action (a fresh copy; { param } left in), or null.
 WL.aplTemplate = function (key, build) {
@@ -569,7 +582,9 @@ WL.aplLines = function (key, build) {
     if (l.special) return l;
     var w = aplFill(l.when, p);
     if (aw) w = w ? { t: 'all', c: aplConj(w).concat(aplConj(aw)) } : aw;
-    var o = { spell: l.spell }; if (w) o.when = w; return o;
+    var o = { spell: l.spell }; if (w) o.when = w;
+    if (l.recastTick != null) o.recastTick = aplFill(l.recastTick, p);   // round 288
+    return o;
   });
 };
 function aplConj(w) { return !w ? [] : w.t === 'all' ? (w.c || []).slice() : [w]; }
@@ -600,6 +615,8 @@ WL.aplMatch = function (r, build, others) {
   function tryForm(key, T, fixed) {
     if (!T || T.length !== 1 || T[0].special || T[0].spell !== r.spell) return;
     var tc = aplConj(T[0].when), used = {}, params = {};
+    // round 288: the recast tick of a Wrack line must match too (a line without one matches only a form without one)
+    if (T[0].recastTick == null ? r.recastTick > 0 : !aplEq(T[0].recastTick, r.recastTick, params, key)) return;
     for (var i = 0; i < tc.length; i++) {
       var hit = -1;
       for (var j = 0; j < conj.length && hit < 0; j++) {

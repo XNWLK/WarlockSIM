@@ -350,16 +350,17 @@ window.WL = window.WL || {};
   }
   // One row: cast `spell` when the parts hold. tpl / extra: lists of condition parts (extra = the action's own extra
   // condition, build.actWhen). → { item, k } or null (left out).
-  Exporter.prototype.row = function (spell, tpl, extra, notes, above) {
+  Exporter.prototype.row = function (spell, tpl, extra, notes, above, recastTick) {   // recastTick: round 288
     var a = this.list(tpl), e = this.list(extra || []), vals = a.vals.concat(e.vals);
     if (!vals.length && (a.lost || e.lost)) { this.warn('left out: nothing of its condition has an equivalent there, so it would be cast at any time'); return null; }
     var act = {};
     if (vals.length) act.condition = AND(vals);
-    var sp = this.id(spell), ch = WL.SPELLS[spell] && WL.SPELLS[spell].kind === 'channel' ? chanClip(above || [], sp) : null;
+    var sp = this.id(spell), ch = WL.SPELLS[spell] && WL.SPELLS[spell].kind === 'channel' ? chanClip(above || [], sp, recastTick) : null;
     if (ch) {
       act.channelSpell = { spellId: sp, interruptIf: ch.interruptIf };
       if (ch.allowRecast) act.channelSpell.allowRecast = true;
       this.note('Channels (' + WL.SPELLS[spell].name + ') are "channel" rows whose interrupt condition is this sim\'s clip: at a tick, with the global cooldown ready, when a row above can be cast.');
+      if (recastTick > 0) this.note('Cast again on itself after its tick ' + recastTick + ' (' + WL.SPELLS[spell].name + '): there the channel row recasts once ' + recastTick + ' ticks are channelled; here the recast comes the channel-end delay (Fight & pets) after that tick.');
       if (ch.allowRecast && spell === 'wrack' && this.conf().options && this.conf().options.wrackRecast === 'carry') this.warn('Wrack cast on a running Wrack: there the new one runs its own ticks (here the option "carry" adds the ticks the old one had left)');
     } else act.castSpell = { spellId: sp };
     var item = { action: act };
@@ -376,7 +377,9 @@ window.WL = window.WL || {};
   // export adds by itself ([auto]: cooldowns, Bane of Havoc), hidden rows and on-use items do not count: they clip nothing
   // here. allowRecast when a row above casts the same channel (here that recast clips and starts it anew).
   // above: the rows already exported above this one → { interruptIf, allowRecast } or null (nothing above: cast in full).
-  function chanClip(above, sp) {
+  // Round 288: recastTick N (the Wrack filler's "cast again on itself after its tick _") adds "N ticks channelled" to the
+  // condition, with allowRecast (the first row that runs then is this channel again).
+  function chanClip(above, sp, recastTick) {
     var conds = [], seen = {}, recast = false, always = false;
     above.forEach(function (it) {
       if (!it || it.hide) return;
@@ -391,10 +394,18 @@ window.WL = window.WL || {};
       if (!c) { always = true; return; }
       var s = JSON.stringify(canon(c)); if (seen[s]) return; seen[s] = 1; conds.push(clone(c));
     });
+    if (recastTick > 0 && !always) { conds.push(cmpV('>=', { spellChanneledTicks: { spellId: clone(sp) } }, C(String(recastTick)))); recast = true; }
     if (!conds.length && !always) return null;
     var parts = [{ gcdIsReady: {} }, cmpV('<=', { dotTimeToNextTick: { spellId: clone(sp) } }, secs(0))];
     if (!always) parts.push(OR(conds));
     return { interruptIf: AND(parts), allowRecast: recast };
+  }
+  // Round 288: the N of "spellChanneledTicks >= N" inside an interrupt condition (0: none)
+  function chanTicksOf(c) {
+    var n = 0; (function walk(x) { if (!x || typeof x !== 'object' || n) return;
+      if (x.cmp && x.cmp.op === 'OpGe' && x.cmp.lhs && x.cmp.lhs.spellChanneledTicks && x.cmp.rhs && x.cmp.rhs.const) { var v = parseFloat(x.cmp.rhs.const.val); if (v >= 1 && v === Math.round(v)) n = v; return; }
+      Object.keys(x).forEach(function (k) { walk(x[k]); }); })(c);
+    return n;
   }
   function conjOf(w) { return !w ? [] : w.t === 'all' ? (w.c || []).slice() : [w]; }
   function tagged(item, key, params, k) {
@@ -451,7 +462,7 @@ window.WL = window.WL || {};
       X.where = 'Priority ' + (idx + 1) + ' (' + (A ? WL.actionLabel(b, key).replace(/_/g, '…') : key) + ')';
       if (m) {
         var r = (b.rules || [])[+m[1]]; if (!r) return;
-        var o = X.row(r.spell, conjOf(r.when), [], WL.ruleText(r, b), items);
+        var o = X.row(r.spell, conjOf(r.when), [], WL.ruleText(r, b), items, r.recastTick);
         if (o) { ampRow(r.spell, o.item); items.push(o.item); }
         if (A && A.filler) filled = true;
         return;
@@ -485,7 +496,7 @@ window.WL = window.WL || {};
       }
       var n0 = items.length;
       L.forEach(function (l) {
-        var o = X.row(l.spell, conjOf(l.when), aw, label, items);
+        var o = X.row(l.spell, conjOf(l.when), aw, label, items, l.recastTick);
         if (o) { ampRow(l.spell, o.item); items.push(tagged(o.item, key, pl, o.k)); }
       });
       if (items.length === n0) items.push(tagged({ hide: true, action: {}, notes: label + ' (no equivalent there: kept as a hidden row)' }, key, pl, 0));
@@ -1234,7 +1245,7 @@ window.WL = window.WL || {};
       if (r.b === true) continue;
       if (r.u) unk.push(r.u); else if (r.c.t === 'all') parts.push.apply(parts, r.c.c); else parts.push(r.c);
     }
-    var spell = null;
+    var spell = null, recastTick = 0;
     if (!kind) return;
     var o2 = a[kind] || {};
     if (kind === 'groupReference') {
@@ -1256,8 +1267,10 @@ window.WL = window.WL || {};
       if (o2.target && !okTarget(o2.target)) { this.warn('cast on another target: extra targets are a Fight setting here (Targets, Multi-DoT) — left out'); return; }
       spell = this.spellKey(id);
       if (kind === 'channelSpell' && o2.interruptIf) {             // round 281: the export's own clip condition is this sim's rule
-        var cc = chanClip(above || [], o2.spellId || {});
-        if (!cc || JSON.stringify(canon(cc.interruptIf)) !== JSON.stringify(canon(o2.interruptIf)) || !!cc.allowRecast !== !!o2.allowRecast) this.warn('its interrupt condition is left out: here a channel is clipped by this sim\'s own rule (at a tick, with the global cooldown ready, when an action above it can be cast)');
+        var cc = chanClip(above || [], o2.spellId || {}), rt = o2.allowRecast ? chanTicksOf(o2.interruptIf) : 0;   // round 288: + N ticks channelled
+        var same = function (x) { return x && JSON.stringify(canon(x.interruptIf)) === JSON.stringify(canon(o2.interruptIf)) && !!x.allowRecast === !!o2.allowRecast; };
+        if (rt && same(chanClip(above || [], o2.spellId || {}, rt))) recastTick = rt;
+        else if (!same(cc)) this.warn('its interrupt condition is left out: here a channel is clipped by this sim\'s own rule (at a tick, with the global cooldown ready, when an action above it can be cast)');
       }
     } else if (kind === 'castWarlockAssignedCurse') spell = 'curseOfElements';
     else if (kind === 'multidot' || kind === 'strictMultidot') {
@@ -1282,6 +1295,7 @@ window.WL = window.WL || {};
     }
     if (!parts.length && WL.SPELLS[spell].cd) parts.push({ t: 'cd', spell: spell, op: '<=', v: 0 });   // "cast X" = X on cooldown (not a filler)
     var line = { spell: spell }; if (parts.length) line.when = parts.length === 1 ? parts[0] : { t: 'all', c: parts };
+    if (recastTick > 0 && recastTick <= 5) line.recastTick = recastTick;   // round 288
     line.where = this.where;
     out.push(line);
   };
@@ -1389,6 +1403,7 @@ window.WL = window.WL || {};
         var bl = WL.aplLines('bane', b), nx = lines[i + 1];     // two lines that are "Bane of Doom, else Bane of Agony"
         if (nx && !nx.act && keys.indexOf('bane') < 0 && JSON.stringify([{ spell: l.spell, when: l.when }, { spell: nx.spell, when: nx.when }]) === JSON.stringify(bl)) { keys.push('bane'); i++; continue; }
         var r = { spell: l.spell }; if (l.when) r.when = clone(l.when);
+        if (l.recastTick > 0) r.recastTick = l.recastTick;   // round 288
         keys.push(WL.aplEntry(b, r, keys.concat(later.slice(i + 1).filter(Boolean))).key);
       }
       b.rotation = keys;

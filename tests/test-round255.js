@@ -21,23 +21,23 @@
     T.ok(!!N.CHEAP_OK, 'CHEAP_OK exported');
     T.eq((N.CHEAP_OK || {})[CORD], 'vendor: 100 Tarnished Undermine Real', 'CHEAP_OK: Magician\'s Cord with its vendor cost');
     T.eq(Object.keys(N.CHEAP_OK || {}).length, 1, 'only the Cord');
-    T.ok(!(BANTHOK in N.ALT), 'no hand-picked ▼ for Ban\'thok Sash any more (11662 → 272393 removed)');
-    T.ok(Object.keys(N.ALT).every(function (k) { return N.ALT[k] !== CORD; }), 'no ALT entry points to the Cord');
-    T.ok(!(MASTERS in N.ALT), 'round 257: Wrack DS\'s Black Waistcord pin (ALT 10255 → 254087) is gone');
+    // round 289 (user: "the alternatives should just be the items in order"): no ALT pins at all (BANTHOK / MASTERS included)
+    T.ok(!('ALT' in N), 'no hand-picked ▼ (round 289: ALT gone, so none for Ban\'thok Sash or Master\'s Belt)');
     T.ok(!N.EXCLUDE[CORD], 'the Cord is not excluded');
     T.ok(/"because the\s*(\/\/\s*)?magicians belt can be bought from the vendor, we will forgo the epic requirement for it"/.test(nt), 'notes.js quotes the user');
     T.group('alts.js');
-    T.ok(/CHEAP_OK = \{\}(, UP_ONLY = \{\})?(, UP_TRY = \{\})?(, ALT_BUILD = \{\})? \} = require\('\.\/notes\.js'\)/.test(al), 'reads CHEAP_OK from notes.js (round 259: UP_ONLY too; round 261: UP_TRY too; round 262: ALT_BUILD too)');
-    T.ok(/const cheap = x => [^\n]*\(x\.it\.quality !== 'epic' \|\| !!CHEAP_OK\[x\.id\]\)/.test(al), 'cheap(): a CHEAP_OK epic passes');
+    T.ok(/CHEAP_OK = \{\}(, UP_ONLY = \{\})?(, UP_TRY = \{\})?(, ALT_BUILD = \{\})? \} = require\('\.\/notes\.js'\)/.test(al), 'reads CHEAP_OK from notes.js (round 259: UP_ONLY too; round 261: UP_TRY too; round 262: ALT_BUILD too, gone in round 289)');
+    T.ok(!/const cheap = /.test(al), 'round 289: no cheap() rule any more (every quality can be a ▼)');
     T.ok(/if \(CHEAP_OK\[id\]\) d\.push\(CHEAP_OK\[id\]\);\s*(\/\/[^\n]*)?\n\s*else if \(it\.quality === 'epic'\)/.test(al), 'downsides(): its vendor cost instead of "epic"');
     T.group('template.html');
-    T.ok(/▼ Alternative the best one that is not epic, crafted, reputation or PvP \(a vendor epic like Magician\\'s Cord counts[;)]/.test(tp), 'the notes name the exception');
+    T.ok(/of any quality or source/.test(tp) && !/▼ Alternative the best one that is not epic/.test(tp), 'round 289: the notes say a ▼ can be of any quality or source');
     T.group('data.json (waist)');
     var D = JSON.parse(dj), seen = 0;
     D.builds.forEach(function (b) {
       var a = b.alts.waist || {}; seen++;
       T.ok(a.up && a.up.id === ARCHMAGE, b.key + ': ▲ Belt of the Archmage stays');
-      T.ok(a.alt && a.alt.id === CORD && a.alt.dps < 0 && a.alt.dps > -3, b.key + ': ▼ Magician\'s Cord by rule (' + (a.alt && a.alt.dps) + ' DPS)');
+      var c = (a.alts || []).filter(function (x) { return x.id === CORD; })[0];   // round 289: among up to five ▼
+      T.ok(c && (c.tie || c.dps < 0) && c.dps > -3 && (c.minus || []).indexOf('vendor: 100 Tarnished Undermine Real') >= 0, b.key + ': Magician\'s Cord among the ▼, with its vendor cost (' + (c && c.dps) + ' DPS)');
     });
     T.eq(seen, 5, 'five builds');
   });

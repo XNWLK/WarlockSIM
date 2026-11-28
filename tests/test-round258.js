@@ -83,16 +83,22 @@
 
   T.run('round 258: the pre-raid page ▲ for Royal Seal (private/bis-page, local only)', function () {
     function src(path) { try { var x = new XMLHttpRequest(); x.open('GET', path, false); x.send(); return x.status === 200 || x.status === 0 ? x.responseText : ''; } catch (e) { return ''; } }
-    var nt = src('../private/bis-page/notes.js'), dj = src('../private/bis-page/data.json');
-    if (!nt || !dj) { T.warn('private/bis-page not readable here (not in the repository, or file://)'); return; }
+    var nt = src('../private/bis-page/notes.js'), dj = src('../private/bis-page/data.json'), al = src('../private/bis-page/alts.json');
+    if (!nt || !dj || !al) { T.warn('private/bis-page not readable here (not in the repository, or file://)'); return; }
     var mod = { exports: {} }; new Function('module', nt)(mod);
     T.ok(!(18467 in mod.exports.UP), 'notes.js: no ▲ pick under Royal Seal of Eldre\'Thalas any more (the pouch: only +0.0 … +0.9 in its place)');
     T.ok(Object.keys(mod.exports.UP).every(function (k) { return mod.exports.UP[k] !== POUCH; }), 'no UP entry points to Zarla\'s Snack Pouch');
-    var D = JSON.parse(dj);
+    var D = JSON.parse(dj), A = JSON.parse(al);
     D.builds.forEach(function (b) {
-      var t = b.alts && b.alts.trinket1, up = t && t.up;
-      T.ok(!up || (up.id !== POUCH && up.dps > 0.5), b.key + ': Royal Seal\'s ▲ is no longer Zarla\'s Snack Pouch (' + (up ? WL.ITEMS[up.id].name + ' ' + up.dps : 'none') + ')');
-      T.ok(t && t.alt && t.alt.dps < 0, b.key + ': ▼ kept (' + (t && t.alt && WL.ITEMS[t.alt.id].name) + ')');
+      var t = b.alts && b.alts.trinket1, up = t && t.up, above = ((A.builds[b.key].slots.trinket1 || {}).above || []);
+      // round 292 (user: "yes check which ones should be upgrades", then "yes do both"): no hand pick, but the pouch may be the
+      // ▲ by rule when it is the best measured item that passes it (> 0.5 and > 2 se: Fire Demo, +0.66 ± 0.16)
+      var byRule = up && above.some(function (x) { return x.id === up.id && x.dps === up.dps && x.dps > 0.5 && x.dps > 2 * x.se; });
+      T.ok(!up || (up.dps > 0.5 && (up.id !== POUCH || byRule)), b.key + ': Royal Seal\'s ▲ is no hand-picked Zarla\'s Snack Pouch (' + (up ? WL.ITEMS[up.id].name + ' ' + up.dps + (byRule ? ', by rule' : '') : 'none') + ')');
+      // round 289: up to five ▼, closest first; round 292: the first ▼ may beat the main ("+" DPS) when it isn't the ▲ (behind
+      // it, or short of the ▲ rule: Eye of the Beast +0.49 in Shadow Demo, the pouch +0.50 in Incinerate Pandemic)
+      var a1 = t && t.alts && t.alts[0];
+      T.ok(a1 && (a1.tie || a1.dps < 0 || (!(up && a1.id === up.id) && (up ? a1.dps <= up.dps : !(a1.dps > 0.5 && a1.dps > 2 * a1.se)))), b.key + ': ▼ kept (' + (a1 && WL.ITEMS[a1.id].name + ' ' + a1.dps) + ')');
     });
   });
 })();

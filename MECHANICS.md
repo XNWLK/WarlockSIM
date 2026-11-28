@@ -80,12 +80,24 @@ and every target.
 
 A channel is cut short after a tick when something higher in the priority list has become ready and the global cooldown
 allows it.
+A channel that runs to its end (or to the end a hit cut it to) is followed by a short reaction delay, the channel end delay
+(150 ms by default, Fight & pets): you cannot queue the next spell during a channel, so the next action starts that much
+after the channel ends (or when the global cooldown ends, if later). In Warcraft Logs of Forever Warlocks the next cast
+after a full Wrack started about 155 ms after it ended.
+Cutting a channel short takes the same reaction (round 291, "Reaction before cutting a channel short", on by default):
+the channel is cut the channel end delay (+ latency) after the tick that found the higher action ready. It keeps running
+until then (a tick that lands in that time still counts); then the next action starts at once. In Warcraft Logs no
+channel was cut right on a tick: the 12 Wrack cuts found came 400 to 890 ms after the last tick. Off: the channel is cut
+exactly on the tick (as before round 291). A channel cut short because the next tick of Hellfire would kill you, or for
+the next entry of a timeline, is still cut on the tick.
 
 **Optional encounter settings** (all off by default; Fight & pets on the page)
 
 | Setting | What it does |
 |---|---|
 | Latency | Adds this delay after each of your casts and global cooldowns before the next action. |
+| Channel end delay | On by default: 150 ms. The reaction delay after a channel that runs to its end (see above); 0 = none. |
+| Reaction before cutting a channel short | On by default. Cutting a channel short for a higher-priority spell waits the channel end delay (+ latency) after the tick (see above); off = cut exactly on the tick. |
 | Travel time | Shadow Bolt, Soul Fire, Incinerate, Death Coil and the Imp's Firebolt land this much later. You are free to cast again at once. |
 | Movement | From the first interval on, every "Move every" seconds you move for the set time. While moving only instants can be cast, and no cast or channel is started that would run into the next movement phase. Option: Life Tap while moving when nothing else can be cast. |
 | Take a hit every (s) | You take a hit at this interval (the first at a random moment of the first interval). While casting, the cast is pushed back by 1.0 s, then 0.8, 0.6, 0.4 and 0.2 s for later hits on the same cast (0.2 s for every hit after that), never to more than a full cast from that moment. While channelling, the channel loses 25% of its full duration per hit. Intensity (Destruction spells), Fel Concentration (Drain Life, Drain Soul, Wrack) and Concentration Aura (35%, all spells) add up to a chance of at most 100% to ignore a hit. |
@@ -860,7 +872,7 @@ The last entry is a filler that is always possible.
 | Searing Pain to (re)apply Demonic Brand when it is down or has less than … s left | With Demonic Brand and a demon out: the brand is not on the boss, has no charges left, or has less than the build's number of seconds left (0 = only when it is down; Shadow Demo: 3 s). |
 | Soul Fire on cooldown (spends a Soul Shard outside Decimation) | Soul Fire is off cooldown, with or without the Decimation buff. |
 | Wrack when the shortest DoT has more than … s left | The shortest of the DoTs this list keeps up (Corruption, Immolate, Siphon Life, Bane of Agony; not Bane of Doom) has more than the build's number of seconds left. Otherwise the list goes on to the filler below. |
-| Wrack (filler channel) | Always (filler). |
+| Wrack (filler channel), cast again on itself after its tick … (0 = never) | Always (filler). Its number (round 288): above 0, Wrack is cast again on itself after that tick, when the global cooldown is ready and nothing above it is due: the channel is cut the channel-end delay (+ latency) after the tick and the new Wrack starts at once; the ticks after it are lost. 0 = never (every build). |
 | Shadow Bolt (filler) | Always (filler). |
 | Incinerate (filler) | Always (filler). |
 | Drain Life (filler channel) | Always (filler). |
@@ -1055,7 +1067,7 @@ every target, as "Keep DoTs on the extra targets"; Bane of Havoc as usual).
 - Affliction: Improved Life Tap 2/2, Suppression 5/5, Improved Corruption 5/5, Improved Bane of Agony 2/2, Amplify Curse 1/1, Pandemic 3/3, Malevolence 5/5, Nightfall 2/2, Siphon Life 1/1, Soul Siphon 3/3, Shadow Mastery 5/5, Wrack 1/1.
 - Demonology: Demonic Embrace 5/5, Demonic Aegis 2/2, Fel Vitality 3/3, Demonic Sacrifice 1/1.
 - Destruction: Improved Shadow Bolt 5/5.
-- Priority: 1. Death Coil as the finisher (when the filler would not land before the boss dies) · 2. Corruption if missing/expiring · 3. Bane of Agony if no Bane (never Bane of Doom) · 4. Shadow Bolt (max rank) if Shadow Trance (Nightfall) is up — only when Shadow Trance (Nightfall) time left <= 8 s · 5. Siphon Life if missing/expiring · 6. Curse of the Elements if missing · 7. Life Tap when the rest of the fight needs more mana than you have and no free mana is ready (below 40% mana, more than 25 s left) — only when time since you last spent mana >= 6 s · 8. Activate trinket (every on-use trinket that is ready; off the GCD) · 9. Wrack (filler channel).
+- Priority: 1. Death Coil as the finisher (when the filler would not land before the boss dies) · 2. Corruption if missing/expiring · 3. Bane of Agony if no Bane (never Bane of Doom) · 4. Shadow Bolt (max rank) if Shadow Trance (Nightfall) is up — only when Shadow Trance (Nightfall) time left <= 8 s · 5. Siphon Life if missing/expiring · 6. Curse of the Elements if missing · 7. Life Tap when the rest of the fight needs more mana than you have and no free mana is ready (below 40% mana, more than 25 s left) — only when time since you last spent mana >= 6 s · 8. Activate trinket (every on-use trinket that is ready; off the GCD) · 9. Wrack (filler channel), cast again on itself after its tick 0 (0 = never).
 <!-- /gen:builds -->
 
 ---

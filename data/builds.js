@@ -140,6 +140,13 @@ WL.BUILDS = [
     // never cast Doom (engine/sim.js ampHold): potion at the first Wrack, Blood Fury / Power Infusion with the last 17 s of the
     // amplified Bane of Agony (+12.2 / +4.3 / +5.1 DPS at 60 / 120 / 180 s, Orc). Weakness Analyzer stays at the first Wrack
     // (with the amplified Bane's last 16 / 10 s: −0.4 / −1.0 at 180 s; above the DoTs: −1.5); Amplify on the 2nd Bane: −1.0.
+    // Round 288 (user: "yes do it as one package."): with the channel-end delay of 150 ms (fight.channelEndDelayMs, Warcraft Logs:
+    // ~155 ms after a full Wrack) we measured casting Wrack again on itself after its 5th tick (the Wrack filler's number, 150 ms
+    // after the tick, the same reaction time): +1.84 ± 0.18 DPS at latency 0 (950.85 → 952.69, Orc, page defaults, 20 × 1,000
+    // fights paired; after the 4th tick −6.53, the 3rd −27.50; right on the tick +3.87), but +0.32 at 20 ms latency, −11.3 at 40,
+    // −9.5 at 50, −7.7 at 100. The gain is a timing artifact: the hasted GCD (1.47 s) starts a Wrack 30 ms before Corruption's
+    // half-way extra tick, whose next one then falls into the 150 ms after a full Wrack; any latency moves it. So the number
+    // stays 0 here (main: "leave it at 0").
     rotation: ['deathCoilFinisher', 'corruption', 'baneOfAgony', 'shadowTrance', 'siphonLife', 'curseOfElements', 'lifeTapNeed', 'activateTrinket', 'wrack'],
     actWhen: { lifeTapNeed: { t: 'fsr', op: '>=', v: 6 }, shadowTrance: { t: 'aura', aura: 'shadowTrance', op: '<=', v: 8 } },
     params: { lifeTapNeed: { pct: 40, sec: 25 } },

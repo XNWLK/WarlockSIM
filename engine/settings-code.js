@@ -64,6 +64,13 @@ WL.applySettings = function (c, o) {
   ['fight', 'gear', 'options'].forEach(function (sec) {
     Object.keys(o[sec] || {}).forEach(function (k) { if (k in c[sec]) c[sec][k] = o[sec][k]; else if (WL.RETIRED_SETTINGS.indexOf(sec + '.' + k) < 0) unknown.push(sec + '.' + k); });
   });
+  // Round 288 (user: "yes do it as one package."): a code made before the channel-end delay existed has no
+  // fight.channelEndDelayMs; it gets the new default (150 ms), not 0 and not whatever the page had.
+  if (o.fight && !('channelEndDelayMs' in o.fight) && c.fight && WL.DEFAULT_CONFIG) c.fight.channelEndDelayMs = WL.DEFAULT_CONFIG.fight.channelEndDelayMs;
+  // Round 291 (user: "yes add the clip reaction with a setting to turn it off?"): a code made before the clip reaction existed
+  // has no fight.clipReaction; it gets the new default (on), not whatever the page had. (Such a code's results change: before
+  // round 291 a clip came exactly on the tick.)
+  if (o.fight && !('clipReaction' in o.fight) && c.fight && WL.DEFAULT_CONFIG) c.fight.clipReaction = WL.DEFAULT_CONFIG.fight.clipReaction;
   [['buffs', 'buffs'], ['debuffs', 'debuffs'], ['cons', 'consumables']].forEach(function (p) {
     var list = (o[p[0]] || []).map(function (k) { return WL.RENAMED_SETTINGS[p[0] + '.' + k] || k; }), tgt = c[p[1]] || {};   // round 237
     Object.keys(tgt).forEach(function (k) { tgt[k].on = list.indexOf(k) >= 0; });

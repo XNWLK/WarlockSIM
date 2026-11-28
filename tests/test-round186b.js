@@ -18,7 +18,7 @@
     T.ok(!r.rule && !(b.actWhen && b.actWhen.wrack), 'the old condition is gone');
     T.ok(!WL.actionOf('wrack', b).when, 'the entry has no condition of its own');
     T.eq(JSON.stringify(WL.aplLines('wrack', b)), '[{"spell":"wrack"}]', 'its APL line is just "Wrack"');
-    T.eq(WL.actionLabel(b, 'wrack'), WL.ACTIONS.wrack.label, 'the Simple list shows the plain label');
+    T.eq(WL.actionLabel(b, 'wrack'), WL.ACTIONS.wrack.label.replace('_', '0'), 'the Simple list shows the plain label (round 288: with its recast number, 0 = never)');
 
     T.group('Wrack again while one with a condition is still in the list');
     var b2 = tb(['corruption', 'baneOfAgony', 'wrack', 'shadowBolt'], { wrack: DOTS4 });

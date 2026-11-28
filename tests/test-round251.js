@@ -77,9 +77,10 @@
     var N = mod.exports;
     T.group('notes.js');
     T.ok(N.UP[HEADMASTER] === IRONBARK && N.UP[ELEMENTAL] === IRONBARK, '▲ upgrade of each equipped staff: Ironbark Staff (user: "ironbark should be the upgrade for every build")');
-    T.ok(N.ALT[HEADMASTER] === ROD, '▼ alternative of Headmaster\'s Charge: Rod of the Ogre Magi (user: "put ogre magi as the alternative")');
-    T.ok(N.ALT[ELEMENTAL] === SORROW, '▼ alternative of Elemental Mage Staff (Incinerate DS): Staff of Sorrow, the next staff there');
-    T.ok(!(ROD in N.UP) && !(ROD in N.ALT), 'no ▲ / ▼ keyed by Rod of the Ogre Magi any more (it is no main item)');
+    // round 289 (user: "the alternatives should just be the items in order up to a maximum of 15 dps loss"): no ▼ pins (ALT gone);
+    // the staffs are in the ▼ lists by rule (checked below)
+    T.ok(!('ALT' in N), 'round 289: no hand-picked ▼ (ALT) any more; Rod of the Ogre Magi / Staff of Sorrow are ▼ by rule');
+    T.ok(!(ROD in N.UP), 'no ▲ keyed by Rod of the Ogre Magi any more (it is no main item)');
     T.eq(JSON.stringify(N.NOTE[IRONBARK]), JSON.stringify(['Arathi Basin Exalted']), 'Ironbark Staff\'s note: Arathi Basin Exalted only (user: "remove the enchant remark on it")');
 
     T.group('data.json (the page\'s data)');
@@ -90,8 +91,8 @@
       T.ok(b.slots.mainHand === EQUIP[b.key] && !b.slots.offHand && !b.alts.offHand, b.key + ': ' + WL.ITEMS[EQUIP[b.key]].name + ', no off-hand row');
       T.eq(b.ench.mainHand, '+65 Spell Power', b.key + ': its enchant is +65 Spell Power');
       T.ok(a.up && a.up.id === IRONBARK && !a.up.ench && (a.up.minus || []).join('|') === 'Arathi Basin Exalted', b.key + ': ▲ Ironbark Staff, no enchant remark');
-      T.ok(a.alt && a.alt.id === ALT[EQUIP[b.key]], b.key + ': ▼ ' + WL.ITEMS[ALT[EQUIP[b.key]]].name);
-      Object.keys(b.alts).forEach(function (s) { [b.alts[s].up, b.alts[s].alt].forEach(function (x) { var it = x && WL.ITEMS[x.id]; if (it && (it.slot === 'oneHand' || it.slot === 'mainHand' || it.slot === 'offHand')) oneH.push(b.key + ' ' + s + ' ' + it.name); }); });
+      T.ok((a.alts || []).some(function (x) { return x.id === ALT[EQUIP[b.key]]; }), b.key + ': ' + WL.ITEMS[ALT[EQUIP[b.key]]].name + ' among the ▼ (round 289: up to five, by rule)');
+      Object.keys(b.alts).forEach(function (s) { [b.alts[s].up].concat(b.alts[s].alts || []).forEach(function (x) { var it = x && WL.ITEMS[x.id]; if (it && (it.slot === 'oneHand' || it.slot === 'mainHand' || it.slot === 'offHand')) oneH.push(b.key + ' ' + s + ' ' + it.name); }); });
     });
     T.ok(!oneH.length, 'no one-hander or off-hand item anywhere on the page', oneH.join(', '));
   });

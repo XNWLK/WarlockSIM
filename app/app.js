@@ -227,7 +227,7 @@
     // The preset stays shown after choosing it (it used to jump back to "— choose —", which looked like it did nothing —
     // user report, round 40); editing one of the fields it sets shows "— choose —" again.
     if (t.id === 'encPreset') applyEncounter(t.value);
-    else if (['duration', 'durVar', 'latencyMs', 'moveEvery', 'moveDuration', 'hitEvery', 'targets', 'o_multiDot'].indexOf(t.id) >= 0) $('encPreset').value = '';
+    else if (['duration', 'durVar', 'latencyMs', 'channelEndDelayMs', 'o_clipReact', 'moveEvery', 'moveDuration', 'hitEvery', 'targets', 'o_multiDot'].indexOf(t.id) >= 0) $('encPreset').value = '';
     // Consumables: one per group - ticking one unticks the rest of its group [A57]
     if (t.id && t.id.indexOf('c_') === 0 && t.checked) {
       var g = cfg.consumables[t.id.slice(2)].group;
@@ -301,21 +301,23 @@
     ['g_pierce', 'gear', 'pierce'], ['g_spellPen', 'gear', 'spellPen'], ['g_int', 'gear', 'int'], ['g_spi', 'gear', 'spi'], ['g_mp5', 'gear', 'mp5'],
     ['g_sta', 'gear', 'sta'], ['g_shadowSp', 'gear', 'shadowSp'], ['g_fireSp', 'gear', 'fireSp'],
     ['showPct', 'options', 'showWithinPct'],
-    ['latencyMs', 'fight', 'latencyMs'], ['travelMs', 'fight', 'travelMs'], ['moveEvery', 'fight', 'moveEvery'], ['moveDuration', 'fight', 'moveDuration'], ['hitEvery', 'fight', 'hitEvery'], ['targets', 'fight', 'targets'],
+    ['latencyMs', 'fight', 'latencyMs'], ['channelEndDelayMs', 'fight', 'channelEndDelayMs'], ['travelMs', 'fight', 'travelMs'], ['moveEvery', 'fight', 'moveEvery'], ['moveDuration', 'fight', 'moveDuration'], ['hitEvery', 'fight', 'hitEvery'], ['targets', 'fight', 'targets'],
     ['healAmount', 'fight', 'healAmount'], ['healEvery', 'fight', 'healEvery'],   // round 119: healing you receive
   ];
   // Encounter presets (W11): fill the fight fields; everything else stays as it is.
+  // Round 288 (user: "yes do it as one package."): each also sets the channel-end delay to its default 150 ms, as it sets the latency.
+  // Round 291 (user: "yes add the clip reaction with a setting to turn it off?"): and the clip reaction to its default (on).
   var ENCOUNTERS = {
-    default:    { duration: 120, durationVarPct: 10, latencyMs: 0, moveEvery: 0, moveDuration: 0, hitEvery: 0, targets: 1 },
-    short:      { duration: 90, durationVarPct: 10, latencyMs: 0, moveEvery: 0, moveDuration: 0, hitEvery: 0, targets: 1 },
-    long:       { duration: 300, durationVarPct: 10, latencyMs: 0, moveEvery: 0, moveDuration: 0, hitEvery: 0, targets: 1 },
-    move:       { duration: 120, durationVarPct: 10, latencyMs: 0, moveEvery: 20, moveDuration: 3, hitEvery: 0, targets: 1 },
-    heavyMove:  { duration: 120, durationVarPct: 10, latencyMs: 0, moveEvery: 15, moveDuration: 5, hitEvery: 0, targets: 1 },
-    twoTargets: { duration: 120, durationVarPct: 10, latencyMs: 0, moveEvery: 0, moveDuration: 0, hitEvery: 0, targets: 2 },
-    twoDots:    { duration: 120, durationVarPct: 10, latencyMs: 0, moveEvery: 0, moveDuration: 0, hitEvery: 0, targets: 2, multiDot: true },
-    threeDots:  { duration: 120, durationVarPct: 10, latencyMs: 0, moveEvery: 0, moveDuration: 0, hitEvery: 0, targets: 3, multiDot: true },
-    latency:    { duration: 120, durationVarPct: 10, latencyMs: 150, moveEvery: 0, moveDuration: 0, hitEvery: 0, targets: 1 },
-    hits:       { duration: 120, durationVarPct: 10, latencyMs: 0, moveEvery: 0, moveDuration: 0, hitEvery: 2, targets: 1 },   // round 78
+    default:    { duration: 120, durationVarPct: 10, latencyMs: 0, channelEndDelayMs: 150, clipReaction: true, moveEvery: 0, moveDuration: 0, hitEvery: 0, targets: 1 },
+    short:      { duration: 90, durationVarPct: 10, latencyMs: 0, channelEndDelayMs: 150, clipReaction: true, moveEvery: 0, moveDuration: 0, hitEvery: 0, targets: 1 },
+    long:       { duration: 300, durationVarPct: 10, latencyMs: 0, channelEndDelayMs: 150, clipReaction: true, moveEvery: 0, moveDuration: 0, hitEvery: 0, targets: 1 },
+    move:       { duration: 120, durationVarPct: 10, latencyMs: 0, channelEndDelayMs: 150, clipReaction: true, moveEvery: 20, moveDuration: 3, hitEvery: 0, targets: 1 },
+    heavyMove:  { duration: 120, durationVarPct: 10, latencyMs: 0, channelEndDelayMs: 150, clipReaction: true, moveEvery: 15, moveDuration: 5, hitEvery: 0, targets: 1 },
+    twoTargets: { duration: 120, durationVarPct: 10, latencyMs: 0, channelEndDelayMs: 150, clipReaction: true, moveEvery: 0, moveDuration: 0, hitEvery: 0, targets: 2 },
+    twoDots:    { duration: 120, durationVarPct: 10, latencyMs: 0, channelEndDelayMs: 150, clipReaction: true, moveEvery: 0, moveDuration: 0, hitEvery: 0, targets: 2, multiDot: true },
+    threeDots:  { duration: 120, durationVarPct: 10, latencyMs: 0, channelEndDelayMs: 150, clipReaction: true, moveEvery: 0, moveDuration: 0, hitEvery: 0, targets: 3, multiDot: true },
+    latency:    { duration: 120, durationVarPct: 10, latencyMs: 150, channelEndDelayMs: 150, clipReaction: true, moveEvery: 0, moveDuration: 0, hitEvery: 0, targets: 1 },
+    hits:       { duration: 120, durationVarPct: 10, latencyMs: 0, channelEndDelayMs: 150, clipReaction: true, moveEvery: 0, moveDuration: 0, hitEvery: 2, targets: 1 },   // round 78
   };
   function applyEncounter(k) {
     var p = ENCOUNTERS[k]; if (!p) return;
@@ -323,9 +325,11 @@
     cfg.fight.multiDot = !!p.multiDot;                  // presets without multi-DoT switch it off
     numFields.forEach(function (f) { if (f[1] === 'fight') $(f[0]).value = cfg.fight[f[2]]; });
     $('o_multiDot').checked = cfg.fight.multiDot;
+    $('o_clipReact').checked = cfg.fight.clipReaction !== false;   // round 291
   }
   var boxFields = [['o_coe', 'options', 'useCurseOfElements'], ['o_pet', 'options', 'includePetDamage'], ['o_critAll', 'gear', 'critIncludesAll'],
-    ['o_multiDot', 'fight', 'multiDot'], ['o_ltMove', 'fight', 'lifeTapWhileMoving'], ['o_bookRanks', 'options', 'bookRanks'], ['o_dotEnd', 'options', 'dotEndCheck'],
+    ['o_multiDot', 'fight', 'multiDot'], ['o_ltMove', 'fight', 'lifeTapWhileMoving'], ['o_clipReact', 'fight', 'clipReaction'],   // o_clipReact: round 291
+    ['o_bookRanks', 'options', 'bookRanks'], ['o_dotEnd', 'options', 'dotEndCheck'],
     ['o_eng', 'professions', 'engineering']];
   function initSettings() {
     preBisShow();                       // round 211: Pre-BiS → the gear builder holds the list of the build under "Value for"
@@ -2672,7 +2676,8 @@
   function aplWhenText(w, b) { return w.t === 'all' ? (w.c || []).map(function (x) { return WL.condText(x, b); }).join(' and ') : WL.condText(w, b); }
   function aplLineHtml(l, b) {
     return '<span class="aplcast">' + icon(l.spell, spellName(l.spell)) + ' <b>' + esc(spellName(l.spell)) + '</b></span>' +
-      (l.when ? ' <span class="aplif"><i>if</i> ' + esc(aplWhenText(l.when, b)) + '</span>' : ' <span class="meta">— the filler: whenever nothing above can be cast</span>');
+      (l.when ? ' <span class="aplif"><i>if</i> ' + esc(aplWhenText(l.when, b)) + '</span>' : ' <span class="meta">— the filler: whenever nothing above can be cast</span>') +
+      (l.recastTick > 0 ? ' <span class="meta">' + esc(WL.recastText(l)) + '</span>' : '');   // round 288
   }
   function aplEntryLines(a, b, i) {                       // i = its place in the priority; null inside a group (edit the group)
     var L = WL.aplLines(a, b), m = /^rule:(\d+)$/.exec(a);
@@ -2709,7 +2714,10 @@
     var b = ed.b, key = b.rotation[at], L = WL.aplLines(key, b), others = b.rotation.slice(0, at).concat(b.rotation.slice(at + 1)), keys = [];
     if (b.actWhen && b.actWhen[key] && WL.expandGroups(b, others).indexOf(key) < 0) { delete b.actWhen[key]; if (!Object.keys(b.actWhen).length) delete b.actWhen; }   // made again from the lines
     var mine = 0;
-    L.forEach(function (l, j) { var o = { spell: l.spell }; if (l.when) o.when = l.when; var e = aplEntry(j === line ? r : o, others.concat(keys)); keys.push(e.key); if (!e.simple) mine++; });
+    // round 288: a line's recast tick (the Wrack filler's number) stays as it was; the line editor does not change it
+    L.forEach(function (l, j) { var o = { spell: l.spell }; if (l.when) o.when = l.when; if (l.recastTick != null) o.recastTick = l.recastTick;
+      var rj = j === line ? (l.recastTick != null && r.recastTick == null && r.spell === l.spell ? Object.assign({}, r, { recastTick: l.recastTick }) : r) : o;
+      var e = aplEntry(rj, others.concat(keys)); keys.push(e.key); if (!e.simple) mine++; });
     b.rotation.splice.apply(b.rotation, [at, 1].concat(keys));
     if (keys.length === 1 && keys[0] === key) return 'Saved: still the simple action "' + simpleName(key) + '"' + (b.actWhen && b.actWhen[key] ? ', with your extra condition' : '') + '.';
     return mine ? 'Saved as an APL line of your own: no simple action matches it' + (keys.length > 1 ? ' (the action\'s other line stays as it was)' : '') + '.' : 'Saved: now the simple action "' + keys.map(simpleName).join('" and "') + '".';

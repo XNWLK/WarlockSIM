@@ -10,12 +10,12 @@
     if (!nt || !dj) { T.warn('private/bis-page not readable here (not in the repository, or file://)'); return; }
     var mod = { exports: {} }; new Function('module', nt)(mod);
     var N = mod.exports;
-    T.ok(!(MASTERS in N.ALT), 'notes.js: no ALT pin under Master\'s Belt of Shadow Wrath');
-    T.ok(Object.keys(N.ALT).every(function (k) { return N.ALT[k] !== WAISTCORD; }), 'no ALT entry points to Black Waistcord');
+    T.ok(!('ALT' in N), 'notes.js: no ALT pin under Master\'s Belt of Shadow Wrath (round 289: no ALT pins at all)');
     T.ok(/yes\s*(\/\/\s*)?swap/.test(nt), 'notes.js quotes the user');
     var D = JSON.parse(dj), w = D.builds.filter(function (b) { return b.key === 'wrack_ds'; })[0];
     T.ok(!!w, 'wrack_ds on the page');
     var a = (w && w.alts.waist) || {};
-    T.ok(a.alt && a.alt.id === CORD && a.alt.dps < 0 && a.alt.dps > -4, 'wrack_ds: ▼ Magician\'s Cord (' + (a.alt && a.alt.dps) + ' DPS)');
+    var c = (a.alts || []).filter(function (x) { return x.id === CORD; })[0];   // round 289: among up to five ▼
+    T.ok(c && (c.tie || c.dps < 0) && c.dps > -4, 'wrack_ds: Magician\'s Cord among the ▼ (' + (c && c.dps) + ' DPS)');
   });
 })();

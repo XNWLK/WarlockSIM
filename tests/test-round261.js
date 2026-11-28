@@ -62,16 +62,20 @@
     var fd = D.builds.filter(function (b) { return b.key === 'demo_pact_fire'; })[0], neck = fd && fd.alts.neck;
     T.ok(fd && fd.slots.neck === NACREOUS, 'Fire Demo\'s main neck: Nacreous Shell Necklace');
     T.ok(neck && !(neck.up && neck.up.id === ORB), 'Fire Demo\'s neck ▲ is no longer Orb of the Darkmoon (round 264)');
-    T.ok(/x\.dps > 0 \? pm\(\[f1\(x\.dps\) \+ ' DPS'\], m\) : pm\(\[\], \[f1\(Math\.abs\(x\.dps\)\) \+ ' DPS'\]/.test(tp), 'the template shows a loss as "− x DPS"');
+    T.ok(/x\.dps > 0 \? '<span class="pl">\+ ' \+ f1\(x\.dps\) \+ ' DPS<\/span>' : '<span class="mi">− ' \+ f1\(Math\.abs\(x\.dps\)\) \+ ' DPS<\/span>'/.test(tp), 'the template shows a loss as "− x DPS" (round 289: dpsTxt)');
     T.ok(/picked by hand and show their DPS change as measured, a loss too/.test(tp), 'the notes say a hand pick can show a loss');
     var bad = [];
     D.builds.forEach(function (b) { Object.keys(b.alts).forEach(function (s) { var a = b.alts[s];
-      if (a.alt && a.alt.dps > 0 && !a.alt.tie) bad.push(b.key + ' ' + s + ' ▼ ' + WL.ITEMS[a.alt.id].name + ' +' + a.alt.dps);
-      // round 262 (user: "if shadow wrath is better than torment, use them as upgrade"): Wrack DS's legs ▲ is the Shadow Wrath legs by hand
-      if (a.up && ((a.up.id === MASTERS && !(b.key === 'wrack_ds' && s === 'legs')) || a.up.id === INFERNO)) bad.push(b.key + ' ' + s + ' ▲ ' + WL.ITEMS[a.up.id].name);
-      if (a.alt && a.alt.id === INFERNO) bad.push(b.key + ' ' + s + ' ▼ Inferno Gloves (crafted)');
+      // round 289: up to five ▼; round 292 (user: "yes check which ones should be upgrades", then "yes do both"): a ▼ that beats
+      // the main but isn't the ▲ shows "+" DPS — wrong only if it should have been the ▲ (passes the ▲ rule, beats an unpinned ▲)
+      var pin = (N.UP_BUILD[b.key] || {})[s] || N.UP[b.slots[s]], sw = function (id) { return / of Shadow Wrath$/.test(WL.ITEMS[id].name); };
+      (a.alts || []).forEach(function (x) { if (x.dps > 0 && !x.tie && ((a.up && x.id === a.up.id) || (!pin && x.dps > 0.5 && x.dps > 2 * x.se && (!a.up || x.dps > a.up.dps) && !(sw(b.slots[s]) && sw(x.id))))) bad.push(b.key + ' ' + s + ' ▼ ' + WL.ITEMS[x.id].name + ' +' + x.dps + ' should be the ▲'); });
+      // round 262's legs ▲ pin for Wrack DS is out (round 294, user: "move it to alternatives"): the Shadow Wrath legs are no ▲ anywhere
+      if (a.up && (a.up.id === MASTERS || a.up.id === INFERNO)) bad.push(b.key + ' ' + s + ' ▲ ' + WL.ITEMS[a.up.id].name);
+      // round 289: a crafted item (Inferno Gloves) may be a ▼ now ("the alternatives should just be the items in order"), with its cost shown
+      (a.alts || []).forEach(function (x) { if (x.id === INFERNO && !(x.minus || []).length) bad.push(b.key + ' ' + s + ' ▼ Inferno Gloves without its cost'); });
     }); });
-    T.eq(bad.join('; '), '', 'no ▼ beats its main; Inferno Gloves are not shown, the Shadow Wrath legs not as a ▲ by rule (round 262: Wrack DS ▲ / Shadow Demo ▼ by hand)');
+    T.eq(bad.join('; '), '', 'no ▼ should have been the ▲ (round 292: a ▼ may beat its main when it isn\'t the ▲); Inferno Gloves are no ▲ (a ▼ only with its cost), the Shadow Wrath legs not as a ▲ by rule (round 262: Wrack DS ▲ by hand)');
     var ip = D.builds.filter(function (b) { return b.key === 'destro_incin_succ'; })[0];
     T.ok(ip && Object.keys(ip.alts).length >= 15, 'Incinerate Pandemic: every slot rerun (' + (ip ? Object.keys(ip.alts).length : 0) + ' slots)');
   });

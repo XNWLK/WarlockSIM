@@ -865,6 +865,29 @@ window.WL = window.WL || {};
     // ---------- scheduling ----------
     // Encounter options (W11, A60): reaction latency after each of your actions, movement phases, second target.
     var LAT = Math.max(0, (cfg.fight.latencyMs || 0) / 1000);
+    // Channel-end reaction delay (round 288, user: "yes do it as one package."; measured in round 286 on Warcraft Logs of 2
+    // Forever Warlocks: after a full 6 s Wrack the next cast starts ~155 ms later (median), while a channel clipped by the next
+    // cast costs ~0 ms). A channel that runs to its natural end, or to the end a pushback cut it to, puts the next decision at
+    // max(end + CED, gcdReady) (+ latencyMs as before). No delay after a clip, a Wrack-on-Wrack carry or a missed channel. [A36]
+    var CED = Math.max(0, (cfg.fight.channelEndDelayMs || 0) / 1000);
+    res.chanEnds = 0; res.chanDelay = 0; res.chanPushEnds = 0; res.chanRecasts = 0;
+    function chanEndAt(end) { return Math.max(end + CED, S.gcdReady); }
+    function noteChanEnd(end) { res.chanEnds++; res.chanDelay += Math.max(0, Math.min(dur, end + CED) - Math.max(end, S.gcdReady)); }
+    // Round 288: "cast Wrack again on itself after tick N" (the Wrack filler's number build.params.wrack.tick, 0 = never). At
+    // that tick, with the GCD ready and nothing above it due, the channel is cut RCD (+ latencyMs) later — the same reaction time
+    // as at a natural channel end (main, round 288: "you can't queue during a channel") — and the priority casts Wrack anew at
+    // that moment: the new cast replaces the running channel, with no gap (Warcraft Logs, round 288: a Wrack cast on its own
+    // Wrack shows as one "Refresh" of the debuff, no removal). A gap would also drop the DoTs' faster ticks under Wrack.
+    var RCD = CED;
+    // Round 291 (user: "yes add the clip reaction with a setting to turn it off?"): fight.clipReaction (default on). A channel
+    // cut short for a higher-priority action is cut CLD (= the channel-end delay) + latencyMs after the tick that found it,
+    // like a natural end: the channel keeps running until then (a tick that lands first still counts), then the decision is
+    // taken at once (event chanClip, like chanRecast). Off (CLD < 0) = cut exactly on the tick, as before round 291. Round 290:
+    // no tick-timed clip in the logs; 12 logged Wrack clips came 400-890 ms after the last tick. Health / timeline clips and
+    // the Wrack-on-Wrack carry are unchanged. [A36]
+    var CLD = cfg.fight.clipReaction === false ? -1 : CED;
+    // A line of your own (a rule) can carry it too (rule.recastTick: the Wrack filler's line kept as a rule).
+    var RECAST = ROT.map(function (k, i) { return k === 'wrack' ? ((build.params && build.params.wrack && build.params.wrack.tick) || 0) : (ACTS[i] && ACTS[i].rule && ACTS[i].rule.recastTick) || 0; });
     // Travel time of projectile spells (round 39, A65): Shadow Bolt, Soul Fire, Incinerate, Death Coil and the Imp's
     // Firebolt hit `travelMs` after they leave the caster. Default 0 = standing right in front of the boss (user).
     var TRAVEL = Math.max(0, (cfg.fight.travelMs || 0) / 1000);
@@ -925,7 +948,7 @@ window.WL = window.WL || {};
       }
       res.pushbacks++; res.pushbackTime += lost;
       S.busyUntil = c ? c.end : S.cast.end;
-      scheduleDecide(Math.max(S.busyUntil, S.gcdReady));
+      scheduleDecide(c ? chanEndAt(S.busyUntil) : Math.max(S.busyUntil, S.gcdReady));   // round 288: a channel cut short ends on its own (not a clip)
     }
 
     function applyDot(key, snap) {
@@ -1260,7 +1283,7 @@ window.WL = window.WL || {};
         S.busyUntil = S.t + chDur; S.gcdReady = S.t + gcdT;
         r.castTime += chDur - carry;                                      // the carried part was counted with the old cast
         if (logOn && carry) for (var li = log.length - 1; li >= 0; li--) if (log[li].type === 'cast') { log[li].channel = chDur; log[li].carry = +carry.toFixed(3); break; }
-        scheduleDecide(S.busyUntil);
+        scheduleDecide(chanEndAt(S.busyUntil));                           // round 288: the decision after its natural end
       } else if (castT > EPS) {
         S.busyUntil = S.t + castT; S.gcdReady = S.t + gcdT;
         row(rk).castTime += castT;
@@ -1866,14 +1889,32 @@ window.WL = window.WL || {};
       } else if (ev.type === 'chanEnd') {                      // a channel shortened by pushback ends (round 78)
         var ch = S.channel;
         if (!ch || ch.inst !== ev.inst || ch.end > S.t + EPS) continue;
-        S.channel = null;
+        noteChanEnd(S.t); res.chanPushEnds++; S.channel = null;
+      } else if (ev.type === 'chanRecast') {                   // round 288: cast the channel again on itself (RECAST, RCD after its tick)
+        var rc = S.channel;
+        if (!rc || rc.inst !== ev.inst || rc.end <= S.t + EPS) continue;   // ended or cut in the meantime
+        res.chanRecasts++;
+        if (WRACK_CARRY && rc.key === 'wrack') {                           // option 'carry': the new Wrack takes over the ticks left
+          S.wrackCarry = { t: S.t, left: rc.end - S.t };
+          S.channel = null; S.busyUntil = S.t; L('recast', rc.key, { left: +(rc.end - S.t).toFixed(3) });
+        } else {
+          S.channel = null; res.clipped++; row(rc.key).castTime -= (rc.end - S.t);
+          S.busyUntil = S.t; L('clip', rc.key, { for: rc.key });
+        }
+        decideToken++; H.push({ t: S.t, o: 2, type: 'decide', token: decideToken });   // now: the reaction time is already in its time
+      } else if (ev.type === 'chanClip') {                     // round 291: a clip for a higher action, CLD (+ latency) after its tick
+        var cc = S.channel;
+        if (!cc || cc.inst !== ev.inst || cc.end <= S.t + EPS) continue;   // ended, or cut by a hit / health / timeline meanwhile
+        S.channel = null; res.clipped++; row(cc.key).castTime -= (cc.end - S.t);
+        S.busyUntil = S.t; L('clip', cc.key, { for: ev.why });
+        decideToken++; H.push({ t: S.t, o: 2, type: 'decide', token: decideToken });   // now: the reaction time is already in its time
       } else if (ev.type === 'chanTick') {
         var c = S.channel;
         if (!c || c.inst !== ev.inst) continue;               // clipped
         if (ev.t > c.end + EPS) continue;                     // cut off by pushback (round 78); chanEnd closes the channel
         if (SPELLS[ev.key].aoe) aoeTick(ev.key, ev.i); else periodicTick(ev.key, c.snap, ev.i, true);
         var last = ev.i === (c.ticks || table[ev.key].ticks) - 1;
-        if (last) { S.channel = null; continue; }
+        if (last) { noteChanEnd(S.t); S.channel = null; continue; }
         if (SPELLS[ev.key].selfDamage && S.health <= selfTick(ev.key)) {   // the next Hellfire tick would kill you: stop channelling (round 119)
           S.channel = null; res.clipped++; row(ev.key).castTime -= (c.end - S.t);
           S.busyUntil = S.t; L('clip', ev.key, { for: 'health' }); scheduleDecide(Math.max(S.t, S.gcdReady)); continue;
@@ -1884,23 +1925,29 @@ window.WL = window.WL || {};
           S.busyUntil = S.t; L('clip', ev.key, { for: 'timeline' }); scheduleDecide(S.t); continue;
         }
         // Clip the channel when something higher in the priority list is ready (and the GCD allows it).
+        if (c.clipAt != null) continue;                            // round 291: the clip is already on its way (chanClip)
         if (S.t >= S.gcdReady - EPS && !c.tl) {
           var idx = c.idx != null ? c.idx : ROT.indexOf(ev.key);   // the action that started it (round 106: an action's key need not be the spell's)
           var higher = pickAction(idx >= 0 ? idx : ROT.length);
+          // round 288: its own action casts it again after tick RECAST[idx] (the channel is cut RCD later, chanRecast)
+          var recast = !higher && idx >= 0 && RECAST[idx] > 0 && ev.i === RECAST[idx] - 1 && ACTS[idx] && ACTS[idx].pick(S) === ev.key && canCastNow(ev.key) && healthOk(ev.key);
           if (CTL) {                                                       // decision search (round 186): keep channelling or clip for another spell
-            var cBase = higher ? (S.mana < effectiveCost(higher.key) ? 'lifeTap' : higher.key) : 'continue';
+            var cBase = higher ? (S.mana < effectiveCost(higher.key) ? 'lifeTap' : higher.key) : recast ? (S.mana < effectiveCost(ev.key) ? 'lifeTap' : ev.key) : 'continue';
             if (CTL.observe) CTL.observe(ctlInfo('c', cBase));
             var cn = ctlN++;
             if (cn === CTL.at) {
               ctlReseed();
-              if (CTL.key === 'continue') higher = null;
-              else if (CTL.key !== cBase) { if (ctlLegal(CTL.key)) { higher = { key: CTL.key }; ctlPending = CTL.key; } else res.ctlIllegal = true; }
+              if (CTL.key === 'continue') { higher = null; recast = false; }
+              else if (CTL.key !== cBase) { if (ctlLegal(CTL.key)) { higher = { key: CTL.key }; ctlPending = CTL.key; recast = false; } else res.ctlIllegal = true; }
             }
           }
+          if (recast && !higher) { H.push({ t: S.t + RCD + LAT, o: 1, type: 'chanRecast', inst: c.inst }); continue; }
           if (WRACK_CARRY && higher && higher.key === 'wrack' && ev.key === 'wrack') {   // option 'carry': Wrack on Wrack clips nothing,
             S.wrackCarry = { t: S.t, left: c.end - S.t };                 // the new Wrack takes over the ticks this one has left
             S.channel = null; S.busyUntil = S.t; L('recast', ev.key, { left: +(c.end - S.t).toFixed(3) });
             scheduleDecide(S.t);
+          } else if (higher && CLD >= 0) {                            // round 291: the clip reaction (chanClip)
+            c.clipAt = S.t + CLD + LAT; H.push({ t: c.clipAt, o: 1, type: 'chanClip', inst: c.inst, why: higher.key });
           } else if (higher) {
             S.channel = null; res.clipped++;
             row(ev.key).castTime -= (c.end - S.t);
