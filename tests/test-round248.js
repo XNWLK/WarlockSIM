@@ -41,6 +41,16 @@
     });
     T.ok(WL.PRE_RAID_BIS.wrack_ds.mainHand === 13937 && WL.preRaidBisEnchants('wrack_ds').mainHand === 7662, 'the Realistic lists are their own (Wrack DS: Headmaster\'s Charge, +65 Spell Power since round 251)');
 
+    // Round 296 (user: "check what the bis list actually lists as the best items and change the max bis to that"): the slots that
+    // changed, and the ones where the page's lead loses inside the Max list and the stronger item stayed
+    T.group("round 296: the pre-raid page's best items");
+    [['demo_pact_succ_sb', 'hands', 14146, 'Gloves of Spell Mastery (+3.5 DPS over Deathmist Wraps)'], ['destro_incin_succ', 'legs', 22747, "Outrider's Silk Leggings (+1.4 DPS over Skyshroud Leggings)"],
+      ['wrack_ds', 'trinket1', 18467, "Royal Seal of Eldre'Thalas (a tie with Zarla's Snack Pouch)"], ['wrack_ds', 'hands', 14146, 'Gloves of Spell Mastery (a tie with Felcloth Gloves)'],
+      ['wrack_ds', 'legs', 10252, "Master's Leggings of Shadow Wrath (a tie with Leggings of Torment)"], ['destro_incin_succ', 'trinket1', 13968, "Eye of the Beast kept (Zarla's Snack Pouch −1.5 DPS in this list)"],
+      ['destro_incin_succ', 'hands', 14146, 'Gloves of Spell Mastery'], ['demo_pact_fire', 'hands', 226911, 'Deathmist Wraps'], ['destro_incin_ds', 'hands', 226911, 'Deathmist Wraps'],
+      ['demo_pact_fire', 'legs', 22747, "Outrider's Silk Leggings"], ['destro_incin_ds', 'legs', 22747, "Outrider's Silk Leggings"], ['demo_pact_succ_sb', 'legs', 22342, 'Leggings of Torment']
+    ].forEach(function (x) { T.eq(M[x[0]][x[1]], x[2], x[0] + ' ' + x[1] + ': ' + x[3]); });
+
     T.group('the generated gear (data/pre-bis-gear.js WL.MAX_BIS_GEAR)');
     T.eq(Object.keys(G).sort().join(','), Object.keys(M).concat(['_common']).sort().join(','), 'every Max list + _common');
     var c0 = WL.pageDefaultConfig();

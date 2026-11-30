@@ -286,6 +286,23 @@
   .gbwarn { color: #e3b23c; }
   .gbopt { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 8px; }
   .gbopt summary { font-weight: 600; cursor: pointer; }
+  /* round 297: what should I get next? */
+  .ngprog { height: 8px; border-radius: 4px; background: var(--sunk); overflow: hidden; margin: 6px 0; }
+  .ngprog i { display: block; height: 100%; border-radius: 4px; background: var(--accent); }
+  #gbNextBody h4 { margin: 12px 0 4px; font-size: 10.5px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 600; }
+  .ngold { margin: 6px 0; color: var(--c-crit); font-weight: 600; font-size: 12px; }
+  .nglist { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; grid-template-columns: minmax(0, 1fr); }
+  .nglist li { display: flex; align-items: center; gap: 8px; padding: 3px 4px; border-radius: 4px; }
+  .nglist li:hover { background: var(--sunk); }
+  .ngitem { flex: 1 1 auto; min-width: 0; display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 1px 8px; align-items: center; cursor: help; }
+  .ngitem .gbico { width: 28px; height: 28px; grid-row: span 2; font-size: 13px; }
+  .ngitem .gbhm, .ngitem .gbhn { white-space: normal; overflow-wrap: anywhere; }
+  .ngv { grid-column: 3; grid-row: 1 / span 2; font: 600 11.5px var(--mono); text-align: right; white-space: nowrap; }
+  .ngv.up { color: var(--good); } .ngv.same { color: var(--muted); font-weight: 400; }
+  .ngv small { display: block; font-size: 10.5px; font-weight: 400; color: var(--muted); }
+  .nglist .resetbtn { flex: none; }
+  .ngslots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 0 20px; }
+  @media (max-width: 520px) { .nglist li { flex-wrap: wrap; } .ngitem { flex-basis: 100%; } .nglist .resetbtn { margin-left: 36px; } }
   .gbotab td { padding: 3px 6px; vertical-align: top; font-size: 12px; }
   .gbotab td:first-child { white-space: nowrap; color: var(--muted); }
   .gboc { display: inline-flex; margin-right: 10px; }
@@ -930,6 +947,30 @@
   .apldlg .aplwarn li.bad { color: var(--bad); }
   .apldlg .aplwarn p { margin: 4px 0 0; }
   .aplhelp { margin: 4px 0 0; }
+  /* round 299: import from the official armory */
+  .armdlg textarea { width: 100%; box-sizing: border-box; overflow: auto; resize: vertical; }
+  .armdlg p, .armdlg h3 { margin: 0; }
+  .armlink input[type=text] { flex: 1 1 260px; min-width: 0; }
+  .armbtn { display: inline-flex; align-items: center; font: 600 12.5px var(--sans); border-radius: 4px; padding: 6px 12px; border: 1px solid var(--line); background: var(--sunk); color: var(--accent); text-decoration: none; cursor: pointer; }
+  .armbtn:hover, .armbtn:focus-visible { border-color: var(--accent); }
+  .armbtn[aria-disabled=true] { color: var(--muted); cursor: default; border-color: var(--line); }
+  .armsteps { margin: 0; padding-left: 20px; font-size: 12.5px; display: grid; gap: 3px; }
+  .armsteps kbd { font: 11px var(--mono); border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; background: var(--sunk); }
+  .armmarkbox > summary { cursor: pointer; font-weight: 600; font-size: 12px; color: var(--accent); }
+  .armmarkbox p { margin: 6px 0 0; }
+  #armOut { display: grid; gap: 7px; grid-template-columns: minmax(0, 1fr); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; background: var(--sunk); min-width: 0; overflow-wrap: anywhere; }
+  #armOut[hidden] { display: none; }
+  #armOut h3 { font-size: 13.5px; color: var(--ink); }
+  #armOut p, #armOut li { font-size: 12.5px; }
+  #armOut ul { margin: 2px 0 0; padding-left: 18px; }
+  #armOut summary { cursor: pointer; font-size: 12px; font-weight: 600; }
+  .armcmp { width: 100%; border-collapse: collapse; }
+  .armcmp th, .armcmp td { font-size: 12px; padding: 2px 5px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); overflow-wrap: normal; }
+  .armcmp th.n, .armcmp td.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .armcmp tr.off td.n:nth-child(4) { color: var(--c-crit); font-weight: 600; }
+  .armcmp td:first-child { white-space: nowrap; }
+  .armcmp td.why { color: var(--muted); font-size: 11.5px; min-width: 120px; }
+  @media (max-width: 600px) { .armcmp tr { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, 62px); border-bottom: 1px solid var(--line); } .armcmp th, .armcmp td { border: 0; } .armcmp th:last-child, .armcmp td.why:empty { display: none; } .armcmp td.why { grid-column: 1 / -1; padding-top: 0; } }
   .lygrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
   .lygrid h3 { margin: 0 0 6px; font-size: 10.5px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 600; }
   .lylist { list-style: none; margin: 0; padding: 6px; min-height: 140px; border: 1px dashed var(--line); border-radius: 6px; display: grid; gap: 4px; align-content: start; }
@@ -1108,6 +1149,52 @@
   ol.math .mr { font: 600 12px var(--mono); text-align: right; white-space: nowrap; }
   @media (max-width: 700px) { ol.math li { grid-template-columns: minmax(0, 1fr) auto; } ol.math .ml { grid-column: 1 / -1; } }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  /* round 298 (user: "make the buttons easier to tap on a phone"): finger-sized controls on touch screens (a phone, a tablet) and in
+     phone-narrow windows; a mouse on a desktop-sized window never gets these rules. :where() = no weight, so no size above is fought. */
+  @media (max-width: 640px), (pointer: coarse) {
+    :where(button, select, textarea, input:not([type=checkbox], [type=radio])) { min-height: 38px; }
+    :where(button, select, summary, label) { touch-action: manipulation; }   /* no wait for a double tap */
+    select, textarea, input:not([type=checkbox], [type=radio]) { font-size: 16px !important; }   /* below 16 px iOS zooms the page in on focus */
+    /* titles that fold, rows with a tick box */
+    :where(summary) { padding-block: 11px; }
+    details.card:not([open]) > summary { margin-block: -8px; } details.card[open] > summary { margin-top: -8px; }
+    details.card > summary + * { margin-top: 0; }
+    .gbopt { padding-top: 0; }
+    label.c { min-height: 36px; max-width: 100%; } label.c > select { min-width: 0; }   /* a long list trims itself */
+    label.switch { min-height: 38px; }
+    .cheatlist label, .wsel label, .tlopts label { min-height: 36px; min-width: 36px; display: inline-flex; align-items: center; }
+    label.c:not(.btile) > input[type=checkbox], .cheatlist input[type=checkbox], .wsel input[type=checkbox], .tlopts input[type=checkbox], .cdrow input[type=checkbox] { width: 20px; height: 20px; flex: none; }
+    .switch input { width: 38px; height: 22px; border-radius: 11px; }
+    .switch input::after { width: 18px; height: 18px; } .switch input:checked::after { left: 18px; }
+    .btile { min-height: 40px; } .cslotbtn { min-height: 44px; }
+    input[type=number].bcount { min-height: 32px; width: 52px; }
+    /* links of the head */
+    .twitchbtn, .discordbtn, .armbtn { min-height: 38px; }
+    .toplinks { row-gap: 0; } .toplinks a { display: inline-block; padding-block: 8px; }
+    /* small ones inside a line or a table row */
+    .pinbtn, .rtog, .edrot button, .aplbtns button, .aplline .resetbtn, .rulelist .resetbtn, .treereset, .batchlist button, .cdrow button, .dgear button[data-gearshow] { min-height: 32px; min-width: 32px; }
+    .edrot button, .aplbtns button, .cbtn { min-width: 34px; }
+    .pmrow > .pdel, .lylist li button, .ppill > .pdel, .gblist .gbstar, .gblist .gbcmpb { min-width: 36px; }
+    .aplline .resetbtn { padding-inline: 9px; vertical-align: middle; }
+    .edapl > li { flex-wrap: wrap; } .apllines { flex-basis: calc(100% - 30px); } .aplbtns { margin-left: auto; gap: 6px; }
+    tr.mrow > td { padding-block: 9px; } #results > tbody > tr.racerow > td { padding-block: 8px; }
+    /* the cooldown timeline and the fight timeline: taller lanes, bigger icons */
+    .cdlane { height: 34px; } .cdblk, .cdghost { height: 30px; line-height: 28px; min-width: 14px; } .cdauto { top: 9px; }
+    .cdrace { width: 32px; height: 32px; } .cdrace .ico, .cdrow .cdname .ico { width: 20px; height: 20px; }
+    .tlpal .ico { width: 34px; height: 34px; }
+    .fcols { columns: 2 200px; } .fcols label.f { grid-template-columns: minmax(0, 1fr) 110px; }   /* tablets: room for the lists (phones: below) */
+    .gbfields + .btnrow { margin-top: 8px; } .batchlist { gap: 8px; } .edrot { gap: 4px; } .checks { gap: 2px; }
+  }
+  @media (max-width: 640px) {   /* round 298: phones — room for the bigger fields */
+    .sidecard, .pane, .statcard, .edcol, .edquick, .gbedit, .ruleform, .cgrp { grid-template-columns: minmax(0, 1fr); } .cdhead select { width: 100%; }   /* a wide list never widens its card */
+    .edrot { padding-left: 18px; } .edrot li { flex-wrap: wrap; } .edrot li.meta { flex-wrap: nowrap; } .edrot li .lbl { flex-basis: calc(100% - 60px); } .edrot li:not(:has(> .ico)) .lbl { flex-basis: calc(100% - 24px); } .edrot li .lbl + button { margin-left: auto; }   /* the priority: the buttons under the text */
+    .edrot .pnum { min-height: 32px; }
+    .fcols { columns: 1; } .refbar { margin-left: 0; }
+    .fcols label.f { grid-template-columns: minmax(0, 1fr) 132px !important; }   /* also over the Precast row's own widths */
+    .cdgrid { grid-template-columns: 50px minmax(0, 1fr); } .cdedit { flex-wrap: wrap; }
+    /* the gear builder's sums: was 7 px wider than its card at 375 px */
+    #gbMid { overflow-x: auto; } .gbtab th { font: 600 8.5px var(--sans); letter-spacing: 0; padding-inline: 2px; } .gbtab td { font-size: min(11px, 3.1vw); padding-inline: 2px; }
+  }
 </style>
 <script>
 // Theme button (round 85, user): Auto (default — follows the system, or the theme the artifact viewer stamps on <html>),
@@ -1219,7 +1306,7 @@
         <button type="button" data-qgear="prebis" aria-pressed="false">Realistic Pre-BiS</button>
         <button type="button" data-qgear="maxbis" aria-pressed="false">Max Pre-BiS</button>
         <button type="button" data-qgear="custom" aria-pressed="false">Custom</button>
-      </span></span>
+      </span><button type="button" data-armopen aria-haspopup="dialog" title="Your own character from its official armory page: gear, enchants, talents, race">Import from the armory</button></span>
     <span class="qgroup"><span class="meta">Buffs &amp; consumables</span>
       <span class="seg" role="group" aria-label="Buffs and consumables preset">
         <button type="button" data-qside="default" aria-pressed="false">Default</button>
@@ -1259,7 +1346,7 @@
     </div>
     <div id="cmpOut"></div>
   </details>
-  <details class="card toolcard" id="charts" open>
+  <details class="card toolcard" id="charts">
     <summary>Charts — DPS by a stat · DPS by fight length · Build Scaling · what each buff is worth</summary>
     <div class="chartbar">
       <label class="c" for="chKind">Chart <select id="chKind">
@@ -1432,10 +1519,10 @@
         </details>
         <div class="cdbox">
           <div class="cdhead">
-            <label class="c" for="o_actives" title="When to pop your short cooldowns for the first time: the racial cooldown (Blood Fury, Berserking, Eureka!), the Major Spellblasting Potion and Power Infusion. After that each one is used again whenever it is ready. 'Bane of Doom explodes' = right before the cast the first explosion falls into; fights where it cannot explode pop at the pull; builds that never cast Bane of Doom pop once their opening DoTs are up (right before the first filler cast), Blood Fury and Power Infusion only when an Amplify Curse Bane of Agony has 17 s or less left (its strongest ticks), Berserking on the pull. Execute = boss below 35% health. Custom timeline = you place every use yourself — also mana potions, runes and explosives; whatever you do not place is used automatically as usual. Every cooldown has a row; its checkbox is the same switch as in the Buffs & debuffs / Consumables tab, and a switched-off row is greyed. The racial row shows one race at a time (Orc, Troll, Gnome buttons) with its real timers; '=' keeps one set of times for all three races. Eureka! (Gnome) is then popped right before the next long cast (Shadow Bolt, Searing Pain, Incinerate, Soul Fire, a channel), so no charge goes to a DoT.">Pop cooldowns (potion, racial, Power Infusion)
+            <label class="c" for="o_actives" title="When to pop your short cooldowns for the first time: the racial cooldown (Blood Fury, Berserking, Eureka!), the Major Spellblasting Potion and Power Infusion. After that each one is used again whenever it is ready. 'Bane of Doom explodes' = right before the cast the first Bane of Doom explosion falls into. A cooldown for which waiting would cost more than a quarter of a use before the expected end of the fight (the fight length setting) is used earlier instead, right before the first filler cast, once your opening DoTs are up. Example: at 180 s a 2-minute cooldown used at 60 s would be ready again only when the boss dies, so it is used at about 6 s and again at about 126 s; at 120 or 240 s nothing is lost and it waits. Fights where it cannot explode pop at the pull; builds that never cast Bane of Doom pop once their opening DoTs are up (right before the first filler cast), Blood Fury and Power Infusion only when an Amplify Curse Bane of Agony has 17 s or less left (its strongest ticks), Berserking on the pull. Execute = boss below 35% health. Custom timeline = you place every use yourself — also mana potions, runes and explosives; whatever you do not place is used automatically as usual. Every cooldown has a row; its checkbox is the same switch as in the Buffs & debuffs / Consumables tab, and a switched-off row is greyed. The racial row shows one race at a time (Orc, Troll, Gnome buttons) with its real timers; '=' keeps one set of times for all three races. Eureka! (Gnome) is popped right before a long cast (Shadow Bolt, Searing Pain, Incinerate, Soul Fire, a channel), so it does not start on a DoT; with 'Bane of Doom explodes', and when it has no placed use on a custom timeline, it does not wait for the explosion but is used before a filler cast, the first time once your opening DoTs are up.">Pop cooldowns (potion, racial, Power Infusion)
               <select id="o_actives">
                 <option value="pull">on the pull</option>
-                <option value="doom">when the first Bane of Doom explodes</option>
+                <option value="doom">when the first Bane of Doom explodes (earlier if waiting would cost a use)</option>
                 <option value="execute">in the execute phase (boss below 35%)</option>
                 <option value="custom">custom timeline</option>
               </select></label>
@@ -1527,8 +1614,8 @@
         <h2>Input / output: settings and builds</h2>
         <p class="meta">A code is a line of text you can keep or send to someone. A <b>settings code</b> (starts with WFS1:) holds your stats, fight,
           buffs, debuffs, consumables, professions and pet settings. A <b>build code</b> (WFB1:) holds one build: talents, pet, weapon stone and
-          priority. Make a code here, or paste one and press Load — settings are applied, a build opens in the build editor. A <b>gear code</b> (WFG1:) from the in-game addon goes into the gear builder.</p>
-        <textarea id="codeBox" rows="3" spellcheck="false" aria-label="Settings or build code" placeholder="WFS1:… or WFB1:…"></textarea>
+          priority. Make a code here, or paste one and press Load — settings are applied, a build opens in the build editor. A <b>gear code</b> (WFG1:) from the in-game addon goes into the gear builder. A link to your character on <b>the official armory</b> brings in the whole character.</p>
+        <textarea id="codeBox" rows="3" spellcheck="false" aria-label="Settings or build code" placeholder="WFS1:… or WFB1:… or an armory link"></textarea>
         <div class="btnrow">
           <button type="button" id="codeMake">Make settings code</button>
           <button type="button" id="codeMakeBuild">Make build code</button>
@@ -1537,6 +1624,7 @@
         <div class="btnrow">
           <button type="button" id="codeCopy">Copy</button>
           <button type="button" id="codeLoad" class="primary">Load code</button>
+          <button type="button" data-armopen aria-haspopup="dialog">Import from the armory</button>
         </div>
         <p class="meta" id="codeMsg" role="status"></p>
       </div>
@@ -1585,6 +1673,29 @@
     <div class="btnrow"><button type="button" id="aplCopy" class="primary">Copy</button><button type="button" id="aplDo" class="primary">Import</button><span class="meta" id="aplMsg" role="status"></span></div>
     <div class="aplwarn" id="aplWarn"></div>
   </div></dialog>
+  <!-- Round 299 (user): import a character from its official armory page (app/armory.js; app/app.js armOpen / armImport). -->
+  <dialog id="armDlg" class="layoutdlg armdlg" aria-labelledby="armTitle"><div class="lyin">
+    <div class="cardhead"><h2 id="armTitle">Import from the armory</h2><button type="button" id="armClose" class="resetbtn">Close</button></div>
+    <div id="armOut" aria-live="polite" hidden></div>
+    <p class="meta">Takes your gear, enchants, talents and race from your character's page on the official armory. Your character stays in this browser.</p>
+    <div class="btnrow armlink">
+      <input id="armLink" type="text" spellcheck="false" autocomplete="off" placeholder="Link to your character on the official armory" aria-label="Link to your character on the official armory">
+      <button type="button" id="armGo" class="primary" hidden>Import</button>
+      <a id="armOpen" class="armbtn" target="_blank" rel="noopener noreferrer" aria-disabled="true">Open the armory page</a>
+    </div>
+    <p class="meta" id="armMsg" role="status"></p>
+    <ol class="armsteps">
+      <li>Open your character on the official armory.</li>
+      <li>There press <kbd>Ctrl</kbd>+<kbd>U</kbd>: the page source opens in a new tab. Press <kbd>Ctrl</kbd>+<kbd>A</kbd>, then <kbd>Ctrl</kbd>+<kbd>C</kbd>.</li>
+      <li>Come back and paste it here (<kbd>Ctrl</kbd>+<kbd>V</kbd>). It is imported right away.</li>
+    </ol>
+    <textarea id="armText" rows="3" spellcheck="false" autocomplete="off" aria-label="Page source of your armory page" placeholder="Paste the page source here"></textarea>
+    <p class="meta">A phone cannot show the page source: import on a computer and send yourself a share link.</p>
+    <details class="armmarkbox"><summary>One click next time: a bookmark</summary>
+      <p class="meta">Drag this link to your bookmarks bar, then click the bookmark on your armory page: the sim opens with your character.</p>
+      <p><a id="armMark" class="armbtn" draggable="true">Import to Xn's sim</a></p>
+    </details>
+  </div></dialog>
   <p class="foot">Click a row for talents, stats, the DoT chart, per-spell numbers, race comparison and the full rotation log; the "+4 races" pill next to the race
     (or Show all races above the table) shows the build's other races. Stat weights: DPS per 1 spell power; hit / crit / haste / Int shown as the spell power they are worth,
     computed on each build's best race with common random numbers (hit/haste carry some noise). Spell Pierce weight: in the details.
@@ -1600,7 +1711,8 @@
     </div>
     <p class="meta">Click a slot to put an item and its enchant in. <span id="gbDbInfo">The items come from the Wowhead Forever database</span>, best first for the build chosen under "Value for". Each slot that takes an enchant lists every enchant for it under the items. Something that is not listed yet: type it in yourself, or load a gear code made by the in-game addon. Your items are kept in this browser.</p>
     <div class="btnrow gbcode">
-      <input id="gbCode" type="text" spellcheck="false" placeholder="WFG1:… gear code from the in-game addon" aria-label="Gear code">
+      <button type="button" data-armopen aria-haspopup="dialog" title="Your own character from its official armory page: gear, enchants, talents, race">Import from the armory</button>
+      <input id="gbCode" type="text" spellcheck="false" placeholder="WFG1:… gear code from the in-game addon, or an armory link" aria-label="Gear code or armory link">
       <button type="button" id="gbCodeLoad" class="primary" title="Puts the items and enchants of a gear code into every slot (replacing what is there) and switches the gear builder on">Load gear code</button>
       <button type="button" id="gbCodeMake" title="A gear code of what you wear here, copied to the clipboard">Make gear code</button>
     </div>
@@ -1620,6 +1732,7 @@
     </div>
     <div class="gbedit" id="gbEdit" hidden></div>
     <div class="gbtrk" id="gbTrinkets"></div>
+    <details class="gbopt" id="gbNext"><summary>What should I get next? The best upgrades for your gear</summary><div id="gbNextBody"></div></details>
     <details class="gbopt" id="gbOpt"><summary>Best combination: try your favourites and bag items in every slot</summary><div id="gbOptBody"></div></details>
   </section>
 </div>
@@ -1654,5 +1767,7 @@
 <script src="data/enchant-phases.js"></script>
 <script src="data/pre-raid-bis.js"></script>
 <script src="data/con-tips.js"></script>
+<script src="app/armory.js"></script>
 <script src="app/gear-builder.js"></script>
+<script src="app/next-gear.js"></script>
 <script src="app/app.js"></script>

@@ -42,7 +42,7 @@
     T.near(inc.directDmg, (217 + 0.714 * 721) * 1.15 * 1.10, 1e-9, 'Incinerate × DS Succ 1.15 × AgF 1.10');
     T.near(t.immolate.directDmg, (146 + 0.2 * 721) * 1.15 * (1 + 0.10 + 0.50), 1e-9, 'Immolate direct = DS × (1 + AgF 10% + Aftermath 50%) (round 43: same modifier group adds)');
     T.near(t.immolate.tickDmg, (52 + 0.13 * 721) * 1.15 * 1.10, 1e-9, 'Immolate tick: no Aftermath');
-    T.near(t.conflagrate.critPct, 22 + 25, 1e-9, 'Conflagrate crit 22 (incl. Firestone; no Savage since round 161) + Fire and Brimstone 25');
+    T.near(t.conflagrate.critPct, 22 - 3 / 60 + 25, 1e-9, 'Conflagrate crit 22 (incl. Firestone; no Savage since round 161) − Orc Intellect 3 / 60 (round 303) + Fire and Brimstone 25');
     T.near(t.soulFire.cast, 4.0, 1e-9, 'Soul Fire cast 6 − 2 (Bane)');
     T.near(t.shadowburn.directDmg, (273.2 + 0.429 * 700) * 1.10, 1e-9, 'Shadowburn: no Spellstone SP, AgF only (273.2 = 266 + 1.8 × 4 levels, round 233)');
     T.near(t.corruption.cast, 1.2, 1e-9, 'Corruption cast 2.0 − 0.8 (Improved Corruption 2/5)');

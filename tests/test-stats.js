@@ -28,9 +28,9 @@
     T.group('stats: Gnome / demo_pact_succ');
     var s = WL.computeStats(B.demo_pact_succ, 'gnome', cfg);
     T.near(s.int, 313, 1e-9, 'Int = 110 + 3 + 200');
-    T.near(s.maxMana, 5788 * 1.20, 1e-6, 'Mana = (1373 + 20 + 15×293) × (1 + 0.15 + 0.05)');
+    T.near(s.maxMana, 5788 * 1.15 * 1.05, 1e-6, 'Mana = (1373 + 20 + 15×293) × 1.15 × 1.05 (round 303: they multiply)');
     T.near(s.sp, 760, 1e-9, 'SP = 700 + 60 (Demonic Knowledge 3/3, pet out)');
-    T.near(s.critPct, 20, 1e-9, 'Crit = sheet 20 (Gnome: no crit racial, no oil crit)');
+    T.near(s.critPct, 20 + 3 / 60, 1e-9, 'Crit = sheet 20 + Gnome Intellect 3 / 60 (round 303; no crit racial, no oil crit)');
     T.near(s.hitPct, 88, 1e-9, 'Hit = 83 + 0 + 5');
     T.near(s.mult.shadow, 1.15 * 1.10, 1e-12, 'Shadow mult = DS Imp (kept by Pact) × Master Demonologist Succubus');
     T.near(s.mult.all, 1.03, 1e-12, 'All mult = Soul Link 3%');
@@ -39,7 +39,7 @@
   T.run('stats orc destro', function () {
     T.group('stats: Orc / destro_incin_ds');
     var s = WL.computeStats(B.destro_incin_ds, 'orc', cfg);
-    T.near(s.critPct, 22, 1e-9, 'Crit = sheet 20 + Firestone 2 (Savage removed in round 161)');
+    T.near(s.critPct, 22 - 3 / 60, 1e-9, 'Crit = sheet 20 + Firestone 2 + Orc Intellect −3 / 60 (round 303; Savage removed in round 161)');
     T.near(s.schoolSp.fire, 21, 1e-9, 'Fire SP = 21 (Firestone)');
     T.near(s.hastePct, 0, 1e-9, 'Haste = 0');
     T.near(s.mult.fire, 1.15, 1e-12, 'Fire mult = DS Succubus 15%');

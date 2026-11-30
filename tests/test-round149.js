@@ -44,7 +44,7 @@
     T.group('Ruthless (Human) spell crit (your demon crits with it too, round 152); round 161: +1% (was 2%), Savage (Orc) removed');
     var b = tb(['shadowBolt']), cs = function (r, cc) { return WL.computeStats(b, r, cc || c); };
     var sH = cs('human'), sO = cs('orc'), sN = cs('none'), sT = cs('troll');
-    T.ok(near(sH.critPct - sN.critPct, 1) && near(sO.critPct - sN.critPct, 0) && near(sT.critPct - sN.critPct, 0), 'spell crit vs no race: Human +' + (sH.critPct - sN.critPct) + ', Orc +' + (sO.critPct - sN.critPct) + ', Troll +' + (sT.critPct - sN.critPct));
+    T.ok(near(sH.critPct - sN.critPct, 1) && near(sO.critPct - sN.critPct, -3 / 60) && near(sT.critPct - sN.critPct, -4 / 60), 'spell crit vs no race: Human +' + (sH.critPct - sN.critPct) + ', Orc +' + (sO.critPct - sN.critPct) + ', Troll +' + (sT.critPct - sN.critPct));
     var cA = det(function (x) { x.gear.critIncludesAll = true; });
     T.ok(near(cs('human', cA).critPct, cs('none', cA).critPct), '"Sheet crit % already includes … racials": Ruthless is not added again');
     T.ok(!('weaponIsSword' in WL.DEFAULT_CONFIG.gear), 'the Sword setting is gone');

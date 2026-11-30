@@ -8,6 +8,8 @@
 //   oil        weapon oil key from WL.OILS
 //   rotation   ordered priority list; the engine casts the first action whose condition is met (engine/rotation.js).
 //   params     numbers of priority actions that have their own (round 104): { actionKey: { paramKey: value } }
+//   actWhen    extra conditions on priority actions (round 166); rules: APL lines of the build's own, 'rule:N' in the rotation
+//              (round 157; the first built-in build with one: Wrack DS, round 301)
 //
 // Round 105 (user): every build got "Life Tap when mana is below _% and more than _ s remain" right above its filler, each
 // with the best setting of the round-104 grid (04_EXPLORATION §41) — the user asked for all builds, also those under +0.5%.
@@ -115,12 +117,14 @@ WL.BUILDS = [
   {
     key: 'wrack_ds', short: 'Wrack DS',
     name: 'Wrack DS – Affliction (Wrack), Imp sacrificed',
-    notes: '35/11/5. Deep Affliction with Wrack as the filler and the Imp sacrificed for +15% Shadow (Demonic Sacrifice): no demon in the fight. While Wrack channels, Corruption, Bane of Agony and Siphon Life tick twice as often, and those three are what Soul Siphon counts, so all three are kept up (Bane of Agony, never Bane of Doom). A Nightfall proc is held for 2 seconds so it does not cut a Wrack short. Life Tap comes right after a full Wrack, when the 5-second rule is already over, and only when the rest of the fight needs the mana. Cooldowns: Amplify Curse goes on the first Bane of Agony; the potion and your trinket are used at the first Wrack, once the DoTs are up (DoT ticks read your spell power as they land, so the opening casts gain nothing from them); Blood Fury and Power Infusion wait until the amplified Bane of Agony has 17 s or less left, to cover its biggest ticks. Suppression, Improved Corruption, Improved Life Tap, Pandemic, Amplify Curse, Malevolence, Siphon Life, Nightfall, Shadow Mastery, Soul Siphon and Improved Bane of Agony; Demonic Embrace, Fel Vitality and Demonic Aegis lead to Demonic Sacrifice; Improved Shadow Bolt for the Shadow Trance bolts.',
+    notes: '34/11/6. Deep Affliction with Wrack as the filler and the Imp sacrificed for +15% Shadow (Demonic Sacrifice): no demon in the fight. While Wrack channels, Corruption, Bane of Agony and Siphon Life tick twice as often, and those three are what Soul Siphon counts, so all three are kept up (Bane of Agony, never Bane of Doom). A Nightfall proc is used right away after a DoT cast or a full Wrack; Wrack is cut for it only when the proc is about to run out (6 s left). When you are free anyway, Bane of Agony is recast with 1 s or less left and Siphon Life with 2 s or less, so they do not have to cut the next Wrack. Life Tap comes right after a full Wrack, when the 5-second rule is already over, and only when the rest of the fight needs the mana. Cooldowns: Amplify Curse goes on the first Bane of Agony; the potion and your trinket are used at the first Wrack, once the DoTs are up (DoT ticks read your spell power as they land, so the opening casts gain nothing from them); Blood Fury and Power Infusion wait until the amplified Bane of Agony has 17 s or less left, to cover its biggest ticks. Suppression, Improved Corruption, Improved Life Tap, Pandemic, Amplify Curse, Malevolence, Siphon Life, Nightfall, Shadow Mastery, Soul Siphon and Improved Bane of Agony; Demonic Embrace, Fel Vitality and Demonic Aegis lead to Demonic Sacrifice; Improved Shadow Bolt for the Shadow Trance bolts and one point of Cataclysm to make them cheaper.',
     talents: {
-      suppression: 5, improvedCorruption: 5, improvedLifeTap: 2, pandemic: 3, amplifyCurse: 1, malevolence: 5, siphonLife: 1, nightfall: 2,
+      // round 302 (user): −1 Improved Corruption +1 Cataclysm (+3.93 ± 0.14 Pre-BiS, +3.99 ± 0.15 Max, Orc, 20 × 1,000
+      // paired, on round 301's rotation): 35/11/5 → 34/11/6. Corruption casts 0.4 s now, inside its global cooldown
+      suppression: 5, improvedCorruption: 4, improvedLifeTap: 2, pandemic: 3, amplifyCurse: 1, malevolence: 5, siphonLife: 1, nightfall: 2,
       shadowMastery: 5, soulSiphon: 3, wrack: 1, improvedBaneOfAgony: 2,
       demonicEmbrace: 5, felVitality: 3, demonicAegis: 2, demonicSacrifice: 1,
-      improvedShadowBolt: 5,
+      improvedShadowBolt: 5, cataclysm: 1,
     },
     pet: null, sacrifice: 'imp', oil: 'spellstone',
     // Round 186 (user: find the best rotation global by global): the user's order + Siphon Life after Corruption (+0.3%), Life Tap
@@ -147,8 +151,21 @@ WL.BUILDS = [
     // −9.5 at 50, −7.7 at 100. The gain is a timing artifact: the hasted GCD (1.47 s) starts a Wrack 30 ms before Corruption's
     // half-way extra tick, whose next one then falls into the 150 ms after a full Wrack; any latency moves it. So the number
     // stays 0 here (main: "leave it at 0").
-    rotation: ['deathCoilFinisher', 'corruption', 'baneOfAgony', 'shadowTrance', 'siphonLife', 'curseOfElements', 'lifeTapNeed', 'activateTrinket', 'wrack'],
-    actWhen: { lifeTapNeed: { t: 'fsr', op: '>=', v: 6 }, shadowTrance: { t: 'aura', aura: 'shadowTrance', op: '<=', v: 8 } },
+    // Round 301 (user: "do 1": search the Wrack DS rotation again, clear wins applied): +6.46 ± 0.16 DPS at the page defaults
+    // (951.47 → 957.93, Orc, 20 × 1,000 fights paired). A DoT cast or a full Wrack leaves you free: less than 1.9 s since the last
+    // mana spent (the global cooldown of that cast) or 5.5 s and more (the 6 s of a Wrack are over). A running Wrack is not free.
+    // - Shadow Trance at once when free; a running Wrack is cut for it only with 6 s or less left (was: 8 s, free or not).
+    // - rules: Bane of Agony with ≤ 1 s and Siphon Life with ≤ 2 s left are recast early when free, right above their own actions,
+    //   which keep doing the rest (missing → recast, also in a running Wrack).
+    rotation: ['deathCoilFinisher', 'corruption', 'rule:0', 'baneOfAgony', 'shadowTrance', 'rule:1', 'siphonLife', 'curseOfElements', 'lifeTapNeed', 'activateTrinket', 'wrack'],
+    rules: [
+      { spell: 'baneOfAgony', when: { t: 'all', c: [{ t: 'dot', spell: 'baneOfAgony', op: '<=', v: 1 },
+        { t: 'any', c: [{ t: 'fsr', op: '<', v: 1.9 }, { t: 'fsr', op: '>=', v: 5.5 }] }, { t: 'paysOff', spell: 'baneOfAgony' }] } },
+      { spell: 'siphonLife', when: { t: 'all', c: [{ t: 'dot', spell: 'siphonLife', op: '<=', v: 2 },
+        { t: 'any', c: [{ t: 'fsr', op: '<', v: 1.9 }, { t: 'fsr', op: '>=', v: 5.5 }] }, { t: 'paysOff', spell: 'siphonLife' }] } },
+    ],
+    actWhen: { lifeTapNeed: { t: 'fsr', op: '>=', v: 6 },
+      shadowTrance: { t: 'any', c: [{ t: 'aura', aura: 'shadowTrance', op: '<=', v: 6 }, { t: 'fsr', op: '<', v: 1.9 }, { t: 'fsr', op: '>=', v: 5.5 }] } },
     params: { lifeTapNeed: { pct: 40, sec: 25 } },
   },
 ];

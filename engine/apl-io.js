@@ -23,6 +23,10 @@
 // a second, measured here) × time left; "Life Tap to feed the pet" reads the demon's mana; "Activate trinket" casts the worn
 // on-use trinkets by item id (racials and potions stay with "autocast other cooldowns" at the top). WL.aplExport(build, cfg,
 // race): race for the measured mana use and the Life Tap's Spirit (default cfg.race, else human).
+// Round 301 (Wrack DS is the first built-in build with APL lines of its own and with "free" conditions): an "or" with a pair
+// "time since you last spent mana < a" / ">= b" in a build whose filler is a channel (free after a cast or a full channel, not
+// in a running one) is exported as "the channel is not running" (spellIsChanneling), which is what it stands for there; the
+// build's own APL lines that do not read back as they are carry "[rule #hash]" and a hidden "[line …]" row with the whole line.
 // Not part of the simulation: not in engine/worker.js or tools/load-wl.js (no result changes).
 window.WL = window.WL || {};
 (function () {
@@ -102,7 +106,8 @@ window.WL = window.WL || {};
 
   // ======================================== export ========================================
   function sid(k, cfg) { var b = cfg && cfg.options && cfg.options.bookRanks && WL.BOOK_RANKS && WL.BOOK_RANKS[k]; return b && b.id ? b.id : WL.SPELLS[k].id; }
-  var TRUE = { __true: 1 };                    // "holds there by itself" (the other sim checks it when it casts)
+  function isFsr(c) { return !!c && c.t === 'fsr' && (c.op === '<' || c.op === '<=' || c.op === '>' || c.op === '>=') && isFinite(+c.v); }   // round 301
+  var TRUE = { __true: 1 };                   // "holds there by itself" (the other sim checks it when it casts)
 
   function Exporter(build, cfg, race) {
     if (cfg && WL.cfgFor) cfg = WL.cfgFor(build, cfg);          // round 281: the build's own gear (a gear preset: its trinkets)
@@ -210,7 +215,16 @@ window.WL = window.WL || {};
       case 'any': {
         if (!(n.c || []).length) return C('false');
         var vals = [], lost = false, always = false;
-        n.c.forEach(function (c) { var e = self.node(c); if (e === null) lost = true; else if (e === TRUE) always = true; else vals.push(e); });
+        // Round 301: "free" — the fsr pair "< a" / ">= b" of a build whose filler is a channel → "that channel is not running"
+        var parts = n.c, lo = n.c.filter(function (c) { return isFsr(c) && c.op.charAt(0) === '<'; }), hi = n.c.filter(function (c) { return isFsr(c) && c.op.charAt(0) === '>'; });
+        var chf = lo.length === 1 && hi.length === 1 ? fillerSpell(this.b) : null;
+        if (chf && WL.SPELLS[chf].kind === 'channel' && +lo[0].v > 0 && +lo[0].v < +hi[0].v && +hi[0].v <= WL.SPELLS[chf].duration) {
+          this.approx = (this.approx || 0) + 1;
+          this.warn('"' + WL.condText({ t: 'any', c: [lo[0], hi[0]] }, this.b) + '" (free: not in a running ' + WL.SPELLS[chf].name + ') is exported as "' + WL.SPELLS[chf].name + ' is not being channelled"');
+          parts = n.c.filter(function (c) { return !isFsr(c); });
+          vals.push(NOT({ spellIsChanneling: { spellId: this.id(chf) } }));
+        }
+        parts.forEach(function (c) { var e = self.node(c); if (e === null) lost = true; else if (e === TRUE) always = true; else vals.push(e); });
         if (always) return TRUE;
         if (lost) { this.warn('one part of an "or" has no equivalent, so the whole "or" is left out'); return null; }
         return OR(vals);
@@ -414,6 +428,25 @@ window.WL = window.WL || {};
     return item;
   }
 
+  // Round 301: does an exported row (no marker) read back as the line it came from? Not when a part of its condition was left
+  // out or approximated (the 5-second rule, "still pays off", …). when: its condition with the build's variables put in place.
+  function readsBack(item, spell, when, X) {
+    if (!item) return false;
+    var out = [], it = clone(item); delete it.notes;
+    var vv = X.varOrder.map(function (k) { return { name: k, value: X.vars[k] }; });
+    try { var R0 = new Reader({ priorityList: [it], valueVariables: vv }, X.cfg, warnBag()); R0.rows([it], { when: [], ph: {} }, out); } catch (e) { return false; }
+    return out.length === 1 && out[0].spell === spell && JSON.stringify(out[0].when ? conjOf(out[0].when) : []) === JSON.stringify(conjOf(when));
+  }
+  // A condition with the build's named conditions and numbers put in place (an import has no variables).
+  function noVars(n, b, depth) {
+    if (!n || typeof n !== 'object' || (depth || 0) > 12) return n;
+    if (Array.isArray(n)) return n.map(function (x) { return noVars(x, b, (depth || 0) + 1); });
+    var V = (b && b.vars) || {};
+    if (n.t === 'var') return V[n.name] && V[n.name].cond ? noVars(V[n.name].cond, b, (depth || 0) + 1) : n;
+    if (n.var != null && n.t == null) return V[n.var] && typeof V[n.var].num === 'number' ? V[n.var].num : n;
+    var o = {}; Object.keys(n).forEach(function (k) { o[k] = noVars(n[k], b, (depth || 0) + 1); }); return o;
+  }
+
   WL.aplExport = function (build, cfg, race) {
     var X = new Exporter(build, cfg, race), items = [], prepull = [], b = build, rot = WL.expandGroups(b), self = X;
     // Round 281: "Activate trinket" with the on-use trinkets the gear builder wears (not the mana ones, which this sim uses
@@ -440,7 +473,7 @@ window.WL = window.WL || {};
     // after the action's rows, so that it comes back on import.
     var extraRow = function (key, label, aw) {
       if (!aw.length) return;
-      var w = X.where, lost; X.where = ''; var W0 = X.warnings.length; lost = X.list(aw).lost; X.warnings.length = W0; X.where = w;
+      var w = X.where, lost; X.where = ''; var W0 = X.warnings.length, P0 = X.approx || 0; lost = X.list(aw).lost || (X.approx || 0) > P0; X.warnings.length = W0; X.where = w;   // approx: round 301
       if (!lost) return;
       var cw = b.actWhen[key];
       items.push({ hide: true, action: {}, notes: 'This sim\'s extra condition of "' + label + '" (kept for the way back): ' + JSON.stringify(cw) + ' [when #' + hash(cw) + ']' });
@@ -462,8 +495,14 @@ window.WL = window.WL || {};
       X.where = 'Priority ' + (idx + 1) + ' (' + (A ? WL.actionLabel(b, key).replace(/_/g, '…') : key) + ')';
       if (m) {
         var r = (b.rules || [])[+m[1]]; if (!r) return;
-        var o = X.row(r.spell, conjOf(r.when), [], WL.ruleText(r, b), items, r.recastTick);
-        if (o) { ampRow(r.spell, o.item); items.push(o.item); }
+        var o = X.row(r.spell, conjOf(r.when), [], WL.ruleText(r, b), items, r.recastTick), lw = noVars(r.when, b), keep = r.when && !readsBack(o && o.item, r.spell, lw, X);
+        if (o) { ampRow(r.spell, o.item); items.push(keep ? tagged(o.item, 'rule', null, 0) : o.item); }
+        // Round 301: a line of your own that does not read back as it is: kept whole in a hidden row after its row (:1; :0 = it
+        // has no row there at all).
+        if (keep) {
+          var ln = { spell: r.spell, when: lw }; if (r.recastTick > 0) ln.recastTick = r.recastTick; if (r.name) ln.name = r.name;
+          items.push({ hide: true, action: {}, notes: 'This sim\'s own line (kept for the way back): ' + JSON.stringify(ln) + ' [line:' + (o ? 1 : 0) + ' #' + hash(ln) + ']' });
+        }
         if (A && A.filler) filled = true;
         return;
       }
@@ -1196,7 +1235,7 @@ window.WL = window.WL || {};
   // The rows of a list → lines. env: { when: [conditions of the groups around], ph, depth, gname }
   Reader.prototype.rows = function (list, env, out) {
     var self = this;
-    (list || []).forEach(function (item, i) { self.where = (env.gname ? 'Group "' + env.gname + '" row ' : 'Row ') + (i + 1) + rowName(item); self.item(item || {}, env, out, list.slice(0, i)); });
+    (list || []).forEach(function (item, i) { self.where = (env.gname ? 'Group "' + env.gname + '" row ' : 'Row ') + (i + 1) + rowName(item); self.item(item || {}, env, out, list.slice(0, i), list[i + 1]); });
   };
   function rowName(item) {
     var a = (item && item.action) || {}, k = Object.keys(a).filter(function (x) { return x !== 'condition'; })[0];
@@ -1207,11 +1246,20 @@ window.WL = window.WL || {};
     return ' (' + k.replace(/([A-Z])/g, '_$1').toLowerCase() + ')';
   }
   Reader.prototype.marker = function (item) {
-    var m = MARK.exec(item.notes || ''); if (!m || m[1] === 'when') return null;
+    var m = MARK.exec(item.notes || ''); if (!m || m[1] === 'when' || m[1] === 'line') return null;
     if (m[4] !== hash(item.action || {})) { if (m[1] !== 'auto') this.note('Rows changed in the other sim are read from their APL (their marker no longer fits).'); return null; }
     return { key: m[1], params: m[2] ? m[2].split(',').map(Number) : null, k: m[3] ? +m[3] : 0 };
   };
-  Reader.prototype.item = function (item, env, out, above) {
+  // Round 301: a hidden row with a line of your own (see WL.aplExport) → { line, alone: it has no row of its own }, or null.
+  function keptLine(item) {
+    var lm = item && item.hide ? /: (\{.*\}) \[line:([01]) #([0-9a-z]{6})\]\s*$/.exec(item.notes || '') : null, lw = null;
+    if (!lm) return null;
+    try { lw = JSON.parse(lm[1]); } catch (e) { lw = null; }
+    if (!lw || hash(lw) !== lm[3] || !WL.SPELLS[lw.spell]) return null;
+    var l = { spell: lw.spell }; if (lw.when) l.when = lw.when; if (lw.recastTick > 0 && lw.recastTick <= 5) l.recastTick = Math.round(lw.recastTick); if (lw.name) l.name = String(lw.name).slice(0, 40);
+    return { line: l, alone: lm[2] === '0' };
+  }
+  Reader.prototype.item = function (item, env, out, above, next) {
     var self = this, a = item.action || {};
     var mk = this.marker(item);
     if (mk && mk.key === 'auto') return;                       // a row the export added (Life Tap, cooldowns, Havoc): automatic here
@@ -1222,12 +1270,17 @@ window.WL = window.WL || {};
       if (cw && hash(cw) === wm[2] && prev && prev.act) prev.extra = cw;
       return;
     }
+    // Round 301: a line of your own, kept whole by the export: its row unchanged, the hidden row after it has the whole line
+    var kl = keptLine(item), kn = mk && mk.key === 'rule' && !env.when.length ? keptLine(next) : null;
+    if (kl) { if (kl.alone && !env.when.length) { kl.line.where = this.where; out.push(kl.line); } return; }
+    if (kn && !kn.alone) { kn.line.where = this.where; out.push(kn.line); return; }
     if (mk && WL.ACTIONS[mk.key] && !env.when.length) {
       var last = out[out.length - 1];
       if (last && last.act === mk.key && last.mk) return;       // the action's next line (Bane of Doom, else Bane of Agony)
       var o = { act: mk.key, mk: true }, P = WL.ACTIONS[mk.key].params;
       if (P && mk.params) { o.params = {}; P.forEach(function (p, j) { if (isFinite(mk.params[j])) o.params[p.key] = mk.params[j]; }); }
-      if (mk.k) {
+      var nw = next && next.hide ? /: (\{.*\}) \[when #/.test(next.notes || '') : false;   // round 301: the hidden row after it has the whole condition
+      if (mk.k && !nw) {
         var cj = a.condition ? (a.condition.and ? a.condition.and.vals : [a.condition]) : [], ex = cj.slice(cj.length - mk.k), kept = [];
         ex.forEach(function (c) { var r = self.asBool(self.val(c, { ph: env.ph })); if (r.c) kept.push(r.c); else if (r.u) self.warn('its extra condition: ' + r.u + ' — left out'); });
         if (kept.length) o.extra = kept.length === 1 ? kept[0] : { t: 'all', c: kept };
@@ -1404,6 +1457,7 @@ window.WL = window.WL || {};
         if (nx && !nx.act && keys.indexOf('bane') < 0 && JSON.stringify([{ spell: l.spell, when: l.when }, { spell: nx.spell, when: nx.when }]) === JSON.stringify(bl)) { keys.push('bane'); i++; continue; }
         var r = { spell: l.spell }; if (l.when) r.when = clone(l.when);
         if (l.recastTick > 0) r.recastTick = l.recastTick;   // round 288
+        if (l.name) r.name = l.name;                         // round 301: a line kept whole
         keys.push(WL.aplEntry(b, r, keys.concat(later.slice(i + 1).filter(Boolean))).key);
       }
       b.rotation = keys;

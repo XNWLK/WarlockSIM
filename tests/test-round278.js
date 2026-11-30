@@ -21,7 +21,7 @@
   var KNOWN_IDS = [11661, 25307, 17923, 11668, 25309, 11672, 25311, 1311680, 11713, 603, 1225228, 18881, 11700, 11675, 11689, 17926, 18871, 18932, 1293813, 17924, 1316697, 11684, 11678, 18288];   // round 281: + Amplify Curse
   var KINDS = ['and', 'or', 'not', 'cmp', 'math', 'const', 'dotIsActive', 'dotRemainingTime', 'auraIsActive', 'auraRemainingTime', 'auraNumStacks', 'spellIsReady', 'spellTimeToReady',
     'spellCastTime', 'spellIsKnown', 'remainingTime', 'currentTime', 'currentHealthPercent', 'currentManaPercent', 'isExecutePhase', 'talentRank', 'warlockActivePet', 'warlockIsAssignedCurse', 'variableRef',
-    'currentMana', 'maxMana', 'gcdIsReady', 'dotTimeToNextTick'];   // round 281: mana (Life Tap when needed, for the pet), a channel's interrupt condition
+    'currentMana', 'maxMana', 'gcdIsReady', 'dotTimeToNextTick', 'spellIsChanneling'];   // round 281: mana (Life Tap when needed, for the pet), a channel's interrupt condition; round 301: "free" (Wrack DS)
   function badValue(v, path) {                      // the first fault of an APL value's shape, or ''
     if (!v || typeof v !== 'object') return path + ': not an object';
     var k = Object.keys(v); if (k.length !== 1) return path + ': ' + k.length + ' kinds';

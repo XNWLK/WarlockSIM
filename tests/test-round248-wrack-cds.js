@@ -50,10 +50,10 @@
     T.ok(times(nr, 'racial', /Blood Fury/)[0] === nw, 'without Amplify Curse: Blood Fury at the first Wrack (' + nw + ' s)');
 
     T.group('Bane of Doom builds are unchanged');
-    var dc = WL.pageDefaultConfig(); dc.buffs.powerInfusion.on = true; dc = WL.cfgFor(bk('demo_pact_fire'), dc);
+    var dc = WL.pageDefaultConfig(); dc.buffs.powerInfusion.on = true; dc.fight.duration = 120; dc = WL.cfgFor(bk('demo_pact_fire'), dc);
     var dr = WL.simulateOnce(bk('demo_pact_fire'), 'orc', dc, { seed: 4242, duration: 180, log: true });
     var boom = dr.log.filter(function (e) { return e.type === 'tick' && e.spell === 'baneOfDoom'; })[0], dbf = times(dr, 'racial', /Blood Fury/)[0];
-    T.ok(boom && dbf <= boom.t + 1e-6 && boom.t - dbf <= 3.0 + 1e-6, 'Fire Demo: Blood Fury right before the first Doom explosion (' + dbf + ' s, explosion ' + (boom && boom.t) + ' s)');
+    T.ok(boom && dbf <= boom.t + 1e-6 && boom.t - dbf <= 3.0 + 1e-6, 'Fire Demo: Blood Fury right before the first Doom explosion (' + dbf + ' s, explosion ' + (boom && boom.t) + ' s)');   // round 305: at 180 s waiting would cost the 2-minute cooldowns a use (test-round305.js); at 120 s they wait
 
     T.group('the gain (same fights)');
     var a = cfgOf(function (x) { x.fight.iterations = 300; x.fight.seed = 4242; x.buffs.powerInfusion.on = false; }), o = JSON.parse(JSON.stringify(a)); o.options.activesPolicy = 'pull';

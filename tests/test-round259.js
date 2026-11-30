@@ -28,7 +28,7 @@
     });
     T.eq(P.destro_incin_ds.legs, SKY, 'Incinerate DS: Skyshroud Leggings again since round 263 (round 259: Deathmist Leggings)');
     T.ok(['demo_pact_fire', 'destro_incin_succ'].every(function (k) { return P[k].legs === SKY; }), 'Fire Demo / Incinerate Pandemic keep Skyshroud Leggings (Deathmist −0.67 / −0.77)');
-    T.eq(P.destro_incin_ds.mainHand, EMS, 'Incinerate DS keeps Elemental Mage Staff (Staff of Sorrow −0.35 ± 0.06)');
+    T.ok(P.destro_incin_ds.mainHand === 13937 && WL.ITEMS[EMS].name === 'Elemental Mage Staff', 'Incinerate DS: Headmaster\'s Charge since round 302 (round 259 kept Elemental Mage Staff; Staff of Sorrow −0.35 ± 0.06)');
     T.ok(Object.keys(P).every(function (k) { return [P[k].finger1, P[k].finger2].every(function (r) { return WL.ITEMS[r].quality === 'rare'; }) && P[k].finger1 !== P[k].finger2; }), 'every ring blue, two different rings');
     T.ok(Object.keys(P).every(function (k) { var g = { slots: {} }; Object.keys(P[k]).forEach(function (s) { g.slots[s] = { id: P[k][s] }; }); return !WL.gearUniqueOver(g).length; }), 'no unique-equipped rule broken');
     T.ok(Object.keys(P).every(function (k) { return P[k].finger1 !== RUNE && P[k].finger2 !== RUNE; }), 'Rune Band of Wizardry stays an upgrade (on no Realistic list)');

@@ -365,9 +365,11 @@ Object.keys(items).forEach(id => {
 // — the quest pieces (set 518; user: "only keep the quest versions and put the set bonus i gave you on those"), in place of
 // Wowhead's (2) resistances, (4) fear, (6) 23 spell power, (8) 200 armor. The vendor pieces (1681) are left out (EXCLUDE).
 // Round 244 replaced Deathmist's with the reissued row 1681's; round 245 moved them to set 1681's own pieces (below).
+// Round 303 (user; an official armory sheet with 3 Dreadmist pieces: the items' text says 18, and the sheet's spell power, 310,
+// is the items and enchants, 292, + 18): Dreadmist (3) is 18 spell power again, as on Wowhead; its other bonuses are the same.
 // game: true → tools/gen-tooltips.js rewrites these sets' piece list and bonus lines in the item tooltips.
 const SET_GAME = {
-  183: [[2, 18679, '+8 All Resistances.'], [3, 9346, 'Increases damage and healing done by magical spells and effects by up to 12.'],
+  183: [[2, 18679, '+8 All Resistances.'], [3, 9346, 'Increases damage and healing done by magical spells and effects by up to 18.'],   // round 303: 18 (below)
     [4, 27780, 'When struck in combat has a 2% chance of causing the attacker to flee in terror for 2 sec. Can only occur once every 60 sec.'],
     [5, 450585, 'Your spellcasts have a 5% chance to heal you for 270 to 330.'], [6, 18378, 'Restores 8 mana per 5 sec.']],
 };

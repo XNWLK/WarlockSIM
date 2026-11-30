@@ -46,7 +46,7 @@
 
     T.group('mistakes are named');
     var bad = sm(); bad.rules = [{ spell: 'shadowfury' }, { spell: 'conflagrate' }, { spell: 'shadowBolt', when: { t: 'dot', spell: 'shadowBolt', op: '>', v: 0 } }, { spell: 'shadowBolt', when: { t: 'fight', what: 'remaining', op: '>', v: { var: 'Nope' } } }];
-    bad.rotation = bad.rotation.concat(['group:None']);
+    bad.rotation = bad.rotation.concat(['rule:1', 'group:None']);
     var e = WL.validateBuild(bad).join(' | ');
     T.ok(/Rule 1: unknown spell/.test(e) && /Rule 2: Conflagrate needs the Conflagrate talent/.test(e) && /Rule 3: "shadowBolt" is not a DoT/.test(e) && /Rule 4: no number named "Nope"/.test(e) && /No group named "None"/.test(e), 'unknown spell, missing talent, not a DoT, unknown number, unknown group', e);
     var b2 = sm(); b2.rotation = b2.rotation.filter(function (a) { return !WL.ACTIONS[a] || !WL.ACTIONS[a].filler; }).concat(['rule:0']); b2.rules = [{ spell: 'shadowBolt' }];

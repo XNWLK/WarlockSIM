@@ -325,7 +325,8 @@ window.WL = window.WL || {};
     //   'pull'    right before the first damaging spell (the rule until round 86)
     //   'doom'    when the first Bane of Doom explodes: right before the cast the explosion falls into (so live effects
     //             cover it) or the first cast after it. At the pull if this build never casts Doom, if a Bane of Agony
-    //             went up instead, or if Doom will not explode before the fight ends.
+    //             went up instead, or if Doom will not explode before the fight ends. Round 305 (user): a cooldown that
+    //             would lose more than a quarter of a use by waiting is used earlier (waitLoses).
     //   'execute' once the boss is below fight.executePct
     //   'custom'  (round 92, user) a cooldown timeline, options.activesTimeline: per slot — racial (or racial_orc /
     //             racial_troll / racial_gnome with options.activesRacialSplit, round 95), pi and one per consumable key
@@ -371,7 +372,7 @@ window.WL = window.WL || {};
     //  * Blood Fury and Power Infusion (15 s of spell power / damage) also wait while an Amplify Curse Bane of Agony is
     //    coming (Amplify ready, or taken by a Bane that has not landed yet) or is up with more than
     //    options.activesAmpLeft s left (17): they cover its strongest ticks (the last 8 s: ramp 1.5 × Amplify 1.5).
-    //    Without such a Bane they follow the first rule. Berserking (haste) and Eureka! (its own long-cast rule) are not held.
+    //    Without such a Bane they follow the first rule. Berserking (haste) and Eureka! (its own rule: before a filler, round 302) are not held.
     // Wrack DS, Pre-BiS page defaults, Orc, 4000 fights each, same fights: +12.2 / +4.3 / +5.1 DPS at 60 / 120 / 180 s
     // (potion alone +3.1 / +0.9 / +0.6); with Power Infusion on +39 / +18 / +11. Berserking at the first Wrack: −4 / −3 / −2.
     var popFill = null;                                                    // the cast about to start is a filler (decide sets it); null: not known
@@ -385,24 +386,40 @@ window.WL = window.WL || {};
     }
     function racialOk(key) {                                               // the racial by the automatic rule
       var cd = racialOf('cooldown');
-      if (activesOk(key)) return !(cd && cd.spPct && ampHold());           // Blood Fury: also the Amplify Curse Bane
+      if (cd && cd === EUREKA && (ACT_POL === 'doom' || ACT_POL === 'custom')) return popFill !== false;   // Eureka!: before a filler, not at the Doom explosion (round 302, user)
+      if (activesOk(key, cd || {})) return !(cd && cd.spPct && ampHold());  // Blood Fury: also the Amplify Curse Bane
       return !!(cd && cd.hastePct) && ACT_DOOM === false;                  // Berserking: still on the pull (the opener's GCDs gain)
     }
     function popActives(key) {
       if (TRK.length) { gateKey = key; useTrinkets(key); gateKey = null; }   // round 166: each trinket follows its own use setting
-      if (!ACT_TL) { if (racialOk(key)) useRacials(key); if (activesOk(key)) { useSpPotion(); if (!ampHold()) usePowerInfusion(); } return; }
+      if (!ACT_TL) { if (racialOk(key)) useRacials(key); if (spPot && activesOk(key, potUse)) useSpPotion(); if (PI && activesOk(key, PI) && !ampHold()) usePowerInfusion(); return; }
       gateKey = key;
       var g = slotGate(RSLOT);
       if (g === 1 || (g === 2 && (ACT_TL[RSLOT] || racialOk(key)))) { if (useRacials(key)) slotUsed(RSLOT); }
       if (spPot) {
         g = slotGate(spPot.key);
-        if (g === 1 || (g === 2 && (ACT_TL[spPot.key] || activesOk(key)))) { if (useSpPotion()) slotUsed(spPot.key); }
+        if (g === 1 || (g === 2 && (ACT_TL[spPot.key] || activesOk(key, potUse)))) { if (useSpPotion()) slotUsed(spPot.key); }
       }
       g = slotGate('pi');
-      if (g === 1 || (g === 2 && (ACT_TL.pi || (activesOk(key) && !ampHold())))) { if (usePowerInfusion()) slotUsed('pi'); }
+      if (g === 1 || (g === 2 && (ACT_TL.pi || (activesOk(key, PI || {}) && !ampHold())))) { if (usePowerInfusion()) slotUsed('pi'); }
       gateKey = null;
     }
-    function activesOk(key) {
+    // Round 305 (user: "1. yes"): wait for the Doom explosion unless waiting costs that cooldown more than a quarter of a use
+    // before the expected end of the fight (fight.duration, not this fight's own length; u = { cd, duration }, none: one use
+    // counts as 1 s). Then its first use is right before the first filler cast, the opening DoTs up. Builds without Doom,
+    // 'pull', 'execute' and placed uses of a custom timeline are not touched. [A77]
+    var potUse = spPot && { cd: spPot.cd, duration: spPot.spPotion.duration };
+    function activesOk(key, u) { return activesOpen(key) || waitLoses(key, u); }
+    function waitLoses(key, u) {
+      if (!ACT_DOOM || popFill === false) return false;                    // null: no filler in the list, or a forced cast (checked in fillCast)
+      var d = S.dots.baneOfDoom, w = u.duration || 1, E = cfg.fight.duration;
+      function upTime(t) { var s = 0; for (; t < E; t += u.cd) s += Math.min(w, E - t); return s; }
+      return u.cd > 0 && upTime(S.t) - upTime(d && d.expires > S.t ? d.expires : S.t + SPELLS.baneOfDoom.duration) > w / 4 + EPS && fillCast(key);
+    }
+    function fillCast(key) {                                               // a cast of the fight timeline (decide did not set popFill): a filler of the priority?
+      return popFill !== null || !ACT_HASFILL || ACTS.some(function (a) { return a && (a.filler || a.preFiller) && a.pick(S) === key; });
+    }
+    function activesOpen(key) {
       if (actOpen) return true;
       if (ACT_POL === 'execute') return actOpen = S.targetHpPct < cfg.fight.executePct;
       if (ACT_DOOM === null) ACT_DOOM = ROT.indexOf('bane') >= 0 || (build.timeline || []).some(function (e) { return e.k === 'baneOfDoom'; });
@@ -728,8 +745,8 @@ window.WL = window.WL || {};
       if (pol === 'never') return false;
       if (pol === 'ready') return true;
       if (pol === 'execute') return S.targetHpPct < cfg.fight.executePct;
-      if (!ACT_TL) return activesOk(key);
-      var g = slotGate(x.slot); return g === 1 || (g === 2 && (!!ACT_TL[x.slot] || activesOk(key)));
+      if (!ACT_TL) return activesOk(key, x.fx.use);
+      var g = slotGate(x.slot); return g === 1 || (g === 2 && (!!ACT_TL[x.slot] || activesOk(key, x.fx.use)));
     }
     // Round 210: Rotmender's Raiment 4 — below belowPct % mana, + amount (× zone), once per cd. [A116]
     function setLowMana() {
@@ -1325,7 +1342,7 @@ window.WL = window.WL || {};
       scheduleDecide(S.gcdReady);
     }
 
-    // Eureka! (Gnome): once the cooldown setting allows it (activesOk), it is popped right before a long cast — a direct
+    // Eureka! (Gnome): once the cooldown setting allows it (racialOk; round 302: 'doom' / 'custom' = before a filler), it is popped right before a long cast — a direct
     // spell or channel of ≥ 1.4 s — so its 8 s are not started on a DoT or an instant (rounds 42–148: none of its 3
     // charges went to one).
     // Round 88 (user): its own pop-timing option (rounds 38–87: 'any' / 'long' / 'doom') is gone — Eureka! no longer

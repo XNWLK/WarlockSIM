@@ -37,7 +37,7 @@
     T.ok(zs.kind === 'dmgOver' && zs.min === 213 && zs.max === 254 && zs.school === 'fire' && zs.shots === 4 && zs.first === 4 && zs.every === 3.3 && zs.cd === 900, "Zarla's Snack Pouch: 4 Fireballs of 213–254 Fire, the first at 4.0 s (round 260; round 258: 3.2), then one every 3.3 s, 15 min (round 258: a combat log; was 5 × 439 every 3 s)");
     if (WL.ITEMS[276744]) T.eq(WL.ITEMS[276744].stats.sp, 11, "Zarla's Snack Pouch: +11 spell power (item stats)");
     var br = WL.TRINKET_FX[269741].proc;
-    T.ok(br.kind === 'dmg' && br.chancePct === 100 && br.min === 84 && br.max === 126 && br.school === 'nature' && br.vs.furbolg === 1 && br.onlyVs, 'Scented Runewood Brooch: 84–126 Nature per damaging cast, only against Furbolg');
+    T.ok(br.kind === 'dmg' && br.chancePct === 20 && br.min === 84 && br.max === 126 && br.school === 'nature' && br.vs.furbolg === 1 && br.onlyVs, 'Scented Runewood Brooch: 20% (round 306, a placeholder; before 100%) per damaging cast, 84–126 Nature, only against Furbolg');
     var dm = WL.ENCHANT_FX[7210];
     T.ok(dm && dm.name === 'Dismantle' && dm.about === 0 && dm.proc.kind === 'dmg' && dm.proc.min === 60 && dm.proc.max === 90 && dm.proc.school === 'nature' && dm.proc.vs.mechanical === 1 && dm.proc.onlyVs, 'Dismantle: 60–90 Nature, only against Mechanical');
     T.eq(WL.DEFAULT_CONFIG.combat.dismantleChancePct, 10, "Dismantle's chance: 10% (a guess; Revelation's was one until round 243)");
@@ -59,8 +59,12 @@
     T.ok(!nf.bySpell['trinket:269741'] && shots(nf, 'trinket:269741').length === 0, 'no boss type: no hit');
     T.eq(nf.dps, none.dps, '… the same fight as without it (' + none.dps.toFixed(1) + ')');
     T.eq(nh.dps, noneH.dps, 'against a Humanoid: the same fight as without it');
+    var brP = WL.TRINKET_FX[269741].proc, brC = brP.chancePct, b20 = shots(run(269741, { bossType: 'furbolg' }), 'trinket:269741').length;
+    brP.chancePct = 100;   // round 306: the hit itself is tested at 100% (as listed), the placeholder's number of hits below
     var rf = run(269741, { bossType: 'furbolg' }), bh = shots(rf, 'trinket:269741');
-    T.ok(bh.length > 30, 'against a Furbolg: ' + bh.length + ' hits / misses (one per landed damaging cast)');
+    brP.chancePct = brC;
+    T.ok(bh.length > 30, 'against a Furbolg: ' + bh.length + ' hits / misses at 100% (one per landed damaging cast)');
+    T.ok(b20 > 0 && b20 > bh.length * 0.05 && b20 < bh.length * 0.45, 'round 306: at the placeholder 20%: ' + b20);
     T.ok(bh.filter(function (e) { return e.type === 'hit' && !e.crit; }).every(function (e) { return e.dmg >= 84 && e.dmg <= 126; }), 'non-crit hits 84–126 (Nature: no Curse of the Elements)');
     T.ok(bh.some(function (e) { return e.crit; }) && bh.some(function (e) { return e.type === 'miss'; }), 'your spell hit and crit roll');
 
@@ -73,9 +77,9 @@
     T.ok(dh.filter(function (e) { return e.type === 'hit' && !e.crit; }).every(function (e) { return e.dmg >= 60 && e.dmg <= 90; }), 'non-crit hits 60–90 (Nature)');
     var d100 = run(null, { bossType: 'mechanical' }, { ench: 7210, f: function (c) { c.combat.dismantleChancePct = 100; } });
     var d0 = run(null, { bossType: 'mechanical' }, { ench: 7210, f: function (c) { c.combat.dismantleChancePct = 0; } });
-    var b100 = shots(run(269741, { bossType: 'furbolg' }), 'trinket:269741').length;
+    var b100 = bh.length;
     T.ok(shots(d100, 'trinket:ench7210').length > dh.length * 4, 'combat.dismantleChancePct 100: ' + shots(d100, 'trinket:ench7210').length + ' (one per landed damaging cast)');
-    T.eq(shots(d100, 'trinket:ench7210').length, b100, '… as many as the Brooch\'s 100% against a Furbolg (the same fight)');
+    T.eq(shots(d100, 'trinket:ench7210').length, b100, '… as many as the Brooch at 100% against a Furbolg (the same fight)');
     T.eq(shots(d0, 'trinket:ench7210').length, 0, 'combat.dismantleChancePct 0: none');
 
     T.group('Everlook Pathcarver: 607 Physical less armor, no Curse of the Elements, ×2 against Plants');

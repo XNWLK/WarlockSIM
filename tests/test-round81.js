@@ -9,7 +9,7 @@
     T.ok(WL.editorActions().every(function (a) { return !/R2/.test(a); }), 'editor offers no Rank 2 action');
     T.ok(WL.TIMELINE_SPELLS.indexOf('shadowBoltR2') < 0 && WL.TIMELINE_SPELLS.indexOf('shadowBolt') >= 0, 'timeline: Shadow Bolt only');
     T.ok(WL.isShadowBolt('shadowBolt') && !WL.isShadowBolt('shadowBoltR2'), 'isShadowBolt: only the max rank');
-    T.ok(WL.BUILDS.every(function (b) { return b.rotation.every(function (a) { return WL.ACTIONS[a]; }); }), 'every shipped build uses existing actions only');
+    T.ok(WL.BUILDS.every(function (b) { return b.rotation.every(function (a) { return WL.actionOf(a, b); }); }), 'every shipped build uses existing actions (or lines of its own, round 301) only');
 
     T.group('old build codes still load');
     var old = JSON.parse(JSON.stringify(WL.findBuild('sm_ruin_classic')));

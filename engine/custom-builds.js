@@ -39,7 +39,9 @@ WL.validateBuild = function (b) {
   (b.rules || []).forEach(function (r, i) {
     var where = 'Rule ' + (i + 1) + (r && r.name ? ' (' + r.name + ')' : ''), s = r && WL.SPELLS[r.spell];
     if (!s || WL.RULE_SPELLS.indexOf(r.spell) < 0) { errs.push(where + ': unknown spell "' + (r && r.spell) + '"'); return; }
-    if (s.talent && !t[s.talent]) errs.push(where + ': ' + s.name + ' needs the ' + WL.TALENT_BY_KEY[s.talent].name + ' talent');
+    // Round 301: only for a rule in the priority (or a group) — one that is not does nothing (a copy of Wrack DS without Siphon Life).
+    var used = [b.rotation || []].concat(Object.keys(b.groups || {}).map(function (g) { return b.groups[g] || []; })).some(function (l) { return l.indexOf('rule:' + i) >= 0; });
+    if (used && s.talent && !t[s.talent]) errs.push(where + ': ' + s.name + ' needs the ' + WL.TALENT_BY_KEY[s.talent].name + ' talent');
     errs = errs.concat(WL.condErrors(r.when, b, where));
   });
   Object.keys(b.actWhen || {}).forEach(function (k) {                // round 166: conditions on built-in actions

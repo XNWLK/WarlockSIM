@@ -16,7 +16,7 @@
     T.ok(/10%/.test(WL.SPELL_TEXT[20598]) && /1%/.test(WL.SPELL_TEXT[20597]) && /pets increased by 5%/.test(WL.SPELL_TEXT[20575]) && !WL.SPELL_TEXT[20574], 'tooltips follow');
     var sH = WL.computeStats(b, 'human', c), sO = WL.computeStats(b, 'orc', c), sN = WL.computeStats(b, 'none', c);
     T.near(sH.critPct - sN.critPct, 1, 1e-9, 'Human crit +1 vs no race');
-    T.near(sO.critPct - sN.critPct, 0, 1e-9, 'Orc: no crit racial');
+    T.near(sO.critPct - sN.critPct, -3 / 60, 1e-9, 'Orc: no crit racial (its Intellect: −3 / 60, round 303)');
     // Command: every demon hit × 1.05 (spells, melee, Demonic Brand bonus) — same fight with and without it.
     var noCmd = det(); var oc = JSON.parse(JSON.stringify(WL.RACES.orc));
     var r1 = WL.simulateOnce(b, 'orc', c, { seed: 5, duration: 120 });

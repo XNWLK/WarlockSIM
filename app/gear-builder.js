@@ -176,13 +176,16 @@ WL.gearManualFor = function (gb, cfg, k, value) {
 // everything else as worn — the slot's enchant stays, a two-handed weapon empties the off hand. Works whether the builder
 // is on or off: add the result to cfg.gear. Round 252: a weapon going into the main hand gets its enchant as the gear
 // builder puts it on (WL.gearFixWeapon: a two-hander +65 Spell Power unless it keeps a two-hand enchant).
+// Round 300: `prepull` = what the pre-pull buffs of the worn items change by (Headmaster's Charge's Use: { int, spi, sta };
+// buffs, so not in the sheet values).
 WL.gearSwapDelta = function (gb, slotKey, entry, cfg) {
   var after = JSON.parse(JSON.stringify(gb || {})); after.slots = after.slots || {};
   if (entry) after.slots[slotKey] = entry; else delete after.slots[slotKey];
   if (entry && slotKey === 'mainHand' && JSON.stringify(entry) !== JSON.stringify(((gb || {}).slots || {}).mainHand || null)) WL.gearFixWeapon(after);
   var a = WL.gearSheet(gb, cfg), b = WL.gearSheet(after, cfg), d = {};
   WL.GEAR_STAT_KEYS.forEach(function (k) { d[k] = WL.gearRound(b.sheet[k] - a.sheet[k]); });
-  return { delta: d };
+  var pa = WL.gearPrepull(gb), pb = WL.gearPrepull(after), pp = {}; Object.keys(pa).forEach(function (k) { pp[k] = pb[k] - pa[k]; });
+  return { delta: d, prepull: pp };
 };
 
 // Round 148: an item's (or enchant's) worth for a build from its stat weights (DPS per 1 of each stat, as in the results

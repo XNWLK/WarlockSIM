@@ -119,7 +119,7 @@
     var gb = function (mh) { return { gearBuilder: { on: true, slots: { mainHand: { id: mh }, offHand: { id: BOOK } }, manual: {}, enchants: {} } }; };
     var tr = WL.equippedTrinkets(gb(17780));
     T.ok(tr.length === 1 && tr[0].slot === 'offHand' && tr[0].id === BOOK, 'with a one-hander: its use is with the trinkets (slot offHand)');
-    if (WL.gearOffHandBlocked) T.eq(WL.equippedTrinkets(gb(13937)).length + WL.equippedItemFx(gb(13937)).length, 0, 'nothing while a two-hander (Headmaster\'s Charge) blocks the off hand');
+    if (WL.gearOffHandBlocked) T.eq(WL.equippedTrinkets(gb(13937)).length + WL.equippedItemFx(gb(13937)).filter(function (x) { return x.id === BOOK; }).length, 0, 'no Book while a two-hander (Headmaster\'s Charge) blocks the off hand');
     T.ok(/60 s/.test(WL.itemFxText(fx)) && /36\.2% glancing/.test(WL.itemFxText(fx)) && /not your demon/.test(WL.itemFxText(fx)), 'the gear builder\'s text: ' + WL.itemFxText(fx));
 
     T.group('in the fight: one use, 29 swings 2.0 s apart from +3 s');

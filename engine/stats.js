@@ -164,14 +164,18 @@ WL.computeStats = function (build, raceKey, cfg) {
     });
     return sum;
   };
+  // Round 300 (user) [A136]: a worn item's buff put up before the pull (Headmaster's Charge: +20 Intellect) — a buff like Arcane
+  // Intellect (Kings, crit from Intellect, mana …); it stacks with the raid buffs and elixirs.
+  var ppFx = WL.prepullFx ? WL.prepullFx(cfg) : [];
+  var ppStat = function (s) { return ppFx.reduce(function (a, p) { return a + add(s, p.name + ' (Use before the pull)', p[s]); }, 0); };
   var kingsPct = WL.activeBuffs(cfg).reduce(function (a, b) { return a + (b.statPct || 0); }, 0);
   var ex = cfg.extra || {};
   var intFlat = add('int', 'Base (L60 Warlock) [A09]', base.int) + add('int', race.name + ' offset', race.offset.int)
-          + add('int', 'Gear', gear.int) + buffStat('int') + conStat('int') + add('int', 'Stat-weight test', ex.int || 0);
+          + add('int', 'Gear', gear.int) + buffStat('int') + conStat('int') + ppStat('int') + add('int', 'Stat-weight test', ex.int || 0);
   var int = intFlat * (1 + kingsPct / 100);
   if (kingsPct) add('int', 'Blessing of Kings +' + kingsPct + '%', int - intFlat);
   var spiFlat = add('spi', 'Base (L60 Warlock) [A09]', base.spi) + add('spi', race.name + ' offset', race.offset.spi)
-          + add('spi', 'Gear', gear.spi) + buffStat('spi') + conStat('spi') + add('spi', 'Stat-weight test', ex.spi || 0);
+          + add('spi', 'Gear', gear.spi) + buffStat('spi') + conStat('spi') + ppStat('spi') + add('spi', 'Stat-weight test', ex.spi || 0);
   var spiPct = racial('spiritPct') ? racial('spiritPct').value : 0;
   var diPct = WL.activeBuffs(cfg).reduce(function (a, b) { return a + (b.spiPct || 0); }, 0);   // Dark Inspiration (round 166) [A104]
   var spi = spiFlat * (1 + spiPct / 100) * (1 + kingsPct / 100) * (1 + diPct / 100);       // percentage bonuses multiply [A16]
@@ -179,7 +183,7 @@ WL.computeStats = function (build, raceKey, cfg) {
   if (kingsPct) add('spi', 'Blessing of Kings +' + kingsPct + '%', spiFlat * (1 + spiPct / 100) * kingsPct / 100);
   if (diPct) add('spi', 'Dark Inspiration +' + diPct + '%', spi - spiFlat * (1 + spiPct / 100) * (1 + kingsPct / 100));
   var staFlat = add('sta', 'Base (L60 Warlock) [A09]', base.sta) + add('sta', race.name + ' offset', race.offset.sta)
-          + add('sta', 'Gear', gear.sta) + buffStat('sta') + conStat('sta');
+          + add('sta', 'Gear', gear.sta) + buffStat('sta') + conStat('sta') + ppStat('sta');
   var staPct = tv('demonicEmbrace', 'staPct');
   var sta = staFlat * (1 + staPct / 100) * (1 + kingsPct / 100);
   if (staPct) add('sta', 'Demonic Embrace +' + staPct + '%', staFlat * staPct / 100);
@@ -190,10 +194,13 @@ WL.computeStats = function (build, raceKey, cfg) {
 
   // --- Pools --- [A10]
   var manaFlat = base.mana + 20 + cb.manaPerInt * (int - 20);
-  var manaPct = tv('felVitality', 'manaPct') + (racial('manaPct') ? racial('manaPct').value : 0);
-  var maxMana = manaFlat * (1 + manaPct / 100);
+  // Round 303 (user; an official armory sheet, level 60 Gnome with Fel Vitality 3/3: 5,214 = 4,318 × 1.15 × 1.05): the two
+  // percentages multiply [A16]. Rounds 1–302: they added up (× 1.20 = 5,182).
+  var fvPct = tv('felVitality', 'manaPct'), raceMana = racial('manaPct'), raceManaPct = raceMana ? raceMana.value : 0;
+  var maxMana = manaFlat * (1 + fvPct / 100) * (1 + raceManaPct / 100);
   add('maxMana', 'Base mana ' + base.mana + ' + 20 + 15 × (Int − 20) [A10]', manaFlat);
-  if (manaPct) add('maxMana', 'Fel Vitality / Expansive Mind +' + manaPct + '%', maxMana - manaFlat);
+  if (fvPct) add('maxMana', 'Fel Vitality +' + fvPct + '%', manaFlat * fvPct / 100);
+  if (raceManaPct) add('maxMana', raceMana.name + ' +' + raceManaPct + '%', maxMana - manaFlat * (1 + fvPct / 100));
   maxMana += conStat('maxMana');                                          // flat maximum mana from a consumable (none left since round 90: Flask of Distilled Wisdom removed)
   var maxHealth = base.health + 20 + 10 * (sta - 20);
   add('maxHealth', 'Base ' + base.health + ' + 20 + 10 × (Sta − 20)', maxHealth);
@@ -228,12 +235,16 @@ WL.computeStats = function (build, raceKey, cfg) {
   // gear.critIncludesAll (user, round 3): the sheet total already contains racials, weapon oil and crit talents
   // (Malevolence), so none of those are added again. Spell-specific talents (Fire and Brimstone, Agonizing Flames)
   // are not on the character sheet and are still added per spell in spelltable.js.
+  // Round 303 (user): the sheet crit counts the Human's 110 Intellect for every race (gearNaked, cfgFor: 1.7 + 110 / 60 + gear),
+  // so a race's Intellect offset (Gnome +3 … Troll −4) gives or takes its crit here; rounds 1–302 left it out. [A03]
   var intAboveSheet = int - (base.int + race.offset.int + gear.int);
   var critPct = add('critPct', gear.critIncludesAll ? 'Character sheet total incl. talents, racials, oil [A42]' : 'Character sheet (base + Int + gear) [A42]', gear.critPct || 0)
               + add('critPct', 'Extra Int ' + Math.round(intAboveSheet * 10) / 10 + ' / 60', intAboveSheet * cb.critPerInt)   // label rounded (round 110); the value is exact
               + add('critPct', 'Stat-weight test', ex.critPct || 0);
   critPct += buffStat('critPct') + conCrit();                            // e.g. Moonkin Form aura, Elixir of the Owl
   if (!gear.critIncludesAll) {
+    var offInt = race.offset.int;
+    critPct += add('critPct', race.name + ' Intellect ' + (offInt < 0 ? '−' : '+') + Math.abs(offInt) + ' / 60', offInt * cb.critPerInt);   // round 303
     critPct += oilStat('critPct');
     var rc = racial('critPct');                                         // Ruthless (Human) [A93]; Savage (Orc) removed 2026-10-26 [A100]
     if (rc) critPct += add('critPct', rc.name + ' [A93]', rc.value);

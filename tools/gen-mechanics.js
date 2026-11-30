@@ -47,7 +47,7 @@ const TALENT_NOTES = {
   unholyPower: 'Multiplies everything your demon deals: melee, Firebolt, Lash of Pain and the Demonic Brand hit.',
   demonicAegis: 'Not simulated (armor spells).',
   improvedVoidwalker: 'Not simulated.',
-  felVitality: 'Multiplies your maximum mana (it adds with the Gnome\'s Expansive Mind) and your demon\'s maximum mana. Demon health is not simulated.',
+  felVitality: 'Multiplies your maximum mana (times the Gnome\'s Expansive Mind) and your demon\'s maximum mana. Demon health is not simulated.',
   demonicEnergies: 'When you Life Tap, your demon gains 50 / 100% of the mana you actually gained (after the cap at your maximum mana). The healing part is not simulated.',
   improvedSayaad: 'Raises Lash of Pain\'s base value by 10 / 20 / 30%; its spell-power part is not raised. The other spells are not simulated.',
   demonicSacrifice: 'The demon is sacrificed before the pull. Imp: +15% Shadow damage. Succubus: +15% Fire damage (auras: they multiply). Voidwalker: 2% of your maximum mana every 4 s. Felhunter: 3% of your maximum health every 4 s. Without Demonic Pact it only counts with no demon out.',
@@ -313,7 +313,7 @@ B.examples = (function () {
   P('- Hit: ' + hitE.map(e => e.value + ' ' + src(e).replace(/^Base vs L63 boss$/, 'base against a level-63 boss')).join(' + ') + ' = **' + n(st.hitPct) + '%**');
   const critE = bd('critPct');
   near(critE.reduce((a, e) => a + e.value, 0), st.critPct, 'crit');
-  P('- Crit: ' + critE.map(e => n(e.value, 2) + ' ' + src(e).replace(/^Character sheet \(base \+ Int \+ gear\)$/, 'sheet').replace(/^Extra Int (.*) \/ 60$/, 'from $1 Intellect above the sheet ÷ 60')).join(' + ') + ' = **' + n(st.critPct, 2) + '%**');
+  P('- Crit: ' + critE.map(e => n(e.value, 2) + ' ' + src(e).replace(/^Character sheet \(base \+ Int \+ gear\)$/, 'sheet').replace(/^Extra Int (.*) \/ 60$/, 'from $1 Intellect above the sheet ÷ 60').replace(/^(\w+) Intellect (.*) \/ 60$/, 'from the $1\'s $2 Intellect ÷ 60')).join(' + ').replace(/\+ [-−]/g, '− ') + ' = **' + n(st.critPct, 2) + '%**');
   P('- Haste: **' + n(st.hastePct) + '%** (' + st.oilName + ').');
   P('');
 

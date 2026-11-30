@@ -46,7 +46,9 @@
     var dc = det(); dc.options.activesPolicy = 'doom';
     var dd = WL.simulateOnce(tb(['bane', 'corruption', 'shadowBolt']), 'gnome', dc, { seed: 1, duration: 100, log: true });
     var boom = dd.log.filter(function (e) { return e.type === 'tick' && e.spell === 'baneOfDoom'; })[0], dpop = dd.log.filter(function (e) { return e.type === 'racial'; })[0];
-    T.ok(boom && dpop && dpop.t > boom.t - 3.1 && dpop.t < boom.t + 6.1, "with the cooldown setting on 'Doom explodes' Eureka! waits for it (explosion " + (boom && boom.t) + ' s, pop ' + (dpop && dpop.t) + ' s)');
+    // round 302 (user): no longer at the explosion — right before the first filler, once the opening DoTs are up
+    var dsb = dd.log.filter(function (e) { return e.type === 'cast' && e.spell === 'shadowBolt'; })[0];
+    T.ok(boom && dpop && dsb && dpop.t === dsb.t && dpop.t < boom.t - 30, "with the cooldown setting on 'Doom explodes' Eureka! goes before the first filler, not at the explosion (round 302; explosion " + (boom && boom.t) + ' s, pop ' + (dpop && dpop.t) + ' s)');
 
     T.group('other races unaffected');
     var h1 = WL.simulateOnce(tb(['corruption', 'shadowBolt']), 'human', det(), { seed: 1, duration: 60 });

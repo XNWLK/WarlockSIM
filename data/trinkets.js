@@ -99,7 +99,7 @@ WL.TRINKET_FX = {
   19957:  { name: "Hazza'rah's Charm of Destruction",   use: { kind: 'crit', pct: 10, tree: 'destruction', duration: 20, cd: 180 } },
   272438: { name: 'Weakness Analyzer',                  use: { kind: 'crit', pct: 5, endsOnCrit: true, duration: 20, cd: 360 } },   // + 18 spell power always (item stats; its tooltip: "up to 18"). Round 244: the tooltip says "(6 Min Cooldown)" — cd 90 kept, flagged to the user; round 245 (user: "6min cd is correct."): cd 360
   19337:  { name: 'The Black Book',                     use: { kind: 'petDmg', pct: 100, duration: 30, cd: 300 } },
-  272439: { name: 'Serenity Field',                     use: { kind: 'spi', spi: 72, duration: 15, cd: 90 } },
+  272439: { name: 'Serenity Field',                     use: { kind: 'spi', spi: 72, duration: 15, cd: 360 } },   // round 306 (user, 2026-11-30): 6 min, as its tooltip says; 90 s before
   23027:  { name: 'Warmth of Forgiveness',              use: { kind: 'mana', amount: 500, cd: 180 } },
   20525:  { name: 'Earthen Sigil',                      use: { kind: 'mana', amount: 400, cd: 180 } },   // "over 10 sec": counted at once
   21891:  { name: 'Shard of the Fallen Star',           use: { kind: 'dmg', min: 400, max: 442, school: 'fire', cd: 180 } },
@@ -108,7 +108,7 @@ WL.TRINKET_FX = {
   10587:  { name: 'Goblin Bomb Dispenser',              use: { kind: 'dmg', min: 315, max: 385, school: 'fire', cd: 600 } },
   219345: { name: 'Infernal Lasso',                     use: { kind: 'dmg', min: 504, max: 504, school: 'fire', cd: 300 } },   // 504 over 12 s, counted as one hit
   274760: { name: 'Everlook Delivery Bot',              use: { kind: 'dmgAfter', min: 467, max: 467, school: 'fire', casts: 7, cd: 300, castsZones: { snowy: 0.5 } } },   // "after 6 to 8 spells": 7; halved in Snowy areas: 3 or 4
-  19288:  { name: 'Darkmoon Card: Blue Dragon',         proc: { kind: 'spi', chancePct: 2, spi: 150, duration: 15 } },
+  19288:  { name: 'Darkmoon Card: Blue Dragon',         proc: { kind: 'spi', chancePct: 3, spi: 150, duration: 15 } },   // round 306 (user, 2026-11-30): 3%, as its tooltip says; 2% before
   // Round 209 (user picked 1–20 of the list):
   13968:  { name: 'Eye of the Beast',                   use: { kind: 'hit', pct: 7, duration: 20, cd: 300 } },   // + 1% spell crit always
   274615: { name: 'Heart of the Primeval',              use: { kind: 'sp', sp: 19, duration: 30, cd: 360 } },
@@ -146,8 +146,9 @@ WL.TRINKET_FX = {
   276744: { name: "Zarla's Snack Pouch",                use: { kind: 'dmgOver', min: 213, max: 254, school: 'fire', shots: 4, first: 4, every: 3.3, cd: 900 } },
   // Scented Runewood Brooch: equip 1318323 ("Aura proc chance 100%") → 1318324, 84–126 Nature, "Harmful spell casts and
   // attacks against Furbolg have a chance to deal …": per landed damaging cast, nothing unless the boss is a Furbolg. The
-  // 100% is Wowhead's listed aura chance, the tooltip says "a chance": UNVERIFIED. No item stats.
-  269741: { name: 'Scented Runewood Brooch',            proc: { kind: 'dmg', chancePct: 100, min: 84, max: 126, school: 'nature', vs: { furbolg: 1 }, onlyVs: true } },
+  // 100% is Wowhead's listed aura chance, the tooltip says "a chance". PLACEHOLDER 20% since round 306 (user, 2026-11-30: "it
+  // says 100 but we dont know for sure, use 20% for now as a placeholder"); rounds 241–305: 100%. No item stats.
+  269741: { name: 'Scented Runewood Brooch',            proc: { kind: 'dmg', chancePct: 20, min: 84, max: 126, school: 'nature', vs: { furbolg: 1 }, onlyVs: true } },   // 20%: a placeholder
   18354:  { name: "Pimgib's Collar",                    equip: { petMp5: 9, pet: 'imp' } },   // + 14 Fire spell power always
   23207:  { name: 'Mark of the Champion',               equip: { sp: 85, vs: { demon: 1, undead: 1 } } },
   19812:  { name: 'Rune of the Dawn',                   equip: { sp: 46, vs: { undead: 1 } } },
@@ -295,6 +296,9 @@ WL.revelationChancePct = function (cb, critPct) {
 //             icd still allows one proc per cast).
 // use (round 265): an on-use effect of a non-trinket slot (Book of the Dead, off hand) — the kinds and timing rules of a
 // trinket's use (WL.equippedTrinkets lists it after the trinkets; options.trinketUse[slot], "Activate trinket").
+// prepull (round 300): an on-use buff you put up before the pull that lasts the whole fight — { int, spi, sta }, counted once:
+// engine/stats.js adds it with your buffs (Blessing of Kings multiplies it; it stacks with everything). No global cooldown, no
+// cast in the fight, no setting, no shared cooldown. Not an item stat: the sheet (gear) values and the lists' sums leave it out.
 WL.ITEM_FX = {
   // "Chance on landing a damaging spell to deal 112 Shadow damage and restore 104 mana to you. (100ms cooldown)".
   // Measured in game: 1.8 a minute on cast time (1.65 to 1.96), at least 1.5 s: 4.5% on an instant or a 1.5 s cast,
@@ -319,6 +323,29 @@ WL.ITEM_FX = {
   // Demonologist / Soul Link / Unholy Power / pet buffs. Its damage is booked like Zarla's whelp's (a trinket row).
   13353: { name: 'Book of the Dead', slot: 'offHand', about: 16,   // about: its use's rough worth in spell power for the list (round 265: +12.1 to +12.5 DPS in a 3 min fight = 15 to 18 spell power by build, 30 × 1,000 paired fights)
            use: { kind: 'melee', min: 104, max: 137.8, school: 'physical', first: 3, every: 2, duration: 60, cd: 900, missPct: 8.0, dodgePct: 5.1, glancePct: 36.2, glanceDmgPct: 65 } },
+  // Round 300 (user: "add the headmaster's on use effect to its value") [A136]: spell 18264, "Gives 20 additional intellect to
+  // party members within 30 yards" (in-game tooltip), 15 min, 10 min cooldown. Used before the pull; it stacks with Arcane
+  // Intellect, elixirs and everything else in game today (user). Two-handed (main hand).
+  13937: { name: "Headmaster's Charge", slot: 'mainHand', prepull: { int: 20, duration: 900, cd: 600 } },
+};
+// Round 300: the pre-pull buffs of the worn items: [{ name, int, spi, sta }] (only while the gear builder is on).
+WL.prepullFx = function (cfg) {
+  return WL.equippedItemFx(cfg).filter(function (x) { return x.fx.prepull; }).map(function (x) {
+    var p = x.fx.prepull; return { name: x.fx.name, int: p.int || 0, spi: p.spi || 0, sta: p.sta || 0 };
+  });
+};
+// Their sums for a gear-builder state (on or off), and an item's stats with its own pre-pull buff (entry: a slot's entry or an
+// item id): what the gear builder's stat-weight values use.
+WL.gearPrepull = function (gb) {
+  var o = { int: 0, spi: 0, sta: 0 };
+  WL.prepullFx({ gearBuilder: Object.assign({}, gb, { on: true }) }).forEach(function (p) { o.int += p.int; o.spi += p.spi; o.sta += p.sta; });
+  return o;
+};
+WL.itemValueStats = function (entry, stats) {
+  var id = entry && typeof entry === 'object' ? (entry.id != null ? entry.id : entry.custom && entry.custom.id) : entry;
+  var p = id != null && WL.ITEM_FX[id] && WL.ITEM_FX[id].prepull; if (!p) return stats || {};
+  var o = Object.assign({}, stats); ['int', 'spi', 'sta'].forEach(function (k) { if (p[k]) o[k] = (+o[k] || 0) + p[k]; });
+  return o;
 };
 // The gear builder's items with an effect here: [{ slot, id, fx }] (only while the builder is on). Round 265: an off hand
 // counts only while the main hand is not a two-hander.
@@ -333,7 +360,9 @@ WL.equippedItemFx = function (cfg) {
 };
 // What an item's effect does, for the gear builder.
 WL.itemFxText = function (fx) {
-  var p = fx.proc, u = fx.use, cap = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
+  var p = fx.proc, u = fx.use, pp = fx.prepull, cap = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
+  if (pp) return 'Use: ' + [['int', 'Intellect'], ['spi', 'Spirit'], ['sta', 'Stamina']].filter(function (k) { return pp[k[0]]; }).map(function (k) { return '+' + pp[k[0]] + ' ' + k[1]; }).join(', ') +
+    ' for ' + pp.duration / 60 + ' min (' + pp.cd / 60 + ' min cooldown): used before the pull, up the whole fight, stacks with your buffs and elixirs';   // round 300
   var vs = function (o) { return o.vs ? ', ×' + o.vs[Object.keys(o.vs)[0]] + ' against ' + Object.keys(o.vs).map(function (k) { var b = WL.BOSS_TYPES.filter(function (y) { return y.key === k; })[0]; return b ? b.name : k; }).join(' / ') : ''; };
   if (u && u.kind === 'melee') return 'Use: a fighter for ' + u.duration + ' s (' + (u.cd >= 60 ? u.cd / 60 + ' min' : u.cd + ' s') + ' cooldown, once a fight): a swing every ' + u.every + ' s from ' + u.first +
     ' s after the use, ' + u.min + '–' + u.max + ' ' + cap(u.school) + ' damage less the boss\'s armor; its own attack table (' + u.missPct + '% miss, ' + u.dodgePct + '% dodge, ' + u.glancePct + '% glancing at ' +

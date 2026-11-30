@@ -1,4 +1,4 @@
-// Round 189 tests (user: "make this setup the default so people see this when they go to the sim"): the Charts box is open
+// Round 189 tests (user: "make this setup the default so people see this when they go to the sim"): the Charts box (closed at first since round 295) is
 // on Build Scaling in the % view, with the chart shipped for the default settings (data/default-scaling.js).
 (function () {
   T.async('round 189: Build Scaling is shown on a first visit', function (done) {
@@ -7,7 +7,7 @@
     try { var y = new XMLHttpRequest(); y.open('GET', '../app/app.js', false); y.send(); app = y.responseText; } catch (e) { /* file:// */ }
     T.group('the page');
     if (html && app) {
-      T.ok(/<details class="card toolcard" id="charts" open>/.test(html), 'the Charts box is open');
+      T.ok(/<details class="card toolcard" id="charts">/.test(html), 'the Charts box starts closed (round 295, user: "make the scaling chart minimized by default now")');
       T.ok(/<option value="scale" selected>Build Scaling/.test(html), 'Build Scaling is the chart picked');
       T.ok(/<script src="data\/default-scaling\.js"><\/script>/.test(html), 'the shipped chart is loaded');
       T.ok(/sc: JSON\.parse\(JSON\.stringify\(D\.def\)\), you: scaleYou\(cfg\.gear, D\.def\), rel: true/.test(app), 'shown in the % of the best build view, with your gear line');

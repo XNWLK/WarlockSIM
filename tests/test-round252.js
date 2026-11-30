@@ -117,7 +117,7 @@
     var load = fn('gbSetLoad');
     T.ok(/preRaidBisEnchants\(v\.slice\(4\)\)\.mainHand/.test(load) && /delete be\.offHand/.test(load), 'Pre-raid BiS · build: the list\'s weapon enchant, no off-hand enchant');
     T.ok(/gbWield\(g\)/.test(load), 'every loaded set (saved, Pre-raid BiS, Max Pre-BiS) goes through gbWield');
-    T.ok(/gbSel === 'mainHand' \? gbWield\(g\)/.test(app), 'picking a weapon from the list goes through gbWield');
+    T.ok(/slot === 'mainHand' \? gbWield\(g\)/.test(app), 'picking a weapon from the list goes through gbWield (gbPutOn since round 297)');
     T.ok(/s\.key === 'mainHand' \? gbWield\(gb\(\)\)/.test(fn('gbEquip')), 'a weapon typed in goes through gbWield');
     T.ok(/gbWield\(g\)/.test(fn('gbOptWear')) && /WL\.gearFixWeapon\(after\)/.test(fn('gbOptCfg')), 'Best combination: simulated and worn with the weapon\'s enchant');
     T.ok(!/expensive/i.test(app.replace(/isn't expensive/g, '')), 'nothing on the page calls an enchant expensive (the user\'s quote aside)');

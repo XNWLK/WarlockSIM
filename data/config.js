@@ -192,6 +192,10 @@ WL.DEFAULT_CONFIG = {
     // Round 248: under 'doom' a build that never casts Doom pops them right before its first filler cast (the opening DoTs
     // and curse up), not on the pull; Blood Fury and Power Infusion also wait for an Amplify Curse Bane of Agony until it
     // has activesAmpLeft s or less left (its strongest ticks). 0 = no wait for the Bane. See engine/sim.js ampHold.
+    // Round 302: Eureka! under 'doom' (and unplaced under 'custom'): right before a filler, not at the Doom explosion. [A31]
+    // Round 305 (user): under 'doom' (and unplaced under 'custom') a cooldown for which waiting would cost more than a quarter
+    // of a use before the expected end of the fight (fight.duration) is used earlier: right before the first filler cast, the
+    // opening DoTs up. See engine/sim.js waitLoses. [A77]
     activesPolicy: 'doom',
     activesAmpLeft: 17,
     // 'custom' (round 92, user): a cooldown timeline — per cooldown a list of times (s from the pull) at which you use it:

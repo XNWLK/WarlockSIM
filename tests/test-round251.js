@@ -7,7 +7,7 @@
 // and make whatever comes next the alternative".
 //  * Realistic Pre-BiS (data/pre-raid-bis.js WL.PRE_RAID_BIS): every build wields the 2nd best staff after Ironbark with +65
 //    Spell Power (7662), no off hand — Headmaster's Charge (13937); Incinerate DS Elemental Mage Staff (944), the clear 2nd
-//    there in 8 seeds × 4,000 fights. Revelation / the off hand's +9 Intellect / Wrack DS's Intellect +22 are gone.
+//    there in 8 seeds × 4,000 fights (round 302, Headmaster's Use counting: Headmaster's Charge there too). Revelation / the off hand's +9 Intellect / Wrack DS's Intellect +22 are gone.
 //  * Max Pre-BiS (WL.MAX_PRE_RAID_BIS): Ironbark Staff with 7662 in every build (Shadow Demo's Sageblade + Therazane's Touch
 //    replaced).
 //  * The generated gear (data/pre-bis-gear.js) follows; the BiS page (private/bis-page, local only): the equipped staff →
@@ -18,7 +18,7 @@
   function src(path) { try { var x = new XMLHttpRequest(); x.open('GET', path, false); x.send(); return x.status === 200 || x.status === 0 ? x.responseText : ''; } catch (e) { return ''; } }
   var HEADMASTER = 13937, ELEMENTAL = 944, ROD = 18534, SORROW = 280082, IRONBARK = 20220, SP65 = 7662;
   var KEYS = ['demo_pact_succ_sb', 'demo_pact_fire', 'destro_incin_succ', 'destro_incin_ds', 'wrack_ds'];
-  var EQUIP = { demo_pact_succ_sb: HEADMASTER, demo_pact_fire: HEADMASTER, destro_incin_succ: HEADMASTER, destro_incin_ds: ELEMENTAL, wrack_ds: HEADMASTER };
+  var EQUIP = { demo_pact_succ_sb: HEADMASTER, demo_pact_fire: HEADMASTER, destro_incin_succ: HEADMASTER, destro_incin_ds: HEADMASTER, wrack_ds: HEADMASTER };   // round 302: Incinerate DS was ELEMENTAL
   var ALT = {}; ALT[HEADMASTER] = ROD; ALT[ELEMENTAL] = SORROW;
   function staff(id) { var it = WL.ITEMS[id]; return !!(it && it.slot === 'twoHand' && it.weapon === 'staff' && (it.phase || 1) === 1 && !it.raid); }
 

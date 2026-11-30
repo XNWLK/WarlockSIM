@@ -27,7 +27,8 @@
     T.ok(near(pop('orc', sp), 20, 3.1), 'Orc from its own 20 s → ' + pop('orc', sp) + ' s');
     T.ok(near(pop('troll', sp), 90, 3.1), 'Troll from its own 90 s → ' + pop('troll', sp) + ' s');
     var g = pop('gnome', sp);
-    T.ok(g != null && g > 50 && g < 70, 'Gnome has nothing placed → as usual, at the first Doom explosion (' + g + ' s); the shared list is ignored');
+    // round 302 (user): Eureka! is no longer held for the Doom explosion — before the first filler, once the DoTs are up
+    T.ok(g != null && g > 0 && g < 10, 'Gnome has nothing placed → as usual, before the first filler (' + g + ' s); the shared list is ignored');
 
     T.group('settings code');
     var c2 = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG));

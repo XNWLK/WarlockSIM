@@ -47,7 +47,7 @@
       });
       T.group('no skeleton behind Headmaster\'s Charge');
       T.eq(got['hc+book'] && got['hc+book'].dps, got.hc && got.hc.dps, 'Headmaster\'s Charge + Book of the Dead = Headmaster\'s Charge alone (the Book does nothing)');
-      T.eq(WL.equippedItemFx(jobs[0].cfg).length, 0, 'and on the page: no item effect');
+      T.ok(!WL.equippedItemFx(jobs[0].cfg).some(function (x) { return x.id === BOOK; }), 'and on the page: no Book (only the effect of the staff itself, round 300)');
       T.ok(WL.equippedItemFx(jobs[2].cfg).some(function (x) { return x.id === BOOK; }), 'with a one-hander the Book still counts');
       done();
     });

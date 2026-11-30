@@ -10,6 +10,8 @@
     if (f) f(c); return c;
   }
   function sheet(k) { return JSON.parse(JSON.stringify(WL.BUILDS.concat(WL.RETIRED_BUILDS || []).filter(function (b) { return b.key === k; })[0])); }
+  // Wrack DS's priority before round 301 and its talents before round 302 (the numbers pinned here are from them)
+  function wrack300() { var b = sheet('wrack_ds'); b.talents.improvedCorruption = 5; delete b.talents.cataclysm; b.rotation = b.rotation.filter(function (a) { return !/^rule:/.test(a); }); delete b.rules; b.actWhen.shadowTrance = { t: 'aura', aura: 'shadowTrance', op: '<=', v: 8 }; return b; }
   function once(b, c, dur, seed) { return WL.simulateOnce(b, 'orc', c, { seed: seed || 3, duration: dur || 120, log: true }); }
   function dpsList(b, c, n) { var st = WL.computeStats(b, 'orc', c), tb = WL.buildSpellTable(b, st, c), d = []; for (var i = 0; i < n; i++) { var fp = WL.fightParams(c, i); d.push(WL.simulateOnce(b, 'orc', c, { stats: st, table: tb, seed: fp.seed, duration: fp.duration, log: false }).dps); } return d; }
   function mean(a) { return a.reduce(function (x, y) { return x + y; }, 0) / a.length; }
@@ -35,7 +37,7 @@
     T.eq(WL.pageDefaultConfig().fight.clipReaction, true, 'the page starts with it on');
 
     T.group('on: the clip comes the channel-end delay after the tick');
-    var b = sheet('wrack_ds'), ron = once(b, det()), roff = once(b, det(off));
+    var b = wrack300(), ron = once(b, det()), roff = once(b, det(off));
     var con = clips(ron), coff = clips(roff);
     T.ok(con.length > 5 && coff.length > 5, 'Wrack DS, 120 s: ' + con.length + ' Wracks cut short (on), ' + coff.length + ' (off)');
     T.eq(uniq(con.map(function (x) { return x.after; })).join(), '0.15', 'on: every clip 150 ms after the last Wrack tick');
@@ -60,7 +62,9 @@
     T.group('off: bit for bit as before round 291');
     T.eq(roff.dps, 737.0297441868174, 'Wrack DS, deterministic 120 s fight, seed 3: the DPS of the engine before round 291');
     T.eq(roff.clipped + ' / ' + roff.log.length, '13 / 397', '… the same 13 clips and 397 log lines');
-    var d20 = dpsList(b, off(WL.pageDefaultConfig()), 20);
+    var hm = WL.ITEM_FX[13937], d20; delete WL.ITEM_FX[13937];   // round 300: without Headmaster's Charge's Use (+20 Intellect), as it was then
+    var c20 = off(WL.pageDefaultConfig()); c20.extra = { critPct: 3 / 60 };   // round 303: the Orc's −3 Intellect takes 0.05% crit since then; given back here
+    try { d20 = dpsList(b, c20, 20); } finally { if (hm) WL.ITEM_FX[13937] = hm; }
     T.eq(d20.reduce(function (a, x) { return a + x; }, 0).toFixed(6), '18880.849072', 'Wrack DS, page defaults, 20 fights: the same sum of DPS as before round 291');
     ['demo_pact_succ_sb', 'demo_pact_fire', 'destro_incin_succ', 'destro_incin_ds'].forEach(function (k) {
       var bk = sheet(k), a = dpsList(bk, WL.pageDefaultConfig(), 30), z = dpsList(bk, off(WL.pageDefaultConfig()), 30);

@@ -6,6 +6,7 @@
     var c = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG));
     c.combat.baseHitPct = 100; c.combat.maxHitPct = 100; c.gear.hitPct = 0; c.gear.critPct = 0; c.gear.critPct -= 2;
     c.gear.pierce = 0; c.fight.durationVarPct = 0; c.options.useCurseOfElements = false; c.combat.levelResist.on = false; c.options.includePetDamage = false;
+    c.fight.duration = 120;   // round 305: at 180 s waiting would cost the 2-minute cooldowns a use (test-round305.js); at 120 s they wait
     c.options.activesPolicy = pol; c.consumables.majorSpellblasting.on = true; c.buffs.powerInfusion.on = true;
     if (f) f(c);
     return c;

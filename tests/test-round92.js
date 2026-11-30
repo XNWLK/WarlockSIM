@@ -42,7 +42,7 @@
     T.ok(near(br[0], 30, 3.1) && br[1] - br[0] >= WL.RACES.orc.racials.filter(function (q) { return q.name === 'Blood Fury'; })[0].cd - 1e-6 && br[1] - br[0] < WL.RACES.orc.racials.filter(function (q) { return q.name === 'Blood Fury'; })[0].cd + 4, 'second Blood Fury placed at 60 s fires when ready (' + br.join(', ') + ' s)');
 
     T.group('cooldowns without a placed use: as usual');
-    var u = WL.simulateOnce(tb(DOOM), 'orc', det({ racial: [30] }), { seed: 1, duration: 300, log: true });
+    var u = WL.simulateOnce(tb(DOOM), 'orc', det({ racial: [30] }, function (c) { c.fight.duration = 120; }), { seed: 1, duration: 300, log: true });   // round 305: at 180 s waiting would cost the 2-minute cooldowns a use (test-round305.js); at 120 s they wait
     var boom = u.log.filter(function (e) { return e.type === 'tick' && e.spell === 'baneOfDoom'; })[0];
     var up = times(u, /Spellblasting/)[0], ui = times(u, 'pi')[0];
     T.ok(boom && up === ui && up <= boom.t + 1e-6 && boom.t - up <= 3.0 + 1e-6, 'potion and Power Infusion still go with the first Doom explosion (' + up + ' s, explosion ' + (boom && boom.t) + ' s)');

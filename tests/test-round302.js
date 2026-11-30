@@ -1,0 +1,106 @@
+// Round 302 tests — three changes the user approved:
+//  * Wrack DS: −1 Improved Corruption +1 Cataclysm (35/11/5 → 34/11/6).
+//  * Incinerate DS, Realistic Pre-BiS: Headmaster's Charge (13937) instead of Elemental Mage Staff (944), as Headmaster's Use
+//    (+20 Intellect for the whole fight, round 300) counts now; the Max Pre-BiS list is untouched.
+//  * Eureka! (Gnome): under the cooldown settings 'doom' (default) and 'custom' (nothing placed) every use comes right before a
+//    filler cast, not at the Doom explosion (engine/sim.js racialOk); 'pull', 'execute' and placed uses as before. [A31]
+(function () {
+  function bk(k) { return WL.BUILDS.filter(function (b) { return b.key === k; })[0]; }
+  function src(path) { try { var x = new XMLHttpRequest(); x.open('GET', path, false); x.send(); return x.status === 200 || x.status === 0 ? x.responseText : ''; } catch (e) { return ''; } }
+  function points(b) { var s = { affliction: 0, demonology: 0, destruction: 0 }; Object.keys(b.talents).forEach(function (t) { s[WL.TALENT_BY_KEY[t].tree] += b.talents[t]; }); return s.affliction + '/' + s.demonology + '/' + s.destruction; }
+  var KEYS = ['demo_pact_succ_sb', 'demo_pact_fire', 'destro_incin_succ', 'destro_incin_ds', 'wrack_ds'];
+
+  T.run('round 302: Wrack DS talents', function () {
+    T.group('round 302: Wrack DS talents');
+    var b = bk('wrack_ds');
+    T.eq(points(b), '34/11/6', 'points per tree 34/11/6 (was 35/11/5)');
+    T.ok(b.talents.improvedCorruption === 4 && b.talents.cataclysm === 1, 'Improved Corruption 4 (was 5), Cataclysm 1 (new)');
+    T.ok(/^34\/11\/6\./.test(b.notes) && /Cataclysm/.test(b.notes), 'its notes say so');
+    T.eq(WL.validateBuild(b).join(' | '), '', 'a legal build');
+    var d = WL.decodeBuild(WL.encodeBuild(b)).talents;
+    T.ok(d.improvedCorruption === 4 && d.cataclysm === 1, 'survives a build code round trip');
+    var c = WL.cfgFor(b, WL.pageDefaultConfig()), st = WL.computeStats(b, 'orc', c), t = WL.buildSpellTable(b, st, c);
+    T.near(t.corruption.cast, 0.4, 1e-9, 'Corruption: 0.4 s cast (2 s − 4 × 0.4), still inside the global cooldown');
+    T.near(t.shadowBolt.cost, WL.SPELLS.shadowBolt.cost * 0.97, 0.01, 'Shadow Bolt costs 3% less');
+    var md = src('../MECHANICS.md');
+    if (md) T.ok(/### Wrack DS \(34\/11\/6\)/.test(md), 'MECHANICS.md says 34/11/6');
+  });
+
+  T.run('round 302: Incinerate DS wields Headmaster\'s Charge', function () {
+    T.group('round 302: Incinerate DS staff');
+    T.ok(KEYS.every(function (k) { return WL.PRE_RAID_BIS[k].mainHand === 13937 && WL.preRaidBisEnchants(k).mainHand === 7662; }), 'every Realistic list: Headmaster\'s Charge with +65 Spell Power');
+    var g = WL.PRE_BIS_GEAR.destro_incin_ds;
+    T.ok(g.slots.mainHand === 13937 && !g.slots.offHand && g.enchants.mainHand.id === 7662 && !g.sums.fireSp, 'the generated gear follows (no Fire spell power of Elemental Mage Staff left)');
+    T.eq(WL.PRE_BIS_GEAR._common.slots.mainHand, 13937, '_common: Headmaster\'s Charge as before');
+    T.ok(KEYS.every(function (k) { return WL.MAX_PRE_RAID_BIS[k].mainHand === 20220 && WL.MAX_BIS_GEAR[k].slots.mainHand === 20220; }), 'Max Pre-BiS: Ironbark Staff as before');
+    var b = bk('destro_incin_ds'), N = 500;
+    var run = function (id) {
+      var keep = WL.PRE_BIS_GEAR.destro_incin_ds, c;
+      // the list with the other staff, its sums moved by the two items' own stats
+      var x = JSON.parse(JSON.stringify(keep)), from = WL.ITEMS[13937].stats, to = WL.ITEMS[id].stats;
+      x.slots.mainHand = id;
+      Object.keys(from).concat(Object.keys(to)).filter(function (k, i, a) { return a.indexOf(k) === i; }).forEach(function (k) { x.sums[k] = (x.sums[k] || 0) - (from[k] || 0) + (to[k] || 0); });
+      WL.PRE_BIS_GEAR.destro_incin_ds = x;
+      try { c = WL.cfgFor(b, WL.pageDefaultConfig()); } finally { WL.PRE_BIS_GEAR.destro_incin_ds = keep; }
+      var s = WL.computeStats(b, 'undead', c), t = WL.buildSpellTable(b, s, c), sum = 0;
+      for (var i = 0; i < N; i++) { var fp = WL.fightParams(c, i); sum += WL.simulateOnce(b, 'undead', c, { stats: s, table: t, seed: fp.seed, duration: fp.duration, log: false }).dps; }
+      return sum / N;
+    };
+    var gain = run(13937) - run(944);
+    T.ok(gain > 1 && gain < 8, 'page defaults, ' + N + ' paired fights: +' + gain.toFixed(2) + ' DPS over Elemental Mage Staff (30,000 fights: +4.25 ± 0.13)');
+  });
+
+  T.run('round 302: Eureka! before a filler', function () {
+    function cfgOf(b, pol, f) {
+      var c = WL.pageDefaultConfig(); c.options.activesPolicy = pol; c.fight.durationVarPct = 0; if (f) f(c);
+      return WL.cfgFor(b, c);
+    }
+    function fight(b, race, c, dur) { return WL.simulateOnce(b, race, c, { seed: 7, duration: dur || 300, log: true }); }
+    function pops(r) {                                    // each racial use with the cast it was popped for
+      return r.log.filter(function (e) { return e.type === 'racial'; }).map(function (e) {
+        var x = r.log.filter(function (q) { return q.type === 'cast' && Math.abs(q.t - e.t) < 1e-9; })[0]; return { t: e.t, spell: x && x.spell };
+      });
+    }
+    var FILL = { demo_pact_succ_sb: 'shadowBolt', demo_pact_fire: 'searingPain', destro_incin_succ: 'incinerate', destro_incin_ds: 'incinerate', wrack_ds: 'wrack' };
+
+    T.group('round 302: Eureka! under the default setting');
+    KEYS.forEach(function (k) {
+      var b = bk(k), r = fight(b, 'gnome', cfgOf(b, 'doom')), p = pops(r), boom = r.log.filter(function (e) { return e.type === 'tick' && e.spell === 'baneOfDoom'; })[0];
+      T.ok(p.length === 3 && p.every(function (x) { return x.spell === FILL[k]; }), b.short + ': every use right before its filler (' + p.map(function (x) { return x.t + ' s ' + x.spell; }).join(', ') + ')');
+      T.ok(p[0].t > 3 && p[0].t < 12 && (!boom || p[0].t < boom.t - 30), b.short + ': the first one once the opening DoTs and the curse are up, long before the Doom explosion (' + (boom ? boom.t + ' s' : 'no Doom') + ')');
+      T.ok(p.every(function (x, i) { return !i || (x.t - p[i - 1].t >= 120 - 1e-6 && x.t - p[i - 1].t < 130); }), b.short + ': then again whenever ready');
+    });
+
+    T.group('round 302: the other settings as before');
+    var sd = bk('demo_pact_succ_sb'), fd = bk('demo_pact_fire');
+    var pl = pops(fight(sd, 'gnome', cfgOf(sd, 'pull'))), pf = pops(fight(fd, 'gnome', cfgOf(fd, 'pull')));
+    T.ok(pl[0].spell === 'searingPain' && pl[0].t < 4, 'on the pull: the first long cast, also a Searing Pain for Demonic Brand (Shadow Demo, ' + pl[0].t + ' s)');
+    T.eq(pf[0].t, 0, 'on the pull, Fire Demo: its first Searing Pain, 0 s');
+    var ex = pops(fight(sd, 'gnome', cfgOf(sd, 'execute')));
+    T.ok(ex[0].t >= 300 * 0.65 - 1e-6 && ex[0].t < 300 * 0.65 + 8, 'in the execute phase: below 35% (' + ex[0].t + ' s)');
+    var un = pops(fight(sd, 'gnome', cfgOf(sd, 'custom', function (c) { c.options.activesTimeline = {}; }))), dm = pops(fight(sd, 'gnome', cfgOf(sd, 'doom')));
+    T.eq(JSON.stringify(un), JSON.stringify(dm), 'custom timeline, nothing placed: as under the default setting');
+    var pc = pops(fight(sd, 'gnome', cfgOf(sd, 'custom', function (c) { c.options.activesTimeline = { racial: [40] }; })));
+    T.ok(pc[0].t >= 40 - 1e-6 && pc[0].t < 47, 'custom timeline, placed at 40 s: the next long cast from then on (' + pc[0].t + ' s)');
+    var dpl = pops(fight(sd, 'gnome', cfgOf(sd, 'custom', function (c) { c.options.activesTimeline = { racial: ['doom'] }; })));
+    T.ok(dpl[0].t > 55 && dpl[0].t < 66, 'custom timeline, placed at the Doom explosion: still there (' + dpl[0].t + ' s)');
+
+    T.group('round 302: long-cast rule, other races, a priority without a filler');
+    var tb = function (rot) { return { key: 't302', short: 't', name: 't', notes: '', talents: {}, pet: null, sacrifice: null, oil: 'none', rotation: rot }; };
+    var d = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG)); d.fight.durationVarPct = 0; d.combat.baseHitPct = d.combat.maxHitPct = 100; d.options.activesPolicy = 'doom';
+    var nf = fight(tb(['corruption', 'baneOfAgony']), 'gnome', d, 60);
+    T.eq(pops(nf).length, 0, 'only DoTs: Eureka! is never started on a DoT');
+    T.ok(WL.RACES.gnome.racials.some(function (x) { return x.dmgPct === 10; }) && !WL.RACES.orc.racials.some(function (x) { return x.effect === 'cooldown' && x.dmgPct; }), 'Eureka! is the Gnome\'s only: the rule touches no other race');
+    var orc = fight(fd, 'orc', cfgOf(fd, 'doom', function (c) { c.fight.duration = 120; })), oboom = orc.log.filter(function (e) { return e.type === 'tick' && e.spell === 'baneOfDoom'; })[0], op = pops(orc)[0];
+    T.ok(op && oboom && op.t <= oboom.t + 1e-6 && oboom.t - op.t <= 3 + 1e-6, 'Orc: Blood Fury still right before the first Doom explosion (' + op.t + ' s, explosion ' + oboom.t + ' s)');   // round 305: at 180 s waiting would cost the 2-minute cooldowns a use (test-round305.js); at 120 s they wait
+
+    T.group('round 302: the texts');
+    var app = src('../app/app.js'), ix = src('../index.html'), md = src('../MECHANICS.md');
+    if (app && ix && md) {
+      T.ok(/First used right before a filler cast, once the opening DoTs are up \(it does not wait for the Bane of Doom explosion\)/.test(app), 'the racial tooltip');
+      T.ok(/eureka: 'Auto: before a filler cast once the DoTs are up, then whenever ready'/.test(app), 'the Gnome row of the custom timeline');
+      T.ok(/it does not wait for the explosion but is used before a filler cast/.test(ix), 'the "Pop cooldowns" hover text');
+      T.ok(/Eureka! does not wait for the explosion/.test(md), 'MECHANICS.md');
+    }
+  });
+})();

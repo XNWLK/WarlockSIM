@@ -139,12 +139,14 @@
   function activesWhen() {
     var a = (runCfg.options || {}).activesPolicy || 'doom';
     return a === 'pull' ? 'on the pull' : a === 'execute' ? 'when the boss drops below ' + runCfg.fight.executePct + '%' :
-      a === 'custom' ? 'at the times on your cooldown timeline (anything not placed there: at the first Bane of Doom explosion)' :
-      'when the first Bane of Doom explodes (builds that never cast it: once the opening DoTs are up, right before the first filler cast; Blood Fury and Power Infusion wait for the last ' + ((runCfg.options || {}).activesAmpLeft != null ? runCfg.options.activesAmpLeft : 17) + ' s of an Amplify Curse Bane of Agony; Berserking on the pull)';   // round 248
+      a === 'custom' ? 'at the times on your cooldown timeline (anything not placed there: at the first Bane of Doom explosion, or earlier, before a filler cast, if waiting would cost more than a quarter of a use)' :
+      'when the first Bane of Doom explodes (a cooldown for which waiting would cost more than a quarter of a use before the expected end of the fight: earlier, right before the first filler cast, once the opening DoTs are up; builds that never cast it: once the opening DoTs are up, right before the first filler cast; Blood Fury and Power Infusion wait for the last ' + ((runCfg.options || {}).activesAmpLeft != null ? runCfg.options.activesAmpLeft : 17) + ' s of an Amplify Curse Bane of Agony; Berserking on the pull)';   // rounds 248, 305
   }
   function racialRule(rc) {
     if (!rc.dmgPct) return 'First used ' + activesWhen() + ', then whenever it is ready — right before a damaging spell (never before a curse or Life Tap)';
-    return 'First allowed ' + activesWhen() + ', then whenever it is ready. For ' + rc.duration + ' s every damaging spell that finishes while it is up deals ' + rc.dmgPct + '% more and costs ' + rc.costRedPct + '% less ' +
+    var pol = (runCfg.options || {}).activesPolicy || 'doom';                // round 302: under 'doom' and unplaced on a timeline, before a filler
+    return (pol === 'pull' || pol === 'execute' ? 'First allowed ' + activesWhen() : pol === 'custom' ? 'Used at the times on your cooldown timeline (nothing placed there: right before a filler cast, the first once the opening DoTs are up)' :
+      'First used right before a filler cast, once the opening DoTs are up (it does not wait for the Bane of Doom explosion)') + ', then whenever it is ready' + (pol === 'doom' ? ', again before a filler' : '') + '. For ' + rc.duration + ' s every damaging spell that finishes while it is up deals ' + rc.dmgPct + '% more and costs ' + rc.costRedPct + '% less ' +
       '(a channel: each tick while it is up; never DoT ticks). Popped right before a long cast (Shadow Bolt, Searing Pain, Incinerate, Soul Fire, a channel)';
   }
   // Round 148 (user): talents the sim does not simulate, or only in part, or only with a setting — a mark on the talent in
@@ -732,7 +734,7 @@
   // shows where it is automatic again (after its last placed use). The striped end = the fight may already be over
   // (± length variation). Click a lane to place, drag to move, click a block to edit its time or remove it.
   var cdSel = null, cdDrag = null;                        // selected block { k, t }; drag { k, idx }
-  var CD_AUTO = { buff: 'Auto: at the first Bane of Doom explosion, then whenever ready', mana: 'Auto: when that much mana is missing', cd: 'Auto: on cooldown',
+  var CD_AUTO = { buff: 'Auto: at the first Bane of Doom explosion (earlier if waiting would cost a use), then whenever ready', eureka: 'Auto: before a filler cast once the DoTs are up, then whenever ready', mana: 'Auto: when that much mana is missing', cd: 'Auto: on cooldown',
     amp: 'Auto: with the next Bane of Agony (builds with the talent)', swap: 'Auto: at execute (builds with a pet-swap action)' };
   // A placed use is a second, or 'exec' / 'doom' (round 120): it then follows the execute phase / the first Bane of Doom
   // explosion in every fight instead of a fixed second. cdPos = where such a block sits on the page's timeline.
@@ -757,7 +759,7 @@
   function cdRows() {
     var act = WL.activeConsumables(cfg).map(function (c) { return c.key; }), pi = cfg.buffs.powerInfusion, prof = cfg.professions || {};
     var rc = cdRacial(cdRace), split = !!cfg.options.activesRacialSplit;
-    var rows = [{ k: split ? 'racial_' + cdRace : 'racial', racial: true, name: rc.name, icon: 'race_' + cdRace, dur: rc.duration, cd: rc.cd, auto: 'buff', on: true, box: null,
+    var rows = [{ k: split ? 'racial_' + cdRace : 'racial', racial: true, name: rc.name, icon: 'race_' + cdRace, dur: rc.duration, cd: rc.cd, auto: rc.dmgPct ? 'eureka' : 'buff', on: true, box: null,
       tip: cdRacialTip(cdRace) + '. Humans and Undead have no racial cooldown. Always on' }];
     if (pi) rows.push({ k: 'pi', name: pi.name, icon: 'buff_powerInfusion', dur: pi.duration, cd: pi.cd, auto: 'buff', on: !!pi.on, ticked: !!pi.on, box: 'b_powerInfusion', tip: pi.desc });
     WL.equippedTrinkets(cfg).forEach(function (x) {                  // round 166: the gear builder's trinkets
@@ -964,7 +966,7 @@
   function run() {
     readSettings();
     if (running) return;
-    if (chartRunning) { $('runMeta').textContent = 'A chart is being drawn — press Sim! again when it is done.'; return; }   // one job list at a time on the worker pool
+    if (chartRunning) { $('runMeta').textContent = 'Another run is going (a chart or a gear check). Press Sim! again when that is done.'; return; }   // one job list at a time on the worker pool
     // Snapshot of the build list: builds added/removed in the editor during a run only count from the next run.
     var builds = WL.BUILDS.slice(), keep = sameSettings(), todo = keep ? pendingBuilds() : builds;
     var undo = { results: results.slice(), runCfg: runCfg, weights: weights, prevRun: prevRun }, phase = 'combos', hRun = null;   // round 177: Stop puts this back
@@ -1574,7 +1576,7 @@
       '<button type="button" class="resetbtn" data-aplin="' + esc(b.key) + '" title="Paste another Forever sim\'s APL text (or JSON): opens ' + (b.custom ? 'this build' : 'a copy of this build') + ' in the build editor with that rotation">Import APL</button></div>' +
       '<p class="meta aplhelp">APL: the rotation text another Forever sim uses — paste the export into that sim\'s rotation import, or paste its export here. Cooldowns, racials and potions are settings here, not rotation lines.</p>' +
       (preSet && !preAct ? '<p class="meta"><b>No precast:</b> this build cannot precast ' + esc(precastName(preSet)) + ' (it does not have the spell, or its talents make it an instant), so it starts the fight as usual.</p>' : '') +
-      '<p class="meta">Racial cooldowns, the Spellblasting potion and Power Infusion are first popped ' + activesWhen() + ', then whenever ready; channels are clipped when a higher-priority action is ready.' +
+      '<p class="meta">Racial cooldowns, the Spellblasting potion and Power Infusion are first popped ' + activesWhen() + ', then whenever ready' + (/^(pull|execute)$/.test((runCfg.options || {}).activesPolicy) ? '' : ' (Eureka!: right before a filler cast)') + '; channels are clipped when a higher-priority action is ready.' +
       (WL.activeConsumables(runCfg).some(function (c) { return c.manaRestore || c.spPotion; }) ? ' Mana potions / runes are used when at least their amount of mana is missing.' : '') + '</p>' +
       (b.timeline && b.timeline.length ? '<p class="meta"><b>Fight timeline:</b> ' + b.timeline.length + ' spells at fixed times (' +
         Math.min.apply(null, b.timeline.map(function (e) { return e.t; })).toFixed(1) + '–' + Math.max.apply(null, b.timeline.map(function (e) { return e.t; })).toFixed(1) +
@@ -1657,7 +1659,7 @@
       var e = g.slots[s.key], it = WL.gearItem(e), off = s.key === 'offHand' && WL.gearOffHandBlocked(g);
       var en = it && !off && s.enchant ? WL.gearEnchant(g.enchants && g.enchants[s.key]) : null, id = e && !e.custom ? e.id : null;
       var name = off ? 'Blocked by a two-handed weapon' : it ? esc(it.name) : 'Empty';
-      var gx = it && !off ? [en ? 'Enchant: ' + en.name + (gbStatText(en.stats) ? ' (' + gbStatText(en.stats) + ')' : '') : '', it.from || ''].filter(Boolean).join('\n') : '';
+      var gx = it && !off ? [en ? 'Enchant: ' + en.name + (gbStatText(en.stats) ? ' (' + gbStatText(en.stats) + ')' : '') : '', gbItemFxText(e) ? 'In the sim: ' + gbItemFxText(e) : '', it.from || ''].filter(Boolean).join('\n') : '';
       return '<div class="gbslot' + (it && !off ? ' full' : '') + '"' + (it && !off && id != null ? ' data-gitem="' + esc(id) + '" tabindex="0"' : '') + (gx ? ' data-gx="' + esc(gx) + '"' : '') + '>' +
         gbIconHtml(it && !off ? it : null, 34, it && !off ? it.name.charAt(0).toUpperCase() : '') +
         '<span class="gbtxt"><span class="gbsn">' + esc(s.name) + (it && !off && it.from ? ' · <span class="dgfrom">' + esc(it.from) + '</span>' : '') + '</span>' +
@@ -2325,6 +2327,7 @@
   }
   function loadCode() {
     var v = $('codeBox').value;
+    if (!codeKind(v) && armTakes(v)) { codeMsg(''); return; }              // round 299: an armory link
     if (!codeKind(v)) { codeMsg(v.trim() ? NOT_A_CODE : 'Paste a code first.', true); return; }
     try {
       if (codeKind(v) === 'build') {
@@ -3210,6 +3213,7 @@
         edMsg('Talents from the Wowhead link: ' + sp.join('/') + (WL.validateBuild(ed.b).length ? ' — see the checks.' : '.'));
         return true;
       }
+      if (!codeKind($('edCode').value) && armTakes($('edCode').value)) { edMsg(''); return true; }   // round 299: an armory link
       if (!codeKind($('edCode').value)) { edMsg($('edCode').value.trim() ? NOT_A_CODE : 'Paste a code first.', true); return true; }
       try {
         if (codeKind($('edCode').value) === 'gear') edMsg('That is a gear code (WFG1), not a build code — ' + gbLoadCode($('edCode').value));
@@ -4019,13 +4023,18 @@
     return t;
   }
 
+  function gbItemFxText(e) {                               // round 300: the effect in the sim of a slot's item (Blade of Eternal Darkness, Headmaster's Charge …)
+    var id = e && (e.id != null ? e.id : e.custom && e.custom.id), fx = id != null && WL.ITEM_FX[id];
+    return fx ? WL.itemFxText(fx) : '';
+  }
   function gbSlotHtml(s, ctx) {
     var g = gb(), e = g.slots[s.key], it = WL.gearItem(e), off = s.key === 'offHand' && WL.gearOffHandBlocked(g);
     var sel = gbSel === s.key, shown = it && !off, en = shown && s.enchant ? WL.gearEnchant(g.enchants[s.key]) : null;
     var name = off ? 'Blocked by a two-handed weapon' : it ? esc(it.name) : e ? 'Unknown item ' + esc(e.id) : 'Empty';
-    var stats = shown ? gbStatText(it.stats) : '', val = shown ? gbValText(it.stats, ctx) : '';
+    var vst = shown ? WL.itemValueStats(e, it.stats) : null, fxT = shown ? gbItemFxText(e) : '';   // round 300: with its pre-pull Use
+    var stats = shown ? gbStatText(it.stats) : '', val = shown ? gbValText(vst, ctx) : '';
     return '<button type="button" class="gbslot' + (shown ? ' full' : '') + (off ? ' blocked' : '') + (sel ? ' sel' : '') + '" data-gslot="' + s.key + '" aria-expanded="' + sel + '" aria-controls="gbEdit"' +
-      (shown ? ' data-gx="' + esc([en ? 'Enchant: ' + en.name + (gbStatText(en.stats) ? ' (' + gbStatText(en.stats) + ')' : '') : '', val ? gbValText(it.stats, ctx, true) : ''].filter(Boolean).join('\n')) + '"' : '') + '>' +   // round 210: in-game tooltip on hover (gbTip)
+      (shown ? ' data-gx="' + esc([en ? 'Enchant: ' + en.name + (gbStatText(en.stats) ? ' (' + gbStatText(en.stats) + ')' : '') : '', fxT ? 'In the sim: ' + fxT : '', val ? gbValText(vst, ctx, true) : ''].filter(Boolean).join('\n')) + '"' : '') + '>' +   // round 210: in-game tooltip on hover (gbTip)
       gbIconHtml(shown ? it : null, 34, shown ? it.name.charAt(0).toUpperCase() : '') +
       '<span class="gbtxt"><span class="gbsn">' + esc(s.name) + (val ? ' <span class="gbval">' + esc(val.replace(' spell power', ' SP')) + '</span>' : '') + '</span>' +
       '<span class="gbin"' + (shown ? ' style="color:' + (GB_QUALITY[it.quality] || 'var(--ink)') + '"' : '') + '>' + name + '</span>' +
@@ -4040,10 +4049,12 @@
         '<td class="n">' + gbNum(ench, k) + '</td><td class="n">' + gbNum(sets, k) + '</td><td class="n">' + gbNum(mine, k) + '</td><td class="n gbsum">' + gbNum(r.sheet[k], k) + '</td></tr>';
     }).join('');
     var all = {}; WL.GEAR_STAT_KEYS.forEach(function (k) { all[k] = r.items[k] + r.enchants[k] + r.sets[k]; });
+    var pp = WL.gearPrepull(g); Object.keys(pp).forEach(function (k) { all[k] += pp[k]; });   // round 300: Headmaster's Charge's Use
+    var ppT = WL.prepullFx({ gearBuilder: Object.assign({}, g, { on: true }) }).map(function (p) { return 'the Use of ' + p.name; }).join(', ');
     var tot = r.used.length && ctx ? gbValText(all, ctx, true) : '';
     return '<table class="gbtab"><thead><tr><th>Stat</th><th class="n">Naked</th><th class="n">Items</th><th class="n">Enchants</th><th class="n" title="Set bonuses of the sets you wear (round 210)">Sets</th><th class="n" title="What you typed in the Stats panel on top of your items">Yours</th>' +
       '<th class="n">' + (g.on ? 'Sheet' : 'Would be') + '</th></tr></thead><tbody>' + rows + '</tbody></table>' +
-      (tot ? '<p class="meta gbtot">Your items, enchants and set bonuses together: <b>' + esc(tot) + '</b>.</p>' : '') + gbSetsHtml(r.setList) +
+      (tot ? '<p class="meta gbtot">Your items, enchants and set bonuses together' + (ppT ? ' (with ' + esc(ppT) + ')' : '') + ': <b>' + esc(tot) + '</b>.</p>' : '') + gbSetsHtml(r.setList) +
       '<p class="meta">' + r.used.length + ' of ' + WL.GEAR_SLOTS.length + ' slots filled, ' + r.enchUsed.length + ' enchanted. Crit includes Intellect / 60, as on the character sheet. ' +
       'Your base Intellect, Spirit and Stamina (class and race) are not in these numbers: the sim adds them, see Total in the Stats panel.</p>';
   }
@@ -4067,7 +4078,7 @@
     if (!list.length) return '<p class="meta">' + (what === 'item' ? 'No listed item fits this slot yet. Type it in on the right.' : 'The enchant list is still empty: type the enchant in on the right.') + '</p>';
     var ctx = gbValCtx(), isItem = what === 'item';
     var hits = list.filter(function (x) { return (!q || x.it.name.toLowerCase().indexOf(q) >= 0) && (!isItem || gbPasses(x.id, x.it)); }).map(function (x) {
-      var v = ctx ? WL.gearValue(x.it.stats, ctx.w, ctx.share) : null;
+      var v = ctx ? WL.gearValue(isItem ? WL.itemValueStats(x.id, x.it.stats) : x.it.stats, ctx.w, ctx.share) : null;   // round 300: with its pre-pull Use
       if (v && isItem && WL.TRINKET_FX && WL.TRINKET_FX[x.id] && ctx.w.sp > 0) { var tw = WL.trinketSpWorth(WL.TRINKET_FX[x.id], cfg); v.dps += tw * ctx.w.sp; v.sp = (v.sp || 0) + tw; }   // round 166: a use effect, roughly
       if (v && isItem && WL.ITEM_FX && WL.ITEM_FX[x.id] && ctx.w.sp > 0) { var iw = WL.ITEM_FX[x.id].about || 0; v.dps += iw * ctx.w.sp; v.sp = (v.sp || 0) + iw; }   // round 235: a weapon's proc, roughly
       if (v && !isItem && WL.ENCHANT_FX && WL.ENCHANT_FX[x.id] && ctx.w.sp > 0) { var ew = WL.ENCHANT_FX[x.id].about || 0; v.dps += ew * ctx.w.sp; v.sp = (v.sp || 0) + ew; }   // round 167: a weapon enchant's effect, roughly
@@ -4080,14 +4091,15 @@
       (ctx && hits.length > 1 ? ', best first for ' + esc(ctx.b.short) : '') + (hits.length > GB_HITS ? '. The first ' + GB_HITS + ' are shown: type a name to narrow it down.' : '.') + '</p>';
     return head + '<ul class="gblist">' + (hits.length ? hits.slice(0, GB_HITS).map(function (h) {
       var it = h.x.it, st = gbStatText(it.stats), fxT = isItem && WL.TRINKET_FX && WL.TRINKET_FX[h.x.id] ? trkText(WL.TRINKET_FX[h.x.id]) : isItem && WL.ITEM_FX && WL.ITEM_FX[h.x.id] ? WL.itemFxText(WL.ITEM_FX[h.x.id]) : '';   // round 209: a trinket's effect; round 235: a weapon's
+      var vst = isItem ? WL.itemValueStats(h.x.id, it.stats) : it.stats;   // round 300
       var meta = [it.ilvl ? 'iLvl ' + it.ilvl : '', it.req ? 'Req ' + it.req : '', st || it.text || '', fxT].filter(Boolean).join(' · ');
       var tip = it.name + (st ? '\n' + st : '') + (it.text ? '\n' + it.text : '') + (fxT ? '\n' + fxT : '') + (it.twoHand ? '\nTwo-handed weapons only' : '') + (it.from ? '\n' + it.from : '') + (it.side ? '\n' + it.side + ' only' : '') + (it.uniqueCat ? '\nUnique-Equipped: ' + it.uniqueCat + ' (' + (it.uniqueMax || 1) + ')' : it.unique ? '\nUnique' : '') +   // round 241: a unique-equipped category
-        (h.v && h.v.sp != null ? '\n' + gbValText(it.stats, ctx, true) : '');
+        (h.v && h.v.sp != null ? '\n' + gbValText(vst, ctx, true) : '');
       var warn = isItem ? gbWarn(h.x.id, it) : [];
       var side = isItem ? '<button type="button" class="gbstar' + (gbFav[h.x.id] ? ' on' : '') + '" data-gfav="' + esc(h.x.id) + '" aria-pressed="' + !!gbFav[h.x.id] + '" title="' + (gbFav[h.x.id] ? 'Remove from your favourites' : 'Add to your favourites') + '" aria-label="Favourite ' + esc(it.name) + '">★</button>' +
         '<button type="button" class="gbcmpb" data-gcmp="' + esc(h.x.id) + '" title="Compare it with what you wear in this slot (real fights for the best builds)" aria-label="Compare ' + esc(it.name) + '">⇄</button>' : '';
       // Round 210: an item shows its in-game tooltip on hover (gbTip), with this page's notes under it; an enchant keeps its title.
-      var gx = isItem ? [it.from || '', it.phase ? (WL.PHASE_NAMES || {})[it.phase] || '' : '', fxT ? 'In the sim: ' + fxT : '', h.v && h.v.sp != null ? gbValText(it.stats, ctx, true) : ''].concat(warn.map(function (w) { return '⚠ ' + w; })).filter(Boolean).join('\n') : '';
+      var gx = isItem ? [it.from || '', it.phase ? (WL.PHASE_NAMES || {})[it.phase] || '' : '', fxT ? 'In the sim: ' + fxT : '', h.v && h.v.sp != null ? gbValText(vst, ctx, true) : ''].concat(warn.map(function (w) { return '⚠ ' + w; })).filter(Boolean).join('\n') : '';
       return '<li class="gbhitli"><button type="button" class="gbhit" ' + attr + '="' + esc(h.x.id) + '"' + (isItem ? ' data-gx="' + esc(gx) + '" aria-label="' + esc(it.name + (st ? ': ' + st : '')) + '"' : ' aria-label="' + esc(it.name) + '" data-tip="' + esc('<div class="tt-name">' + esc(it.name) + '</div>' + (it.text ? '<div class="tt-body">' + esc(it.text) + '</div>' : '') +   // round 210: an enchant in the game's layout
         '<div class="tt-rule">' + esc([st, it.twoHand ? 'Two-handed weapons only' : '', it.from ? 'From: ' + it.from : '', h.v && h.v.sp != null ? gbValText(it.stats, ctx, true) : ''].filter(Boolean).join(' · ')) + '</div>') + '"') + '>' + gbIconHtml(it, 28, it.name.charAt(0).toUpperCase()) +
         '<span class="gbhn" style="color:' + (GB_QUALITY[it.quality] || 'var(--ink)') + '">' + (warn.length ? '<span class="gbwarn" aria-label="Warning">⚠</span> ' : '') + esc(it.name) + '</span>' +
@@ -4250,7 +4262,7 @@
     $('gbMsg').textContent = gbMsgText;
     if (WL.ITEM_DB && $('gbDbInfo')) $('gbDbInfo').textContent = 'The ' + fmt(WL.ITEM_DB.count) + ' items come from the Wowhead Forever database (' + WL.ITEM_DB.collected + ': everything a Warlock can wear with at least one stat the sim uses)';   // round 154
     $('gbClear').disabled = !Object.keys(g.slots).length && !Object.keys(g.enchants).length;
-    renderGbSets(); renderGbOpt();                        // round 157
+    renderGbSets(); renderGbOpt(); renderNext();          // round 157; round 297
     var list = gbValBuilds(), vs = $('gbValFor');
     vs.innerHTML = list.length ? list.map(function (b) { return '<option value="' + esc(b.key) + '">' + esc(b.short) + '</option>'; }).join('') : '<option value="">— after Sim! —</option>';
     vs.disabled = !list.length; if (ctx) vs.value = ctx.b.key;
@@ -4296,12 +4308,14 @@
     });
   }
   function gbUniq(opts, grp) { var seen = {}; return opts.filter(function (o) { var k = grp.map(function (s) { return gbEntryKey(o[s]); }).sort().join('&'); if (seen[k]) return false; seen[k] = 1; return true; }); }
+  function gbExtraAdd(c, d) { c.extra = Object.assign({}, c.extra); ['int', 'spi'].forEach(function (k) { if (d[k]) c.extra[k] = (c.extra[k] || 0) + d[k]; }); }   // round 300: added with your buffs, as the stat weights do
   function gbOptCfg(pick) {                                // settings with the gear of this pick
     var g = gb(), after = JSON.parse(JSON.stringify(g));
     Object.keys(pick).forEach(function (k) { if (pick[k]) after.slots[k] = pick[k]; else delete after.slots[k]; });
     if (gbOptNewWeapon(g, pick)) WL.gearFixWeapon(after);   // round 252: another weapon in the main hand, with its enchant as "Wear this" puts it on
     var a = WL.gearSheet(g, cfg), b = WL.gearSheet(after, cfg), c = JSON.parse(JSON.stringify(cfg));
     WL.GEAR_STAT_KEYS.forEach(function (k) { c.gear[k] = WL.gearRound((c.gear[k] || 0) + b.sheet[k] - a.sheet[k]); });
+    var pa = WL.gearPrepull(g), pb = WL.gearPrepull(after); gbExtraAdd(c, { int: pb.int - pa.int, spi: pb.spi - pa.spi });   // round 300: Headmaster's Charge's Use (these settings keep the worn one's)
     c.gearMode = null;                                   // round 211: these numbers (Pre-BiS: the list shown = this build's own)
     return c;
   }
@@ -4394,6 +4408,83 @@
     }
     box.innerHTML = h;
   }
+  // ----- what should I get next? (round 297, user) -----
+  // The single items that raise the DPS of the "Value for" build the most over what the gear builder wears: the logic and the
+  // runner are in app/next-gear.js (pool, stat weights, then paired fights on the worker pool). "Put it on" = the item list's.
+  var ngRes = null, ngRunning = false, ngHandle = null, ngRaid = false, ngMsg = '';
+  function ngSig() {                                       // what a result belongs to: gear, build, race, phase, settings
+    var g = gb(), ctx = gbValCtx();
+    var c = snapNoCut(cfg); delete c.gb; delete c.gear; delete c.gm;
+    return JSON.stringify([g.slots, g.enchants, g.manual, ctx && ctx.b.key, ctx && ctx.race, c]);
+  }
+  function nextRun() {
+    if (ngRunning || running || batchRunning || chartRunning || quickRunning || gbCmpRunning || gbOptRunning || lenRunning) { ngMsg = 'Wait for the current run to finish.'; renderNext(); return; }
+    var ctx = gbValCtx(), g = gb(); if (!ctx || !g.on || !Object.keys(g.slots).length) return renderNext();
+    readSettings();
+    var t0 = performance.now(), rc = WL.RACES[ctx.race] || {}, R = { sig: ngSig(), b: ctx.b, race: ctx.race, gb: JSON.parse(JSON.stringify(g)), S: null, secs: null, stopped: false };
+    ngRes = R; ngMsg = ''; ngRunning = chartRunning = true;
+    var end = function () { ngRunning = chartRunning = false; ngHandle = null; R.secs = ((performance.now() - t0) / 1000).toFixed(0); renderNext(); };
+    R.end = function () { R.stopped = true; end(); };
+    var h = WL.nextGearRun({ gb: R.gb, cfg: JSON.parse(JSON.stringify(cfg)), build: ctx.b, race: ctx.race, w: ctx.w, share: ctx.share, pool: WL.SimPool,
+      o: { phase: +gbFilt.phase, raid: ngRaid && !+gbFilt.phase, faction: rc.faction || '' } },
+      function (S) { R.S = S; if (S.done && S.done < S.total && ngProgress(S)) return; renderNext(); }, function (S) { R.S = S; end(); });
+    R.S = h.state; ngHandle = h;
+    renderNext();
+  }
+  function nextStop() { if (!ngRunning || !ngHandle) return; ngHandle.stop(); ngRes.end(); }
+  function ngProgText(S) {
+    return 'Step ' + S.step + ' of ' + S.steps + (S.rows.length ? (S.step === 1 ? ': a short look at ' + S.rows.length + ' items' : S.step === 2 ? ': more fights for what can win' : ': checking the best ones') : ': your gear now') + ', ' + fmt(S.done) + ' / ' + fmt(S.total) + ' runs…';
+  }
+  function ngProgress(S) {                                 // only the bar moves; false when it is not on the page
+    var bar = $('ngBar'), t = $('ngTxt'); if (!bar || !t) return false;
+    bar.style.width = (S.total ? 100 * S.done / S.total : 0).toFixed(1) + '%'; t.textContent = ngProgText(S);
+    return true;
+  }
+  function ngRowHtml(r, R, slotName) {
+    var it = r.it, st = gbStatText(it.stats), fxT = WL.TRINKET_FX[r.id] ? trkText(WL.TRINKET_FX[r.id]) : WL.ITEM_FX[r.id] ? WL.itemFxText(WL.ITEM_FX[r.id]) : '';
+    var src = WL.nextGearSource(it), en = r.slot === 'mainHand' ? WL.gearEnchant(r.gb.enchants.mainHand) : null, notes = [];
+    if (r.slot === 'mainHand' && gbEntryKey(r.gb.enchants.mainHand || null) !== gbEntryKey((R.gb.enchants || {}).mainHand || null)) notes.push(en ? 'with ' + en.name : 'without the enchant on your weapon (two-handed only)');
+    if (it.slot === 'twoHand' && WL.gearItem(R.gb.slots.offHand)) notes.push('your off-hand item comes off');
+    var meta = [slotName ? WL.gearSlot(r.slot).name : '', r.was ? 'instead of ' + r.was : 'empty slot', src].concat(notes).filter(Boolean).join(' · ');
+    var gx = [src, it.phase ? (WL.PHASE_NAMES || {})[it.phase] || '' : '', st, fxT ? 'In the sim: ' + fxT : '', fmt(r.n) + ' fights'].filter(Boolean).join('\n');
+    var e = gb().slots[r.slot], worn = !!(e && !e.custom && +e.id === r.id), num = (r.d >= 0 ? '+' : '−') + fmt(Math.abs(r.d), 1), pm = '± ' + fmt(2 * r.se, 1);
+    return '<li><div class="ngitem" tabindex="0" data-gitem="' + r.id + '" data-gx="' + esc(gx) + '">' + gbIconHtml(it, 28, it.name.charAt(0).toUpperCase()) +
+      '<span class="gbhn" style="color:' + (GB_QUALITY[it.quality] || 'var(--ink)') + '">' + esc(it.name) + '</span><span class="gbhm">' + esc(meta) + '</span>' +
+      '<span class="ngv ' + r.verdict + '">' + (r.verdict === 'up' ? num + ' DPS<small>' + pm + '</small>' : 'about the same<small>' + num + ' ' + pm + '</small>') + '</span></div>' +
+      (worn ? '<span class="meta">on</span>' : '<button type="button" class="resetbtn" data-ngwear="' + r.slot + ':' + r.id + '" aria-label="Put on ' + esc(it.name) + '">Put it on</button>') + '</li>';
+  }
+  function renderNext() {
+    var box = $('gbNextBody'); if (!box || !$('gbNext').open) return;
+    var g = gb(), ctx = gbValCtx(), R = ngRes, S = R && R.S, any = Object.keys(g.slots).some(function (k) { return WL.gearItem(g.slots[k]); });
+    var why = !g.on ? 'Switch on "Use this gear for my stats" first: the search starts from the gear you put in above.'
+      : !any ? 'No gear is on. Put in what you wear (click the slots, or load a gear code), then look for upgrades.'
+      : !ctx ? 'Press Sim! first: the search uses the build chosen under "Value for".' : '';
+    var h = '<p class="meta">Finds the one item that would raise your DPS the most, over every slot. It looks at every item for your side that is in the chosen phase (no raid drops), ranks them by your stat weights and then fights the best ones against what you wear, on the same fights' +
+      (ctx ? ': for ' + esc(ctx.b.short) + ' (' + esc(WL.RACES[ctx.race].name) + ')' + (listMode(cfg) ? ', from its ' + esc(listName(cfg.gearMode)) + ' list' : '') : '') + '. Enchants stay on the slot.</p>';
+    var phs = (WL.PHASE_CHOICES || []).map(function (p) { return '<option value="' + p.v + '"' + (+gbFilt.phase === p.v ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('');
+    h += '<div class="btnrow">' + (ngRunning ? '<button type="button" id="ngStop">Stop</button>' : '<button type="button" class="primary" id="ngGo"' + (why ? ' disabled' : '') + '>Find my upgrades</button>') +
+      (phs ? '<label class="c" for="ngPhase">Items <select id="ngPhase"' + (ngRunning ? ' disabled' : '') + ' title="The same choice as in the item list">' + phs + '</select></label>' : '') +
+      (+gbFilt.phase ? '' : '<label class="c"><input type="checkbox" id="ngRaid"' + (ngRaid ? ' checked' : '') + (ngRunning ? ' disabled' : '') + '> raid drops too</label>') + '</div>';
+    if (ngRunning && S) h += '<div class="ngprog"><i id="ngBar" style="width:' + (S.total ? 100 * S.done / S.total : 0).toFixed(1) + '%"></i></div><p class="meta" id="ngTxt" role="status">' + esc(ngProgText(S)) + '</p>';
+    if (why) h += '<p class="meta">' + esc(why) + '</p>';
+    if (ngMsg) h += '<p class="meta" role="status">' + esc(ngMsg) + '</p>';
+    if (R && S && (ngRunning || (g.on && any))) {
+      var rows = S.rows.filter(function (r) { return r.n > 0; }), best = WL.nextGearBest(rows);
+      if (!ngRunning && R.sig !== ngSig()) h += '<p class="ngold">Your gear or settings changed since this list was made. Press Find my upgrades again for new numbers.</p>';
+      if (R.stopped) h += '<p class="meta">Stopped. ' + (rows.length ? 'The list below is what was measured so far.' : 'Nothing was measured yet.') + '</p>';
+      if (rows.length) {
+        h += '<h4>Best upgrades' + (ngRunning ? ' so far' : '') + ' (the best of each slot)</h4>' + (best.length ? '<ul class="nglist">' + best.map(function (r) { return ngRowHtml(r, R, true); }).join('') + '</ul>'
+          : '<p class="meta">' + (ngRunning ? 'None yet.' : 'Nothing listed beats what you wear.') + '</p>');
+        h += '<h4>By slot</h4><div class="ngslots">' + WL.nextGearBySlot(rows, R.gb).map(function (x) {
+          return '<div><h4>' + esc(WL.nextGearGroupName(x.group)) + '</h4>' + (x.rows.length ? '<ul class="nglist">' + x.rows.map(function (r) { return ngRowHtml(r, R, x.group.slots.length > 1); }).join('') + '</ul>'
+            : '<p class="meta">Nothing better.</p>') + '</div>';
+        }).join('') + '</div>';
+        h += '<p class="meta">' + (S.base != null ? 'Your gear: ' + fmt(S.base, 1) + ' DPS. ' : '') + 'An upgrade wins by more than 0.5 DPS and by more than its ±. Gains do not simply add up: after you put one on, look again.' +
+          (R.secs != null ? ' ' + fmt(S.fights) + ' fights in ' + R.secs + ' s.' : '') + '</p>';
+      } else if (!ngRunning && S.finished) h += '<p class="meta">No item in this list fits better than what you wear.</p>';
+    }
+    box.innerHTML = h;
+  }
   // Round 157 (idea 5): named gear sets — what you wear here (items and enchants), saved under a name in this browser.
   function renderGbSets() {
     var sel = $('gbSetSel'); if (!sel) return;
@@ -4444,6 +4535,10 @@
     gbSave(); gbSync(); renderTotals(); markDirty(); renderGear(); renderGearEdit();
     gbMsgText = 'Gear set "' + s.name + '" is on, and the gear builder now gives your stats.' + wm + ' Press Sim! to simulate.'; renderGear();
   }
+  function gbPutOn(slot, id) {                            // a listed item into a slot
+    var g = gb(); g.slots[slot] = { id: +id };
+    gbChanged(WL.ITEMS[id].name + ' is in the ' + WL.gearSlot(slot).name + ' slot.' + (slot === 'mainHand' ? gbWield(g) : ''));   // round 252: a weapon's enchant
+  }
   function gbEquip() {
     var s = WL.gearSlot(gbSel), item = gbFormItem(); if (!s || !item) return;
     gb().slots[s.key] = { custom: item };
@@ -4463,17 +4558,17 @@
     if (gbCmpRunning || running || batchRunning || chartRunning || quickRunning) { gbMsgText = 'Wait for the current run to finish.'; renderGear(); return; }
     var s = WL.gearSlot(gbSel), item = listId != null ? WL.ITEMS[listId] : gbFormItem(); if (!s || !item) return;
     readSettings();
-    var g = gb(), sw = WL.gearSwapDelta(g, s.key, listId != null ? { id: +listId } : { custom: item }, cfg), d = sw.delta;
-    if (!WL.GEAR_STAT_KEYS.some(function (k) { return d[k]; })) { gbCmp = { slot: s.key, same: true, item: item.name }; renderGbCmp(); return; }
+    var g = gb(), sw = WL.gearSwapDelta(g, s.key, listId != null ? { id: +listId } : { custom: item }, cfg), d = sw.delta, pp = sw.prepull;   // pp: round 300
+    if (!WL.GEAR_STAT_KEYS.some(function (k) { return d[k] || pp[k]; })) { gbCmp = { slot: s.key, same: true, item: item.name }; renderGbCmp(); return; }
     var by = runByRace(), order = WL.BUILDS.slice().sort(function (a, z) { return (listedDps(by[z.key] || {}) || 0) - (listedDps(by[a.key] || {}) || 0); }).slice(0, CH_MAX);
     var n = cfg.fight.weightIterations;
     // round 211: with Pre-BiS each build starts from its own list (the swap's change added to it)
-    var cfgs = function (b) { var c0 = JSON.parse(JSON.stringify(WL.cfgFor(b, cfg))), c1 = JSON.parse(JSON.stringify(c0)); WL.GEAR_STAT_KEYS.forEach(function (k) { c1.gear[k] = WL.gearRound((c1.gear[k] || 0) + d[k]); }); return [c0, c1]; };
+    var cfgs = function (b) { var c0 = JSON.parse(JSON.stringify(WL.cfgFor(b, cfg))), c1 = JSON.parse(JSON.stringify(c0)); WL.GEAR_STAT_KEYS.forEach(function (k) { c1.gear[k] = WL.gearRound((c1.gear[k] || 0) + d[k]); }); gbExtraAdd(c1, pp); return [c0, c1]; };
     var rows = order.map(function (b) { var mr = mainRow(b.key); return { b: b, race: mr ? mr.race : (myRace || 'undead'), now: null, with: null, c: cfgs(b) }; });
     var jobs = [], done = 0, t0 = performance.now();
     rows.forEach(function (r, i) { jobs.push({ kind: 'weight', build: r.b, race: r.race, cfg: r.c[0], n: n, stat: null, i: i, side: 'now' }); jobs.push({ kind: 'weight', build: r.b, race: r.race, cfg: r.c[1], n: n, stat: null, i: i, side: 'with' }); });
     var cur = WL.gearItem(g.slots[s.key]);
-    gbCmp = { slot: s.key, item: item.name, cur: cur ? cur.name : null, delta: d, rows: rows, n: n, busy: 'Simulating 0 / ' + jobs.length + '…' };
+    gbCmp = { slot: s.key, item: item.name, cur: cur ? cur.name : null, delta: d, prepull: pp, rows: rows, n: n, busy: 'Simulating 0 / ' + jobs.length + '…' };
     gbCmpRunning = chartRunning = true; renderGbCmp();
     WL.SimPool.run(jobs, function (j, res) { rows[j.i][j.side] = res.dps; gbCmp.busy = 'Simulating ' + (++done) + ' / ' + jobs.length + '…'; renderGbCmp(); },
       function () { gbCmpRunning = chartRunning = false; gbCmp.busy = null; gbCmp.secs = ((performance.now() - t0) / 1000).toFixed(1); renderGbCmp(); });
@@ -4483,13 +4578,15 @@
     var C = gbCmp; if (!C || C.slot !== gbSel) { box.innerHTML = ''; return; }
     if (C.same) { box.innerHTML = '<p class="meta">' + esc(C.item) + ' changes none of your stats here: nothing to compare.</p>'; return; }
     var dtext = WL.GEAR_STAT_KEYS.filter(function (k) { return C.delta[k]; }).map(function (k) { return (C.delta[k] > 0 ? '+' : '') + gbNum(C.delta[k], k) + (isPctStat(k) ? '% ' : ' ') + statLabel(k).replace(/ %$/, ''); }).join(', ');
-    var h = '<h4>' + esc(C.item) + ' instead of ' + (C.cur ? esc(C.cur) : 'nothing') + '</h4><p class="meta">Your sheet changes by: ' + esc(dtext || 'nothing') + '.</p>';
+    var pp = C.prepull || {}, ppText = Object.keys(pp).filter(function (k) { return pp[k]; }).map(function (k) { return (pp[k] > 0 ? '+' : '') + pp[k] + ' ' + statLabel(k); }).join(', '), all = Object.assign({}, C.delta);   // round 300
+    Object.keys(pp).forEach(function (k) { if (pp[k]) all[k] = (all[k] || 0) + pp[k]; });
+    var h = '<h4>' + esc(C.item) + ' instead of ' + (C.cur ? esc(C.cur) : 'nothing') + '</h4><p class="meta">Your sheet changes by: ' + esc(dtext || 'nothing') + '.' + (ppText ? ' Use before the pull: ' + esc(ppText) + '.' : '') + '</p>';
     if (C.busy) { box.innerHTML = h + '<p class="meta">' + esc(C.busy) + '</p>'; return; }
     var rows = C.rows.slice().sort(function (a, z) { return (z.with - z.now) - (a.with - a.now); });
     h += '<div class="scroll"><table class="gbcmpt"><thead><tr><th>Build</th><th>Race</th><th class="n">Now</th><th class="n">With it</th><th class="n">Change</th>' +
       '<th class="n" title="What the stat weights of the last run predict for this change (no new fights)">Weights say</th></tr></thead><tbody>' + rows.map(function (r) {
         var ch = r.with - r.now, pct = r.now ? 100 * ch / r.now : 0, w = weights[r.b.key];
-        var est = w ? WL.gearValue(C.delta, w.w, gbShareOf(r.b.key)).dps : null;
+        var est = w ? WL.gearValue(all, w.w, gbShareOf(r.b.key)).dps : null;
         return '<tr><td>' + esc(r.b.short) + '</td><td>' + esc(WL.RACES[r.race].name) + '</td><td class="n">' + fmt(r.now, 1) + '</td><td class="n">' + fmt(r.with, 1) + '</td>' +
           '<td class="n" style="color:var(' + (ch >= 0 ? '--good' : '--bad') + ')">' + (ch >= 0 ? '+' : '') + fmt(ch, 1) + ' (' + (pct >= 0 ? '+' : '') + pct.toFixed(2) + '%)</td>' +
           '<td class="n meta">' + (est == null ? '–' : (est >= 0 ? '+' : '') + fmt(est, 1)) + '</td></tr>';
@@ -4525,10 +4622,11 @@
     var cp = t.closest('[data-gcmp]');
     if (cp && gbSel) { gbCompare(cp.getAttribute('data-gcmp')); var cb = $('gbCmp'); if (cb) cb.scrollIntoView({ block: 'nearest' }); return; }
     var pk = t.closest('[data-gpick]');
-    if (pk && gbSel) { var id = pk.getAttribute('data-gpick'); g.slots[gbSel] = { id: +id }; gbChanged(WL.ITEMS[id].name + ' is in the ' + WL.gearSlot(gbSel).name + ' slot.' + (gbSel === 'mainHand' ? gbWield(g) : '')); return; }   // round 252: a weapon's enchant
+    if (pk && gbSel) { gbPutOn(gbSel, pk.getAttribute('data-gpick')); return; }
     var ep = t.closest('[data-gepick]');
     if (ep && gbSel) { var eid = ep.getAttribute('data-gepick'); g.enchants[gbSel] = { id: +eid }; gbChanged(WL.ENCHANTS[eid].name + ' is on the ' + WL.gearSlot(gbSel).name + ' slot.'); return; }
     if (t.closest('#gbCodeLoad')) {
+      if (armTakes($('gbCode').value)) { $('gbCode').value = ''; return; }   // round 299: an armory link
       try { gbMsgText = gbLoadCode($('gbCode').value); } catch (x) { gbMsgText = $('gbCode').value.trim() ? x.message : 'Paste a gear code first.'; }
       renderGear(); return;
     }
@@ -4555,13 +4653,13 @@
     else if (e.target.closest('.gbown')) gbFormValues();
   });
   $('gear').addEventListener('mouseover', function (e) {     // round 210: the item tooltip
-    var el = e.target.closest && e.target.closest('[data-gpick],[data-gslot]');
+    var el = e.target.closest && e.target.closest('[data-gpick],[data-gslot],[data-gitem]');   // gitem: round 297
     if (!el) return gbTipHide();
     if (!gbTipFor || gbTipFor.el !== el) gbTipShow(el, e.clientX, e.clientY);
   });
   $('gear').addEventListener('mousemove', function (e) { if (gbTipFor) { gbTipFor.x = e.clientX; gbTipFor.y = e.clientY; gbTipPlace(e.clientX, e.clientY, gbTipFor.el); } });
   $('gear').addEventListener('mouseleave', gbTipHide);
-  $('gear').addEventListener('focusin', function (e) { var el = e.target.closest && e.target.closest('[data-gpick],[data-gslot]'); if (el && el.matches(':focus-visible')) gbTipShow(el, null, null); else gbTipHide(); });
+  $('gear').addEventListener('focusin', function (e) { var el = e.target.closest && e.target.closest('[data-gpick],[data-gslot],[data-gitem]'); if (el && el.matches(':focus-visible')) gbTipShow(el, null, null); else gbTipHide(); });
   $('gear').addEventListener('focusout', gbTipHide);
   $('gear').addEventListener('click', gbTipHide);
   window.addEventListener('scroll', gbTipHide, { passive: true });
@@ -4588,6 +4686,17 @@
   }
   $('gbFold').addEventListener('click', function () { gbFoldSet(!$('gear').classList.contains('folded'), true); });
   (function () { var v = null; try { v = localStorage.getItem('wfs.gbFold'); } catch (e) { /* page only */ } gbFoldSet(v != null ? v === '1' : !gb().on); })();
+  $('gbNext').addEventListener('toggle', renderNext);      // round 297: what should I get next?
+  $('gbNext').addEventListener('click', function (e) {
+    if (e.target.closest('#ngGo')) return nextRun();
+    if (e.target.closest('#ngStop')) return nextStop();
+    var w = e.target.closest('[data-ngwear]'); if (!w) return;
+    var p = w.getAttribute('data-ngwear').split(':'); gbPutOn(p[0], p[1]);
+  });
+  $('gbNext').addEventListener('change', function (e) {
+    if (e.target.id === 'ngPhase') { gbFilt.phase = +e.target.value; gbKeep('wfs.gbFilter', gbFilt); renderNext(); if (gbSel) renderGearEdit(); }
+    if (e.target.id === 'ngRaid') ngRaid = e.target.checked;
+  });
   $('gbOpt').addEventListener('toggle', renderGbOpt);      // round 157: best combination
   $('gbOpt').addEventListener('click', function (e) {
     if (e.target.closest('#gbOptGo')) return gbOptRun();
@@ -4768,9 +4877,129 @@
   });
   $('aplDlg').addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('aplDlg').showModal) { aplHide(); } });   // a browser without showModal: Esc closes it too
 
+  // ---------- round 299 (user): import a character from its official armory page (app/armory.js) ----------
+  // One dialog. Three ways in: the relay (only when WL.ARMORY_RELAY is set), the page source pasted here, the bookmark
+  // (#armory=… in the address, read at the start). An import puts the gear and enchants on (the gear builder, Custom), picks
+  // the race and the stone, and finds or makes the build; the dialog then shows what came in and the armory's numbers next to
+  // the sim's. Everything from the page goes through esc().
+  var arm = null, armBusy = false;                         // the last import: { r, b, race }
+  function armShow() { var d = $('armDlg'); if (d.showModal) { if (!d.open) d.showModal(); } else d.setAttribute('open', ''); }
+  function armHide() { var d = $('armDlg'); if (d.close && d.open) d.close(); else d.removeAttribute('open'); }
+  function armMsg(s, bad) { $('armMsg').textContent = s || ''; $('armMsg').style.color = bad ? 'var(--bad)' : ''; }
+  function armLinkState() {
+    var l = WL.armoryParseLink($('armLink').value), a = $('armOpen');
+    if (l) { a.href = l.url; a.removeAttribute('aria-disabled'); } else { a.removeAttribute('href'); a.setAttribute('aria-disabled', 'true'); }
+    return l;
+  }
+  function armOpen(link) {
+    $('armGo').hidden = !WL.ARMORY_RELAY;
+    if (!$('armMark').hasAttribute('href')) $('armMark').setAttribute('href', WL.armoryBookmarklet(shareBase()));
+    if (link) $('armLink').value = link;
+    armLinkState(); armMsg(link && !WL.ARMORY_RELAY ? 'Link taken. Open the armory page, then follow the three steps.' : ''); armShow();
+    if (link && WL.ARMORY_RELAY) armFetch(); else $(link ? 'armText' : 'armLink').focus();
+  }
+  // A code box got an armory link or a pasted armory page: import it here. False: it is something else.
+  function armTakes(v) {
+    if (WL.armoryParseLink(v)) { armOpen(String(v).trim()); return true; }
+    if (WL.armoryLooksLike(v)) { armOpen(); armImport(v); return true; }
+    return false;
+  }
+  function armFetch() {
+    if (!armLinkState()) { armMsg(WL.ARMORY_ERRORS.link, true); return; }
+    if (!WL.ARMORY_RELAY || armBusy) return;
+    armBusy = true; $('armGo').disabled = true; armMsg('Reading the armory page…');
+    var end = function () { armBusy = false; $('armGo').disabled = false; };
+    WL.armoryFetch($('armLink').value).then(function (o) { end(); armImport(o); }, function (e) { end(); armMsg(e.message, true); });
+  }
+  function armImport(x) {                                  // page source, JSON or a reduced state
+    var r;
+    try { r = WL.armoryToSim(x); } catch (e) { armMsg(e.code ? e.message : 'That page could not be read.', true); return false; }
+    readSettings();
+    if (r.items) {                                         // no gear on the armory: yours stays
+      cfg.gearMode = null; preBisShown = null; preBisShownMode = null;
+      cfg.gearBuilder = { on: true, slots: r.slots, enchants: r.enchants, manual: {} }; gbSel = null; gbCmp = null;
+    }
+    if (r.stone) Object.keys(cfg.consumables).forEach(function (k) { var c = cfg.consumables[k]; if (c.group === 'stone') c.on = c.stone === r.stone; });
+    var race = r.race || $('t_race').value;
+    if (r.race) { myRace = r.race; raceOpen = {}; $('myRace').value = myRace; try { localStorage.setItem('wfs.myRace', myRace); } catch (e2) { /* page only */ } }
+    var b = WL.armoryBuild(r.talents, r.name);
+    shared = null;
+    if (b && b.key) { gbValKey = b.key; shared = { key: b.key, race: r.race || undefined }; }
+    else if (b) {
+      var code = WL.encodeBuild(b.build), d = edLoadBuild(WL.decodeBuild(code)), errs = WL.validateBuild(d);
+      $('edCode').value = code; $('editor').open = true; gbValKey = b.closest;
+      edMsg('"' + d.short + '" from the armory: your talents with the priority and demon of ' + b.closestShort + '.' + (errs.length ? ' See the checks.' : ' Press "Add to the sheet" to simulate it with the other builds.'), !!errs.length);
+      shared = { custom: true };
+    }
+    gbSync(); gbSave();
+    initSettings(); $('t_race').value = race; renderTotals(); markDirty(); render(); showStale();
+    if (r.items) gbMsgText = r.name + ' imported from the armory: ' + r.items + ' item' + (r.items === 1 ? '' : 's') + ' and ' + r.enchantCount + ' enchant' + (r.enchantCount === 1 ? '' : 's') + '. The gear builder is on. Press Sim! to simulate.';
+    renderGear(); renderGearEdit(); if (r.items) gbFoldSet(false);
+    arm = { r: r, b: b, race: race }; armMsg(''); $('armText').value = ''; armRender();
+    $('armDlg').scrollTop = 0;
+    return true;
+  }
+  function armWhen(iso) { var d = iso ? new Date(iso) : null; return d && isFinite(d) ? d.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : ''; }
+  function armTalents() { return arm.b && arm.b.build ? arm.b.build.talents : arm.r.talents; }
+  function armRows() { return WL.armoryCompare(arm.r.stats, WL.armorySheet(cfg, arm.race, armTalents()), arm.r); }
+  function armRender() {
+    var box = $('armOut'); box.hidden = !arm; if (!arm) return;
+    var r = arm.r, b = arm.b, pts = r.points.join('/'), when = armWhen(r.updated), n = r.notes;
+    var h = '<h3>' + esc(r.name) + '</h3><p>' + esc([r.region, r.ruleset, (r.raceName ? r.raceName + ' ' : '') + 'Warlock', 'level ' + (r.level || '?')].filter(Boolean).join(' · ')) + (when ? ' <span class="meta">· armory updated ' + esc(when) + '</span>' : '') + '</p>';
+    h += '<p><b>Build:</b> ' + (!b ? 'no talents on the armory. The builds stay as they are.' : b.key ? esc(b.short) + ' (' + esc(pts) + '). Your talents are exactly this build; its row opens with the results.'
+      : esc(pts) + '. No build on the sheet has these talents. The closest is ' + esc(b.closestShort) + ' (' + b.shared + ' points the same), so its priority was copied' + (b.notes.length ? ' (' + esc(b.notes.join('; ')) + ')' : '') + '. It is open in the build editor. <button type="button" id="armEd" class="resetbtn">Show it</button>') + '</p>';
+    h += '<p><b>Gear:</b> ' + (!r.items ? 'none on the armory; your gear stays as it was. ' : r.itemsKnown + ' of ' + r.items + ' items and ' + r.enchantsKnown + ' of ' + r.enchantCount + ' enchants are in the sim\'s lists. ') +
+      (r.stone ? 'Weapon stone: Major ' + (r.stone === 'spellstone' ? 'Spellstone' : 'Firestone') + '.' : 'No Spellstone or Firestone on the weapon: your stone choice stays.') + ' Raid buffs and other consumables stay as you set them.</p>';
+    var all = n.items.concat(n.enchants, n.talents, n.other);
+    if (all.length) h += '<details open><summary>Notes (' + all.length + ')</summary><ul>' + all.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></details>';
+    var rows = r.items ? armRows() : [], bad = rows.filter(function (x) { return x.flag; });
+    if (rows.length) {
+      var sign = function (x) { var v = +x.diff.toFixed(x.d); return Math.abs(v) < 1e-9 ? '=' : (v > 0 ? '+' : '−') + fmt(Math.abs(v), x.d); };
+      h += '<h3>Armory sheet and the sim\'s</h3><p class="meta">The sim\'s numbers: this gear with your race and talents, no raid buffs, consumables, stone or demon. The armory shows the character as it logged out. ' +
+        (bad.length ? bad.length + (bad.length === 1 ? ' number differs.' : ' numbers differ.') : 'Everything that can be compared agrees.') + '</p>' +
+        '<div class="scroll"><table class="armcmp"><thead><tr><th>Stat</th><th class="n">Armory</th><th class="n">Sim</th><th class="n">Diff.</th><th>Why</th></tr></thead><tbody>' + rows.map(function (x) {
+          return '<tr' + (x.flag ? ' class="off"' : '') + '><td>' + esc(x.name) + '</td><td class="n">' + fmt(x.armory, x.d) + '</td><td class="n">' + fmt(x.sim, x.d) + '</td><td class="n">' + sign(x) + '</td><td class="why">' + esc(x.note) + '</td></tr>';
+        }).join('') + '</tbody></table></div>';
+      var man = WL.armoryManual(rows, arm.race, armTalents()), mk = Object.keys(man);
+      if (mk.length) h += '<p><button type="button" id="armUse" title="Adds the differences to your gear by hand (the Yours column of the gear builder)">Use the armory\'s numbers</button> <span class="meta">adds ' + esc(mk.map(function (k) { return (man[k] > 0 ? '+' : '') + man[k] + ' ' + WL.ARMORY_STAT_NAMES[k]; }).join(', ')) + '</span></p>';
+    }
+    box.innerHTML = h;
+  }
+  function armUse() {                                      // the flagged differences become your own additions
+    if (!arm) return;
+    var man = WL.armoryManual(armRows(), arm.race, armTalents()), g = gb();
+    if (!g.on) { armMsg('Switch the gear builder on first.', true); return; }
+    Object.keys(man).forEach(function (k) { g.manual[k] = (+g.manual[k] || 0) + man[k]; });
+    gbSync(); renderTotals(); markDirty(); renderGear(); armRender();
+    armMsg('Added to your gear by hand.');
+  }
+  $('armDlg').addEventListener('click', function (e) {
+    var t = e.target;
+    if (t === $('armDlg') || t.closest('#armClose')) { armHide(); return; }
+    if (t.closest('#armGo')) { armFetch(); return; }
+    if (t.closest('#armOpen') && !$('armOpen').hasAttribute('href')) { armMsg('Put your armory link in first.', true); $('armLink').focus(); return; }
+    if (t.closest('#armMark')) { e.preventDefault(); armMsg('Drag it to your bookmarks bar: it works on the armory page, not here.'); return; }
+    if (t.closest('#armUse')) { armUse(); return; }
+    if (t.closest('#armEd')) { armHide(); $('editor').open = true; $('editor').scrollIntoView({ block: 'start' }); }
+  });
+  $('armDlg').addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !$('armDlg').showModal) armHide();
+    if (e.key === 'Enter' && e.target.id === 'armLink') { e.preventDefault(); if (WL.ARMORY_RELAY) armFetch(); else if (!armLinkState()) armMsg(WL.ARMORY_ERRORS.link, true); }
+  });
+  $('armLink').addEventListener('input', function () {
+    if (WL.armoryLooksLike(this.value)) { var v = this.value; this.value = ''; armLinkState(); armImport(v); return; }
+    armMsg(armLinkState() || !this.value.trim() ? '' : WL.ARMORY_ERRORS.link, true);
+  });
+  $('armText').addEventListener('input', function () {
+    var v = this.value; if (!v.trim()) { armMsg(''); return; }
+    if (WL.armoryParseLink(v)) { this.value = ''; armOpen(v.trim()); return; }
+    armImport(v);
+  });
+
   // ---------- events ----------
   document.addEventListener('click', function (e) {
     var t = e.target;
+    if (t.closest('[data-armopen]')) { armOpen(); return; }   // round 299
     if (t.closest('#chRun')) { runChart(); return; }   // (a drawn chart replaces the shipped one: chart.shipped is not set by runChart)
     if (t.closest('#scDef')) { CH_SCALE = JSON.parse(JSON.stringify(CH_SCALE_DEF)); scaleSave(); scaleFill(); chMsg('Top level back to its default: ' + scaleText(CH_SCALE.levels) + '.'); return; }   // round 188
     var chr = t.closest('[data-chrel]'); if (chr && chart && chart.kind === 'scale') { chart.rel = chr.getAttribute('data-chrel') === '1'; renderChart(); return; }
@@ -4888,7 +5117,7 @@
   // (loaded above) have no shipped results — the run then simulates only those.
   // Round 140: a share link ("#share=…") is read first — its settings are loaded, then the page starts as usual and opens
   // the build the link names. The link is taken out of the address afterwards, so a reload keeps what you change.
-  // Round 189 (user: "make this setup the default so people see this when they go to the sim"): the Charts box opens on Build
+  // Round 189 (user: "make this setup the default so people see this when they go to the sim"): the Charts box (closed until you open it, round 295) has Build
   // Scaling in the % view with the chart shipped for the default settings (data/default-scaling.js, tools/gen-scaling.js).
   // With other settings it is still shown, marked as the default settings' chart; Draw chart redoes it with yours.
   function shippedScaling() {
@@ -4912,8 +5141,13 @@
       try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* the address stays as it is */ }
       startUp();
     });
+  } else if (WL.armoryFromHash(location.hash)) {           // round 299: the armory bookmark
+    WL.armoryDecode(WL.armoryFromHash(location.hash)).then(function (o) { armOpen(); armImport(o); }).catch(function (e) { armOpen(); armMsg(e.message, true); }).then(function () {
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* the address stays as it is */ }
+      startUp();
+    });
   } else startUp();
-  window.addEventListener('hashchange', function () { if (WL.shareFromHash(location.hash)) location.reload(); });
+  window.addEventListener('hashchange', function () { if (WL.shareFromHash(location.hash) || WL.armoryFromHash(location.hash)) location.reload(); });
 
   // ---------- the welcome tour (round 177, user) ----------
   // The first visit shows a welcome card (Show me around / Skip); "Tour" at the top starts it again. Each step lights up one

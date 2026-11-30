@@ -37,8 +37,9 @@
     if (WL.ITEM_TIPS) T.ok(tip && /Master's Leggings of Shadow Wrath/.test(tip) && /\+40 Shadow Spell Damage/.test(tip) && /72 Armor/.test(tip), 'its tooltip (72 Armor, +40 Shadow Spell Damage)');
     var P = WL.PRE_RAID_BIS, M = WL.MAX_PRE_RAID_BIS;
     T.ok(P.wrack_ds.legs === TORMENT && P.demo_pact_succ_sb.legs === TORMENT, 'Realistic: Wrack DS / Shadow Demo keep Leggings of Torment (Shadow Wrath legs +0.02 ± 0.07 / −0.22 ± 0.14: a tie)');
-    T.ok(M.wrack_ds.legs === TORMENT && M.demo_pact_succ_sb.legs === TORMENT, 'Max: the same (+0.11 ± 0.05 / −0.56 ± 0.17)');
-    T.ok(Object.keys(P).every(function (k) { return P[k].legs !== MASTERS && M[k].legs !== MASTERS; }), 'on no list');
+    // round 296: Wrack DS's Max list wears them (the pre-raid page's highest measured legs, a tie)
+    T.ok(M.wrack_ds.legs === MASTERS && M.demo_pact_succ_sb.legs === TORMENT, 'Max: Wrack DS wears them since round 296, Shadow Demo keeps Torment (−0.56 ± 0.17)');
+    T.ok(Object.keys(P).every(function (k) { return P[k].legs !== MASTERS && (k === 'wrack_ds' || M[k].legs !== MASTERS); }), 'on no other list');
   });
 
   T.run('round 261: Inferno Gloves', function () {

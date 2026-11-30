@@ -15,7 +15,8 @@
 // it is headmasters then make that one equipped and put ogre magi as the alternative. if ogre magi is better than equip that
 // and make whatever comes next the alternative". So every build wields a staff (no off hand) with +65 Spell Power (7662):
 // Headmaster's Charge — Elemental Mage Staff for Incinerate DS, the clear 2nd there (+0.8 DPS over Headmaster's Charge,
-// 8 seeds × 4,000, paired SE 0.13); was Witchblade / Blade of the New Moon + an off hand.
+// 8 seeds × 4,000, paired SE 0.13); was Witchblade / Blade of the New Moon + an off hand. Round 302 (user): Incinerate DS wields
+// Headmaster's Charge too — its Use (+20 Intellect the whole fight, round 300) counts now, so it is the 2nd best staff there as well.
 // Round 259 (user: the page's ▼ alternatives with a "+" DPS — "why isn't it listed as bis then?"): every pair of the blue rings
 // (Songstone of Ironforge, Don Mauricio's Band of Domination, Maiden's Circle, Channeler's Ring) in every build, legs, waist and
 // staffs, paired fights (30 × 1,000, the close ones 100 × 1,000, page defaults). Songstone of Ironforge was the weakest blue ring
@@ -94,7 +95,7 @@ WL.PRE_RAID_BIS = {
     finger2: 272406,    // Channeler's Ring (round 216, user; was Blessed Band of Light)
     trinket1: 18467,    // Royal Seal of Eldre'Thalas
     trinket2: 272438,   // Weakness Analyzer
-    mainHand: 944,      // Elemental Mage Staff (round 251: 2nd best staff after Ironbark for Incinerate DS; round 259, user: "it lists elemental mage staff as bis but the alternative is staff of sorrow and that one is a dps increase": no — Staff of Sorrow −0.35 ± 0.06 DPS, 100 × 1,000 paired fights; the page's +0.1 was noise)
+    mainHand: 13937,    // Headmaster's Charge (round 302: Headmaster's Use counts now: +4.25 ± 0.13 DPS over Elemental Mage Staff; was Elemental Mage Staff, round 251: 2nd best staff after Ironbark for Incinerate DS; round 259, user: "it lists elemental mage staff as bis but the alternative is staff of sorrow and that one is a dps increase": no — Staff of Sorrow −0.35 ± 0.06 DPS, 100 × 1,000 paired fights; the page's +0.1 was noise)
     ranged: 13938,      // Bonecreeper Stylus
   },
   wrack_ds: { // Wrack DS – Affliction (Wrack), Imp sacrificed
@@ -164,6 +165,11 @@ WL.preRaidBisEnchants = function (buildKey) {
 // Round 258 (Zarla's Snack Pouch from a player's combat log: 4 Fireballs of 213–254, about 60% less damage): the trinkets rerun —
 // every pool trinket in each trinket slot (4 × 1,000 fights), the best 5 at 30 × 1,000, the close ones at 100 × 1,000 (paired).
 // Shadow Demo and Incinerate Pandemic drop the pouch (Eye of the Beast + Weakness Analyzer); the other three keep it.
+// Round 296 (user: "check what the bis list actually lists as the best items and change the max bis to that. maybe something has
+// changed since then but we havent changed it in the sim?"): the BiS page's best measured item of each slot against these lists,
+// each difference measured inside the Max list (20–60 × 1,000 paired fights). Changed: Shadow Demo's hands, Incinerate Pandemic's
+// legs, Wrack DS's hands, legs and first trinket (ties, together +0.1 ± 0.1 DPS: the page's highest measured item). Kept against the page: Incinerate Pandemic's Eye of the Beast (the page
+// leads with Zarla's Snack Pouch, +0.5 in the Realistic list, −1.5 ± 0.1 here). The other slots are the page's best already.
 WL.MAX_PRE_RAID_BIS = {
   demo_pact_succ_sb: { // Demonology – Pact, Succubus out, Shadow Bolt
     head: 22267,        // Spellweaver's Turban
@@ -172,7 +178,7 @@ WL.MAX_PRE_RAID_BIS = {
     back: 272411,       // Arcanoweave Cloak
     chest: 14153,       // Robe of the Void (▲ upgrade of the pre-raid page)
     wrist: 19595,       // Dryad's Wrist Bindings (▲ upgrade of the pre-raid page)
-    hands: 226911,      // Deathmist Wraps (▲ upgrade of the pre-raid page)
+    hands: 14146,       // Gloves of Spell Mastery (round 296: +3.5 ± 0.2 DPS over Deathmist Wraps, the ▲ upgrade of the pre-raid page since round 292; was Deathmist Wraps)
     waist: 18405,       // Belt of the Archmage (▲ upgrade of the pre-raid page)
     legs: 22342,        // Leggings of Torment
     feet: 10247,        // Master's Boots of Shadow Wrath (search: +2.6 DPS over Omnicast Boots)
@@ -210,7 +216,7 @@ WL.MAX_PRE_RAID_BIS = {
     wrist: 19595,       // Dryad's Wrist Bindings (▲ upgrade of the pre-raid page)
     hands: 14146,       // Gloves of Spell Mastery (search: +2.4 DPS over Deathmist Wraps)
     waist: 18405,       // Belt of the Archmage (▲ upgrade of the pre-raid page)
-    legs: 13170,        // Skyshroud Leggings
+    legs: 22747,        // Outrider's Silk Leggings (round 296: +1.4 ± 0.1 DPS over Skyshroud Leggings, the ▲ upgrade of the pre-raid page; was Skyshroud Leggings)
     feet: 11822,        // Omnicast Boots
     finger1: 22339,     // Rune Band of Wizardry (▲ upgrade of the pre-raid page)
     finger2: 272406,    // Channeler's Ring
@@ -244,13 +250,13 @@ WL.MAX_PRE_RAID_BIS = {
     back: 272411,       // Arcanoweave Cloak
     chest: 14153,       // Robe of the Void (▲ upgrade of the pre-raid page)
     wrist: 19595,       // Dryad's Wrist Bindings (▲ upgrade of the pre-raid page)
-    hands: 18407,       // Felcloth Gloves
+    hands: 14146,       // Gloves of Spell Mastery (round 296: a tie with Felcloth Gloves, +0.1 ± 0.1 DPS here, the pre-raid page's highest measured hands; was Felcloth Gloves)
     waist: 18405,       // Belt of the Archmage (▲ upgrade of the pre-raid page)
-    legs: 22342,        // Leggings of Torment
+    legs: 10252,        // Master's Leggings of Shadow Wrath (round 296: +0.3 ± 0.1 DPS over Leggings of Torment here, about the same on the pre-raid page; was Leggings of Torment)
     feet: 10247,        // Master's Boots of Shadow Wrath
     finger1: 272406,    // Channeler's Ring (search: +0.6 DPS over Songstone of Ironforge)
     finger2: 22433,     // Don Mauricio's Band of Domination
-    trinket1: 276744,   // Zarla's Snack Pouch (round 258 rerun: a tie with Royal Seal of Eldre'Thalas, the Seal +0.15 ± 0.08 DPS, 100 × 1,000 paired fights; was +7.2)
+    trinket1: 18467,    // Royal Seal of Eldre'Thalas (round 296: the pre-raid page's best; a tie with Zarla's Snack Pouch, the Seal −0.1 ± 0.1 DPS, 60 × 1,000 paired fights; round 258: +0.15 ± 0.08; was the pouch)
     trinket2: 272438,   // Weakness Analyzer
     mainHand: 20220,    // Ironbark Staff (▲ upgrade of the pre-raid page)
     ranged: 13396,      // Skul's Ghastly Touch

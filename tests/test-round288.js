@@ -133,7 +133,7 @@
     T.ok(!imb.warnings.some(function (w) { return /interrupt condition is left out/.test(w); }), '… with no "interrupt condition left out" warning');
 
     T.group('a line of your own keeps it');
-    var br = sheet('wrack_ds'); br.rules = [{ spell: 'wrack', recastTick: 5 }]; br.rotation = br.rotation.slice(0, -1).concat(['rule:0']);
+    var br = sheet('wrack_ds'); br.rules = (br.rules || []).concat([{ spell: 'wrack', recastTick: 5 }]); br.rotation = br.rotation.slice(0, -1).concat(['rule:' + (br.rules.length - 1)]);
     var rr = WL.simulateOnce(br, 'orc', det(), { seed: 3, duration: 120, log: false });
     T.eq(rr.dps, d5.dps, 'a rule "Wrack, cast again on itself after its tick 5" fights exactly like the filler with 5');
   });
@@ -142,6 +142,7 @@
     var b = sheet('wrack_ds'), c150 = WL.pageDefaultConfig(), c0 = WL.pageDefaultConfig(); c0.fight.channelEndDelayMs = 0;
     c150.fight.clipReaction = false; c0.fight.clipReaction = false;   // round 291: round 288's measurement (clips on the tick)
     T.group('what it costs');
+    b.talents.improvedCorruption = 5; delete b.talents.cataclysm;   // round 302 moved a point (an instant Corruption no more): measured with the talents of then
     var a = dpsList(b, c150, 1000), z = dpsList(b, c0, 1000), diff = mean(a) - mean(z);
     T.near(diff, -11.6, 2.5, 'Wrack DS, Orc, page defaults: the 150 ms delay costs ' + diff.toFixed(2) + ' DPS (round 287: −11.64 ± 0.17 in 20 × 1,000 fights; 962.50 → 950.85)');
   });

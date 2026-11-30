@@ -8,7 +8,7 @@
     var dr = by(183), de = by(1681);
     T.group('set data');
     T.ok(S[183].game && S[1681].game, 'both sets carry the game\'s bonuses');
-    T.eq(dr[3].stats.sp, 12, 'Dreadmist (3): +12 spell power, as in the game (Wowhead said 18)');
+    T.eq(dr[3].stats.sp, 18, 'Dreadmist (3): +18 spell power (round 303, an official armory sheet; 12 in rounds 211–302)');
     T.eq(dr[6].stats.mp5, 8, 'Dreadmist (6): 8 MP5');
     T.ok(/All Resistances/.test(dr[2].text) && !dr[2].stats, 'Dreadmist (2): +8 All Resistances (no stat of the sim)');
     // Round 244 (the user's pick; a public combat-log study): Deathmist takes the reissued row 1681's bonuses, not Dreadmist's in reverse.
@@ -24,14 +24,14 @@
     T.ok(!d2.sets.mp5 && d2.sets.sp === 0, 'Deathmist 2 pieces: nothing the sim counts (round 244)');
     T.ok(d5.sets.mp5 === 8 && d5.sets.sp === 0, 'Deathmist 5 pieces: 8 MP5, no spell power (round 244; rounds 211–243 + 12)');
     var r3 = WL.gearSheet(wear(S[183].items.slice(0, 3)), D), r6 = WL.gearSheet(wear(S[183].items.slice(0, 6)), D);
-    T.ok(r3.sets.sp === 12 && r3.sets.mp5 === 0 && r6.sets.sp === 12 && r6.sets.mp5 === 8, 'Dreadmist 3 pieces: +12 spell power; 6: + 8 MP5');
+    T.ok(r3.sets.sp === 18 && r3.sets.mp5 === 0 && r6.sets.sp === 18 && r6.sets.mp5 === 8, 'Dreadmist 3 pieces: +18 spell power; 6: + 8 MP5');
 
     T.group('tooltips');
     if (!WL.ITEM_TIPS) { T.warn('data/item-tips.js not loaded'); return; }
     var tb = WL.ITEM_TIPS[226905], dt = WL.ITEM_TIPS[16702];   // round 245: Deathmist Belt of set 1681 (was 22070)
     T.ok(tb && /\(3\) Set: Restores 8 mana per 5 sec\./.test(tb) && /\(6\) Set: Increases damage and healing done by magical spells and effects by up to 23\./.test(tb), 'Deathmist Belt: row 1681\'s bonuses (round 244)');
     T.ok(tb && !/Item #/.test(tb) && /<span>Deathmist Robe<\/span>/.test(tb), 'Deathmist Belt: the set\'s pieces by name, so worn pieces count');
-    T.ok(dt && /\(3\) Set: Increases damage and healing done by magical spells and effects by up to 12\./.test(dt) && !/up to 18/.test(dt), 'Dreadmist Belt: (3) 12 spell power, as in the game');
+    T.ok(dt && /\(3\) Set: Increases damage and healing done by magical spells and effects by up to 18\./.test(dt) && !/up to 12/.test(dt), 'Dreadmist Belt: (3) 18 spell power, as in the game (round 303)');
   });
 })();
 
@@ -60,7 +60,7 @@
     T.ok(Object.keys(P).every(function (k) { return P[k].finger1 !== 272407 && P[k].finger2 !== 272407; }) && P.demo_pact_fire.finger2 === 272406 && Object.keys(P).every(function (k) { return P[k].finger2 !== 12543; }), 'round 216: Songstone of Ironforge in the top ring slot where it is worn (round 259: only Incinerate DS still wears it); Channeler\'s Ring instead of Blessed Band of Light (user)');
     // round 251 (user: "basically we're dropping all 1 handers from the list" → "make the actual equipped item whatever the 2nd best
     // after ironbark is"): a staff, no off hand, replaces round 216's one-handers with Obsidian Bauble / Spirit of Aquementas
-    T.ok(Object.keys(P).every(function (k) { return P[k].mainHand === (k === 'destro_incin_ds' ? 944 : 13937) && !P[k].offHand; }), 'round 251: every list wields Headmaster\'s Charge (Incinerate DS: Elemental Mage Staff), no off hand (user; was a one-hander + Obsidian Bauble / Spirit of Aquementas)');
+    T.ok(Object.keys(P).every(function (k) { return P[k].mainHand === 13937 && !P[k].offHand; }), 'round 251: every list wields Headmaster\'s Charge (round 302: Incinerate DS too, was Elemental Mage Staff), no off hand (user; was a one-hander + Obsidian Bauble / Spirit of Aquementas)');
     T.eq(WL.ITEMS[19426].phase || 1, 1, 'Orb of the Darkmoon is Phase 1 (the user\'s pick)');
   });
 })();

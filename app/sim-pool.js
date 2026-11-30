@@ -18,7 +18,7 @@ WL.workerCfg = function (cfg) {
 };
 
 WL.makeSimPool = function (workerUrl, size) {
-  var workers = null, state = 'new', readyWaiters = [], READY_MS = 6000;
+  var workers = null, state = 'new', readyWaiters = [], READY_MS = 6000, id = 0;   // id: one count for the whole pool (round 297): after Stop, an old job's late answer never passes for a new job's
 
   function runOnPage(j) {                             // the same work a worker does
     return j.kind === 'combo' ? { r: WL.stripResult(WL.simulate(j.build, j.race, j.cfg)) }
@@ -63,7 +63,6 @@ WL.makeSimPool = function (workerUrl, size) {
         if (!stopped && next < jobs.length) setTimeout(slice, 0);
       }
       if (state !== 'ready') { slice(); return; }
-      var id = 0;
       function feed(w) {
         if (stopped || next >= jobs.length) { w.job = null; return; }
         var j = jobs[next++], k = ++id; w.job = { id: k, j: j };

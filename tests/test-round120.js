@@ -53,8 +53,8 @@
       var t = times(rd, x[0])[0];
       T.ok(t != null && t <= boom.t + 1e-6 && t >= boom.t - 3.1, x[1] + ' at ' + (t == null ? 'never' : t.toFixed(1)) + ' s: within one cast before the explosion');
     });
-    var rauto = WL.simulateOnce(tb(DOOM), 'orc', det({ racial: ['doom'] }, function (c) { c.options.activesPolicy = 'doom'; c.options.activesTimeline = {}; }), { seed: 1, duration: 120, log: true });
-    T.ok(Math.abs(times(rd, 'racial')[0] - times(rauto, 'racial')[0]) < 1e-6, 'the same moment as the "first Bane of Doom explodes" setting');
+    var rauto = WL.simulateOnce(tb(DOOM), 'orc', det({ racial: ['doom'] }, function (c) { c.fight.duration = 120; c.options.activesPolicy = 'doom'; c.options.activesTimeline = {}; }), { seed: 1, duration: 120, log: true });
+    T.ok(Math.abs(times(rd, 'racial')[0] - times(rauto, 'racial')[0]) < 1e-6, 'the same moment as the "first Bane of Doom explodes" setting');   // round 305: at 180 s waiting would cost the 2-minute Blood Fury a use (test-round305.js); at 120 s it waits
     var rnd = WL.simulateOnce(tb(['shadowBolt']), 'orc', det({ racial: ['doom'] }), { seed: 1, duration: 120, log: true });
     T.ok(near(times(rnd, 'racial')[0], 0, 0.01), 'a build that never casts Doom uses it at the pull');
     var rmix = WL.simulateOnce(tb(DOOM), 'orc', det({ racial: [5, 'doom'] }, function (c) { c.fight.duration = 240; }), { seed: 1, duration: 240, log: true }), tm = times(rmix, 'racial');
