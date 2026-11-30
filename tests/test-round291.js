@@ -10,8 +10,8 @@
     if (f) f(c); return c;
   }
   function sheet(k) { return JSON.parse(JSON.stringify(WL.BUILDS.concat(WL.RETIRED_BUILDS || []).filter(function (b) { return b.key === k; })[0])); }
-  // Wrack DS's priority before round 301 and its talents before round 302 (the numbers pinned here are from them)
-  function wrack300() { var b = sheet('wrack_ds'); b.talents.improvedCorruption = 5; delete b.talents.cataclysm; b.rotation = b.rotation.filter(function (a) { return !/^rule:/.test(a); }); delete b.rules; b.actWhen.shadowTrance = { t: 'aura', aura: 'shadowTrance', op: '<=', v: 8 }; return b; }
+  // Wrack DS's priority before round 301 (the numbers pinned here are from it; its talents are the same again since round 307)
+  function wrack300() { var b = sheet('wrack_ds'); b.rotation = b.rotation.filter(function (a) { return !/^rule:/.test(a); }); delete b.rules; b.actWhen.shadowTrance = { t: 'aura', aura: 'shadowTrance', op: '<=', v: 8 }; return b; }
   function once(b, c, dur, seed) { return WL.simulateOnce(b, 'orc', c, { seed: seed || 3, duration: dur || 120, log: true }); }
   function dpsList(b, c, n) { var st = WL.computeStats(b, 'orc', c), tb = WL.buildSpellTable(b, st, c), d = []; for (var i = 0; i < n; i++) { var fp = WL.fightParams(c, i); d.push(WL.simulateOnce(b, 'orc', c, { stats: st, table: tb, seed: fp.seed, duration: fp.duration, log: false }).dps); } return d; }
   function mean(a) { return a.reduce(function (x, y) { return x + y; }, 0) / a.length; }

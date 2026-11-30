@@ -1066,11 +1066,11 @@ every target, as "Keep DoTs on the extra targets"; Bane of Havoc as usual).
 - Destruction: Bane 5/5, Cataclysm 3/3, Aftermath 4/5, Ruin 5/5, Shadowburn 1/1, Agonizing Flames 3/3, Conflagrate 1/1, Bane of Havoc 1/1, Fire and Brimstone 3/3, Shadow and Flame 5/5, Incinerate 1/1.
 - Priority: 1. Death Coil as the finisher (when the filler would not land before the boss dies) · 2. Bane of Doom if ≥60 s left and ready, else Bane of Agony if no Bane (while it still pays off) · 3. Curse of the Elements if missing · 4. Immolate if missing/expiring · 5. Corruption if missing/expiring · 6. Conflagrate on cooldown while Immolate is up · 7. Shadowburn on cooldown (needs a Soul Shard) · 8. Life Tap when the rest of the fight needs more mana than you have and no free mana is ready (below 50% mana, more than 25 s left) · 9. Activate trinket (every on-use trinket that is ready; off the GCD) · 10. Incinerate (filler).
 
-### Wrack DS (34/11/6)
+### Wrack DS (35/11/5)
 - no demon out, Imp sacrificed, Major Spellstone.
-- Affliction: Improved Life Tap 2/2, Suppression 5/5, Improved Corruption 4/5, Improved Bane of Agony 2/2, Amplify Curse 1/1, Pandemic 3/3, Malevolence 5/5, Nightfall 2/2, Siphon Life 1/1, Soul Siphon 3/3, Shadow Mastery 5/5, Wrack 1/1.
+- Affliction: Improved Life Tap 2/2, Suppression 5/5, Improved Corruption 5/5, Improved Bane of Agony 2/2, Amplify Curse 1/1, Pandemic 3/3, Malevolence 5/5, Nightfall 2/2, Siphon Life 1/1, Soul Siphon 3/3, Shadow Mastery 5/5, Wrack 1/1.
 - Demonology: Demonic Embrace 5/5, Demonic Aegis 2/2, Fel Vitality 3/3, Demonic Sacrifice 1/1.
-- Destruction: Improved Shadow Bolt 5/5, Cataclysm 1/3.
+- Destruction: Improved Shadow Bolt 5/5.
 - Priority: 1. Death Coil as the finisher (when the filler would not land before the boss dies) · 2. Corruption if missing/expiring · 3. Bane of Agony if (Bane of Agony time left <= 1 s and (time since you last spent mana < 1.9 s or time since you last spent mana >= 5.5 s) and Bane of Agony still pays off) · 4. Bane of Agony if no Bane (never Bane of Doom) · 5. Shadow Bolt (max rank) if Shadow Trance (Nightfall) is up — only when (Shadow Trance (Nightfall) time left <= 6 s or time since you last spent mana < 1.9 s or time since you last spent mana >= 5.5 s) · 6. Siphon Life if (Siphon Life time left <= 2 s and (time since you last spent mana < 1.9 s or time since you last spent mana >= 5.5 s) and Siphon Life still pays off) · 7. Siphon Life if missing/expiring · 8. Curse of the Elements if missing · 9. Life Tap when the rest of the fight needs more mana than you have and no free mana is ready (below 40% mana, more than 25 s left) — only when time since you last spent mana >= 6 s · 10. Activate trinket (every on-use trinket that is ready; off the GCD) · 11. Wrack (filler channel), cast again on itself after its tick 0 (0 = never).
 <!-- /gen:builds -->
 

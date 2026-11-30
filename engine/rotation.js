@@ -7,6 +7,8 @@
 //   S.castTime(key) hasted cast time now     S.buff(name) buff/debuff active
 //   S.targetHpPct  target health % (falls linearly [A24])
 window.WL = window.WL || {};
+// Round 311 (speed): WL, Math and Infinity are parameters of this function (its functions are used in this file only).
+(function (WL, Math, Infinity) {
 
 // A DoT should be (re)applied when it is missing or will expire before the new cast lands. Near the end of the fight
 // (the new DoT cannot run its full duration) the engine's end-of-fight check S.dotWorth decides: recast only if the
@@ -14,11 +16,24 @@ window.WL = window.WL || {};
 // (options.dotEndCheck = false, S.dotWorth returns null) the old rule applies: at least `minTicks` ticks must fit.
 function dotWorthOr(S, key, ti, oldRule) { var w = S.dotWorth ? S.dotWorth(key, ti) : null; return w === null ? oldRule : w; }
 function dotNeeded(S, key, minTicks) {
-  var s = WL.SPELLS[key];
   if (!S.has(key)) return false;
   if (S.dotLeft(key) > S.castTime(key)) return false;
-  return dotWorthOr(S, key, 0, S.remaining - S.castTime(key) >= s.tickEvery * (minTicks || 2));
+  var w = S.dotWorth ? S.dotWorth(key, 0) : null;                         // round 311: the old rule is only worked out when it decides
+  return w === null ? S.remaining - S.castTime(key) >= WL.SPELLS[key].tickEvery * (minTicks || 2) : w;
 }
+// Round 311 (speed): what the checks below read of the whole priority — its fillers (actions, conditional ones too, in order) and
+// the DoTs it keeps up (WL.DOT_ACTIONS). The engine makes it once a run and keeps it in S.prio; without it, or for another build
+// (a pet swap), it is made on the spot.
+WL.prioOf = function (build) {
+  var rot = WL.expandGroups(build), o = { build: build, fillers: [], dots: [] };
+  rot.forEach(function (k) {
+    var A = WL.actionOf(k, build), d = WL.DOT_ACTIONS[k];
+    if (A && (A.filler || A.preFiller)) o.fillers.push(A);
+    if (d) o.dots.push(d);
+  });
+  return o;
+};
+function prioOf(S) { return S.prio && S.prio.build === S.build ? S.prio : WL.prioOf(S.build); }
 
 // The DoTs a priority list keeps up, for "Wrack when the shortest DoT has more than _ s left" (round 106): action → DoT.
 // "bane" counts only as Bane of Agony — Bane of Doom is left out (user): it cannot be refreshed before it explodes.
@@ -26,15 +41,15 @@ WL.DOT_ACTIONS = { corruption: 'corruption', immolate: 'immolate', siphonLife: '
 // Shortest time left on those DoTs. A DoT that is not on the boss right now is not counted (its own action recasts
 // it, or the end-of-fight check decided against it); Infinity when none is running.
 WL.minDotLeft = function (S) {
-  var rot = WL.expandGroups(S.build), min = Infinity;
-  for (var i = 0; i < rot.length; i++) {
-    var d = WL.DOT_ACTIONS[rot[i]]; if (!d) continue;
-    var left = S.dotLeft(d);
+  var dots = prioOf(S).dots, min = Infinity;
+  for (var i = 0; i < dots.length; i++) {
+    var left = S.dotLeft(dots[i]);
     if (left > 0 && left < min) min = left;
   }
   return min;
 };
 
+var MULTI_DOTS = ['curseOfElements', 'corruption', 'siphonLife', 'baneOfAgony', 'immolate'];
 WL.CONFLAG_EXPIRE_S = 3;   // "about to expire" for conflagrateExpire: one Immolate tick interval
 WL.ACTIONS = {
   // Keep Curse of the Elements on the boss. [A34]
@@ -130,7 +145,7 @@ WL.ACTIONS = {
   multiDot: {
     label: 'Keep Curse of the Elements and DoTs on the extra targets (multi-DoT)',
     pick: function (S) {
-      var order = ['curseOfElements', 'corruption', 'siphonLife', 'baneOfAgony', 'immolate'];
+      var order = MULTI_DOTS;
       for (var ti = 2; ti <= (S.multiTargets || 1); ti++) {
         for (var j = 0; j < order.length; j++) {
           var k = order[j];
@@ -140,7 +155,8 @@ WL.ACTIONS = {
           }
           if (!S.has(k) || (k === 'baneOfAgony' && ti === S.havocTarget)) continue;
           if (S.xDotLeft(ti, k) > S.castTime(k)) continue;
-          if (!dotWorthOr(S, k, ti, S.remaining - S.castTime(k) >= WL.SPELLS[k].tickEvery * 2)) continue;
+          var w = S.dotWorth ? S.dotWorth(k, ti) : null;
+          if (!(w === null ? S.remaining - S.castTime(k) >= WL.SPELLS[k].tickEvery * 2 : w)) continue;
           S.nextTarget = ti; return k;
         }
       }
@@ -185,9 +201,9 @@ WL.ACTIONS = {
     label: 'Death Coil as the finisher (when the filler would not land before the boss dies)',
     pick: function (S) {
       if (!S.ready('deathCoil')) return null;
-      var rot = WL.expandGroups(S.build), f = null;
+      var F = prioOf(S).fillers, f = null;
       // what the list would cast as its filler right now: a conditional filler (preFiller, round 106) when it applies, else the filler
-      for (var i = 0; i < rot.length && !f; i++) { var A = WL.actionOf(rot[i], S.build); if (A && (A.filler || A.preFiller)) f = A.pick(S); }
+      for (var i = 0; i < F.length && !f; i++) f = F[i].pick(S);
       var sf = f && WL.SPELLS[f], need = !f ? S.gcd() : sf.kind === 'channel' ? sf.tickEvery : Math.max(S.castTime(f), 0.001);
       var travel = Math.max(0, (S.cfg.fight.travelMs || 0) / 1000);
       return S.remaining < need - 1e-6 && S.remaining > travel + 1e-6 ? 'deathCoil' : null;
@@ -269,7 +285,8 @@ WL.ACTIONS = {
       var p = S.build.params && S.build.params.lifeTapNeed;
       var pct = p && p.pct != null ? p.pct : 90, sec = p && p.sec != null ? p.sec : 10;
       if (!(S.mana < S.maxMana * pct / 100) || !(S.remaining > sec)) return null;
-      if (S.freeManaLevel && S.mana >= S.freeManaLevel() && S.freeManaLevel() > 0) return null;   // free mana is ready: use it first
+      var fm = S.freeManaLevel ? S.freeManaLevel() : 0;
+      if (fm > 0 && S.mana >= fm) return null;                          // free mana is ready: use it first
       return S.mana < S.manaNeedLeft() ? 'lifeTap' : null;
     },
   },
@@ -398,6 +415,43 @@ WL.ruleCond = function (n, S, build, depth) {
   }
   return false;
 };
+// Round 311 (speed): the same condition as a function of S, for an action / rule that is asked at every decision (the build given
+// to WL.actionOf; its numbers and variables are read once, when it is first asked). Each node gives what WL.ruleCond gives.
+function ruleNumOf(v, b) {                                                // the number: { n } fixed, or { f: function of S }
+  if (v && typeof v === 'object' && v.var == null && v.cast != null && WL.SPELLS[v.cast]) { var k = v.cast; return { n: 0, f: function (S) { return S.castTime(k); } }; }
+  if (v && typeof v === 'object' && v.var == null && v.cast == null && v.exec) return { n: 0, f: function (S) { return S.cfg.fight.executePct; } };
+  return { n: WL.ruleNum(v, b), f: null };
+}
+function condOf(n, b, depth) {
+  if (!n) return function () { return true; };
+  if (depth > 12) return function () { return false; };
+  var c = Array.isArray(n.c) ? n.c : null, list, i, x, op = n.op, k = n.spell, N = ruleNumOf(n.v, b), v = N.n, f = N.f;
+  switch (n.t) {
+    case 'all': case 'any':
+      if (n.c && !c) break;
+      list = []; if (c) for (i = 0; i < c.length; i++) list.push(condOf(c[i], b, depth + 1));
+      return n.t === 'all' ? function (S) { for (var j = 0; j < list.length; j++) if (!list[j](S)) return false; return true; }
+        : function (S) { for (var j = 0; j < list.length; j++) if (list[j](S)) return true; return false; };
+    case 'not': x = condOf(n.c, b, depth + 1); return function (S) { return !x(S); };
+    case 'var': {
+      var q = ((b && b.vars) || {})[n.name], g = null; if (!(q && q.cond)) return function () { return false; };
+      return function (S) { return (g || (g = condOf(q.cond, b, depth + 1)))(S); };   // made when asked: a variable may name itself
+    }
+    case 'dot': return function (S) { return ruleCmp(Math.max(0, S.dotLeft(k)), op, f ? f(S) : v); };
+    case 'aura': { var a = n.aura; return function (S) { return ruleCmp(S.buff(a) ? S.buffs[a] - S.t : 0, op, f ? f(S) : v); }; }
+    case 'cd': return function (S) { return ruleCmp(Math.max(0, (S.cds[k] || 0) - S.t), op, f ? f(S) : v); };
+    case 'fight':
+      if (n.what === 'elapsed') return function (S) { return ruleCmp(S.t, op, f ? f(S) : v); };
+      if (n.what === 'bossHp') return function (S) { return ruleCmp(S.targetHpPct, op, f ? f(S) : v); };
+      return function (S) { return ruleCmp(S.remaining, op, f ? f(S) : v); };
+    case 'mana': return function (S) { return ruleCmp(S.mana, op, S.maxMana * (f ? f(S) : v) / 100); };
+    case 'fsr': return function (S) { return ruleCmp(S.spendAt != null ? 0 : S.t - S.lastSpend, op, f ? f(S) : v); };
+    case 'minDot': return function (S) { return ruleCmp(WL.minDotLeft(S), op, f ? f(S) : v); };
+    case 'refresh': if (!WL.SPELLS[k]) return function () { return false; }; return function (S) { return dotNeeded(S, k); };
+  }
+  return function (S) { return WL.ruleCond(n, S, b, depth); };
+}
+function lazyCond(w, build) { var f = null; return function (S) { return (f || (f = condOf(w, build, 0)))(S); }; }
 // The action object of a priority key for this build (built-in, or one of the build's rules); null when unknown.
 WL.actionOf = function (key, build) {
   // Round 166 (user: advanced conditions per priority action): build.actWhen = { actionKey: condition } — the built-in action
@@ -408,14 +462,16 @@ WL.actionOf = function (key, build) {
     var o = Object.create(base); o.when = w; o.baseLabel = base.label; o.label = base.label + ' — only when ' + WL.condText(w, build);
     o.deep = WL.condDeep(w, build);                                   // round 172: see WL.condDeep
     if (base.filler) { o.filler = false; o.preFiller = true; }        // a filler with a condition can pass: the next filler below it is cast then
-    o.pick = function (S) { return WL.ruleCond(w, S, build) ? base.pick(S) : null; };
+    var wf = lazyCond(w, build);                                        // round 311: WL.ruleCond(w, S, build)
+    o.pick = function (S) { return wf(S) ? base.pick(S) : null; };
     return o;
   }
   var m = /^rule:(\d+)$/.exec(key || ''), r = m && build && build.rules && build.rules[+m[1]];
   if (!r || WL.RULE_SPELLS.indexOf(r.spell) < 0) return null;
+  var rf = lazyCond(r.when, build);
   return { rule: r, label: WL.ruleText(r, build), filler: !r.when, deep: WL.condDeep(r.when, build), pick: function (S) {
     if (!S.has(r.spell) || !S.ready(r.spell)) return null;
-    return WL.ruleCond(r.when, S, build) ? r.spell : null;
+    return rf(S) ? r.spell : null;
   } };
 };
 // Round 172: does a condition run the end-of-fight DoT check or a whole built-in check (refresh, paysOff, check)? The sim
@@ -686,3 +742,4 @@ WL.precastOf = function (build, cfg, table) {
   if (!k || WL.PRECAST_SPELLS.indexOf(k) < 0 || !table || !table[k] || !(table[k].cast > 0)) return null;
   return k;
 };
+})(window.WL, Math, Infinity);

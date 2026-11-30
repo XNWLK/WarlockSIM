@@ -10,7 +10,7 @@
     ['sm_ruin_classic', 'wrack_succubus'].forEach(function (k) { var b = WL.findBuild(k); T.ok(!!b && WL.RETIRED_BUILDS.indexOf(b) >= 0, k + ' is a test fixture now'); });
     var split = function (b) { var s = { affliction: 0, demonology: 0, destruction: 0 }; Object.keys(b.talents).forEach(function (t) { s[WL.TALENT_BY_KEY[t].tree] += b.talents[t]; }); return s.affliction + '/' + s.demonology + '/' + s.destruction; };
     var w = WL.findBuild('wrack_ds'), d = WL.findBuild('destro_incin_ds');
-    T.eq(split(w), '34/11/6', 'Wrack DS 34/11/6 (the user\'s code 35/11/5; round 302: −1 Improved Corruption +1 Cataclysm)');
+    T.eq(split(w), '35/11/5', 'Wrack DS 35/11/5 (the user\'s code; round 302 had 34/11/6, round 307 went back)');
     T.eq(split(d), '8/11/32', 'Incinerate DS 8/11/32 (the user\'s code 7/11/33; round 262: −1 Aftermath −1 Improved Corruption +2 Improved Life Tap)');
     T.ok(w.pet === null && w.sacrifice === 'imp' && w.oil === 'spellstone', 'Wrack DS: Imp sacrificed, no demon, Spellstone');
     T.ok(d.pet === null && d.sacrifice === 'succubus' && d.oil === 'firestone', 'Incinerate DS: Succubus sacrificed, no demon, Firestone');
@@ -19,8 +19,7 @@
     // the user's codes decode to the same talents
     var codeW = 'WFB1:eyJ2IjoxLCJzaG9ydCI6IldyYWNrIFNhYyIsInRhbGVudHMiOnsic3VwcHJlc3Npb24iOjUsImltcHJvdmVkQ29ycnVwdGlvbiI6NSwiaW1wcm92ZWRMaWZlVGFwIjoyLCJwYW5kZW1pYyI6MywiYW1wbGlmeUN1cnNlIjoxLCJtYWxldm9sZW5jZSI6NSwic2lwaG9uTGlmZSI6MSwic2hhZG93TWFzdGVyeSI6NSwic291bFNpcGhvbiI6Mywid3JhY2siOjEsImltcHJvdmVkQmFuZU9mQWdvbnkiOjIsImRlbW9uaWNFbWJyYWNlIjo1LCJmZWxWaXRhbGl0eSI6MywiZGVtb25pY0FlZ2lzIjoyLCJkZW1vbmljU2FjcmlmaWNlIjoxLCJpbXByb3ZlZFNoYWRvd0JvbHQiOjUsIm5pZ2h0ZmFsbCI6Mn0sInBldCI6bnVsbCwic2FjcmlmaWNlIjoiaW1wIiwib2lsIjoic3BlbGxzdG9uZSIsInJvdGF0aW9uIjpbImRlYXRoQ29pbEZpbmlzaGVyIiwiYmFuZSIsInNoYWRvd1RyYW5jZSIsImNvcnJ1cHRpb24iLCJjdXJzZU9mRWxlbWVudHMiLCJsaWZlVGFwTmVlZCIsIndyYWNrIl0sInAiOnsibGlmZVRhcE5lZWQiOnsicGN0Ijo2MCwic2VjIjoyNX19fQ==';
     var cw = WL.decodeBuild(codeW);
-    var wt = JSON.parse(JSON.stringify(w.talents)); wt.improvedCorruption++; delete wt.cataclysm;   // round 302 moved one point
-    T.ok(cw && w.talents.cataclysm === 1 && Object.keys(cw.talents).every(function (k) { return cw.talents[k] === wt[k]; }) && Object.keys(wt).length === Object.keys(cw.talents).length, 'Wrack DS talents = the user\'s code, but for round 302\'s point (Improved Corruption → Cataclysm)');
+    T.ok(cw && Object.keys(cw.talents).every(function (k) { return cw.talents[k] === w.talents[k]; }) && Object.keys(w.talents).length === Object.keys(cw.talents).length, 'Wrack DS talents = the user\'s code');
 
     T.group('time since you last spent mana');
     T.eq(WL.condText({ t: 'fsr', op: '>=', v: 6 }), 'time since you last spent mana >= 6 s', 'in words');

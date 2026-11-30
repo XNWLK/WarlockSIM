@@ -94,7 +94,7 @@
     T.eq(r.enchantCount + ' ' + r.enchantsKnown, '4 3', 'and counted; the stone is no enchant');
     T.eq(r.stone, 'spellstone', 'the Spellstone on the weapon');
     T.ok(r.notes.items.length === 1 && /Guild Tabard/.test(r.notes.items[0]) && r.notes.enchants.length === 1 && !r.notes.talents.length && !r.notes.other.length, 'notes: the tabard and that enchant only');
-    T.eq(r.points.join('/'), '34/11/6', 'talent points (Wrack DS; round 302: was 35/11/5)');
+    T.eq(r.points.join('/'), '35/11/5', 'talent points (Wrack DS)');
     T.eq(JSON.stringify(r.stats), JSON.stringify({ health: 3000, mana: 5000, spi: 140, int: 150, sta: 120, sp: 160, regen: 110, crit: 1.41, haste: 0 }), 'the armory\'s numbers');
     T.ok(thrown(function () { WL.armoryToSim(state({ 'class': { enum: 'MAGE', name: 'Mage' } })); }).code === 'class', 'not a Warlock: refused');
     r = WL.armoryToSim(state({ level: 41, race: { enum: 'DWARF', name: 'Dwarf' }, gear: {}, specs: [], isOutdated: true }));
@@ -161,11 +161,15 @@
     T.ok(m.key === null && m.closest === 'wrack_ds' && m.shared === 50 && m.build.rotation.join() === WRACK.rotation.join() && m.build.sacrifice === 'imp' && m.build.gearOf === 'wrack_ds' && m.build.talents.nightfall === 1, 'one point elsewhere: a new build with Wrack DS\'s priority and demon');
     T.eq(WL.validateBuild(m.build).join(), '', 'and it is legal'); T.eq(WL.BUILDS.filter(function (b) { return b.key === 'wrack_ds'; })[0].talents.nightfall, 2, 'the built-in build is untouched');
     var back = WL.decodeBuild(WL.encodeBuild(m.build)); T.ok(back.short === 'Tester Madeup (armory)' && JSON.stringify(back.rotation) === JSON.stringify(m.build.rotation) && JSON.stringify(back.talents) === JSON.stringify(t), 'it goes through a build code');
-    // round 302: the 35/11/5 characters (Wrack DS before it): still Wrack DS as the closest build, an own build with their talents
-    t = JSON.parse(JSON.stringify(WRACK.talents)); t.improvedCorruption = 5; delete t.cataclysm;
+    // round 307: a 35/11/5 character is exactly Wrack DS again; the 34/11/6 ones (Wrack DS in rounds 302–306): Wrack DS as the
+    // closest build, an own build with their talents
+    t = JSON.parse(JSON.stringify(WRACK.talents));
     r = WL.armoryToSim(state({ specs: specs(t) })); m = WL.armoryBuild(r.talents, r.name);
-    T.eq(r.points.join('/'), '35/11/5', 'a 35/11/5 character is read');
-    T.ok(m.key === null && m.closest === 'wrack_ds' && m.shared === 50 && m.build.gearOf === 'wrack_ds' && m.build.talents.improvedCorruption === 5 && !m.build.talents.cataclysm && m.build.rotation.join() === WRACK.rotation.join() && JSON.stringify(m.build.rules) === JSON.stringify(WRACK.rules) && JSON.stringify(m.build.actWhen) === JSON.stringify(WRACK.actWhen) && m.build.sacrifice === 'imp', 'it opens an own build copied from Wrack DS, with its own talents');
+    T.ok(r.points.join('/') === '35/11/5' && m.key === 'wrack_ds' && !m.build, 'a 35/11/5 character: exactly Wrack DS');
+    t.improvedCorruption = 4; t.cataclysm = 1;
+    r = WL.armoryToSim(state({ specs: specs(t) })); m = WL.armoryBuild(r.talents, r.name);
+    T.eq(r.points.join('/'), '34/11/6', 'a 34/11/6 character is read');
+    T.ok(m.key === null && m.closest === 'wrack_ds' && m.shared === 50 && m.build.gearOf === 'wrack_ds' && m.build.talents.improvedCorruption === 4 && m.build.talents.cataclysm === 1 &&m.build.rotation.join() === WRACK.rotation.join() && JSON.stringify(m.build.rules) === JSON.stringify(WRACK.rules) && JSON.stringify(m.build.actWhen) === JSON.stringify(WRACK.actWhen) && m.build.sacrifice === 'imp', 'it opens an own build copied from Wrack DS, with its own talents');
     T.eq(WL.validateBuild(m.build).join(), '', 'a legal build');
     t = JSON.parse(JSON.stringify(WRACK.talents)); delete t.wrack; delete t.siphonLife; delete t.demonicSacrifice; m = WL.armoryBuild(t, '');
     T.ok(m.build.rotation.indexOf('wrack') < 0 && m.build.rotation.indexOf('siphonLife') < 0 && m.build.rotation[m.build.rotation.length - 1] === 'shadowBolt' && !m.build.sacrifice && m.build.pet, 'talents that are missing: their spells go, Shadow Bolt fills, a demon stays out');

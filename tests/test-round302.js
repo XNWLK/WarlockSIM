@@ -1,5 +1,5 @@
 // Round 302 tests — three changes the user approved:
-//  * Wrack DS: −1 Improved Corruption +1 Cataclysm (35/11/5 → 34/11/6).
+//  * Wrack DS: −1 Improved Corruption +1 Cataclysm (35/11/5 → 34/11/6). Reverted in round 307 (test-round307.js).
 //  * Incinerate DS, Realistic Pre-BiS: Headmaster's Charge (13937) instead of Elemental Mage Staff (944), as Headmaster's Use
 //    (+20 Intellect for the whole fight, round 300) counts now; the Max Pre-BiS list is untouched.
 //  * Eureka! (Gnome): under the cooldown settings 'doom' (default) and 'custom' (nothing placed) every use comes right before a
@@ -11,19 +11,15 @@
   var KEYS = ['demo_pact_succ_sb', 'demo_pact_fire', 'destro_incin_succ', 'destro_incin_ds', 'wrack_ds'];
 
   T.run('round 302: Wrack DS talents', function () {
-    T.group('round 302: Wrack DS talents');
-    var b = bk('wrack_ds');
-    T.eq(points(b), '34/11/6', 'points per tree 34/11/6 (was 35/11/5)');
-    T.ok(b.talents.improvedCorruption === 4 && b.talents.cataclysm === 1, 'Improved Corruption 4 (was 5), Cataclysm 1 (new)');
-    T.ok(/^34\/11\/6\./.test(b.notes) && /Cataclysm/.test(b.notes), 'its notes say so');
+    T.group('round 302: Wrack DS talents (34/11/6, reverted in round 307)');
+    var b = JSON.parse(JSON.stringify(bk('wrack_ds'))); b.talents.improvedCorruption = 4; b.talents.cataclysm = 1;
+    T.eq(points(b), '34/11/6', 'with round 302\'s point: 34/11/6');
     T.eq(WL.validateBuild(b).join(' | '), '', 'a legal build');
     var d = WL.decodeBuild(WL.encodeBuild(b)).talents;
     T.ok(d.improvedCorruption === 4 && d.cataclysm === 1, 'survives a build code round trip');
     var c = WL.cfgFor(b, WL.pageDefaultConfig()), st = WL.computeStats(b, 'orc', c), t = WL.buildSpellTable(b, st, c);
     T.near(t.corruption.cast, 0.4, 1e-9, 'Corruption: 0.4 s cast (2 s − 4 × 0.4), still inside the global cooldown');
     T.near(t.shadowBolt.cost, WL.SPELLS.shadowBolt.cost * 0.97, 0.01, 'Shadow Bolt costs 3% less');
-    var md = src('../MECHANICS.md');
-    if (md) T.ok(/### Wrack DS \(34\/11\/6\)/.test(md), 'MECHANICS.md says 34/11/6');
   });
 
   T.run('round 302: Incinerate DS wields Headmaster\'s Charge', function () {

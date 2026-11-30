@@ -142,7 +142,6 @@
     var b = sheet('wrack_ds'), c150 = WL.pageDefaultConfig(), c0 = WL.pageDefaultConfig(); c0.fight.channelEndDelayMs = 0;
     c150.fight.clipReaction = false; c0.fight.clipReaction = false;   // round 291: round 288's measurement (clips on the tick)
     T.group('what it costs');
-    b.talents.improvedCorruption = 5; delete b.talents.cataclysm;   // round 302 moved a point (an instant Corruption no more): measured with the talents of then
     var a = dpsList(b, c150, 1000), z = dpsList(b, c0, 1000), diff = mean(a) - mean(z);
     T.near(diff, -11.6, 2.5, 'Wrack DS, Orc, page defaults: the 150 ms delay costs ' + diff.toFixed(2) + ' DPS (round 287: −11.64 ± 0.17 in 20 × 1,000 fights; 962.50 → 950.85)');
   });

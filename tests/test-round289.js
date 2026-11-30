@@ -30,8 +30,8 @@
     T.ok(/the alternatives should just be the items in order up to a maximum of 15 dps loss/.test(nt) && /the alternatives should just be the items in order up to a maximum of 15 dps loss/.test(aj), 'notes.js and alts.js quote the user');
     T.ok(/MAXALTS = \+process\.env\.ALTS_MAX \|\| 5/.test(aj) && /MAXLOSS = \+process\.env\.ALTS_MAXLOSS \|\| 15/.test(aj), 'alts.js: up to 5 ▼, at most 15 DPS below the main');
     T.ok(!/const cheap = /.test(aj) && !/ALT\[slots\[slot\]\]/.test(aj) && !/ALT_BUILD\[/.test(aj), 'alts.js: no "cheap" rule, no ALT / ALT_BUILD pins');
-    T.ok(/up\.slice\(0, 2\)\.forEach\(x => \{ const r = swap\(slot, x\.id\);/.test(aj) && /const wins = r => r\.d > 0\.5 && r\.d > 2 \* r\.se;/.test(aj) && /UP_BUILD\[k\]\[slot\]/.test(aj) && /UP\[slots\[slot\]\]/.test(aj), 'alts.js: the ▲ logic as before (top two by weights, UP_TRY, UP_BUILD, UP)');
-    T.ok(/!EXCLUDE\[x\.id\] && !UP_ONLY\[x\.id\] && \(!best \|\| x\.id !== best\.id\)/.test(aj), 'alts.js: the ▼ pool leaves out the removed items, UP_ONLY and the ▲');
+    T.ok(/up\.slice\(0, 2\)\.forEach\(x => \{ const r = swap\(slot, x\.id\);/.test(aj) && /const wins = r => r\.d > \(\/\^finger\/\.test\(slot\) \? 0 : 0\.5\) && r\.d > 2 \* r\.se;/.test(aj) && /UP_BUILD\[k\]\[slot\]/.test(aj) && /UP\[slots\[slot\]\]/.test(aj), 'alts.js: the ▲ logic as before (top two by weights, UP_TRY, UP_BUILD, UP)');
+    T.ok(/!EXCLUDE\[x\.id\] && \(!best \|\| x\.id !== best\.id\)/.test(aj) && !/UP_ONLY\[x\.id\]/.test(aj) && /upOnly307\(x\.id\)/.test(dt), 'alts.js: the ▼ pool leaves out the removed items and the ▲; UP_ONLY items are left out in data.js only next to their own ▲ (round 308)');
     T.ok(/Math\.max\(0\.3, 2 \* se\)/.test(aj), 'alts.js: a tie is still within max(0.3, 2 se)');
     T.ok(/out\.rule && out\.rule\.swOneAlt/.test(ar) && /\[r\.main, r\.up && r\.up\.id\]/.test(ar), 'alts-run.js: one Shadow Wrath item among main / ▲ (the ▼ list only with ALTS_SW_ONE=1)');
     T.ok(/up to 5 alternatives/.test(rd) && /15 DPS/.test(rd), 'README.md documents the rule');
@@ -54,7 +54,7 @@
         var it = WL.ITEMS[x.id], tie = Math.abs(x.dps) < Math.max(0.3, 2 * x.se);
         if (!it) { bad.push(k + ' ' + s + ' unknown ' + x.id); return; }
         if (x.id === r.main || (r.up && x.id === r.up.id)) bad.push(k + ' ' + s + ' ▼ is the main or the ▲: ' + it.name);
-        if (N.EXCLUDE[x.id] || N.UP_ONLY[x.id]) bad.push(k + ' ' + s + ' removed / upgrade-only item: ' + it.name);
+        if (N.EXCLUDE[x.id]) bad.push(k + ' ' + s + ' removed item: ' + it.name);   // round 308: an UP_ONLY item may be here; data.js keeps it off the page next to its own ▲
         if (x.dps < -15) bad.push(k + ' ' + s + ' more than 15 DPS lost: ' + it.name + ' ' + x.dps);
         if (x.dps > 0 && !tie) bad.push(k + ' ' + s + ' beats the main beyond the noise: ' + it.name + ' +' + x.dps);
         if (!!x.tie !== tie) bad.push(k + ' ' + s + ' tie flag: ' + it.name);
@@ -66,7 +66,7 @@
       if (list.length > 5) bad.push(k + ' ' + s + ' more than 5');
     }); });
     T.eq(shape.join(', '), '', 'every slot has an `alts` list, no single `alt`');
-    T.eq(bad.join('; '), '', n + ' ▼ in all: none is the main / the ▲ / a removed or upgrade-only item, none loses more than 15 DPS or beats the main beyond the noise, closest first, one per name, each with its source');
+    T.eq(bad.join('; '), '', n + ' ▼ in all: none is the main / the ▲ / a removed item, none loses more than 15 DPS or beats the main beyond the noise, closest first, one per name, each with its source');
     T.ok(counts[5] >= 40, 'most slots have five ▼ (0–5: ' + counts.join(' / ') + ')');
     T.group('round 289: data.json');
     T.ok(D.altMax === 5 && D.altMaxLoss === 15 && D.altSeeds === 20 && D.altFights === 1000, 'data.json: the rule and the measure for the page');

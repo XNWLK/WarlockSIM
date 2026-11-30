@@ -65,7 +65,7 @@
       var pin = (N.UP_BUILD[b.key] || {})[s] || N.UP[b.slots[s]], sw = function (id) { return / of Shadow Wrath$/.test(WL.ITEMS[id].name); };
       L.forEach(function (x, i) { if (x.dps > 0 && !x.tie && ((a.up && x.id === a.up.id) || (!pin && x.dps > 0.5 && x.dps > 2 * x.se && (!a.up || x.dps > a.up.dps) && !(sw(b.slots[s]) && sw(x.id))))) bad.push(b.key + ' ' + s + ' ▼ ' + WL.ITEMS[x.id].name + ' +' + x.dps + ' should be the ▲');
         if (i && L[i - 1].dps < x.dps) bad.push(b.key + ' ' + s + ' ▼ not in DPS order');
-        if (x.id === RUNE) runeAlt.push(b.key + ' ' + s); if (x.tie) ties++; });   // round 289: the cloth girdle may be a ▼ by rule (it loses)
+        if (x.id === RUNE && Object.keys(b.alts).some(function (q) { return b.alts[q].up && b.alts[q].up.id === RUNE; })) runeAlt.push(b.key + ' ' + s); /* round 308 (user): a ▼ in a build where it is no ▲ */ if (x.tie) ties++; });   // round 289: the cloth girdle may be a ▼ by rule (it loses)
       var pin = N.UP_BUILD[b.key] && N.UP_BUILD[b.key][s] === (a.up && a.up.id);   // round 261: a hand pick may lose (Orb)
       if (a.up && !(a.up.dps > 0) && !pin) bad.push(b.key + ' ' + s + ' ▲ ' + WL.ITEMS[a.up.id].name + ' ' + a.up.dps);
       if (a.up && a.up.tie && !(a.up.dps > 0) && !pin) bad.push(   // round 262: a hand-picked ▲ tie may sit at 0 (Wrack DS's Shadow Wrath legs, 0 ± 0.09)
@@ -79,6 +79,6 @@ b.key + ' ' + s + ' ▲ tie below 0');
     T.ok(ids && ids.alts.finger1.up && ids.alts.finger1.up.id === RUNE, 'Incinerate Pandemic: Rune Band of Wizardry is the ▲ of the top ring slot');
     T.ok(/3-minute fight/.test(tp) && /var LEDE = '[^']*3-minute fight/.test(tp), 'the lede says the sims are a 3-minute fight (user)');
     T.ok(/function dpsTxt\(x\) \{ return x\.tie \? '<span class="nt">≈ About the same DPS<\/span>' : x\.dps > 0 \?/.test(tp), 'the template: a tie shows "About the same DPS", a ▲ never "+ −x" (round 289: dpsTxt, was dpsPm)');
-    T.ok(/Math\.max\(0\.3, 2 \* se\)/.test(aj) && /r\.d > 0\.5 && r\.d > 2 \* r\.se/.test(aj), 'alts.js: tie = within max(0.3, 2 se); a ▲ by rule > 0.5 and > 2 se');
+    T.ok(/Math\.max\(0\.3, 2 \* se\)/.test(aj) && /r\.d > \(\/\^finger\/\.test\(slot\) \? 0 : 0\.5\) && r\.d > 2 \* r\.se/.test(aj), 'alts.js: tie = within max(0.3, 2 se); a ▲ by rule > 0.5 (rings > 0, round 308) and > 2 se');
   });
 })();

@@ -3,6 +3,12 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v235
+- **Wrack DS talents** are back to 35/11/5 (was 34/11/6: the point moves from Cataclysm back to Improved Corruption, so Corruption is instant again). About −3.7 DPS; at the defaults (180 s, Orc) Wrack DS goes from 959.0 to **956.5**. Its rotation and gear stay, and the other builds are unchanged.
+- **Faster engine:** fights run about **4× faster** in the browser. Every number is unchanged.
+- **New item:** Master's Gloves of Shadow Wrath (+30 Shadow damage, world drop) are in the gear builder and in What should I get next. They are 2.4 DPS behind Felcloth Gloves for Wrack DS and 0.7 behind Hands of Power for Shadow Demo.
+- **Maiden's Circle** is listed as a world drop (was a drop from Crimson Battle Mage).
+
 ## v234
 - **Default DPS** (180 s, best race, all changes below together): Wrack DS Orc 944.9 → **959.0**, Fire Demo Orc 922.2 → **933.1**, Shadow Demo Orc 912.9 → **925.3**, Incinerate Pandemic Orc 882.0 → **892.6**, Incinerate DS 869.1 (Undead) → **879.2** (Gnome; Gnome, Orc and Undead are within 0.7 of each other).
 - **Cooldown timing:** potion, racial, Power Infusion and on-use trinkets still wait for the first Bane of Doom explosion by default, unless waiting would cost a cooldown more than a quarter of a use before the expected end of the fight (your fight length setting). Then it is used right before the first filler, once the opening DoTs are up. At 180 s that means about 6 s and again about 126 s, instead of once at 60 s. In the builds with Bane of Doom, an Orc gains about **+6.3 to +8.3 DPS** at 180 s and other races about +4 to +5.9. Nothing changes at 120, 210 or 240 s (Troll and Power Infusion gain a bit at 240 s), and Wrack DS is the same. One case got a little worse: Orc Incinerate Pandemic at 200 s, about −0.4. Saved builds, codes and links with the default timing use the new rule.

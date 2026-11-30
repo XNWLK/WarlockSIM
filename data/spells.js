@@ -113,8 +113,7 @@ WL.spellsFor = function (cfg) {
 };
 
 // Any rank of Shadow Bolt (round 57): talents and effects that name Shadow Bolt apply to every rank.
-var SB_CACHE = {};
-WL.isShadowBolt = function (k) { var v = SB_CACHE[k]; if (v === undefined) v = SB_CACHE[k] = k === 'shadowBolt'; return v; };   // only Rank 9 since round 81 (Rank 2 gutted)
+WL.isShadowBolt = function (k) { return k === 'shadowBolt'; };   // only Rank 9 since round 81 (Rank 2 gutted)
 
 // Spells whose crit bonus is raised by Pandemic (talent text).
 WL.PANDEMIC_SPELLS = ['corruption', 'baneOfAgony', 'baneOfDoom', 'drainSoul', 'drainLife', 'siphonLife', 'wrack'];
