@@ -3,6 +3,10 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v236
+- **Rune Band of Wizardry** is now in the Realistic Pre-BiS lists of Shadow Demo, Fire Demo, Incinerate Pandemic and Incinerate DS, next to Channeler's Ring. It replaces Don Mauricio's Band of Domination (Shadow Demo), Maiden's Circle (Fire Demo, Incinerate Pandemic) and Songstone of Ironforge (Incinerate DS). About **+3.2 to +4.2 DPS**. Your own builds without a Pre-BiS list of their own wear it too. Wrack DS and the Max Pre-BiS lists are unchanged.
+- **Default DPS** (180 s, best race): Shadow Demo Orc 925.3 → **928.5**, Fire Demo Orc 933.1 → **937.2**, Incinerate Pandemic Orc 892.6 → **895.3**, Incinerate DS Gnome 879.2 → **884.0**. Wrack DS Orc stays at 956.5.
+
 ## v235
 - **Wrack DS talents** are back to 35/11/5 (was 34/11/6: the point moves from Cataclysm back to Improved Corruption, so Corruption is instant again). About −3.7 DPS; at the defaults (180 s, Orc) Wrack DS goes from 959.0 to **956.5**. Its rotation and gear stay, and the other builds are unchanged.
 - **Faster engine:** fights run about **4× faster** in the browser. Every number is unchanged.

@@ -23,6 +23,11 @@
 // in four builds: Shadow Demo Don Mauricio's + Channeler's, Fire Demo and Incinerate Pandemic Maiden's Circle + Channeler's,
 // Wrack DS Channeler's + Don Mauricio's; Incinerate DS keeps Songstone + Channeler's (every other pair loses 0.9 … 6.9 DPS) and
 // wears Deathmist Leggings. Round 216's "put the songstone always in the top slot" placed the ring; where it is worn, it still is.
+// Round 312 (user: "for the builds where band of wizardry is bis, use it as bis instead of an upgrade. it being hard to get isn't
+// an excuse anymore and leggings of torment are equipped as well despite being the same boss"): Rune Band of Wizardry (Lord
+// Valthalak) is the main top ring of four builds, next to Channeler's Ring (paired fights against the pair before: Shadow Demo
+// +3.2 ± 0.4, Fire Demo +4.2, Incinerate Pandemic +3.5, Incinerate DS +4.2 DPS); Wrack DS keeps its rings (it isn't ahead there).
+// No Realistic list wears Songstone of Ironforge any more.
 window.WL = window.WL || {};
 WL.PRE_RAID_BIS_PHASE = 1;
 WL.PRE_RAID_BIS = {
@@ -37,7 +42,7 @@ WL.PRE_RAID_BIS = {
     waist: 11662,       // Ban'thok Sash
     legs: 22342,        // Leggings of Torment (round 240, user: "have torment be the default for shadow demo since it's an upgrade and skyshroud be the alternative"; was Skyshroud Leggings)
     feet: 11822,        // Omnicast Boots
-    finger1: 22433,     // Don Mauricio's Band of Domination (round 259, user: "the songstone has don mauricio as an alternative but it's better than songstone. shadow demo has the same problem"; +1.53 ± 0.09 DPS over Songstone of Ironforge, 30 × 1,000 paired fights; Maiden's Circle +0.61; was Songstone of Ironforge)
+    finger1: 22339,     // Rune Band of Wizardry (round 312 (user): Rune Band of Wizardry is the main ring now; +3.2 ± 0.4 DPS over Don Mauricio's Band of Domination, the round 259 pick)
     finger2: 272406,    // Channeler's Ring (round 216, user; was Blessed Band of Light)
     trinket1: 18467,    // Royal Seal of Eldre'Thalas
     trinket2: 272438,   // Weakness Analyzer
@@ -55,7 +60,7 @@ WL.PRE_RAID_BIS = {
     waist: 11662,       // Ban'thok Sash
     legs: 13170,        // Skyshroud Leggings
     feet: 11822,        // Omnicast Boots
-    finger1: 13001,     // Maiden's Circle (round 259, every pair of the blue rings: +0.38 ± 0.04 DPS over Songstone of Ironforge, 30 × 1,000 paired fights; Don Mauricio's −0.69; was Songstone of Ironforge, round 216's "put the songstone always in the top slot")
+    finger1: 22339,     // Rune Band of Wizardry (round 312 (user): Rune Band of Wizardry is the main ring now; +4.2 DPS over Maiden's Circle, the round 259 pick)
     finger2: 272406,    // Channeler's Ring (round 216, user; was Blessed Band of Light)
     trinket1: 18467,    // Royal Seal of Eldre'Thalas
     trinket2: 272438,   // Weakness Analyzer
@@ -73,7 +78,7 @@ WL.PRE_RAID_BIS = {
     waist: 11662,       // Ban'thok Sash
     legs: 13170,        // Skyshroud Leggings
     feet: 11822,        // Omnicast Boots
-    finger1: 13001,     // Maiden's Circle (round 259, user: "the songstone has don mauricio as an alternative but it's better than songstone": +0.62 ± 0.04 DPS over Songstone of Ironforge, Don Mauricio's +0.32 ± 0.05, 100 × 1,000 paired fights; was Songstone of Ironforge)
+    finger1: 22339,     // Rune Band of Wizardry (round 312 (user): Rune Band of Wizardry is the main ring now; +3.5 DPS over Maiden's Circle, the round 259 pick)
     finger2: 272406,    // Channeler's Ring (round 216, user; was Blessed Band of Light)
     trinket1: 18467,    // Royal Seal of Eldre'Thalas
     trinket2: 272438,   // Weakness Analyzer
@@ -91,7 +96,7 @@ WL.PRE_RAID_BIS = {
     waist: 11662,       // Ban'thok Sash
     legs: 13170,        // Skyshroud Leggings (round 263, user: "yes" to Skyshroud as the main again: with the 8/11/32 talents it ties Deathmist Leggings, +0.17 ± 0.12, 30 × 1,000, and is far easier to get; round 259 had Deathmist +0.31 ± 0.07 on the old talents)
     feet: 11822,        // Omnicast Boots
-    finger1: 12543,     // Songstone of Ironforge (round 216, user: "put the songstone always in the top slot")
+    finger1: 22339,     // Rune Band of Wizardry (round 312 (user): Rune Band of Wizardry is the main ring now; +4.2 DPS over Songstone of Ironforge, round 216's "put the songstone always in the top slot")
     finger2: 272406,    // Channeler's Ring (round 216, user; was Blessed Band of Light)
     trinket1: 18467,    // Royal Seal of Eldre'Thalas
     trinket2: 272438,   // Weakness Analyzer

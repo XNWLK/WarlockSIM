@@ -24,7 +24,7 @@
     var mod = { exports: {} }; new Function('module', nt)(mod);
     var N = mod.exports;
     T.ok(!('ALT' in N) && !('ALT_BUILD' in N), 'notes.js: no hand-picked ▼ any more (ALT, ALT_BUILD gone)');
-    T.ok(N.UP_ONLY && N.UP_ONLY[RUNE], 'notes.js: Rune Band of Wizardry is still an upgrade only (round 259)');
+    T.ok(N.UP_ONLY && N.UP_ONLY[RUNE], 'notes.js: Rune Band of Wizardry is still UP_ONLY (round 259; since round 312 the main ring of four builds, so only Wrack DS is left)');
     T.ok(N.CHEAP_OK && N.CHEAP_OK[272393], 'notes.js: Magician\'s Cord still shows its vendor cost as its downside');
     T.ok(N.UP && N.UP_BUILD && N.UP_TRY && N.EXCLUDE && N.NOTE, 'notes.js: the ▲ picks, EXCLUDE and NOTE stay');
     T.ok(/the alternatives should just be the items in order up to a maximum of 15 dps loss/.test(nt) && /the alternatives should just be the items in order up to a maximum of 15 dps loss/.test(aj), 'notes.js and alts.js quote the user');

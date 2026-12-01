@@ -14,7 +14,8 @@
 //   main waist (−0.7 … −3.1) → on no list and not on the page (reputation: no ▼; it beats nothing: no ▲).
 // The page: ▲ / ▼ numbers from 20 paired chunks × 1,000 fights with a standard error; a ▲ by rule needs > 0.5 and > 2 se; a
 // ▲ / ▼ within max(0.3, 2 se) shows "About the same DPS" (no sign); Rune Band of Wizardry is only ever a ▲ (notes.js UP_ONLY);
-// Fire Demo's ▲ pin Orb of the Darkmoon is out (−0.95 ± 0.10); the lede says "3-minute fight".
+// Fire Demo's ▲ pin Orb of the Darkmoon is out (−0.95 ± 0.10); the lede says "3-minute fight". Round 312 (user): Rune Band of
+// Wizardry is the main top ring of every build but Wrack DS.
 (function () {
   var SONG = 12543, DON = 22433, MAIDEN = 13001, CHAN = 272406, RUNE = 22339, DEATHMIST = 226910, SKY = 13170, EMS = 944, SORROW = 280082;
   var HIGHLANDER = 20047, DEFILER = 20163, ORB = 19426;
@@ -22,7 +23,10 @@
 
   T.run('round 259: the Realistic lists (rings, Incinerate DS legs)', function () {
     var P = WL.PRE_RAID_BIS;
-    var want = { demo_pact_succ_sb: [DON, CHAN], demo_pact_fire: [MAIDEN, CHAN], destro_incin_succ: [MAIDEN, CHAN], destro_incin_ds: [SONG, CHAN], wrack_ds: [CHAN, DON] };
+    // round 312 (user: "for the builds where band of wizardry is bis, use it as bis instead of an upgrade"): Rune Band of Wizardry for
+    // Don Mauricio's / Maiden's Circle / Maiden's Circle / Songstone in the top ring slot of the first four; Wrack DS as in round 259
+    var want = { demo_pact_succ_sb: [RUNE, CHAN], demo_pact_fire: [RUNE, CHAN], destro_incin_succ: [RUNE, CHAN], destro_incin_ds: [RUNE, CHAN], wrack_ds: [CHAN, DON] };
+    T.ok([SONG, MAIDEN].every(function (r) { return WL.ITEMS[r].quality === 'rare' && Object.keys(P).every(function (k) { return P[k].finger1 !== r && P[k].finger2 !== r; }); }), 'round 312: Songstone of Ironforge and Maiden\'s Circle (round 259\'s rings) are on no Realistic list any more');
     Object.keys(want).forEach(function (k) {
       T.ok(P[k].finger1 === want[k][0] && P[k].finger2 === want[k][1], k + ': ' + WL.ITEMS[want[k][0]].name + ' + ' + WL.ITEMS[want[k][1]].name);
     });
@@ -31,7 +35,7 @@
     T.ok(P.destro_incin_ds.mainHand === 13937 && WL.ITEMS[EMS].name === 'Elemental Mage Staff', 'Incinerate DS: Headmaster\'s Charge since round 302 (round 259 kept Elemental Mage Staff; Staff of Sorrow −0.35 ± 0.06)');
     T.ok(Object.keys(P).every(function (k) { return [P[k].finger1, P[k].finger2].every(function (r) { return WL.ITEMS[r].quality === 'rare'; }) && P[k].finger1 !== P[k].finger2; }), 'every ring blue, two different rings');
     T.ok(Object.keys(P).every(function (k) { var g = { slots: {} }; Object.keys(P[k]).forEach(function (s) { g.slots[s] = { id: P[k][s] }; }); return !WL.gearUniqueOver(g).length; }), 'no unique-equipped rule broken');
-    T.ok(Object.keys(P).every(function (k) { return P[k].finger1 !== RUNE && P[k].finger2 !== RUNE; }), 'Rune Band of Wizardry stays an upgrade (on no Realistic list)');
+    T.ok(Object.keys(P).every(function (k) { return (P[k].finger1 === RUNE) === (k !== 'wrack_ds') && P[k].finger2 !== RUNE; }), 'Rune Band of Wizardry is the main top ring of every build but Wrack DS since round 312 (rounds 259–311: an upgrade, on no Realistic list)');
     T.eq(WL.ITEMS[DEATHMIST].quality, 'rare', 'Deathmist Leggings are blue (the Realistic lists stay all-blue)');
     var G = WL.PRE_BIS_GEAR;
     Object.keys(want).forEach(function (k) { T.ok(G[k].slots.finger1 === P[k].finger1 && G[k].slots.finger2 === P[k].finger2 && G[k].slots.legs === P[k].legs, 'generated Pre-BiS gear ' + k + ': the same rings and legs'); });
@@ -50,7 +54,7 @@
     if (!nt || !dj || !tp || !aj) { T.warn('private/bis-page not readable here (not in the repository, or file://)'); return; }
     var mod = { exports: {} }; new Function('module', nt)(mod);
     var N = mod.exports, D = JSON.parse(dj);
-    T.ok(N.UP_ONLY && N.UP_ONLY[RUNE], 'notes.js: Rune Band of Wizardry is UP_ONLY (user: "it\'s an upgrade")');
+    T.ok(N.UP_ONLY && N.UP_ONLY[RUNE], 'notes.js: Rune Band of Wizardry is UP_ONLY (user: "it\'s an upgrade"; since round 312 only Wrack DS doesn\'t wear it)');
     // round 261 (user: "add it for the upgrade"): the Orb pin is back — test-round261.js checks it and its shown loss
     T.ok(!(N.UP_BUILD.demo_pact_fire && N.UP_BUILD.demo_pact_fire.neck === ORB), 'notes.js: no Fire Demo ▲ pin Orb of the Darkmoon (out in round 259, back in round 261, out again in round 264)');
     // round 289: no ▼ pins; Staff of Sorrow is in Incinerate DS's ▼ list by rule
@@ -73,10 +77,13 @@ b.key + ' ' + s + ' ▲ tie below 0');
       if (a.up && (a.up.id === DEFILER || a.up.id === HIGHLANDER)) bad.push(b.key + ' ' + s + ' cloth girdle ▲');
     }); });
     T.eq(bad.join('; '), '', 'no ▼ should have been the ▲ (round 292: one that beats the main but isn\'t the ▲ shows "+" DPS), the ▼ in DPS order, every ▲ by rule gains, the cloth girdle is no ▲');
-    T.eq(runeAlt.join(', '), '', 'Rune Band of Wizardry is never a ▼');
+    T.eq(runeAlt.join(', '), '', 'Rune Band of Wizardry is never a ▼ next to its own ▲');
+    var runeUp = [], runeLost = [];   // round 312: the main of four builds, so no ▲ or ▼ there
+    D.builds.forEach(function (b) { if (b.key === 'wrack_ds') return; Object.keys(b.alts).forEach(function (s) { var a = b.alts[s]; if (a.up && a.up.id === RUNE) runeUp.push(b.key + ' ' + s); if ((a.alts || []).some(function (x) { return x.id === RUNE; })) runeLost.push(b.key + ' ' + s); }); });
+    T.eq(runeUp.concat(runeLost).join(', '), '', 'round 312: where Rune Band of Wizardry is the main ring it is no ▲ and no ▼');
     T.ok(ties >= 0, ties + ' ▼ shown as "About the same DPS"');
     var ids = D.builds.filter(function (b) { return b.key === 'destro_incin_succ'; })[0];
-    T.ok(ids && ids.alts.finger1.up && ids.alts.finger1.up.id === RUNE, 'Incinerate Pandemic: Rune Band of Wizardry is the ▲ of the top ring slot');
+    T.ok(ids && ids.slots.finger1 === RUNE && JSON.stringify(ids.alts.finger1.mainMinus) === JSON.stringify(N.NOTE[RUNE]), 'Incinerate Pandemic: Rune Band of Wizardry is the main of the top ring slot, with its note (round 312; the ▲ before)');
     T.ok(/3-minute fight/.test(tp) && /var LEDE = '[^']*3-minute fight/.test(tp), 'the lede says the sims are a 3-minute fight (user)');
     T.ok(/function dpsTxt\(x\) \{ return x\.tie \? '<span class="nt">≈ About the same DPS<\/span>' : x\.dps > 0 \?/.test(tp), 'the template: a tie shows "About the same DPS", a ▲ never "+ −x" (round 289: dpsTxt, was dpsPm)');
     T.ok(/Math\.max\(0\.3, 2 \* se\)/.test(aj) && /r\.d > \(\/\^finger\/\.test\(slot\) \? 0 : 0\.5\) && r\.d > 2 \* r\.se/.test(aj), 'alts.js: tie = within max(0.3, 2 se); a ▲ by rule > 0.5 (rings > 0, round 308) and > 2 se');
