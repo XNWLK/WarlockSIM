@@ -11,7 +11,7 @@
   function bld(k, rot) { var b = JSON.parse(JSON.stringify(WL.BUILDS.filter(function (x) { return x.key === k; })[0])); if (rot) b.rotation = rot; return b; }
   function cfg(slots, f) {
     var c = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG)), s = {};
-    c.fight.durationVarPct = 0;
+    c.fight.durationVarPct = c.fight.durationVarSec = 0;
     Object.keys(slots).forEach(function (k) { s[k] = { id: slots[k] }; });
     c.gearBuilder = { on: true, slots: s, manual: {}, enchants: {} };
     if (f) f(c);

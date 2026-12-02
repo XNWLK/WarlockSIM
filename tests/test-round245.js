@@ -66,7 +66,7 @@
     T.ok(fx.use.kind === 'crit' && fx.use.pct === 5 && fx.use.duration === 20 && fx.use.endsOnCrit, 'the rest as before: +5% crit for 20 s or until a direct crit');
     T.eq(WL.trinketSpWorth(fx, WL.pageDefaultConfig()), 0, 'its spell power worth for the item list: 0 as before (a crit effect)');
     T.ok(Object.keys(WL.PRE_RAID_BIS).every(function (k) { return WL.PRE_RAID_BIS[k].trinket2 === 272438; }), 'every Pre-BiS list wears it');
-    var c = WL.pageDefaultConfig(); c.fight.durationVarPct = 0;
+    var c = WL.pageDefaultConfig(); c.fight.durationVarPct = c.fight.durationVarSec = 0;
     var n180 = 0, n400 = [], b = WL.BUILDS.filter(function (x) { return x.key === 'destro_incin_ds'; })[0];
     for (var s = 1; s <= 4; s++) {
       n180 += WL.simulateOnce(b, 'orc', c, { seed: s, duration: 180, log: true }).log.filter(function (e) { return e.type === 'trinket'; }).length;

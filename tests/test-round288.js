@@ -8,7 +8,7 @@
 (function () {
   function det(f) {
     var c = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG));
-    c.combat.baseHitPct = 100; c.combat.maxHitPct = 100; c.fight.durationVarPct = 0; c.options.useCurseOfElements = false;
+    c.combat.baseHitPct = 100; c.combat.maxHitPct = 100; c.fight.durationVarPct = c.fight.durationVarSec = 0; c.options.useCurseOfElements = false;
     c.fight.clipReaction = false;   // round 291: these fixtures pin round 288 (a clip on the tick); test-round291.js tests the clip reaction
     if (f) f(c); return c;
   }

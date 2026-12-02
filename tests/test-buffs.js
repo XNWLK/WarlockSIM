@@ -35,7 +35,7 @@
     var c5 = base(); c5.buffs.restorativeTotems.on = true;
     T.near(WL.computeStats(b, 'human', c5).mp5, 0, 1e-9, 'Restorative Totems alone (no Mana Spring) gives nothing');
     var c6 = base(); c6.buffs.fortitude.on = true;
-    T.near(WL.computeStats(b, 'human', c6).maxHealth - s0.maxHealth, 700, 1e-9, 'Fortitude +70 Sta = +700 health');
+    T.near(WL.computeStats(b, 'human', c6).maxHealth - s0.maxHealth, 1050, 1e-9, 'Fortitude +70 Sta = +1,050 health (15 per Stamina since the patch of 2026-12-01)');
   });
 
   T.run('armor', function () {
@@ -96,7 +96,7 @@
       lens.push(D * (1 + 0.1 * (2 * WL.makeRng(fs ^ 0x5bd1e995)() - 1)));
     }
     T.ok(Math.min.apply(null, lens) >= 0.9 * D - 1e-9 && Math.max.apply(null, lens) <= 1.1 * D + 1e-9, 'every fight between ' + 0.9 * D + ' and ' + 1.1 * D + ' s', Math.min.apply(null, lens) + '–' + Math.max.apply(null, lens));
-    c.fight.durationVarPct = 0;
+    c.fight.durationVarPct = c.fight.durationVarSec = 0;
     T.eq(WL.simulate(b, 'orc', c, { log: false }).avgDuration, D, 'variation 0 → exactly ' + D + ' s');
   });
 

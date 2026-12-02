@@ -50,12 +50,15 @@ WL.minDotLeft = function (S) {
 };
 
 var MULTI_DOTS = ['curseOfElements', 'corruption', 'siphonLife', 'baneOfAgony', 'immolate'];
+WL.COE_REFRESH_S = 3;   // round 316: Curse of the Elements is recast with this much (or less) left
 WL.CONFLAG_EXPIRE_S = 3;   // "about to expire" for conflagrateExpire: one Immolate tick interval
 WL.ACTIONS = {
-  // Keep Curse of the Elements on the boss. [A34]
+  // Keep Curse of the Elements on the boss. [A34] Round 316 (found while putting it first for the raid): recast with
+  // WL.COE_REFRESH_S (3 s) or less left — before, only once it had fallen off, so it could drop for up to a cast (a 2.5 s
+  // Shadow Bolt started just before it ran out) in fights over 5 minutes.
   curseOfElements: {
-    label: 'Curse of the Elements if missing',
-    pick: function (S) { return S.cfg.options.useCurseOfElements && !S.buff('coe') && S.remaining > 10 ? 'curseOfElements' : null; },
+    label: 'Curse of the Elements if missing (or 3 s or less left)',
+    pick: function (S) { return S.cfg.options.useCurseOfElements && (S.buff('coe') ? S.buffs.coe - S.t : 0) <= WL.COE_REFRESH_S && S.remaining > 10 ? 'curseOfElements' : null; },
   },
   // Round 219 (user: "make the sim use trinkets that have an on use effect … add the APL for it. make the APL a global
   // 'activate trinket'"): every on-use trinket you wear (not the mana ones) that is ready — off the global cooldown, so the
@@ -150,7 +153,7 @@ WL.ACTIONS = {
         for (var j = 0; j < order.length; j++) {
           var k = order[j];
           if (k === 'curseOfElements') {
-            if (S.cfg.options.useCurseOfElements && S.xDebLeft(ti, 'coe') <= 0 && S.remaining > 10) { S.nextTarget = ti; return k; }
+            if (S.cfg.options.useCurseOfElements && S.xDebLeft(ti, 'coe') <= WL.COE_REFRESH_S && S.remaining > 10) { S.nextTarget = ti; return k; }   // round 316: 3 s
             continue;
           }
           if (!S.has(k) || (k === 'baneOfAgony' && ti === S.havocTarget)) continue;
@@ -570,7 +573,7 @@ function aplFight(w, op, v) { return { t: 'fight', what: w, op: op, v: v }; }
 var APL_NO_BANE = [aplDot('baneOfDoom', '<=', 0), aplDot('baneOfAgony', '<=', 0)];
 var APL_AGONY = { spell: 'baneOfAgony', when: aplAll(APL_NO_BANE[0], APL_NO_BANE[1], { t: 'paysOff', spell: 'baneOfAgony' }) };
 WL.APL_TEMPLATES = {
-  curseOfElements: [{ spell: 'curseOfElements', when: aplAll({ t: 'setting', key: 'coe' }, aplAura('coe', '<=', 0), aplFight('remaining', '>', 10)) }],
+  curseOfElements: [{ spell: 'curseOfElements', when: aplAll({ t: 'setting', key: 'coe' }, aplAura('coe', '<=', 3), aplFight('remaining', '>', 10)) }],   // round 316: 3 s left (WL.COE_REFRESH_S)
   shadowTrance: [{ spell: 'shadowBolt', when: aplAura('shadowTrance', '>', 0) }],
   bane: [{ spell: 'baneOfDoom', when: aplAll(APL_NO_BANE[0], APL_NO_BANE[1], aplFight('remaining', '>=', 60)) }, APL_AGONY],
   baneOfAgony: [APL_AGONY],

@@ -104,6 +104,8 @@ window.WL = window.WL || {};
         values.hit = bvv;
         if (hasCoe) { step('With Curse of the Elements on the boss', f(bvv) + ' ' + x2(coe), f(bvv * coe)); values.onBoss = bvv * coe; }
         notes.push('A landed Searing Pain brands the boss for ' + db.duration + ' s with ' + tv('demonicBrand', 'charges') + ' charges. Every landed attack of your demon spends one charge and adds this hit (' + (bsch === 'fire' ? 'Fire' : 'Shadow') + '). It cannot miss or crit.');
+        // Round 314 (a public combat-log study: Blood Fury raises a single school's spell damage by 10% too) [A32]
+        notes.push('Your spell power is read at each hit: a Spellblasting potion or Blood Fury raises it, and Blood Fury multiplies the whole Shadow spell power, the Shadow-only part too.');
         return { title: 'Demonic Brand', steps: steps, notes: notes, values: values };
       }
       return null;

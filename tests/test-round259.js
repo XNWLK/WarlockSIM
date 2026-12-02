@@ -85,7 +85,7 @@ b.key + ' ' + s + ' ▲ tie below 0');
     var ids = D.builds.filter(function (b) { return b.key === 'destro_incin_succ'; })[0];
     T.ok(ids && ids.slots.finger1 === RUNE && JSON.stringify(ids.alts.finger1.mainMinus) === JSON.stringify(N.NOTE[RUNE]), 'Incinerate Pandemic: Rune Band of Wizardry is the main of the top ring slot, with its note (round 312; the ▲ before)');
     T.ok(/3-minute fight/.test(tp) && /var LEDE = '[^']*3-minute fight/.test(tp), 'the lede says the sims are a 3-minute fight (user)');
-    T.ok(/function dpsTxt\(x\) \{ return x\.tie \? '<span class="nt">≈ About the same DPS<\/span>' : x\.dps > 0 \?/.test(tp), 'the template: a tie shows "About the same DPS", a ▲ never "+ −x" (round 289: dpsTxt, was dpsPm)');
+    T.ok(/function dpsTxt\(x\) \{ return (\(x\.est \? [^\n]*?: ''\) \+ \()?x\.tie \? '<span class="nt">≈ About the same DPS<\/span>' : x\.dps > 0 \?/.test(tp), 'the template: a tie shows "About the same DPS", a ▲ never "+ −x" (round 289: dpsTxt, was dpsPm)');
     T.ok(/Math\.max\(0\.3, 2 \* se\)/.test(aj) && /r\.d > \(\/\^finger\/\.test\(slot\) \? 0 : 0\.5\) && r\.d > 2 \* r\.se/.test(aj), 'alts.js: tie = within max(0.3, 2 se); a ▲ by rule > 0.5 (rings > 0, round 308) and > 2 se');
   });
 })();

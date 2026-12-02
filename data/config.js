@@ -6,6 +6,8 @@ WL.DEFAULT_CONFIG = {
   fight: {
     duration: 180,          // seconds (round 162, user: "i'm told fights will be longer than 2 minutes"; 180 until round 82, 120 in rounds 82–161)
     durationVarPct: 10,     // each fight lasts duration ± up to 10% (uniform, seeded) - removes exact-length artifacts [A56]
+    durationVarMode: 'sec', // round 315: 'pct' = ± durationVarPct %, 'sec' = ± durationVarSec seconds (only one of them is used); round 316 (user): 'sec' by default
+    durationVarSec: 5,      // round 315: ± seconds when durationVarMode is 'sec'; round 316 (user: "set the default fight length to +-5 seconds instead of +-10%"): 5 (was 15)
     iterations: 1000,       // fights per build/race (user: 1000)
     weightIterations: 1000, // fights per stat-weight run
     seed: 12345,            // RNG seed (same seed = reproducible results)
@@ -247,7 +249,9 @@ WL.DEFAULT_CONFIG = {
   // critical strike" GEAR (stats.gearCritPct: the gear's crit, not your Intellect, buffs or consumables) — fromOwner false.
   // fromOwner true = the change announced on the community bug tracker and not live: your whole spell crit (rounds 152–243).
   // Melee keeps the attack table's −4.8% against a +3 boss (combat.petMelee). [A95]
-  petCrit: { fromOwner: false, ownMeleePct: 0.7, ownSpellPct: 0 },
+  // Round 313 (patch 2026-12-01: "Fixed an issue where succubus and incubus were not getting the correct spell critical
+  // strike chance"; the user: "demon now uses our crit"): fromOwner true is live now.
+  petCrit: { fromOwner: true, ownMeleePct: 0.7, ownSpellPct: 0 },
   // Mid-fight pet swap (round 35, A63; Wowhead Forever spell pages, 2026-09-25): Summon Imp 688 = 80% of base mana,
   // Summon Succubus 712 = 100%, 10 s cast, 1.5 s GCD; Demonic Sacrifice 18788 and Fel Domination 18708 are instant and
   // off the GCD; Fel Domination: next summon −6 s cast, −50% mana, 5 min cooldown; Master Summoner: −2/−4 s, −20/−40%

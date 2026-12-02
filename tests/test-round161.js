@@ -2,7 +2,7 @@
 (function () {
   function det(f) {
     var c = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG));
-    c.fight.durationVarPct = 0; c.options.includePetDamage = true;
+    c.fight.durationVarPct = c.fight.durationVarSec = 0; c.options.includePetDamage = true;
     if (f) f(c);
     return c;
   }

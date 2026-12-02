@@ -4,7 +4,7 @@
   function cfg(gearHit, f) {
     var c = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG));
     c.gear.hitPct = gearHit; c.gear.critPct = 50; c.gear.critPct -= 2;     // many crits = many applications
-    c.fight.durationVarPct = 0; c.options.useCurseOfElements = false; c.combat.levelResist.on = false; c.options.includePetDamage = false;
+    c.fight.durationVarPct = c.fight.durationVarSec = 0; c.options.useCurseOfElements = false; c.combat.levelResist.on = false; c.options.includePetDamage = false;
     if (f) f(c);
     return c;
   }

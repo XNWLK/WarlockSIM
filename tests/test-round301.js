@@ -7,7 +7,7 @@
   var FREE = [{ t: 'fsr', op: '<', v: 1.9 }, { t: 'fsr', op: '>=', v: 5.5 }];
   function det(f) {
     var c = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG));
-    c.combat.baseHitPct = 100; c.combat.maxHitPct = 100; c.fight.durationVarPct = 0;
+    c.combat.baseHitPct = 100; c.combat.maxHitPct = 100; c.fight.durationVarPct = c.fight.durationVarSec = 0;
     if (f) f(c); return c;
   }
   function sheet() { return JSON.parse(JSON.stringify(WL.BUILDS.filter(function (b) { return b.key === 'wrack_ds'; })[0])); }
@@ -24,7 +24,7 @@
   T.run('round 301: Wrack DS — the list', function () {
     T.group('round 301: the list');
     var b = sheet();
-    T.eq(b.rotation.join(), 'deathCoilFinisher,corruption,rule:0,baneOfAgony,shadowTrance,rule:1,siphonLife,curseOfElements,lifeTapNeed,activateTrinket,wrack', 'the priority: each early refresh right above its own action');
+    T.eq(b.rotation.join(), 'curseOfElements,deathCoilFinisher,corruption,rule:0,baneOfAgony,shadowTrance,rule:1,siphonLife,lifeTapNeed,activateTrinket,wrack', 'the priority: each early refresh right above its own action');   // round 316: Curse of the Elements first
     T.eq(JSON.stringify(b.rules), JSON.stringify([['baneOfAgony', 1], ['siphonLife', 2]].map(function (x) {
       return { spell: x[0], when: { t: 'all', c: [{ t: 'dot', spell: x[0], op: '<=', v: x[1] }, { t: 'any', c: FREE }, { t: 'paysOff', spell: x[0] }] } };
     })), 'two lines of its own: Bane of Agony ≤ 1 s, Siphon Life ≤ 2 s left, when free, while it still pays off');

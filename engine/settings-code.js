@@ -71,6 +71,8 @@ WL.applySettings = function (c, o) {
   // has no fight.clipReaction; it gets the new default (on), not whatever the page had. (Such a code's results change: before
   // round 291 a clip came exactly on the tick.)
   if (o.fight && !('clipReaction' in o.fight) && c.fight && WL.DEFAULT_CONFIG) c.fight.clipReaction = WL.DEFAULT_CONFIG.fight.clipReaction;
+  // Round 315: a code from before the seconds variation was made with the % one; it keeps that, whatever the page had.
+  if (o.fight && !('durationVarMode' in o.fight) && c.fight) c.fight.durationVarMode = 'pct';
   [['buffs', 'buffs'], ['debuffs', 'debuffs'], ['cons', 'consumables']].forEach(function (p) {
     var list = (o[p[0]] || []).map(function (k) { return WL.RENAMED_SETTINGS[p[0] + '.' + k] || k; }), tgt = c[p[1]] || {};   // round 237
     Object.keys(tgt).forEach(function (k) { tgt[k].on = list.indexOf(k) >= 0; });

@@ -2,7 +2,7 @@
 // "Advanced (APL)" (the same list as APL lines); a simple action makes its matching APL line, and an APL line that matches a
 // simple action becomes that action. The quick sim's races: numbers, no bars.
 (function () {
-  function cfgOf(f) { var c = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG)); c.fight.durationVarPct = 0; if (f) f(c); return c; }
+  function cfgOf(f) { var c = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG)); c.fight.durationVarPct = c.fight.durationVarSec = 0; if (f) f(c); return c; }
   function sheet(k) { return JSON.parse(JSON.stringify(WL.BUILDS.concat(WL.RETIRED_BUILDS || []).filter(function (b) { return b.key === k; })[0])); }
 
   T.run('round 172: every simple action has APL lines that decide exactly like it', function () {

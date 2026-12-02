@@ -12,7 +12,7 @@
     T.near(s.spi, 214.5, 1e-9, 'Spi = (115 + 80) × 1.10 (The Human Spirit +10% since round 161)');
     T.near(s.sta, 304.75, 1e-9, 'Sta = (65 + 200) × 1.15 (Demonic Embrace 5/5)');
     T.near(s.maxMana, 6604.45, 1e-6, 'Mana = (1373 + 20 + 15×290) × 1.15 (Fel Vitality 3/3)');
-    T.near(s.maxHealth, 4281.5, 1e-6, 'Health = 1414 + 20 + 10×(304.75 − 20)');
+    T.near(s.maxHealth, 5705.25, 1e-6, 'Health = 1414 + 20 + 15×(304.75 − 20) (patch 2026-12-01; 10× before)');
     T.near(s.sp, 700, 1e-9, 'SP = 700 (no pet → no Demonic Knowledge)');
     T.near(s.schoolSp.shadow, 21, 1e-9, 'Shadow SP = 21 (Spellstone)');
     T.near(s.hitPct, 93, 1e-9, 'Hit = 83 + Suppression 5 + gear 5');

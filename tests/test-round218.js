@@ -5,7 +5,7 @@
     var SD = WL.BUILDS.filter(function (b) { return b.key === 'demo_pact_succ_sb'; })[0];
     T.group('Shadow Demo');
     T.ok(SD && SD.rotation.indexOf('immolate') < 0, 'Shadow Demo: no Immolate in the priority');
-    T.eq(SD.rotation.filter(function (a) { return a !== 'activateTrinket'; }).join(), 'deathCoilFinisher,bane,curseOfElements,searingPainBrand,corruption,lifeTapNeed,shadowBolt', 'Shadow Demo: the rest of the priority unchanged (round 219: Activate trinket left out of the check)');
+    T.eq(SD.rotation.filter(function (a) { return a !== 'activateTrinket'; }).join(), 'curseOfElements,deathCoilFinisher,bane,searingPainBrand,corruption,lifeTapNeed,shadowBolt', 'Shadow Demo: the rest of the priority unchanged (round 219: Activate trinket left out of the check; round 316: Curse of the Elements first)');
     T.ok(WL.BUILDS.filter(function (b) { return b.key !== 'demo_pact_succ_sb'; }).every(function (b) { return b.rotation.indexOf('immolate') >= 0 || b.key === 'wrack_ds'; }),
       'the other Immolate builds keep it');
     T.group('Wrack DS boots');

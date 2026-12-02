@@ -4,7 +4,7 @@
   function det(f) {
     var c = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG));
     c.combat.baseHitPct = 100; c.combat.maxHitPct = 100; c.gear.hitPct = 0; c.gear.critPct = 0; c.gear.critPct -= 2;
-    c.fight.durationVarPct = 0; c.options.useCurseOfElements = false; c.combat.levelResist.on = false; c.options.includePetDamage = false;
+    c.fight.durationVarPct = c.fight.durationVarSec = 0; c.options.useCurseOfElements = false; c.combat.levelResist.on = false; c.options.includePetDamage = false;
     Object.keys(c.buffs).forEach(function (k) { c.buffs[k].on = false; }); c.debuffs.judgementOfWisdom.on = false;
     if (f) f(c);
     return c;
@@ -57,8 +57,9 @@
         if (d2.length) fights++;
         if (d2.length > 1 || d2.some(function (e) { return e.t < 180 - 3.5; })) bad++;
       }
-      T.ok(bb.rotation.filter(function (a) { return a !== 'activateTrinket'; })[0] === 'deathCoilFinisher' && fights > 0 && bad === 0,   // round 219: Activate trinket (off the GCD) may come first
-        bb.short + ': finisher first (Activate trinket aside); Death Coil at the very end of ' + fights + ' of 40 fights, never earlier or twice');
+      // round 316: Curse of the Elements first — CoE (a once-per-fight curse, never at the fight's end) may sit above the finisher too
+      T.ok(bb.rotation.filter(function (a) { return a !== 'activateTrinket' && a !== 'curseOfElements'; })[0] === 'deathCoilFinisher' && fights > 0 && bad === 0,   // round 219: Activate trinket (off the GCD) may come first
+        bb.short + ': finisher first (Curse of the Elements, Activate trinket aside); Death Coil at the very end of ' + fights + ' of 40 fights, never earlier or twice');
     });
   });
 })();

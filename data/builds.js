@@ -32,6 +32,8 @@
 // (options.alwaysShowBestTrees — those two are already the top builds of their tree). Every build is also simulated with
 // "No race" (A62) as a baseline for the racials.
 // History of the earlier (Imp-first) list: rounds 3–13 in docs/03_BUILD_LOG.md.
+// Round 316 (user: "change the rotation for all builds to use curse of elements first because the other raiders need the
+// debuff"): Curse of the Elements is the first entry of every build's priority (the rotation card says why).
 window.WL = window.WL || {};
 
 WL.BUILDS = [
@@ -51,7 +53,7 @@ WL.BUILDS = [
     // worth −0.03% ±0.03 at 180 s, −0.07% at 120 s and 300 s, −0.73% at 60 s (tools/explore-apl.js, 20,000 / 10,000 fights, Orc).
     // Round 219 (user chose "best per build"): Activate trinket right above the filler — on-use trinkets right before a Shadow Bolt,
     // from the pull (Weakness Analyzer vs the old "with your other cooldowns": ±0.00% / +0.13% / +0.06% at 180 / 120 / 300 s; tools/explore-trinket.js).
-    rotation: ['deathCoilFinisher', 'bane', 'curseOfElements', 'searingPainBrand', 'corruption', 'lifeTapNeed', 'activateTrinket', 'shadowBolt'],
+    rotation: ['curseOfElements', 'deathCoilFinisher', 'bane', 'searingPainBrand', 'corruption', 'lifeTapNeed', 'activateTrinket', 'shadowBolt'],
     // Round 282 (user: "yes apply all three", after round 280 compared the build with another Forever sim's): Searing Pain also
     // renews Demonic Brand when it has less than 3 s left, and no "Life Tap when needed" while Bane of Doom has 0-15 s left (its explosion
     // then lands with Improved Shadow Bolt and your other bonuses up). Round 280 at the page's defaults: +6.15 ± 0.28 DPS (brand < 3 s +3.54,
@@ -76,7 +78,7 @@ WL.BUILDS = [
     pet: 'imp', sacrifice: 'succubus', oil: 'firestone',
     // Round 219 (user chose "best per build"): Activate trinket on top, only once 60 s have gone (ties the old rule: +0.00% / −0.03% / +0.00%;
     // right above the filler −0.12%).
-    rotation: ['activateTrinket', 'deathCoilFinisher', 'searingPainBrand', 'lifeTapPet', 'bane', 'curseOfElements', 'immolate', 'soulFire', 'corruption', 'lifeTapNeed', 'searingPain'],
+    rotation: ['curseOfElements', 'activateTrinket', 'deathCoilFinisher', 'searingPainBrand', 'lifeTapPet', 'bane', 'immolate', 'soulFire', 'corruption', 'lifeTapNeed', 'searingPain'],
     actWhen: { activateTrinket: { t: 'fight', what: 'elapsed', op: '>=', v: 60 } },
     params: { lifeTapNeed: { pct: 80, sec: 45 } },   // round 168 (user): Life Tap only when the rest of the fight needs it and no free mana is ready, same numbers (default settings ±0.00%, max buffs +0.1 … +5.9%). Round 105 (user): Life Tap below 80% mana with more than 45 s left, +0.95% (10,000 fights)
   },
@@ -93,7 +95,7 @@ WL.BUILDS = [
       baneOfHavoc: 1, fireAndBrimstone: 3, shadowAndFlame: 5, incinerate: 1,
     },
     pet: 'succubus', sacrifice: null, oil: 'firestone',
-    rotation: ['deathCoilFinisher', 'bane', 'curseOfElements', 'immolate', 'corruption', 'conflagrate', 'shadowburn', 'lifeTapNeed', 'incinerate'],
+    rotation: ['curseOfElements', 'deathCoilFinisher', 'bane', 'immolate', 'corruption', 'conflagrate', 'shadowburn', 'lifeTapNeed', 'incinerate'],
     params: { lifeTapNeed: { pct: 50, sec: 25 } },   // round 168 (user): Life Tap only when the rest of the fight needs it and no free mana is ready, same numbers (default settings ±0.00%, max buffs +0.1 … +5.9%). Round 105 (user): Life Tap below 50% mana with more than 25 s left, +0.36% (10,000 fights)
   },
   {
@@ -111,7 +113,7 @@ WL.BUILDS = [
     pet: null, sacrifice: 'succubus', oil: 'firestone',
     // Round 219 (user chose "best per build"): Activate trinket right above the filler (−0.01% / +0.16% / +0.04%). Incinerate Pandemic
     // keeps the old rule: no place in its priority beat it (above the filler −0.11% / −0.01% / −0.05%).
-    rotation: ['deathCoilFinisher', 'bane', 'curseOfElements', 'immolate', 'corruption', 'conflagrate', 'shadowburn', 'lifeTapNeed', 'activateTrinket', 'incinerate'],
+    rotation: ['curseOfElements', 'deathCoilFinisher', 'bane', 'immolate', 'corruption', 'conflagrate', 'shadowburn', 'lifeTapNeed', 'activateTrinket', 'incinerate'],
     params: { lifeTapNeed: { pct: 50, sec: 25 } },
   },
   {
@@ -159,7 +161,7 @@ WL.BUILDS = [
     // - Shadow Trance at once when free; a running Wrack is cut for it only with 6 s or less left (was: 8 s, free or not).
     // - rules: Bane of Agony with ≤ 1 s and Siphon Life with ≤ 2 s left are recast early when free, right above their own actions,
     //   which keep doing the rest (missing → recast, also in a running Wrack).
-    rotation: ['deathCoilFinisher', 'corruption', 'rule:0', 'baneOfAgony', 'shadowTrance', 'rule:1', 'siphonLife', 'curseOfElements', 'lifeTapNeed', 'activateTrinket', 'wrack'],
+    rotation: ['curseOfElements', 'deathCoilFinisher', 'corruption', 'rule:0', 'baneOfAgony', 'shadowTrance', 'rule:1', 'siphonLife', 'lifeTapNeed', 'activateTrinket', 'wrack'],
     rules: [
       { spell: 'baneOfAgony', when: { t: 'all', c: [{ t: 'dot', spell: 'baneOfAgony', op: '<=', v: 1 },
         { t: 'any', c: [{ t: 'fsr', op: '<', v: 1.9 }, { t: 'fsr', op: '>=', v: 5.5 }] }, { t: 'paysOff', spell: 'baneOfAgony' }] } },

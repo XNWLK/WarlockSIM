@@ -6,7 +6,7 @@
 (function () {
   function bk(k) { return WL.BUILDS.filter(function (b) { return b.key === k; })[0]; }
   function cfgOf(b, dur, f, wear) {
-    var c = WL.pageDefaultConfig(); c.fight.duration = dur; c.fight.durationVarPct = 0;
+    var c = WL.pageDefaultConfig(); c.fight.duration = dur; c.fight.durationVarPct = c.fight.durationVarSec = 0;
     if (f) f(c);
     c = WL.cfgFor(b, c);
     if (wear) wear.forEach(function (id, i) { c.gearBuilder.slots['trinket' + (i + 1)] = { id: id }; });
@@ -106,7 +106,7 @@
 
     T.group('a list without a filler, a fight without Doom');
     var nf = { key: 't305', short: 't', name: 't', notes: '', talents: {}, pet: null, sacrifice: null, oil: 'none', rotation: ['bane', 'corruption'] };
-    var c0 = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG)); c0.fight.durationVarPct = 0; c0.combat.baseHitPct = c0.combat.maxHitPct = 100; c0.fight.duration = 50;
+    var c0 = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG)); c0.fight.durationVarPct = c0.fight.durationVarSec = 0; c0.combat.baseHitPct = c0.combat.maxHitPct = 100; c0.fight.duration = 50;
     c0.consumables.majorSpellblasting.on = true;
     var r50 = WL.simulateOnce(nf, 'orc', c0, { seed: 1, duration: 50, log: true });
     T.ok(bf(r50)[0] < 5 && pot(r50).length === 1, '50 s (Bane of Agony instead of Doom), no filler: in the opener, as before (' + bf(r50)[0] + ' s)');

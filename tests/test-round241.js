@@ -5,7 +5,7 @@
 (function () {
   function det(f) {
     var c = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG));
-    c.fight.durationVarPct = 0; c.combat.levelResist.on = false;
+    c.fight.durationVarPct = c.fight.durationVarSec = 0; c.combat.levelResist.on = false;
     if (f) f(c);
     return c;
   }
@@ -177,7 +177,7 @@
 
     T.group('in a fight');
     function fight(rot, f, pet) {
-      var c = hi(0, function (c) { c.fight.durationVarPct = 0; c.combat.baseHitPct = 100; c.combat.maxHitPct = 100; c.gear.hitPct = 0; c.options.useCurseOfElements = false; if (f) f(c); });
+      var c = hi(0, function (c) { c.fight.durationVarPct = c.fight.durationVarSec = 0; c.combat.baseHitPct = 100; c.combat.maxHitPct = 100; c.gear.hitPct = 0; c.options.useCurseOfElements = false; if (f) f(c); });
       return WL.simulateOnce({ key: 't', name: 't', talents: {}, pet: pet || null, sacrifice: null, oil: 'none', rotation: rot }, 'human', c, { seed: 4, duration: 1200, log: true });
     }
     function meanRes(r, key, type) { var t = r.log.filter(function (e) { return e.spell === key && e.type === type; }); return { n: t.length, m: t.reduce(function (s, e) { return s + (e.resistPct || 0); }, 0) / Math.max(1, t.length) / 100 }; }

@@ -30,7 +30,7 @@
     T.ok(/the alternatives should just be the items in order up to a maximum of 15 dps loss/.test(nt) && /the alternatives should just be the items in order up to a maximum of 15 dps loss/.test(aj), 'notes.js and alts.js quote the user');
     T.ok(/MAXALTS = \+process\.env\.ALTS_MAX \|\| 5/.test(aj) && /MAXLOSS = \+process\.env\.ALTS_MAXLOSS \|\| 15/.test(aj), 'alts.js: up to 5 ▼, at most 15 DPS below the main');
     T.ok(!/const cheap = /.test(aj) && !/ALT\[slots\[slot\]\]/.test(aj) && !/ALT_BUILD\[/.test(aj), 'alts.js: no "cheap" rule, no ALT / ALT_BUILD pins');
-    T.ok(/up\.slice\(0, 2\)\.forEach\(x => \{ const r = swap\(slot, x\.id\);/.test(aj) && /const wins = r => r\.d > \(\/\^finger\/\.test\(slot\) \? 0 : 0\.5\) && r\.d > 2 \* r\.se;/.test(aj) && /UP_BUILD\[k\]\[slot\]/.test(aj) && /UP\[slots\[slot\]\]/.test(aj), 'alts.js: the ▲ logic as before (top two by weights, UP_TRY, UP_BUILD, UP)');
+    T.ok(/up\.slice\(0, 2\)\.forEach\(x => \{ const r = (swap\(slot, x\.id\)|upTry\(x\.id\));/.test(aj) && /const wins = r => r\.d > \(\/\^finger\/\.test\(slot\) \? 0 : 0\.5\) && r\.d > 2 \* r\.se;/.test(aj) && /UP_BUILD\[k\]\[slot\]/.test(aj) && /UP\[slots\[slot\]\]/.test(aj), 'alts.js: the ▲ logic as before (top two by weights, UP_TRY, UP_BUILD, UP)');
     T.ok(/!EXCLUDE\[x\.id\] && \(!best \|\| x\.id !== best\.id\)/.test(aj) && !/UP_ONLY\[x\.id\]/.test(aj) && /upOnly307\(x\.id\)/.test(dt), 'alts.js: the ▼ pool leaves out the removed items and the ▲; UP_ONLY items are left out in data.js only next to their own ▲ (round 308)');
     T.ok(/Math\.max\(0\.3, 2 \* se\)/.test(aj), 'alts.js: a tie is still within max(0.3, 2 se)');
     T.ok(/out\.rule && out\.rule\.swOneAlt/.test(ar) && /\[r\.main, r\.up && r\.up\.id\]/.test(ar), 'alts-run.js: one Shadow Wrath item among main / ▲ (the ▼ list only with ALTS_SW_ONE=1)');
@@ -109,7 +109,7 @@
     T.ok(/class="cnt"/.test(tp) && /<b class="cu">▲<\/b>/.test(tp) && /'<b class="cd">▼ ' \+ n/.test(tp), 'slots carry ▲ / ▼ n badges');
     T.ok(/▼ Alternatives/.test(tp) && /<ol class="rank">/.test(tp) && /class="bar"/.test(tp) && /full bar = ' \+ MAXLOSS \+ ' DPS/.test(tp), 'the panel ranks the ▼ with a bar of the DPS lost (full bar = 15 DPS)');
     T.ok(/'<span class="src">' \+ esc\(x\.src \|\| srcOf\(x\.id\)\)/.test(tp), 'each ▼ shows where it drops (user: "show where it drops")');
-    T.ok(/≈ About the same DPS/.test(tp) && /function dpsTxt\(x\) \{ return x\.tie \?/.test(tp), 'a tie shows "≈ About the same DPS", no sign');
+    T.ok(/≈ About the same DPS/.test(tp) && /function dpsTxt\(x\) \{ return (\(x\.est \? [^\n]*?: ''\) \+ \()?x\.tie \?/.test(tp), 'a tie shows "≈ About the same DPS", no sign');
     T.ok(/tags\(x\.minus\)/.test(tp) && /tags\(up\.minus\)/.test(tp), 'downside tags on the ▲ and each ▼');
     T.ok(/narrow && s\[0\] === open \? panelHtml\(b\)/.test(tp), 'on a phone the panel opens under the tapped slot');
     T.ok(/IT\[id\]\.st/.test(tp), 'the main item shows its stats line');

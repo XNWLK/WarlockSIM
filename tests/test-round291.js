@@ -6,7 +6,7 @@
 (function () {
   function det(f) {
     var c = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG));
-    c.combat.baseHitPct = 100; c.combat.maxHitPct = 100; c.fight.durationVarPct = 0; c.options.useCurseOfElements = false;
+    c.combat.baseHitPct = 100; c.combat.maxHitPct = 100; c.fight.durationVarPct = c.fight.durationVarSec = 0; c.options.useCurseOfElements = false;
     if (f) f(c); return c;
   }
   function sheet(k) { return JSON.parse(JSON.stringify(WL.BUILDS.concat(WL.RETIRED_BUILDS || []).filter(function (b) { return b.key === k; })[0])); }
@@ -64,7 +64,11 @@
     T.eq(roff.clipped + ' / ' + roff.log.length, '13 / 397', '… the same 13 clips and 397 log lines');
     var hm = WL.ITEM_FX[13937], d20; delete WL.ITEM_FX[13937];   // round 300: without Headmaster's Charge's Use (+20 Intellect), as it was then
     var c20 = off(WL.pageDefaultConfig()); c20.extra = { critPct: 3 / 60 };   // round 303: the Orc's −3 Intellect takes 0.05% crit since then; given back here
-    try { d20 = dpsList(b, c20, 20); } finally { if (hm) WL.ITEM_FX[13937] = hm; }
+    // round 316: Curse of the Elements first + ± 5 s fights — given back here too (CoE in its old place behind Siphon Life, ± 10%
+    // fights): with both the pinned sum is reproduced exactly
+    var b316 = JSON.parse(JSON.stringify(b)); b316.rotation = b316.rotation.filter(function (a) { return a !== 'curseOfElements'; }); b316.rotation.splice(b316.rotation.indexOf('siphonLife') + 1, 0, 'curseOfElements');
+    c20.fight.durationVarMode = 'pct';
+    try { d20 = dpsList(b316, c20, 20); } finally { if (hm) WL.ITEM_FX[13937] = hm; }
     T.eq(d20.reduce(function (a, x) { return a + x; }, 0).toFixed(6), '18880.849072', 'Wrack DS, page defaults, 20 fights: the same sum of DPS as before round 291');
     ['demo_pact_succ_sb', 'demo_pact_fire', 'destro_incin_succ', 'destro_incin_ds'].forEach(function (k) {
       var bk = sheet(k), a = dpsList(bk, WL.pageDefaultConfig(), 30), z = dpsList(bk, off(WL.pageDefaultConfig()), 30);

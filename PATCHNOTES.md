@@ -3,6 +3,25 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v237
+- **Patch of 1 December 2026:** Stamina gives **15 health per point** above 20 (was 10). Life Tap still costs the same health. For DPS this only matters to **Undead**: Touch of the Grave deals 5% of your maximum health, so Undead gains about **+3 DPS** in every build (Shadow Demo 919.9 → 923.1, Fire Demo 928.6 → 932.1, Incinerate Pandemic 891.4 → 894.4, Incinerate DS 883.6 → 887.2, Wrack DS 951.4 → 954.2).
+- **Demons crit with your spell crit** (patch of 1 December 2026: the Succubus and Incubus get the correct spell crit now). Before, a demon had its own crit plus only your gear's crit. Shadow Demo Orc 928.5 → **936.0**, Fire Demo Orc 937.2 → **944.6**, Incinerate Pandemic Orc 895.3 → **903.2**. Wrack DS and Incinerate DS sacrifice their demon, so they stay the same. The old behaviour is still a setting in the code (petCrit.fromOwner).
+- **Incinerate DS:** Undead is its best race now (887.2, Gnome 884.0). Its default result and its stat weights are for Undead.
+- **Six rules checked against public combat-log studies:**
+  - **Insight** (weapon enchant): 35% per landing, then 45 s cooldown, one roll per cast (was 5.4% per landing, no cooldown).
+  - **Draconic Infused Emblem** also rolls on hits against the 2nd and 3rd enemy.
+  - **Rain of Fire's cast** is priced at 1 s for items that proc on cast time (Kindling Stave, Blade of Eternal Darkness), on every enemy in the area.
+  - **Blood Fury** (Orc) now also raises Demonic Brand's Shadow-only spell power: Shadow Demo +0.1, Fire Demo +0.04 DPS.
+  - **Magister's / Devout 5-piece:** the 5% bonus rolls on every cast that costs mana, curses and misses included (Life Tap never).
+  - **Searing Dagger** has its 18 spell power.
+- **Don Julio's Band and Don Rodrigo's Band** share one unique-equipped category: the gear builder and "What should I get next?" never put both on. Don Rodrigo's Band is no longer class restricted (its tooltip).
+- **Curse of the Elements comes first** in every build's rotation priority, because the other casters in the raid need the debuff right away. The Rotation priority card says so.
+- **Fight length variation in seconds:** Fight & pets → Run has a "Length variation" choice: ± seconds or ± % of the duration. Only the chosen one can be edited. **The default is now ± 5 s** (was ± 10%, so a 180 s fight lasted 162–198 s; now 175–185 s). The encounter presets use ± 5 s too. Share codes made before keep their ± %.
+- **Default DPS** with both changes (180 s ± 5 s, best race): Shadow Demo Orc 936.0 → **930.9**, Fire Demo Orc 944.6 → **940.4**, Incinerate Pandemic Orc 903.2 → **903.9**, Incinerate DS Undead 887.2 → **883.9**, Wrack DS Orc 956.5 → **955.8**.
+- **Curse of the Elements is recast with 3 s or less left** (before: once it had fallen off), so in fights over 5 minutes it no longer drops for a cast.
+- **Blood Fury, the Spellblasting potion and Power Infusion at the Doom explosion:** at fight lengths where they wait for it (e.g. 120 s), they now also go right before a Life Tap or a curse when the explosion lands during it (before, they could come just after it). At the default 180 s nothing changes.
+- **Amplify Curse is visible:** the Rotation priority card and the build editor list it ("Amplify Curse right before Bane of Agony, whenever it is ready"), the rotation log shows it in "Casts only" and marks the amplified Bane of Agony (× 1.5), and the timeline has a marker and an "Amplified Bane of Agony" row. How it is used did not change.
+
 ## v236
 - **Rune Band of Wizardry** is now in the Realistic Pre-BiS lists of Shadow Demo, Fire Demo, Incinerate Pandemic and Incinerate DS, next to Channeler's Ring. It replaces Don Mauricio's Band of Domination (Shadow Demo), Maiden's Circle (Fire Demo, Incinerate Pandemic) and Songstone of Ironforge (Incinerate DS). About **+3.2 to +4.2 DPS**. Your own builds without a Pre-BiS list of their own wear it too. Wrack DS and the Max Pre-BiS lists are unchanged.
 - **Default DPS** (180 s, best race): Shadow Demo Orc 925.3 → **928.5**, Fire Demo Orc 933.1 → **937.2**, Incinerate Pandemic Orc 892.6 → **895.3**, Incinerate DS Gnome 879.2 → **884.0**. Wrack DS Orc stays at 956.5.

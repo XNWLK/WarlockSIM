@@ -228,8 +228,9 @@
     if (!(t.closest && t.closest('#settings'))) return;
     // The preset stays shown after choosing it (it used to jump back to "— choose —", which looked like it did nothing —
     // user report, round 40); editing one of the fields it sets shows "— choose —" again.
+    if (t.id === 'durVarMode') durVarUi();   // round 315
     if (t.id === 'encPreset') applyEncounter(t.value);
-    else if (['duration', 'durVar', 'latencyMs', 'channelEndDelayMs', 'o_clipReact', 'moveEvery', 'moveDuration', 'hitEvery', 'targets', 'o_multiDot'].indexOf(t.id) >= 0) $('encPreset').value = '';
+    else if (['duration', 'durVar', 'durVarMode', 'durVarSec', 'latencyMs', 'channelEndDelayMs', 'o_clipReact', 'moveEvery', 'moveDuration', 'hitEvery', 'targets', 'o_multiDot'].indexOf(t.id) >= 0) $('encPreset').value = '';
     // Consumables: one per group - ticking one unticks the rest of its group [A57]
     if (t.id && t.id.indexOf('c_') === 0 && t.checked) {
       var g = cfg.consumables[t.id.slice(2)].group;
@@ -297,7 +298,7 @@
 
   // ---------- settings ----------
   var numFields = [
-    ['duration', 'fight', 'duration'], ['durVar', 'fight', 'durationVarPct'], ['iterations', 'fight', 'iterations'], ['weightIterations', 'fight', 'weightIterations'],
+    ['duration', 'fight', 'duration'], ['durVar', 'fight', 'durationVarPct'], ['durVarSec', 'fight', 'durationVarSec'], ['iterations', 'fight', 'iterations'], ['weightIterations', 'fight', 'weightIterations'],
     ['executePct', 'fight', 'executePct'], ['seed', 'fight', 'seed'],
     ['g_sp', 'gear', 'sp'], ['g_hitPct', 'gear', 'hitPct'], ['g_critPct', 'gear', 'critPct'], ['g_hastePct', 'gear', 'hastePct'],
     ['g_pierce', 'gear', 'pierce'], ['g_spellPen', 'gear', 'spellPen'], ['g_int', 'gear', 'int'], ['g_spi', 'gear', 'spi'], ['g_mp5', 'gear', 'mp5'],
@@ -310,16 +311,16 @@
   // Round 288 (user: "yes do it as one package."): each also sets the channel-end delay to its default 150 ms, as it sets the latency.
   // Round 291 (user: "yes add the clip reaction with a setting to turn it off?"): and the clip reaction to its default (on).
   var ENCOUNTERS = {
-    default:    { duration: 120, durationVarPct: 10, latencyMs: 0, channelEndDelayMs: 150, clipReaction: true, moveEvery: 0, moveDuration: 0, hitEvery: 0, targets: 1 },
-    short:      { duration: 90, durationVarPct: 10, latencyMs: 0, channelEndDelayMs: 150, clipReaction: true, moveEvery: 0, moveDuration: 0, hitEvery: 0, targets: 1 },
-    long:       { duration: 300, durationVarPct: 10, latencyMs: 0, channelEndDelayMs: 150, clipReaction: true, moveEvery: 0, moveDuration: 0, hitEvery: 0, targets: 1 },
-    move:       { duration: 120, durationVarPct: 10, latencyMs: 0, channelEndDelayMs: 150, clipReaction: true, moveEvery: 20, moveDuration: 3, hitEvery: 0, targets: 1 },
-    heavyMove:  { duration: 120, durationVarPct: 10, latencyMs: 0, channelEndDelayMs: 150, clipReaction: true, moveEvery: 15, moveDuration: 5, hitEvery: 0, targets: 1 },
-    twoTargets: { duration: 120, durationVarPct: 10, latencyMs: 0, channelEndDelayMs: 150, clipReaction: true, moveEvery: 0, moveDuration: 0, hitEvery: 0, targets: 2 },
-    twoDots:    { duration: 120, durationVarPct: 10, latencyMs: 0, channelEndDelayMs: 150, clipReaction: true, moveEvery: 0, moveDuration: 0, hitEvery: 0, targets: 2, multiDot: true },
-    threeDots:  { duration: 120, durationVarPct: 10, latencyMs: 0, channelEndDelayMs: 150, clipReaction: true, moveEvery: 0, moveDuration: 0, hitEvery: 0, targets: 3, multiDot: true },
-    latency:    { duration: 120, durationVarPct: 10, latencyMs: 150, channelEndDelayMs: 150, clipReaction: true, moveEvery: 0, moveDuration: 0, hitEvery: 0, targets: 1 },
-    hits:       { duration: 120, durationVarPct: 10, latencyMs: 0, channelEndDelayMs: 150, clipReaction: true, moveEvery: 0, moveDuration: 0, hitEvery: 2, targets: 1 },   // round 78
+    default:    { duration: 120, durationVarPct: 10, durationVarMode: 'sec', durationVarSec: 5, latencyMs: 0, channelEndDelayMs: 150, clipReaction: true, moveEvery: 0, moveDuration: 0, hitEvery: 0, targets: 1 },
+    short:      { duration: 90, durationVarPct: 10, durationVarMode: 'sec', durationVarSec: 5, latencyMs: 0, channelEndDelayMs: 150, clipReaction: true, moveEvery: 0, moveDuration: 0, hitEvery: 0, targets: 1 },
+    long:       { duration: 300, durationVarPct: 10, durationVarMode: 'sec', durationVarSec: 5, latencyMs: 0, channelEndDelayMs: 150, clipReaction: true, moveEvery: 0, moveDuration: 0, hitEvery: 0, targets: 1 },
+    move:       { duration: 120, durationVarPct: 10, durationVarMode: 'sec', durationVarSec: 5, latencyMs: 0, channelEndDelayMs: 150, clipReaction: true, moveEvery: 20, moveDuration: 3, hitEvery: 0, targets: 1 },
+    heavyMove:  { duration: 120, durationVarPct: 10, durationVarMode: 'sec', durationVarSec: 5, latencyMs: 0, channelEndDelayMs: 150, clipReaction: true, moveEvery: 15, moveDuration: 5, hitEvery: 0, targets: 1 },
+    twoTargets: { duration: 120, durationVarPct: 10, durationVarMode: 'sec', durationVarSec: 5, latencyMs: 0, channelEndDelayMs: 150, clipReaction: true, moveEvery: 0, moveDuration: 0, hitEvery: 0, targets: 2 },
+    twoDots:    { duration: 120, durationVarPct: 10, durationVarMode: 'sec', durationVarSec: 5, latencyMs: 0, channelEndDelayMs: 150, clipReaction: true, moveEvery: 0, moveDuration: 0, hitEvery: 0, targets: 2, multiDot: true },
+    threeDots:  { duration: 120, durationVarPct: 10, durationVarMode: 'sec', durationVarSec: 5, latencyMs: 0, channelEndDelayMs: 150, clipReaction: true, moveEvery: 0, moveDuration: 0, hitEvery: 0, targets: 3, multiDot: true },
+    latency:    { duration: 120, durationVarPct: 10, durationVarMode: 'sec', durationVarSec: 5, latencyMs: 150, channelEndDelayMs: 150, clipReaction: true, moveEvery: 0, moveDuration: 0, hitEvery: 0, targets: 1 },
+    hits:       { duration: 120, durationVarPct: 10, durationVarMode: 'sec', durationVarSec: 5, latencyMs: 0, channelEndDelayMs: 150, clipReaction: true, moveEvery: 0, moveDuration: 0, hitEvery: 2, targets: 1 },   // round 78
   };
   function applyEncounter(k) {
     var p = ENCOUNTERS[k]; if (!p) return;
@@ -328,6 +329,7 @@
     numFields.forEach(function (f) { if (f[1] === 'fight') $(f[0]).value = cfg.fight[f[2]]; });
     $('o_multiDot').checked = cfg.fight.multiDot;
     $('o_clipReact').checked = cfg.fight.clipReaction !== false;   // round 291
+    $('durVarMode').value = cfg.fight.durationVarMode === 'sec' ? 'sec' : 'pct'; durVarUi();   // round 316: presets carry the ± 5 s default
   }
   var boxFields = [['o_coe', 'options', 'useCurseOfElements'], ['o_pet', 'options', 'includePetDamage'], ['o_critAll', 'gear', 'critIncludesAll'],
     ['o_multiDot', 'fight', 'multiDot'], ['o_ltMove', 'fight', 'lifeTapWhileMoving'], ['o_clipReact', 'fight', 'clipReaction'],   // o_clipReact: round 291
@@ -394,6 +396,7 @@
     $('o_actives').value = cfg.options.activesPolicy || 'doom';
     $('precast').innerHTML = '<option value="">None</option>' + WL.PRECAST_SPELLS.map(function (k) { return '<option value="' + k + '">' + esc(WL.SPELLS[k].name) + '</option>'; }).join('');
     $('precast').value = WL.PRECAST_SPELLS.indexOf(cfg.fight.precast) >= 0 ? cfg.fight.precast : '';
+    $('durVarMode').value = cfg.fight.durationVarMode === 'sec' ? 'sec' : 'pct'; durVarUi();   // round 315
     // Round 209 (user): boss type and zone — for the trinket effects that depend on them
     $('bossType').innerHTML = WL.BOSS_TYPES.map(function (b, i) { return (i === 9 ? '<option disabled>──────────</option>' : '') + '<option value="' + b.key + '">' + esc(b.name + (b.is ? ' (' + cap1(b.is) + ')' : '')) + '</option>'; }).join('');
     $('bossType').value = cfg.fight.bossType || '';
@@ -610,10 +613,12 @@
   // round 169: the steps strip is gone (null-safe)
   function stepsDone() { if ($('steps')) $('steps').hidden = true; try { localStorage.setItem('wfs.simmed', '1'); } catch (e) { /* page only */ } }
   // "changed" tag on the folded Advanced block of Fight & pets: one of its settings is not at its default.
+  // Round 315: length variation in % or in seconds; only the chosen one can be edited (and is used).
+  function durVarUi() { var sec = $('durVarMode').value === 'sec'; $('durVar').disabled = sec; $('durVarSec').disabled = !sec; }
   function advNote() {
     var D = WL.DEFAULT_CONFIG, m = function (c) { return c.pets.succubus.melee; };
     var same = cfg.combat.bossArmor === D.combat.bossArmor && cfg.combat.targetResist.shadow === D.combat.targetResist.shadow && cfg.combat.targetResist.fire === D.combat.targetResist.fire &&
-      !!cfg.combat.levelResist.on === !!D.combat.levelResist.on && (cfg.combat.resistModel || 'classic') === D.combat.resistModel && cfg.fight.durationVarPct === D.fight.durationVarPct && cfg.fight.weightIterations === D.fight.weightIterations &&
+      !!cfg.combat.levelResist.on === !!D.combat.levelResist.on && (cfg.combat.resistModel || 'classic') === D.combat.resistModel && cfg.fight.durationVarPct === D.fight.durationVarPct && (cfg.fight.durationVarMode || 'pct') === (D.fight.durationVarMode || 'pct') && (cfg.fight.durationVarMode !== 'sec' || cfg.fight.durationVarSec === D.fight.durationVarSec) && cfg.fight.weightIterations === D.fight.weightIterations &&
       cfg.fight.seed === D.fight.seed && (cfg.options.showWithinPct || 0) === (D.options.showWithinPct || 0) && cfg.petSpPct === D.petSpPct &&
       m(cfg).apPerSp === m(D).apPerSp && m(cfg).baseDps === m(D).baseDps;
     $('advChanged').hidden = same;
@@ -636,7 +641,7 @@
     var T = own || (S && (lenTargets === 1 ? S : S.targets && S.targets[lenTargets] ? Object.assign({}, S, { rows: S.targets[lenTargets] }) : null));
     if (!T) { $('lenMsg').textContent = 'No table yet: press Redo with my settings.'; $('lenTable').innerHTML = ''; return; }
     var D = T.durations, keys = WL.BUILDS.filter(function (b) { return !b.custom; }).map(function (b) { return b.key; });
-    $('lenMsg').textContent = (lenTargets > 1 ? lenTargets + ' targets, your DoTs on every one (multi-DoT; Bane of Havoc for the builds that have it) · ' : '1 target · ') + (own ? 'Your settings' : 'Default settings') + ', ' + fmt(T.iterations) + ' fights per cell (each ± ' + T.varPct + '% long), seed ' + T.seed + '. The best race of each build at each length is marked; next to each DPS its difference in % (choose against what above); -- marks the reference itself.' + (own ? '' : ' Your own settings: Redo with my settings.');
+    $('lenMsg').textContent = (lenTargets > 1 ? lenTargets + ' targets, your DoTs on every one (multi-DoT; Bane of Havoc for the builds that have it) · ' : '1 target · ') + (own ? 'Your settings' : 'Default settings') + ', ' + fmt(T.iterations) + ' fights per cell (' + (T.varText != null ? (T.varText ? 'each ' + T.varText + ' long' : 'fixed length') : 'each ± ' + T.varPct + '% long') + '), seed ' + T.seed + '. The best race of each build at each length is marked; next to each DPS its difference in % (choose against what above); -- marks the reference itself.' + (own ? '' : ' Your own settings: Redo with my settings.');
     var h = '<thead><tr><th>Build / race</th>' + D.map(function (d) { return '<th>' + d + ' s</th>'; }).join('') + '</tr></thead><tbody>';
     keys.forEach(function (bk) {
       // not WL.findBuild: that one is the test page's (the round 157 mistake again)
@@ -673,7 +678,7 @@
     var got = 0, out = {};
     WL.SimPool.run(jobs, function (j, res) { out[j.build.key + '|' + j.race + '|' + j.d] = res.r.dps; got++; $('lenMsg').textContent = 'Simulating ' + got + ' / ' + jobs.length + ' …'; }, function () {
       var rows = []; WL.BUILDS.filter(function (b) { return !b.custom; }).forEach(function (b) { WL.SIM_RACE_KEYS.forEach(function (race) { rows.push({ build: b.key, race: race, dps: D.map(function (d) { return Math.round(10 * out[b.key + '|' + race + '|' + d]) / 10; }) }); }); });
-      lenData[nT] = { durations: D, iterations: c0.fight.iterations, varPct: c0.fight.durationVarPct, seed: c0.fight.seed, rows: rows };
+      lenData[nT] = { durations: D, iterations: c0.fight.iterations, varPct: c0.fight.durationVarPct, varText: WL.durVarText(c0.fight), seed: c0.fight.seed, rows: rows };
       lenRunning = false; $('lenRun').disabled = false; renderLen();
     });
   });
@@ -711,6 +716,7 @@
     cfg.combat.levelResist.on = $('o_levelRes').checked;
     cfg.options.activesPolicy = $('o_actives').value;
     cfg.fight.precast = $('precast').value;
+    cfg.fight.durationVarMode = $('durVarMode').value === 'sec' ? 'sec' : 'pct';   // round 315
     cfg.fight.bossType = $('bossType').value; cfg.fight.zone = $('zone').value;   // round 209
     gbSync();
     armorNote(); renderTotals(); tabCounts(); renderCdTl();
@@ -755,7 +761,7 @@
     return WL.RACES[race].name + ': ' + x.name + ' — ' + x.duration + ' s, ' + x.cd / 60 + ' min cooldown';
   }
   var CD_ORDER = ['majorSpellblasting', 'majorManaPotion', 'restoredManaPotion', 'demonicRune', 'goblinSapper', 'denseDynamite', 'thoriumGrenade'];
-  function cdLen() { return cfg.fight.duration * (1 + (cfg.fight.durationVarPct || 0) / 100); }
+  function cdLen() { return cfg.fight.duration + WL.durVarSec(cfg.fight); }   // round 315: % or seconds
   function cdRows() {
     var act = WL.activeConsumables(cfg).map(function (c) { return c.key; }), pi = cfg.buffs.powerInfusion, prof = cfg.professions || {};
     var rc = cdRacial(cdRace), split = !!cfg.options.activesRacialSplit;
@@ -786,7 +792,7 @@
     box.hidden = !on; $('cdClear').hidden = !on;
     if (!on) return;
     var foc = document.activeElement && box.contains(document.activeElement) ? document.activeElement.id : '';
-    var D = cdLen(), F = cfg.fight, E0 = F.duration * (1 - (F.durationVarPct || 0) / 100), tl = cdStore(), rows = cdRows();
+    var D = cdLen(), F = cfg.fight, E0 = F.duration - WL.durVarSec(F), tl = cdStore(), rows = cdRows();
     var pct = function (t) { return (100 * t / D).toFixed(3) + '%'; };
     var marks = [];
     if (D > 62) marks.push({ t: 60, l: 'Doom explodes', side: 'l' });
@@ -836,7 +842,7 @@
         '<button type="button" id="cdSelRm" class="resetbtn">Remove</button></span>'
       : '<span>Click a lane to place a use · drag to move · click a block to edit or remove it</span>') +
       '<span class="cdkey"><span><u class="k1"></u>placed</span><span><u class="k2"></u>cooldown</span><span><u class="k3"></u>automatic again</span>' +
-      (E0 < D - 1e-9 ? '<span><u class="k4"></u>fight may be over (±' + F.durationVarPct + '%)</span>' : '') + '</span></div>';
+      (E0 < D - 1e-9 ? '<span><u class="k4"></u>fight may be over (' + WL.durVarText(F) + ')</span>' : '') + '</span></div>';
     box.innerHTML = h;
     if (foc && $(foc)) $(foc).focus();
   }
@@ -922,7 +928,7 @@
     $('statbar').innerHTML =                                             // round 177: Sim! / Stop has its own place in the Sim bar
       (listMode(runCfg) ? chip('--c-sp', listName(runCfg.gearMode), 'gear, each build its own') :   // round 211: no one set of numbers (round 248: + Max Pre-BiS)
         chip('--c-sp', fmt(g.sp), 'spell power') + chip('--c-hit', fmt(g.hitPct, 1) + '%', 'hit') + chip('--c-crit', fmt(g.critPct, 1) + '%', 'crit')) +
-      chip('--c-fight', f.duration + ' s' + (f.durationVarPct ? ' ±' + f.durationVarPct + '%' : ''), (f.targets > 1 ? f.targets + ' targets · ' : '') + 'fight' + (WL.PRECAST_SPELLS.indexOf(f.precast) >= 0 ? ' · ' + esc(precastName(f.precast)) + ' precast' : '')) +
+      chip('--c-fight', f.duration + ' s' + (WL.durVarText(f) ? ' ' + WL.durVarText(f) : ''), (f.targets > 1 ? f.targets + ' targets · ' : '') + 'fight' + (WL.PRECAST_SPELLS.indexOf(f.precast) >= 0 ? ' · ' + esc(precastName(f.precast)) + ' precast' : '')) +
       '';
     $('addRunBtn').disabled = running || !results.length;
     renderSimStatus();
@@ -1174,6 +1180,14 @@
     if (twoLines) return '<span class="split">' + split(r.build) + '</span>' + esc(r.build.short) + '<span class="bsub">' + race + tags + '</span>';
     return '<span class="split">' + split(r.build) + '</span>' + esc(r.build.short) + tags + ' <span class="meta">(' + race + ')</span>';
   }
+  // Round 316 (user: "include amplify curse in the rotation logs and rotation settings etc, i cant see it anywhere"): the talent is
+  // used by the engine itself (off the global cooldown, right before a Bane of Agony; rounds 153 / 200 / 248) — a line for it.
+  function ampLine(b, cls, suffix) {
+    var tl = b.talents || {}, rot = b.rotation || [];
+    if (!tl.amplifyCurse || !rot.some(function (a) { return a === 'bane' || a === 'baneOfAgony' || a === 'multiDot' || /^rule:/.test(a); })) return '';
+    var tip = 'Amplify Curse (talent): the next Bane of Agony that lands deals 50% more on every tick. 3 min cooldown, off the global cooldown. A Bane that misses keeps it for the next one. Blood Fury and Power Infusion wait for the last ticks of that Bane.';
+    return '<li' + (cls ? ' class="' + cls + '"' : '') + '>' + icon('talent_amplifyCurse', 'Amplify Curse', '', tip) + ' Amplify Curse right before Bane of Agony, whenever it is ready (3 min cooldown)' + (suffix || '') + '</li>';
+  }
   function spellName(k) {
     if (WL.SPELLS[k]) return WL.SPELLS[k].name;
     if (k === 'pet:melee') return 'Pet melee';
@@ -1181,6 +1195,7 @@
     if (k === 'pet:firebolt') return 'Firebolt (Imp)';
     if (k === 'pet:brand') return 'Demonic Brand (pet bonus)';
     if (k === 'touchOfTheGrave') return 'Touch of the Grave';
+    if (k === 'amplifyCurse') return 'Amplify Curse';                 // round 316
     if (k === 'heal') return 'Healing received';                                                  // log entries of the health model (round 119)
     if (k === 'health') return 'low health';
     if (k === 'demonicSacrifice') return 'Demonic Sacrifice';                                     // pet swap (round 35)
@@ -1209,7 +1224,7 @@
   }
   function schoolColor(k, b) { return 'var(--sch-' + schoolOf(k, b) + ')'; }
   function iconKeyOf(k) { k = baseKey(k);
-    if (k === 'demonicSacrifice' || k === 'felDomination') return 'talent_' + k;
+    if (k === 'demonicSacrifice' || k === 'felDomination' || k === 'amplifyCurse') return 'talent_' + k;   // amplifyCurse: round 316
     if (k.indexOf('summon:') === 0) return 'pet_' + k.slice(7);
     if (k === 'pet:brand') return 'talent_demonicBrand';            // round 45: the brand bonus had no icon
     return k === 'pet:lashOfPain' ? 'lashOfPain' : k === 'pet:firebolt' ? 'firebolt' : k === 'pet:melee' ? 'pet_succubus' : k.indexOf('item:') === 0 ? 'consumable_' + k.slice(5) : k; }
@@ -1220,6 +1235,7 @@
     'dot:corruption': ['Corruption', 'corruption', 'boss'], 'dot:immolate': ['Immolate (DoT)', 'immolate', 'boss'],
     'dot:baneOfAgony': ['Bane of Agony', 'baneOfAgony', 'boss'], 'dot:baneOfDoom': ['Bane of Doom', 'baneOfDoom', 'boss'],
     'dot:siphonLife': ['Siphon Life', 'siphonLife', 'boss'],
+    amp: ['Amplified Bane of Agony (Amplify Curse)', 'talent_amplifyCurse', 'boss'],   // round 316
     shadowTrance: ['Shadow Trance (Nightfall)', 'shadowTrance', 'you'], decimation: ['Decimation', 'talent_decimation', 'you'],
     snfShadow: ['Shadow and Flame: more Shadow damage', 'talent_shadowAndFlame', 'you'], snfFire: ['Shadow and Flame: more Fire damage', 'talent_shadowAndFlame', 'you'],
     eureka: ['Eureka!', 'racial_eureka', 'you'], bloodFury: ['Blood Fury', 'racial_bloodFury', 'you'], berserking: ['Berserking', 'racial_berserking', 'you'],
@@ -1566,9 +1582,11 @@
     T.build += '<div class="dcard"><h2>Rotation priority</h2><ol class="prio">' +
       (preAct ? '<li>' + icon(actIcon(preAct, b), actLabel(preAct, b), '', actionTip(preAct, b)) + ' ' + esc(actLabel(preAct, b)) + ' <span class="meta">(set by Precast in Fight &amp; pets)</span></li>' : '') +
       (rcd ? '<li>' + icon(RACIAL_ICON[rcd.name], rcd.name, '', racialTip(rcd)) + ' ' + esc(rcd.name) + ': ' + esc(racialRule(rcd).replace(/^Used /, '')) + '</li>' : '') +
+      ampLine(b, '') +   // round 316
       rotShown.map(function (a) {
       return '<li>' + icon(actIcon(a, b), actLabel(a, b), '', actionTip(a, b)) + ' ' + esc(actLabel(a, b)) +
-        (a === 'havocAuto' ? ' <span class="meta">(added by Targets ≥ 2)</span>' :
+        (a === 'curseOfElements' && b.rotation[0] === 'curseOfElements' ? ' <span class="meta">(needs to be first because other casters need it immediately)</span>' :   // round 316 (user)
+         a === 'havocAuto' ? ' <span class="meta">(added by Targets ≥ 2)</span>' :
          b.rotation.indexOf(a) < 0 ? ' <span class="meta">(added by the Multi-DoT option)</span>' : '') + '</li>';
     }).join('') + '<li>' + icon('lifeTap', 'Life Tap', '', spellTipByKey('lifeTap')) + ' Life Tap whenever mana is below the next spell\'s cost</li></ol>' +
       // round 278 (user): this rotation as APL text for another Forever sim, or an APL text into a copy of this build
@@ -1594,7 +1612,7 @@
     if (b.notes) T.build += '<div class="wide"><details class="bd"><summary>About this build</summary><p class="meta notes">' + esc(b.notes) + '</p></details></div>';
 
     var mode = logMode[id(r)] || 'casts';
-    var ev = r.log.filter(function (e) { return mode === 'all' || e.type === 'cast' || e.type === 'racial' || e.type === 'consumable' || e.type === 'clip' || e.type === 'recast' || e.type === 'miss' || e.type === 'skip' || e.type === 'pushback' || e.type === 'pushResist'; });
+    var ev = r.log.filter(function (e) { return mode === 'all' || e.type === 'cast' || (e.type === 'buff' && e.spell === 'amplifyCurse') || e.type === 'racial' || e.type === 'consumable' || e.type === 'clip' || e.type === 'recast' || e.type === 'miss' || e.type === 'skip' || e.type === 'pushback' || e.type === 'pushResist'; });
     T.log += '<div class="wide"><h2>Rotation log · fight #1 (' + ev.length + ' events)</h2>' +
       '<div class="seg" role="group" aria-label="Log detail" style="margin-bottom:8px">' +
       '<button type="button" data-log="casts" data-id="' + esc(id(r)) + '" aria-pressed="' + (mode === 'casts') + '">Casts only</button>' +
@@ -1608,6 +1626,8 @@
         if (e.timeline) note.push('timeline'); if (e.trance) note.push('Shadow Trance'); if (e.moving) note.push('while moving'); if (e.eureka) note.push('Eureka!');
         if (e.n) note.push('tick ' + e.n + (e.of ? '/' + e.of : '') + (e.part != null ? ' (part ' + e.part + ')' : '')); if (e.gain) note.push('+' + e.gain + ' mana');
         if (e.for) note.push('for ' + spellName(e.for));
+        if (e.type === 'buff' && e.spell === 'amplifyCurse') note.push('talent, off the global cooldown: the next Bane of Agony that lands deals × ' + (1 + (WL.talentValue ? WL.talentValue(b, 'amplifyCurse', 'boaPct') : 50) / 100).toFixed(1) + ' on every tick; 3 min cooldown');   // round 316
+        if (e.amp) note.push(e.type === 'apply' ? 'amplified (Amplify Curse): every tick × ' + e.amp : 'Amplify Curse: × ' + e.amp);   // round 316
         if (e.rev) note.push('Revelation: +100% crit');                     // round 243 (the user's Revelation rules)
         if (e.type === 'recast') note.push('cast again: its ' + e.left + ' s left go on in the new one'); if (e.carry) note.push('+' + e.carry + ' s from the one before');
         if (e.delay) note.push('cast +' + e.delay.toFixed(2) + ' s'); if (e.cut) note.push('channel −' + e.cut.toFixed(2) + ' s'); if (e.type === 'pushResist') note.push('no pushback (' + e.pct + '% chance)');   // round 78
@@ -1814,6 +1834,7 @@
     var ff = r.firstFight, log = r.log || [], D = ff.duration, rowH = 16, gap = 4, lanes = [];
     var casts = [], clips = log.filter(function (e) { return e.type === 'clip' || e.type === 'recast'; });
     log.forEach(function (e) {
+      if (e.type === 'buff' && e.spell === 'amplifyCurse') { casts.push({ a: e.t, b: e.t, g: null, k: 'amplifyCurse', instant: true, tip: clock(e.t) + ' Amplify Curse (off the global cooldown: the next Bane of Agony ×1.5)' }); return; }   // round 316
       if (e.type !== 'cast') return;
       // off-GCD instants (gcd 0: Bane of Havoc, Demonic Sacrifice, Fel Domination) are drawn as a thin marker
       var end = e.t + (e.channel || (e.castTime > 1e-9 ? e.castTime : (e.gcd != null ? e.gcd : 1.5)));
@@ -1834,6 +1855,15 @@
     var pets = log.filter(function (e) { return e.type === 'pet'; });
     if (pets.length) lanes.push({ label: 'Pet hits', ticks: pets.map(function (e) { return { t: e.t, k: e.spell, tip: clock(e.t) + ' ' + spellName(e.spell) + ' ' + fmt(e.dmg) + (e.crit ? ' crit' : '') }; }) });
     var au = ff.auras || {};
+    // Round 316 (user: "include amplify curse in the rotation logs …"): the amplified Bane of Agony, from its landing to its
+    // end (the Bane of Agony aura's interval, cut at the next Bane of Agony landing)
+    if (!au.amp) {
+      var bApp = log.filter(function (e) { return e.type === 'apply' && e.spell === 'baneOfAgony'; }), bIv = au['dot:baneOfAgony'] || [];
+      var ampIv = bApp.map(function (e, i) {
+        if (!e.amp) return null; var iv = bIv.filter(function (x) { return x[0] <= e.t + 1e-6 && x[1] > e.t; })[0], nx = bApp[i + 1];
+        var end = Math.min(iv ? iv[1] : e.t + 24, nx ? nx.t : D, D); return end > e.t ? [e.t, end] : null; }).filter(Boolean);
+      if (ampIv.length) au = Object.assign({}, au, { amp: ampIv });
+    }
     auraKeys(au).forEach(function (k) { var ai = auraInfo(k); lanes.push({ label: auraName(k), icon: ai ? ai[1] : '', aura: k, items: au[k].map(function (x) { return { a: x[0], b: x[1], tip: auraName(k) + ' ' + clock(x[0]) + ' – ' + clock(x[1]) }; }) }); });
     var ys = [], yAcc = 16;
     lanes.forEach(function (L) { ys.push(yAcc); yAcc += (L.h || rowH) + gap; });
@@ -2409,7 +2439,7 @@
       rules: src.rules ? JSON.parse(JSON.stringify(src.rules)) : undefined, groups: src.groups ? JSON.parse(JSON.stringify(src.groups)) : undefined,   // round 157
       vars: src.vars ? JSON.parse(JSON.stringify(src.vars)) : undefined, actWhen: src.actWhen ? JSON.parse(JSON.stringify(src.actWhen)) : undefined,   // actWhen: round 172 (Wrack Succubus lost its condition here)
       gearOf: src.custom ? src.gearOf : src.key }   // round 281: a copy keeps the Pre-BiS gear list of the build it came from
-      : { short: 'My build', talents: {}, pet: null, sacrifice: null, oil: 'spellstone', rotation: ['bane', 'curseOfElements', 'corruption', 'immolate', 'shadowBolt'] };
+      : { short: 'My build', talents: {}, pet: null, sacrifice: null, oil: 'spellstone', rotation: ['curseOfElements', 'bane', 'corruption', 'immolate', 'shadowBolt'] };   // round 316: the curse first
     ed.editing = src && src.custom ? src.key : null; ed.held = null; ruleEd = null;
     ed.from = src ? src.key : null; quick = null; quickSel = null;   // round 110: the quick-sim panel starts over
     tl.sel = -1; $('edTlOn').checked = !!ed.b.timeline;
@@ -2479,7 +2509,7 @@
         '<button type="button" data-edup="' + i + '" aria-label="Move up"' + (i ? '' : ' disabled') + '>↑</button>' +
         '<button type="button" data-eddown="' + i + '" aria-label="Move down"' + (i < b.rotation.length - 1 ? '' : ' disabled') + '>↓</button>' +
         '<button type="button" data-edrm="' + i + '" aria-label="Remove">✕</button></li>';
-    }).join('') + '<li class="meta">' + icon('lifeTap', 'Life Tap', '', spellTipByKey('lifeTap')) + ' Life Tap whenever mana is below the next spell\'s cost (automatic)</li>';
+    }).join('') + ampLine(b, 'meta', ' (automatic)') + '<li class="meta">' + icon('lifeTap', 'Life Tap', '', spellTipByKey('lifeTap')) + ' Life Tap whenever mana is below the next spell\'s cost (automatic)</li>';   // ampLine: round 316
     var errs = WL.validateBuild(b).concat(timelineErrors().map(function (x) { return 'Timeline: ' + x.msg; }));
     renderTimeline(); renderRuleEd(); renderApl();                        // renderRuleEd: round 157; renderApl: round 172
     $('edErrs').innerHTML = errs.length ? errs.map(function (e) { return '<li>' + esc(e) + '</li>'; }).join('') : '<li class="ok">Legal build — ready to add.</li>';
@@ -4198,7 +4228,7 @@
     if (q) return (q.sp ? '+' + q.sp + ' spell power' : q.spellPen ? '+' + q.spellPen + ' Spell Penetration' : q.mp5 ? '+' + q.mp5 + ' MP5' : '')
       + (q.petMp5 ? '+' + q.petMp5 + ' MP5 for your ' + cap1(q.pet || 'demon') : '') + cond(q, true) + (WL.fxHolds(cfg, q) ? '' : ' (not in this fight: set Boss type / Zone in Fight & pets)');
     if (p) {
-      var on = (p.onDamage ? '% chance per damage you deal' : '% chance per damaging cast') + (p.icd ? ' (' + p.icd + ' s cooldown)' : '');
+      var on = (p.onDamage ? '% chance per damage you deal' : '% chance per damaging cast') + (p.perTarget ? ' on each enemy it lands on' : '') + (p.icd ? ' (' + p.icd + ' s cooldown)' : '');   // round 314: perTarget (Draconic Infused Emblem)
       return p.chancePct + on + ': ' + (p.kind === 'spi' ? '+' + p.spi + ' Spirit for ' + p.duration + ' s'
         : p.kind === 'sp' ? '+' + p.sp + ' spell power for ' + p.duration + ' s'
         : (p.min === p.max ? p.min : p.min + '–' + p.max) + ' ' + cap1(p.school) + ' damage' + (p.selfPct ? ' (' + p.selfPct + '% of the time to you)' : '')) + cond(p);
@@ -4235,7 +4265,7 @@
     }).join('') + ['mainHand'].map(function (slot) {                // round 167: the weapon enchant's effect
       var en = G.enchants && G.enchants[slot], fx = en && en.id != null && WL.ENCHANT_FX[en.id]; if (!fx || !(G.slots && G.slots[slot])) return '';
       var p = fx.proc, t = p.kind === 'sp' ? p.chancePct + '% chance per landed spell: +' + p.sp + ' spell power and ' + p.mana + ' mana for ' + p.duration + ' s'
-        : p.kind === 'spiPct' ? p.chancePct + '% chance per landed spell: Spirit +' + p.pct + '% for ' + p.duration + ' s'
+        : p.kind === 'spiPct' ? p.chancePct + '% chance per landed spell' + (p.cd ? ' (once a cast, then ' + p.cd + ' s cooldown)' : '') + ': Spirit +' + p.pct + '% for ' + p.duration + ' s'   // round 314: Insight's cooldown
         : p.kind === 'dmg' ? (cfg.combat.dismantleChancePct != null ? cfg.combat.dismantleChancePct : p.chancePct) + '% chance (a guess) per landed damaging spell: ' + (p.min === p.max ? p.min : p.min + '–' + p.max) + ' ' + cap1(p.school) + ' damage'
           + (p.vs ? ', only against ' + Object.keys(p.vs).map(function (k) { var b = WL.BOSS_TYPES.filter(function (y) { return y.key === k; })[0]; return b ? b.name : k; }).join(' / ') + (WL.fxOn(cfg, p) ? ' (now)' : ' (not in this fight: set Boss type in Fight & pets)') : '')   // round 241: Dismantle
         // Round 243 (the user's choices: 11% × (1 − 2C); Hellfire / Rain of Fire ticks roll it; spent at the cast); round 250

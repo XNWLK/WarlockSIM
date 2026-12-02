@@ -159,7 +159,7 @@ else pool.forEach(w => { const n = q.shift(); if (n) w.postMessage(n); });
 function report() {
   const L = [];
   L.push('Hellfire / Rain of Fire on 1-3 targets (round 241) - page defaults: each build in its Pre-BiS gear, buffs and consumables,');
-  L.push(BASE.fight.duration + ' s +- ' + BASE.fight.durationVarPct + '%, best race; healing ' + BASE.fight.healAmount + ' every ' + BASE.fight.healEvery + ' s; ' + N + ' fights per cell (1 target: ' + N / 2 + '),');
+  L.push(BASE.fight.duration + ' s ' + WL.durVarText(BASE.fight) + ', best race; healing ' + BASE.fight.healAmount + ' every ' + BASE.fight.healEvery + ' s; ' + N + ' fights per cell (1 target: ' + N / 2 + '),');
   L.push('same seeded fights for every cell (chunks of ' + CHUNK + '). DPS = damage on all targets; % = change vs the build\'s own priority in the');
   L.push('same setup, +- its paired standard error. taps = Life Taps per fight; AoE s = seconds spent channelling Hellfire / Rain of Fire');
   L.push('(casts); self = health lost to yourself per fight (Hellfire ticks, Demonic Rune, Sapper).');

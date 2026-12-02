@@ -3,7 +3,7 @@
 // (engine/apl-io.js Exporter.bestPrecast). Timed as that sim's presets time it: −0.9 × (cast time + travel time). A demon
 // out attacks at −1 s. On import, prepull rows stay unread; a single precast is a note with the matching setting.
 (function () {
-  function cfgOf(f) { var c = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG)); c.fight.durationVarPct = 0; if (f) f(c); return c; }
+  function cfgOf(f) { var c = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG)); c.fight.durationVarPct = c.fight.durationVarSec = 0; if (f) f(c); return c; }
   function sheet(k) { return JSON.parse(JSON.stringify(WL.BUILDS.concat(WL.RETIRED_BUILDS || []).filter(function (b) { return b.key === k; })[0])); }
   function canon(x) { return JSON.stringify(WL.APL_IO.canon(x == null ? null : x)); }
   function prepull(text) { var i = text.indexOf('\nprepull:\n'), j = text.indexOf('\npriority:\n'); return i < 0 ? [] : text.slice(i, j).split('\n').filter(function (l) { return /^ {2}`/.test(l); }).map(function (l) { return JSON.parse(l.trim().slice(1, -1)); }); }

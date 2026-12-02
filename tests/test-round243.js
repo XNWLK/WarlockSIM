@@ -10,7 +10,7 @@
 // Log fields read here: a 'buff' Revelation line comes right before the hit / tick that triggered it; 'used'
 // Revelation (for: the spell) when a cast takes it; hits and ticks that had it carry rev: true.
 (function () {
-  function det(f) { var c = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG)); c.fight.durationVarPct = 0; if (f) f(c); return c; }
+  function det(f) { var c = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG)); c.fight.durationVarPct = c.fight.durationVarSec = 0; if (f) f(c); return c; }
   function sheet(k) { return JSON.parse(JSON.stringify(WL.BUILDS.filter(function (b) { return b.key === k; })[0])); }
   function wield(c, ench) { c.gearBuilder = { on: true, slots: { mainHand: { id: 1 } }, enchants: ench ? { mainHand: { id: ench } } : {}, manual: {} }; return c; }
   function base(k) { return String(k).replace(/^x\d:/, ''); }

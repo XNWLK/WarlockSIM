@@ -3,7 +3,7 @@
 (function () {
   function cfgM(every, dur, on) {
     var c = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG));
-    c.fight.durationVarPct = 0; c.fight.moveEvery = every; c.fight.moveDuration = dur; c.fight.lifeTapWhileMoving = on;
+    c.fight.durationVarPct = c.fight.durationVarSec = 0; c.fight.moveEvery = every; c.fight.moveDuration = dur; c.fight.lifeTapWhileMoving = on;
     return c;
   }
   function tb(rot, t) { return { key: 't62', short: 't', name: 't', notes: '', talents: t || {}, pet: null, sacrifice: null, oil: 'none', rotation: rot }; }

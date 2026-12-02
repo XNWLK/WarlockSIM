@@ -202,8 +202,9 @@ WL.computeStats = function (build, raceKey, cfg) {
   if (fvPct) add('maxMana', 'Fel Vitality +' + fvPct + '%', manaFlat * fvPct / 100);
   if (raceManaPct) add('maxMana', raceMana.name + ' +' + raceManaPct + '%', maxMana - manaFlat * (1 + fvPct / 100));
   maxMana += conStat('maxMana');                                          // flat maximum mana from a consumable (none left since round 90: Flask of Distilled Wisdom removed)
-  var maxHealth = base.health + 20 + 10 * (sta - 20);
-  add('maxHealth', 'Base ' + base.health + ' + 20 + 10 × (Sta − 20)', maxHealth);
+  // Patch 2026-12-01 (round 313): 15 health per point of Stamina above 20 (was 10) [A10].
+  var maxHealth = base.health + 20 + 15 * (sta - 20);
+  add('maxHealth', 'Base ' + base.health + ' + 20 + 15 × (Sta − 20)', maxHealth);
 
   // --- Pet state ---
   var petActive = !!build.pet;

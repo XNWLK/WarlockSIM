@@ -5,7 +5,7 @@
   function det() {
     var c = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG));
     c.combat.baseHitPct = 100; c.combat.maxHitPct = 100; c.gear.hitPct = 0; c.gear.critPct = 0; c.gear.critPct -= 2;
-    c.gear.pierce = 0; c.fight.durationVarPct = 0; c.options.useCurseOfElements = false; c.combat.levelResist.on = false; c.options.includePetDamage = false;
+    c.gear.pierce = 0; c.fight.durationVarPct = c.fight.durationVarSec = 0; c.options.useCurseOfElements = false; c.combat.levelResist.on = false; c.options.includePetDamage = false;
     c.options.activesPolicy = 'pull'; c.options.dotEndCheck = false;
     Object.keys(c.buffs).forEach(function (k) { c.buffs[k].on = false; });
     Object.keys(c.debuffs).forEach(function (k) { c.debuffs[k].on = false; });
@@ -80,7 +80,7 @@
     T.eq(w.dotSpeedSpells.slice().sort().join(','), 'baneOfAgony,corruption,siphonLife', 'Corruption, Bane of Agony and Siphon Life (not Bane of Doom, not Immolate)');
     T.ok(w.debuffPct == null && w.debuffSpells == null, 'the old 10% damage bonus is gone');
     T.eq(WL.SOUL_SIPHON_EFFECTS.slice().sort().join(','), 'baneOfAgony,corruption,siphonLife', 'Soul Siphon counts Corruption, Bane of Agony and Siphon Life only');
-    T.eq(WL.findBuild('wrack_ds').rotation.filter(function (a) { return a !== 'activateTrinket' && !/^rule:/.test(a); }).join(','), 'deathCoilFinisher,corruption,baneOfAgony,shadowTrance,siphonLife,curseOfElements,lifeTapNeed,wrack', 'Wrack DS: Bane of Agony and Siphon Life (round 200: Corruption first; round 301: its two own lines are in test-round301.js)');
+    T.eq(WL.findBuild('wrack_ds').rotation.filter(function (a) { return a !== 'activateTrinket' && !/^rule:/.test(a); }).join(','), 'curseOfElements,deathCoilFinisher,corruption,baneOfAgony,shadowTrance,siphonLife,lifeTapNeed,wrack', 'Wrack DS: Bane of Agony and Siphon Life (round 316: Curse of the Elements first; round 200: Corruption first; round 301: its two own lines are in test-round301.js)');
     T.eq(JSON.stringify(WL.findBuild('wrack_ds').actWhen.shadowTrance), JSON.stringify({ t: 'any', c: [{ t: 'aura', aura: 'shadowTrance', op: '<=', v: 6 }, { t: 'fsr', op: '<', v: 1.9 }, { t: 'fsr', op: '>=', v: 5.5 }] }), 'Wrack DS: a Shadow Trance proc at once when free, a running Wrack is cut for it with 6 s left (round 301; round 200: held until 8 s left)');
     // Round 200 (user): Amplify Curse stays up when its Bane of Agony misses; the next Bane that lands gets it.
     (function () {
@@ -200,8 +200,10 @@
     // Check version 'share': normal tick times, each tick +100% for the share of its interval Wrack channelled. In theory the
     // same DoT damage as the faster ticks when the part of a tick at the end is dealt too (wrackLastTick 'partial').
     var b = WL.findBuild('wrack_ds'), dots = ['corruption', 'baneOfAgony', 'siphonLife'];
-    function dotDps(o) { var c = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG)); Object.assign(c.options, o); c.fight.iterations = 300;
-      var r = WL.simulate(b, 'undead', c, { iterations: 300 }); return dots.reduce(function (a, k) { return a + r.bySpell[k].dmg; }, 0); }
+    // round 316: Curse of the Elements first + ± 5 s fights — the two versions sit a steady ~0.9% apart (0.87-0.95% with the old
+    // order too; 2000 fights: 0.90%), and 300 fights now drew 1.05%; 1000 fights (0.84% with the default seed) keep the 1% check fair.
+    function dotDps(o) { var c = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG)); Object.assign(c.options, o); c.fight.iterations = 1000;
+      var r = WL.simulate(b, 'undead', c, { iterations: 1000 }); return dots.reduce(function (a, k) { return a + r.bySpell[k].dmg; }, 0); }
     var fast = dotDps({ wrackMode: 'timer', wrackLastTick: 'partial' }), share = dotDps({ wrackMode: 'share' });
     T.ok(Math.abs(fast / share - 1) < 0.01, 'Corruption + Bane of Agony + Siphon Life: faster ticks ' + Math.round(fast) + ' vs check version ' + Math.round(share) + ' per fight (' + ((fast / share - 1) * 100).toFixed(2) + '%)');
     var lost = dotDps({ wrackMode: 'timer' }), half = dotDps({});

@@ -11,7 +11,7 @@
 (function () {
   var SH = WL.SHIPPED_PETS.r244;
   function shipped(c) { c.petSpPct = WL.SHIPPED_PETS.petSpPct; c.petCrit = JSON.parse(JSON.stringify(SH.petCrit)); c.petSchoolSp = SH.petSchoolSp; c.pets = JSON.parse(JSON.stringify(SH.pets)); return c; }
-  function det(f) { var c = shipped(JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG))); c.fight.durationVarPct = 0; if (f) f(c); return c; }
+  function det(f) { var c = shipped(JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG))); c.fight.durationVarPct = c.fight.durationVarSec = 0; if (f) f(c); return c; }
   function sheet(k) { return JSON.parse(JSON.stringify(WL.BUILDS.filter(function (b) { return b.key === k; })[0])); }
   var tb = function (rot, pet) { return { key: 't244', short: 't', name: 't', notes: '', talents: {}, pet: pet || null, sacrifice: null, oil: 'none', rotation: rot }; };
   function wear(ids, ench) {                                         // the gear builder wearing these items (each in the first free slot it fits)
@@ -119,10 +119,16 @@
 
   T.run('round 244: Insight, Violet Sorcerer\'s Vestments, the Voidwalker [A106][A116][A46]', function () {
     T.group('Insight (enchant 8216)');
-    T.eq(WL.ENCHANT_FX[8216].proc.chancePct, 5.4, '5.4% per damaging spell (the row says 35%; low to medium confidence)');
-    var ci = det(function (x) { x.gearBuilder = wear([17780], 8216); }), ri = runs(tb(['shadowBolt']), 'human', ci, 12, 600, true);
-    var li = sum(ri, function (r) { return rowOf(r, 'shadowBolt').landed; }), bi = sum(ri, function (r) { return buffs(r, 'Insight'); }), pi = 0.054, sei = Math.sqrt(pi * (1 - pi) / li);
-    T.near(bi / li, pi, 4 * sei, (bi / li * 100).toFixed(2) + '% of ' + li + ' Shadow Bolt landings (± ' + (4 * sei * 100).toFixed(2) + ')');
+    // Round 314 (a public combat-log study of Insight wearers): Insight is now 35% with a 45 s cooldown (test-round314.js); this
+    // keeps the round-244 roll without a cooldown, at its 5.4%, by setting those values for the test.
+    var ip = WL.ENCHANT_FX[8216].proc, ip0 = { chancePct: ip.chancePct, cd: ip.cd };
+    T.ok(ip.chancePct === 35 && ip.cd === 45, 'round 314: 35% with a 45 s cooldown (rounds 244–313: 5.4%, none)');
+    ip.chancePct = 5.4; delete ip.cd;
+    try {
+      var ci = det(function (x) { x.gearBuilder = wear([17780], 8216); }), ri = runs(tb(['shadowBolt']), 'human', ci, 12, 600, true);
+      var li = sum(ri, function (r) { return rowOf(r, 'shadowBolt').landed; }), bi = sum(ri, function (r) { return buffs(r, 'Insight'); }), pi = 0.054, sei = Math.sqrt(pi * (1 - pi) / li);
+      T.near(bi / li, pi, 4 * sei, 'at 5.4% without a cooldown: ' + (bi / li * 100).toFixed(2) + '% of ' + li + ' Shadow Bolt landings (± ' + (4 * sei * 100).toFixed(2) + ')');
+    } finally { ip.chancePct = ip0.chancePct; ip.cd = ip0.cd; }
 
     T.group('Violet Sorcerer\'s Vestments (4): 1.0 a minute on cast time');
     var v = WL.SET_FX[2134].at[4];
@@ -168,9 +174,9 @@
     T.ok(ticks.length >= 10, ticks.length + ' Innervate ticks');
     T.ok(ticks.slice(0, 5).every(function (e) { return e.gain === Math.round(want); }), 'each 2 s tick: 5 × Spirit regeneration + 4 × the 50 gear MP5 (the 5th runs anyway) = ' + want.toFixed(1) + ' (rounds 114–243: 5 × Spirit only)');
 
-    T.group('demon crit: live (its own + your gear\'s crit) or the announced change (your spell crit)');
-    T.ok(SH.petCrit.fromOwner === false && SH.petCrit.ownMeleePct === 0.7 && SH.petCrit.ownSpellPct === 0, 'cfg.petCrit: live, own melee 0.7%, own spell 0');
-    var sb = sheet('demo_pact_succ_sb'), cl = det(function (c) { c.gear.critPct = 14; }), co = det(function (c) { c.gear.critPct = 14; c.petCrit.fromOwner = true; });
+    T.group('demon crit: your spell crit (live since the patch of 2026-12-01) or the old live state (its own + your gear\'s crit)');
+    T.ok(SH.petCrit.fromOwner === true && SH.petCrit.ownMeleePct === 0.7 && SH.petCrit.ownSpellPct === 0, 'cfg.petCrit: your spell crit (round 313; the old own values 0.7 / 0 kept for the option)');
+    var sb = sheet('demo_pact_succ_sb'), cl = det(function (c) { c.gear.critPct = 14; c.petCrit.fromOwner = false; }), co = det(function (c) { c.gear.critPct = 14; c.petCrit.fromOwner = true; });
     var sl = WL.computeStats(sb, 'human', cl);
     T.near(sl.gearCritPct, 14 - 1.7 - (WL.WARLOCK_BASE_60.int + cl.gear.int) / 60, 1e-9, 'your gear\'s crit = the sheet less its base and Intellect: ' + sl.gearCritPct.toFixed(2) + '%');
     function rate(c, k) { var rs = runs(sb, 'human', c, 25, 600); var l = sum(rs, function (r) { return rowOf(r, k).landed; }), cr = sum(rs, function (r) { return rowOf(r, k).crits; }); return { n: l, p: cr / l }; }
@@ -184,7 +190,7 @@
     var pm = mExp / (100 - xv.miss - cl.combat.petMelee.dodgePct);
     T.near(ml.p, pm, 4 * Math.sqrt(Math.max(pm, 1e-4) * (1 - pm) / ml.n) + 1e-9, 'live melee in the fight: ' + (ml.p * 100).toFixed(2) + '% of landed swings vs ' + (pm * 100).toFixed(2) + '%');
     T.ok(mo.p > ml.p + 0.05, 'fromOwner melee crits far more: ' + (mo.p * 100).toFixed(2) + '% of landed swings');
-    var cz = det(function (c) { c.gear.critPct = 8; }), mz = rate(cz, 'pet:melee');
+    var cz = det(function (c) { c.gear.critPct = 8; c.petCrit.fromOwner = false; }), mz = rate(cz, 'pet:melee');
     var sz = WL.computeStats(sb, 'human', cz);
     T.ok(0.7 + sz.gearCritPct - sup > 0 || mz.p === 0, 'at ' + sz.gearCritPct.toFixed(2) + '% gear crit: 0.7 + gear − ' + sup + ' ≤ 0 → no melee crit (' + (mz.p * 100).toFixed(2) + '%)');
   });

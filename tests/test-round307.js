@@ -22,7 +22,7 @@
     T.near(t.shadowBolt.cost, WL.SPELLS.shadowBolt.cost, 0.01, 'Shadow Bolt at its full cost');
 
     T.group('round 307: what stays');
-    T.eq(b.rotation.join(), 'deathCoilFinisher,corruption,rule:0,baneOfAgony,shadowTrance,rule:1,siphonLife,curseOfElements,lifeTapNeed,activateTrinket,wrack', 'round 301\'s priority');
+    T.eq(b.rotation.join(), 'curseOfElements,deathCoilFinisher,corruption,rule:0,baneOfAgony,shadowTrance,rule:1,siphonLife,lifeTapNeed,activateTrinket,wrack', 'round 301\'s priority');   // round 316: Curse of the Elements first
     T.eq(JSON.stringify(b.rules), JSON.stringify([['baneOfAgony', 1], ['siphonLife', 2]].map(function (x) {
       return { spell: x[0], when: { t: 'all', c: [{ t: 'dot', spell: x[0], op: '<=', v: x[1] }, { t: 'any', c: FREE }, { t: 'paysOff', spell: x[0] }] } };
     })), 'its own lines');

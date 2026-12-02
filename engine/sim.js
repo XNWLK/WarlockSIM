@@ -111,7 +111,8 @@ window.WL = window.WL || {};
     P0.trCritL = T(function (x) { return x.kind === 'crit'; });
     P0.trPetL = T(function (x) { return x.kind === 'petDmg'; });
     P0.trSpiL = T(function (x) { return x.kind === 'spi' || x.kind === 'stats' || x.pkind === 'spi'; });
-    P0.trCastL = T(function (x) { return x.kind === 'spDecay' || x.kind === 'spStack' || x.kind === 'dmgAfter' || (x.p && !x.p.onDamage); });
+    P0.trCastL = T(function (x) { return x.kind === 'spDecay' || x.kind === 'spStack' || x.kind === 'dmgAfter' || (x.p && !x.p.onDamage && !x.p.onManaCast); });
+    P0.trManaCastL = T(function (x) { return x.p && x.p.onManaCast && x.pon; });   // round 314: Magister's / Devout 5 — every cast that costs mana
     P0.trCurseL = T(function (x) { return x.p && x.p.onCurse && x.pon; });
     P0.trAreaL = T(function (x) { return x.p && x.p.areaCastPerTarget && x.pkind === 'sp' && x.pon; });
     P0.trTargetL = T(function (x) { return x.p && x.p.perTarget && x.pon; });
@@ -517,6 +518,15 @@ window.WL = window.WL || {};
       if (activesOk(key, cd || NO_CD)) return !(cd && cd.spPct && ampHold());  // Blood Fury: also the Amplify Curse Bane
       return !!(cd && cd.hastePct) && ACT_DOOM === false;                  // Berserking: still on the pull (the opener's GCDs gain)
     }
+    // Round 316 (found when Curse of the Elements went first and every Doom moved 1.5 s later): under 'doom', the explosion
+    // can fall inside the GCD of a Life Tap or a curse, where nothing is popped (only before damaging casts), and the first
+    // use came after it (Fire Demo 120 s: 63.4 s vs 63.0 s). Then the cooldowns go right before that Life Tap / curse.
+    function popForBoom(key) {
+      if (ACT_POL !== 'doom' || ACT_TL || actOpen) return;
+      var d = S.dots.baneOfDoom; if (!d || d.expires <= S.t + EPS) return;
+      var toBoom = d.expires - S.t; if (toBoom > S.remaining || toBoom > S.gcd() + EPS) return;
+      popFill = false; popActives(key); popFill = null;              // popFill false: not a filler (Eureka! waits for one)
+    }
     function popActives(key) {
       if (TRK.length) { gateKey = key; useTrinkets(key); gateKey = null; }   // round 166: each trinket follows its own use setting
       if (!ACT_TL) { if (racialOk(key)) useRacials(key); if (spPot && activesOk(key, potUse)) useSpPotion(); if (PI && activesOk(key, PI) && !ampHold()) usePowerInfusion(); return; }
@@ -646,7 +656,7 @@ window.WL = window.WL || {};
     // Weapon enchant effects (round 167) [A106]: procs on your landed damaging casts; Revelation (rules of round 243 below);
     // Dismantle (round 241) [A129]: a hit like a trinket's, against Mechanical bosses only.
     var EPR = P0.EPR, eps = {};
-    EPR.forEach(function (x) { eps[x.id] = { until: -1 }; });
+    EPR.forEach(function (x) { eps[x.id] = { until: -1, cdUntil: -1 }; });
     var REV = EPR.filter(function (x) { return x.fx.proc.kind === 'crit'; })[0] || null;
     var TRX = TRK.length > 0 || EPR.length > 0;
     // Other gear with an effect (round 235, user: Blade of Eternal Darkness) [A127]: 'ppmCast' rolls on each landed spell you
@@ -655,11 +665,14 @@ window.WL = window.WL || {};
     // Round 265: only items with a proc (Book of the Dead's use is in TRK, with the trinkets). [A132]
     var IFX = P0.IFX, ifs = {}, landCT = 0;
     IFX.forEach(function (x) { ifs[x.id] = { icdUntil: -1 }; });
-    function itemOnLand(ti, castT, areaCast) {                       // areaCast (round 265): an extra target of an area channel's cast
+    // Round 314 (a public combat-log study: an area channel's cast landing on each enemy is priced on 1 s, Moonshadow Stave's
+    // 2.7% a Hurricane roll; the Kindling Stave and Blade of Eternal Darkness notes take it): aoe = Rain of Fire's cast, on
+    // the boss and on each enemy in its area, priced on WL.AREA_CAST_S (1 s, below minCast; rounds 235–313: 1.5 s).
+    function itemOnLand(ti, castT, areaCast, aoe) {                  // areaCast (round 265): an extra target of an area channel's cast
       IFX.forEach(function (x) {
         var p = x.fx.proc, st = ifs[x.id];
         if (p.kind !== 'ppmCast' || S.t < st.icdUntil - EPS || (areaCast && !p.areaCastPerTarget)) return;
-        if (R.proc() >= p.procsPerMin * Math.max(p.minCast, castT || 0) / 60) return;
+        if (R.proc() >= p.procsPerMin * (aoe ? WL.AREA_CAST_S : Math.max(p.minCast, castT || 0)) / 60) return;
         st.icdUntil = S.t + p.icd;
         var g = p.mana ? Math.min(p.mana, stats.maxMana - S.mana) : 0; S.mana += g; if (p.mana) res.manaFromItems = (res.manaFromItems || 0) + g;   // also when its hit is resisted (round 265: Kindling Stave has none)
         var key = 'trinket:' + x.id, r = row(key); r.casts++;                 // one row for every target (it hits target ti)
@@ -764,11 +777,29 @@ window.WL = window.WL || {};
           return;
         }
         if (p.kind !== 'sp' && p.kind !== 'spiPct') return;
-        if (R.proc() * 100 < p.chancePct) {
-          eps[x.id].until = S.t + p.duration; L('buff', x.fx.name);
-          if (p.mana) { var g = Math.min(p.mana, stats.maxMana - S.mana); S.mana += g; res.manaFromConsumables = (res.manaFromConsumables || 0) + g; }
-        }
+        epRoll(x);
       });
+    }
+    // A buff enchant's roll (Grand Sorcerer / Arcanist, Insight). Round 314 (a public combat-log study of Insight wearers) [A106]:
+    // cd — no roll for cd s after a gain (Insight: 35%, 45 s; rounds 244–313: 5.4%, no cooldown).
+    function epRoll(x) {
+      var p = x.fx.proc, st = eps[x.id];
+      if (p.cd && S.t < st.cdUntil - EPS) return;
+      if (R.proc() * 100 < p.chancePct) {
+        st.until = S.t + p.duration; if (p.cd) st.cdUntil = S.t + p.cd; L('buff', x.fx.name);
+        if (p.mana) { var g = Math.min(p.mana, stats.maxMana - S.mana); S.mana += g; res.manaFromConsumables = (res.manaFromConsumables || 0) + g; }
+      }
+    }
+    // Round 314 (a public combat-log study: Sudden Insight follows a Magister's wearer's mana-costing Counterspells and none of
+    // the free casts; Vestments of the Devout 4.91% of Renews): onManaCast set procs roll on every cast of yours that costs
+    // mana, when it is made — landed, missed, damaging or not (curses, Hellfire, summons, Bane of Havoc) — never on Life Tap
+    // (rounds 210–313: landed damaging casts on the boss). [A116]
+    function trOnManaCast() {
+      for (var i = 0, l = P0.trManaCastL; i < l.length; i++) {
+        var x = l[i], p = x.p;
+        if (R.proc() * 100 >= p.chancePct) continue;
+        var mg = Math.min(p.amount * trMult(p), stats.maxMana - S.mana); S.mana += mg; res.manaFromConsumables = (res.manaFromConsumables || 0) + mg; L('buff', x.fx.name);
+      }
     }
     // Round 244: a landing on an extra target (ti > 1) rolls only the set procs that roll once per target (perTarget: Necropile
     // Raiment 3, Violet Sorcerer's Vestments 4 — a public combat-log study, Warcraft Logs, Forever); trinkets and enchants count
@@ -794,13 +825,17 @@ window.WL = window.WL || {};
       });
     }
     var TRA = TRK.some(function (x) { return x.fx.proc && x.fx.proc.areaCastPerTarget && x.fx.proc.kind === 'sp'; });
+    // Round 314 (a public combat-log study: Draconic Infused Emblem 7.99% on each landed harmful spell hit, every Warlock spell
+    // once where it lands, by its hit or its debuff) [A113]: the Emblem (perTarget, kind 'sp') rolls here too; Insight (an
+    // enchant with a cd) rolls on a cast at an extra target as on one at the boss — one roll per cast. [A106]
     function trOnLandX(ti, key) {
       P0.trTargetL.forEach(function (x) {
         var p = x.p, st = TS[x.ix];
         if (R.proc() * 100 >= procChancePct(p, key)) return;
         if (p.kind === 'dmg') trHit(x, p, ti);
-        else if (p.kind === 'castRegen') { if (st.procUntil <= S.t + EPS) L('buff', x.fx.name); st.procUntil = S.t + p.duration; }
+        else if (p.kind === 'castRegen' || p.kind === 'sp') { if (st.procUntil <= S.t + EPS) L('buff', x.fx.name); st.procUntil = S.t + p.duration; }
       });
+      for (var ei = 0; ei < EPR.length; ei++) if (EPR[ei].fx.proc.cd) epRoll(EPR[ei]);
     }
     function trOnDamage() {                                          // round 209: Bolt's Charged Eyeball — 15% per damage event, 3 s cooldown
       TRD.forEach(function (x) {
@@ -1232,7 +1267,7 @@ window.WL = window.WL || {};
         if (logOn) L('hit', rk, Object.assign({ dmg: Math.round(amt), crit: crit, rev: rev || undefined }, vulnLog(amt)));
         if (crit && K.isb && isSB(key)) { xdebSet(ti, 'isb', S.t + 12); L('debuff', xkey(ti, 'isb')); }
       }
-      if (s.kind !== 'direct') { applyDotX(ti, key, makeSnap(castMult)); L('apply', rk); }
+      if (s.kind !== 'direct') { applyDotX(ti, key, makeSnap(castMult)); L('apply', rk, castMult > 1 ? { amp: castMult } : null); }
       touchOfTheGrave(ti, key);                                           // any landed damaging cast, as on the boss [A29]
       return true;
     }
@@ -1307,7 +1342,7 @@ window.WL = window.WL || {};
         jowProc(false);                                                                                   // [A64]
         return true;
       }
-      if (s.kind === 'dot') { applyDot(key, makeSnap(castMult)); L('apply', key); touchOfTheGrave(0, key); jowProc(false); return true; }
+      if (s.kind === 'dot') { applyDot(key, makeSnap(castMult)); L('apply', key, castMult > 1 ? { amp: castMult } : null); touchOfTheGrave(0, key); jowProc(false); return true; }
       // direct or hybrid
       var sp = spNow(e);
       var amt = (s.base + s.coef * sp) * e.directMult * liveMult(key, false) * (eureka ? eurekaMult(key, false) : 1);   // eureka: the cast finished inside Eureka!
@@ -1396,6 +1431,7 @@ window.WL = window.WL || {};
       var instantTrance = isSB(key) && BU.shadowTrance > S.t + EPS;
       var paid = effectiveCost(key);
       S.mana -= paid;
+      if (P0.trManaCastL.length && e.cost > 0) trOnManaCast();             // round 314: a cast that costs mana (its spell's cost) [A116]
       if (paid > 0) { if (castT > EPS && s.kind !== 'channel') S.spendAt = S.t + castT; else S.lastSpend = S.t; }   // 5-second rule (round 114)
       var eurekaCast = EUREKA !== null && eurekaAt(key, finishesAt(key));                   // Eureka! counts this cast (its cost is already cut)
       // Amplify Curse: off the GCD, next Bane of Agony +50%; 3 min cooldown. [A52] Round 153 (user): it takes that Bane of
@@ -1418,7 +1454,7 @@ window.WL = window.WL || {};
       row(rk).casts++;
       S.minManaCheck();
       if (logOn) L('cast', rk, { castTime: +castT.toFixed(3), gcd: +gcdT.toFixed(3), channel: s.kind === 'channel' ? s.duration : undefined,
-                       eureka: eurekaCast || undefined, trance: instantTrance || undefined, timeline: fromTL || undefined });
+                       eureka: eurekaCast || undefined, trance: instantTrance || undefined, timeline: fromTL || undefined, amp: castMult > 1 ? castMult : undefined });   // amp: round 316 (user: show Amplify Curse)
 
       S.cast = null;
       if (s.kind === 'channel') {
@@ -1438,8 +1474,8 @@ window.WL = window.WL || {};
         // Judgement of Wisdom, set, trinket or enchant procs (0 of 877 Judgement of Wisdom, 0 of 100 Touch of the Grave, 0 of
         // 465 Violet Meditation). Its ticks never did. Rain of Fire's cast rolls them, except Touch of the Grave. [A131]
         if (!s.castOnSelf) {
-          if (IFX.length) itemOnLand(0, 0);                               // on cast (a channel prices as an instant), not on its ticks [A127]
-          if (IFX.length && s.aoe) for (var ati = 2; ati <= NT; ati++) itemOnLand(ati, 0, true);   // round 265: Rain of Fire's cast on each enemy in its area (areaCastPerTarget: Kindling Stave) [A132]
+          if (IFX.length) itemOnLand(0, 0, false, s.aoe);                 // on cast (a channel prices as an instant; round 314: Rain of Fire's on 1 s), not on its ticks [A127]
+          if (IFX.length && s.aoe) for (var ati = 2; ati <= NT; ati++) itemOnLand(ati, 0, true, true);   // round 265: Rain of Fire's cast on each enemy in its area (areaCastPerTarget: Kindling Stave) [A132]
           if (TRA && s.aoe) for (var ati2 = 2; ati2 <= NT; ati2++) trOnAreaCast(key);   // round 277 (user: "yes add both"; public evidence notes of live-realm combat logs, Forever, 2026-11-27): Draconic Infused Emblem once more per extra enemy
           touchOfTheGrave(0, key);                                        // on cast, not on the channel's ticks [A29]
           jowProc(false);                                                 // [A64]
@@ -1623,7 +1659,10 @@ window.WL = window.WL || {};
       S.brandCharges--;
       var db = cfg.demonicBrand, school = build.pet === 'imp' ? 'fire' : 'shadow';
       var m = petMult(school);
-      var amt = ((db.baseMin + db.baseMax) / 2 + db.shadowSpCoef * (warlockSpNow() + (stats.schoolSp.shadow || 0))) * m;
+      // Round 314 (a public combat-log study: Blood Fury raises a single school's spell damage by 10% too) [A32][A51]: Blood Fury
+      // multiplies the Shadow-only part as well (rounds 51–313: warlockSpNow() + Shadow spell power, the Shadow part unscaled).
+      var bsp = (stats.sp + (stats.schoolSp.shadow || 0) + potSp() + (TRX ? trSp(null) : 0)) * (BU.bloodFury > S.t + EPS ? K.bf : 1);
+      var amt = ((db.baseMin + db.baseMax) / 2 + db.shadowSpCoef * bsp) * m;
       var bm = petResRoll(petRes(school, 'brand')); amt *= bm;          // partial resists (round 239) [A128]
       deal('pet:brand', amt, false, false); row('pet:brand').casts++;
       if (logOn) L('pet', 'pet:brand', Object.assign({ dmg: Math.round(amt) }, bm < 1 ? { resistPct: Math.round((1 - bm) * 100) } : {}));
@@ -1711,6 +1750,7 @@ window.WL = window.WL || {};
       S.cds.felDomination = S.t + PS.felDom.cd;                                   // 2. Fel Domination (off the GCD)
       L('cast', 'felDomination', { castTime: 0, gcd: 0 });
       S.mana -= cost; S.minManaCheck();                                           // 3. summon: one GCD
+      if (P0.trManaCastL.length && cost > 0) trOnManaCast();                     // round 314: a summon costs mana [A116]
       if (cost > 0) S.lastSpend = S.t;
       var castT = summonCast(to) / S.hasteFactor(), gcdT = S.gcd();
       S.busyUntil = S.t + castT; S.gcdReady = S.t + gcdT;
@@ -1886,6 +1926,7 @@ window.WL = window.WL || {};
         // Patch of 2026-11-10 (round 199): it takes a global cooldown (rounds 27-198: off the GCD, the in-game bug the patch fixed).
         var hg = S.gcd();
         S.mana -= table.baneOfHavoc.cost; BU.havoc = S.t + SPELLS.baneOfHavoc.duration; bset(B_HAV);
+        if (P0.trManaCastL.length && table.baneOfHavoc.cost > 0) trOnManaCast();   // round 314 [A116]
         if (table.baneOfHavoc.cost > 0) S.lastSpend = S.t;
         row('baneOfHavoc').casts++; row('baneOfHavoc').castTime += hg; if (logOn) L('cast', 'baneOfHavoc', { castTime: 0, gcd: +hg.toFixed(3) });
         if (IFX.length) itemOnLand(HAV_T, 0);                            // a curse on target 2 (round 235)
@@ -1913,18 +1954,19 @@ window.WL = window.WL || {};
       // waiting — whenever it restores any mana.
       if (!p && MV && cfg.fight.lifeTapWhileMoving && S.mana < stats.maxMana - EPS && canTap()) { lifeTap(true); return; }
       if (!p) { res.idle += 0.1; scheduleDecide(S.t + 0.1); return; }
-      if (p.key === 'lifeTap') { lifeTap(); return; }                      // explicit Life Tap action (e.g. to feed the pet)
+      if (p.key === 'lifeTap') { popForBoom('lifeTap'); lifeTap(); return; }   // explicit Life Tap action (e.g. to feed the pet); popForBoom: round 316
       if (isSwap(p.key)) { doSwap(p.key.slice(5)); return; } // mid-fight pet swap (round 35)
       // Racial cooldowns fire only right before an actual damaging cast (never before a curse or a Life Tap).
       // Checked with Eureka's cost reduction in mind: pop it only if we can then afford the spell.
       var damaging = SPELLS[p.key].kind !== 'utility';
+      if (!damaging) popForBoom(p.key);                                   // round 316: the Doom explosion in a curse's GCD
       if (damaging && S.mana >= discountedCost(p.key)) {
         popFill = ACT_HASFILL ? !!(ACTS[p.index] && (ACTS[p.index].filler || ACTS[p.index].preFiller)) : null;   // round 248: the opener rule
         popActives(p.key); popFill = null;
       }
       if (S.mana < effectiveCost(p.key)) {
         if (stats.maxMana < effectiveCost(p.key)) { res.oom++; scheduleDecide(S.t + 1); return; }
-        lifeTap(); return;
+        popForBoom('lifeTap'); lifeTap(); return;                       // popForBoom: round 316
       }
       startCast(p.key, p.target, false, p.index);
     }
@@ -1976,6 +2018,7 @@ window.WL = window.WL || {};
     if (PRE) {
       var preCast = S.castTime(PRE), preCost = table[PRE].cost, preGcd = Math.max(0, S.gcd() - preCast);
       S.mana -= preCost; if (preCost > 0) S.lastSpend = 0;                      // 5-second rule: spent when the cast completed
+      if (P0.trManaCastL.length && preCost > 0) trOnManaCast();                  // round 314 [A116]
       if (table[PRE].cd) S.cds[PRE] = table[PRE].cd;
       if (SPELLS[PRE].shards) S.shards -= SPELLS[PRE].shards;
       S.gcdReady = preGcd;
@@ -2151,10 +2194,16 @@ window.WL = window.WL || {};
   // Monte-Carlo wrapper: averages `iterations` fights; keeps the log of the first fight.
   // Seed and length of fight i of a run (round 76: shared by WL.simulate and WL.firstFight, so fight #1 can be rebuilt
   // exactly). Fight length varies per fight (uniform ±durationVarPct) so results don't hinge on one exact length [A56].
+  // Round 315 (user: "add a seconds variation ... make only one of them usable"): durationVarMode 'sec' = ± durationVarSec
+  // seconds instead of ± durationVarPct % (the same draw; the % way keeps its exact arithmetic, so its results do not move).
   WL.fightParams = function (cfg, i) {
-    var fseed = (cfg.fight.seed * 7919 + i) >>> 0, vp = cfg.fight.durationVarPct || 0;
-    return { seed: fseed, duration: cfg.fight.duration * (1 + vp / 100 * (2 * WL.makeRng(fseed ^ 0x5bd1e995)() - 1)) };
+    var F = cfg.fight, fseed = (F.seed * 7919 + i) >>> 0, u = 2 * WL.makeRng(fseed ^ 0x5bd1e995)() - 1;
+    if (F.durationVarMode === 'sec') return { seed: fseed, duration: Math.max(1, F.duration + (F.durationVarSec || 0) * u) };
+    return { seed: fseed, duration: F.duration * (1 + (F.durationVarPct || 0) / 100 * u) };
   };
+  // ± how many seconds a fight's length may vary (round 315), and its label ("±10%" / "±15 s"; '' for none)
+  WL.durVarSec = function (F) { return F.durationVarMode === 'sec' ? Math.min(F.durationVarSec || 0, Math.max(0, F.duration - 1)) : F.duration * (F.durationVarPct || 0) / 100; };
+  WL.durVarText = function (F) { return F.durationVarMode === 'sec' ? (F.durationVarSec ? '±' + F.durationVarSec + ' s' : '') : (F.durationVarPct ? '±' + F.durationVarPct + '%' : ''); };
   // Fight #1 of a run with its full event log — the same fight WL.simulate keeps as firstFight / log.
   WL.firstFight = function (build, raceKey, cfg, stats, table) {
     stats = stats || WL.computeStats(build, raceKey, cfg);

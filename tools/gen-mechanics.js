@@ -225,7 +225,7 @@ B.gear = (function () {
   return '- **Gear: Pre-BiS** — every build fights in its own pre-raid best-in-slot list (Phase 1, no raid items), its items and set bonuses ' +
     'counted as in the gear builder (character sheet, before talents, racials and weapon stone):\n\n' +
     table(['Build', 'Spell power', 'Hit', 'Crit', 'Intellect', 'Spirit', 'Stamina', 'Spell Pierce'], rows) + '\n\n' +
-    '- **Fight:** ' + f.duration + ' s ± ' + f.durationVarPct + '%, ' + n(f.iterations, 0) + ' fights per build and race, ' + f.targets + ' target, execute phase below ' + f.executePct +
+    '- **Fight:** ' + f.duration + ' s ' + (WL.durVarText(f) || '(fixed length)') + ', ' + n(f.iterations, 0) + ' fights per build and race, ' + f.targets + ' target, execute phase below ' + f.executePct +
     '% boss health, healing on you ' + n(f.healAmount, 0) + ' every ' + f.healEvery + ' s.\n' +
     '- **Custom** (the other gear button): your own gear, starting naked — every gear value 0; the level-60 base Intellect, Spirit, Stamina and crit stay.';
 })();
@@ -304,8 +304,8 @@ B.examples = (function () {
   const manaFlat = WL.WARLOCK_BASE_60.mana + 20 + cb.manaPerInt * (st.int - 20), manaPct = tv(build, 'felVitality', 'manaPct');
   near(manaFlat * (1 + manaPct / 100), st.maxMana, 'mana');
   P('- Maximum mana: (' + n(WL.WARLOCK_BASE_60.mana, 0) + ' + 20 + ' + cb.manaPerInt + ' × (' + n(st.int) + ' − 20)) × ' + (1 + manaPct / 100).toFixed(2) + ' Fel Vitality = **' + n(st.maxMana) + '**');
-  near(WL.WARLOCK_BASE_60.health + 20 + 10 * (st.sta - 20), st.maxHealth, 'health');
-  P('- Maximum health: ' + n(WL.WARLOCK_BASE_60.health, 0) + ' + 20 + 10 × (' + n(st.sta) + ' − 20) = **' + n(st.maxHealth) + '**');
+  near(WL.WARLOCK_BASE_60.health + 20 + 15 * (st.sta - 20), st.maxHealth, 'health');
+  P('- Maximum health: ' + n(WL.WARLOCK_BASE_60.health, 0) + ' + 20 + 15 × (' + n(st.sta) + ' − 20) = **' + n(st.maxHealth) + '**');
   const spE = bd('sp'), shE = bd('shadowSp');
   near(spE.reduce((a, e) => a + e.value, 0), st.sp, 'sp');
   P('- Spell power: ' + spE.map(e => e.value + ' ' + src(e).replace(/ \(.*\)$/, '')).join(' + ') + ' = **' + n(st.sp) + '**' + (shE.length ? '; Shadow spells: + ' + shE.map(e => e.value + ' ' + src(e)).join(' + ') + ' = **' + n(st.sp + st.schoolSp.shadow) + '**' : ''));

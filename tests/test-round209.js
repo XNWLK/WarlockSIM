@@ -3,7 +3,7 @@
 (function () {
   function det(f) {
     var c = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG));
-    c.fight.durationVarPct = 0; c.combat.levelResist.on = false;
+    c.fight.durationVarPct = c.fight.durationVarSec = 0; c.combat.levelResist.on = false;
     if (f) f(c);
     return c;
   }

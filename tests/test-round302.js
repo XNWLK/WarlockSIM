@@ -48,7 +48,7 @@
 
   T.run('round 302: Eureka! before a filler', function () {
     function cfgOf(b, pol, f) {
-      var c = WL.pageDefaultConfig(); c.options.activesPolicy = pol; c.fight.durationVarPct = 0; if (f) f(c);
+      var c = WL.pageDefaultConfig(); c.options.activesPolicy = pol; c.fight.durationVarPct = c.fight.durationVarSec = 0; if (f) f(c);
       return WL.cfgFor(b, c);
     }
     function fight(b, race, c, dur) { return WL.simulateOnce(b, race, c, { seed: 7, duration: dur || 300, log: true }); }
@@ -71,7 +71,8 @@
     var sd = bk('demo_pact_succ_sb'), fd = bk('demo_pact_fire');
     var pl = pops(fight(sd, 'gnome', cfgOf(sd, 'pull'))), pf = pops(fight(fd, 'gnome', cfgOf(fd, 'pull')));
     T.ok(pl[0].spell === 'searingPain' && pl[0].t < 4, 'on the pull: the first long cast, also a Searing Pain for Demonic Brand (Shadow Demo, ' + pl[0].t + ' s)');
-    T.eq(pf[0].t, 0, 'on the pull, Fire Demo: its first Searing Pain, 0 s');
+    // round 316: Curse of the Elements first — the first Searing Pain (its first damaging cast) now follows the opening curse's GCD
+    T.ok(pf[0].spell === 'searingPain' && pf[0].t > 0 && pf[0].t <= 1.5 + 1e-6, 'on the pull, Fire Demo: its first Searing Pain, right behind the opening Curse of the Elements (' + pf[0].t + ' s)');
     var ex = pops(fight(sd, 'gnome', cfgOf(sd, 'execute')));
     T.ok(ex[0].t >= 300 * 0.65 - 1e-6 && ex[0].t < 300 * 0.65 + 8, 'in the execute phase: below 35% (' + ex[0].t + ' s)');
     var un = pops(fight(sd, 'gnome', cfgOf(sd, 'custom', function (c) { c.options.activesTimeline = {}; }))), dm = pops(fight(sd, 'gnome', cfgOf(sd, 'doom')));
@@ -83,7 +84,7 @@
 
     T.group('round 302: long-cast rule, other races, a priority without a filler');
     var tb = function (rot) { return { key: 't302', short: 't', name: 't', notes: '', talents: {}, pet: null, sacrifice: null, oil: 'none', rotation: rot }; };
-    var d = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG)); d.fight.durationVarPct = 0; d.combat.baseHitPct = d.combat.maxHitPct = 100; d.options.activesPolicy = 'doom';
+    var d = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG)); d.fight.durationVarPct = d.fight.durationVarSec = 0; d.combat.baseHitPct = d.combat.maxHitPct = 100; d.options.activesPolicy = 'doom';
     var nf = fight(tb(['corruption', 'baneOfAgony']), 'gnome', d, 60);
     T.eq(pops(nf).length, 0, 'only DoTs: Eureka! is never started on a DoT');
     T.ok(WL.RACES.gnome.racials.some(function (x) { return x.dmgPct === 10; }) && !WL.RACES.orc.racials.some(function (x) { return x.effect === 'cooldown' && x.dmgPct; }), 'Eureka! is the Gnome\'s only: the rule touches no other race');

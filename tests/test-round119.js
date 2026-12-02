@@ -5,7 +5,7 @@
   function det(mod) {
     var c = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG));
     c.combat.baseHitPct = 100; c.combat.maxHitPct = 100; c.gear.hitPct = 0; c.gear.critPct = 0; c.gear.critPct -= 2;
-    c.gear.pierce = 0; c.fight.durationVarPct = 0; c.options.useCurseOfElements = false; c.combat.levelResist.on = false; c.options.includePetDamage = false;
+    c.gear.pierce = 0; c.fight.durationVarPct = c.fight.durationVarSec = 0; c.options.useCurseOfElements = false; c.combat.levelResist.on = false; c.options.includePetDamage = false;
     c.options.activesPolicy = 'pull'; c.options.dotEndCheck = false;
     Object.keys(c.buffs).forEach(function (k) { c.buffs[k].on = false; });
     Object.keys(c.debuffs).forEach(function (k) { c.debuffs[k].on = false; });
@@ -45,7 +45,7 @@
     var rr = run(b1, c1, 300);
     T.ok(rr.total > r0.total * 1.2, 'so healing is worth damage: ' + Math.round(rr.total) + ' vs ' + Math.round(r0.total) + ' without');
     // an optional Life Tap (a priority action) is skipped instead of waited for
-    var bo = tb(['lifeTapBelow', 'shadowBolt'], {}, { params: { lifeTapBelow: { pct: 100, sec: 0 } } }), ro = run(bo, c0, 60);
+    var bo = tb(['lifeTapBelow', 'shadowBolt'], {}, { params: { lifeTapBelow: { pct: 100, sec: 0 } } }), ro = run(bo, c0, 100);   // round 313: 100 s (60 before 15 health per Stamina)
     var lastTap = casts(ro, 'lifeTap').pop(), boltsAfter = casts(ro, 'shadowBolt').filter(function (e) { return e.t > lastTap.t; }).length;
     T.ok(boltsAfter >= 3, '"Life Tap below 100% mana" with no health left: skipped, ' + boltsAfter + ' Shadow Bolts are still cast with the mana that is there');
 

@@ -11,7 +11,7 @@
 //    the 'buff' Revelation line then follows that tick's lines.
 //  * Direct hits, DoTs and curses: unchanged (round 243).
 (function () {
-  function det(f) { var c = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG)); c.fight.durationVarPct = 0; c.fight.clipReaction = false; if (f) f(c); return c; }   // round 291: these fixtures keep the clip on the tick
+  function det(f) { var c = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG)); c.fight.durationVarPct = c.fight.durationVarSec = 0; c.fight.clipReaction = false; if (f) f(c); return c; }   // round 291: these fixtures keep the clip on the tick
   function sheet(k) { return JSON.parse(JSON.stringify(WL.BUILDS.filter(function (b) { return b.key === k; })[0])); }
   function wield(c, ench) { c.gearBuilder = { on: true, slots: { mainHand: { id: 1 } }, enchants: ench ? { mainHand: { id: ench } } : {}, manual: {} }; return c; }
   function base(k) { return String(k).replace(/^x\d:/, ''); }

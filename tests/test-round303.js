@@ -42,7 +42,7 @@
     [1, 2, 3].forEach(function (p) { T.near(st('gnome', c, { felVitality: p }).maxMana, 4318 * (1 + 0.05 * p) * 1.05, 1e-9, 'Fel Vitality ' + p + '/3'); });
     T.near(st('gnome', c).maxMana, 4318 * 1.05, 1e-9, 'Expansive Mind alone'); T.near(st('human', c, T3).maxMana, (4318 - 45) * 1.15, 1e-9, 'Fel Vitality alone');
     T.near(st('human', c).maxMana, 4273, 1e-9, 'neither');
-    T.near(s.sta, 208.15, 1e-9, 'Stamina 208.15: not cut to the sheet\'s 208 (not changed)'); T.near(s.maxHealth, 3315.5, 1e-9, 'health 3,315.5; the sheet, from 208: 3,314');
+    T.near(s.sta, 208.15, 1e-9, 'Stamina 208.15: not cut to the sheet\'s 208 (not changed)'); T.near(s.maxHealth, 4256.25, 1e-9, 'health 4,256.25 (15 per Stamina since the patch of 2026-12-01; the sheet was taken before it: 3,314 from 208 at 10 each)');
     T.eq(1414 + 20 + 10 * (Math.floor(s.sta) - 20), 3314, 'the sheet\'s health is from whole Stamina');
 
     T.group('round 303: crit from the race\'s Intellect');

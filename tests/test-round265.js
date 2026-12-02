@@ -12,7 +12,7 @@
   function src(path) { try { var x = new XMLHttpRequest(); x.open('GET', path, false); x.send(); return x.status === 200 || x.status === 0 ? x.responseText : ''; } catch (e) { return ''; } }
   function det(f) {
     var c = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG));
-    c.fight.durationVarPct = 0; c.combat.levelResist.on = false;
+    c.fight.durationVarPct = c.fight.durationVarSec = 0; c.combat.levelResist.on = false;
     if (f) f(c);
     return c;
   }

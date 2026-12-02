@@ -15,7 +15,7 @@
     var c = JSON.parse(JSON.stringify(D)); c.gear.spellPen = 12;
     T.eq(WL.computeStats(b, 'human', c).spellPen, 12, 'the stats carry it');
     var run = function (pen) {
-      var x = JSON.parse(JSON.stringify(D)); x.gear.spellPen = pen; x.options.useCurseOfElements = false; x.fight.durationVarPct = 0;
+      var x = JSON.parse(JSON.stringify(D)); x.gear.spellPen = pen; x.options.useCurseOfElements = false; x.fight.durationVarPct = x.fight.durationVarSec = 0;
       return WL.simulateOnce(b, 'human', x, { seed: 5, duration: 60 }).bySpell.shadowBolt.dmg;
     };
     T.ok(run(24) > run(0), 'without the curse: more Shadow Bolt damage with 24 Spell Penetration (' + Math.round(run(0)) + ' → ' + Math.round(run(24)) + ')');

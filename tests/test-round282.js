@@ -2,7 +2,7 @@
 // "Searing Pain to (re)apply Demonic Brand" gets a number, "less than _ s left" (default 0 = only when the brand is down, as
 // before), and Shadow Demo uses it at 3 s, with no "Life Tap when needed" while Bane of Doom has 0-15 s left.
 (function () {
-  function cfgOf(f) { var c = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG)); c.fight.durationVarPct = 0; if (f) f(c); return c; }
+  function cfgOf(f) { var c = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG)); c.fight.durationVarPct = c.fight.durationVarSec = 0; if (f) f(c); return c; }
   function sheet(k) { return JSON.parse(JSON.stringify(WL.BUILDS.concat(WL.RETIRED_BUILDS || []).filter(function (b) { return b.key === k; })[0])); }
   var OLD_FORM = { t: 'all', c: [{ t: 'talent', talent: 'demonicBrand', op: '>=', v: 1 }, { t: 'pet' }, { t: 'brand', op: '<=', v: 0 }] };
   // the action's check on every call in real fights; returns what it saw
@@ -60,7 +60,7 @@
   T.run('round 282: Shadow Demo', function () {
     T.group('its priority');
     var b = sheet('demo_pact_succ_sb');
-    T.eq(JSON.stringify(b.rotation), '["deathCoilFinisher","bane","curseOfElements","searingPainBrand","corruption","lifeTapNeed","activateTrinket","shadowBolt"]', 'the priority is unchanged');
+    T.eq(JSON.stringify(b.rotation), '["curseOfElements","deathCoilFinisher","bane","searingPainBrand","corruption","lifeTapNeed","activateTrinket","shadowBolt"]', 'the priority is unchanged (round 316: the curse first)');
     T.eq(JSON.stringify(b.params), '{"searingPainBrand":{"sec":3},"lifeTapNeed":{"pct":80,"sec":45}}', 'Demonic Brand renewed below 3 s; Life Tap numbers as before');
     T.eq(JSON.stringify(b.actWhen), '{"lifeTapNeed":{"t":"any","c":[{"t":"dot","spell":"baneOfDoom","op":"<=","v":0},{"t":"dot","spell":"baneOfDoom","op":">=","v":15}]}}', '"Life Tap when needed" only when Bane of Doom is not up or has 15 s or more left');
     T.ok(/less than 3 s left/.test(b.notes) && /last 15 s of Bane of Doom/.test(b.notes), 'the notes say both');

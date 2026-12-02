@@ -36,7 +36,10 @@
     // Round 282: the average of ALL ticks was mostly tick crits (2 vs 9 crits of 42 decided it once Shadow Demo renews Demonic Brand
     // below 3 s); since round 39 target 2 has your Curse of the Elements too, so the difference left is Improved Shadow Bolt: the
     // non-crit ticks (from the fight log) are never bigger on target 2, and smaller on average.
-    var nc = function (k) { return m.log.filter(function (e) { return e.type === 'tick' && e.spell === k && !e.crit; }).map(function (e) { return e.dmg; }); };
+    // round 316: Curse of the Elements first — Shadow Demo crits only ~1 Shadow Bolt per 150 s fight, and in seed 21 that one ISB now
+    // lands after the boss's last Corruption tick, so one fight can show equal means; pool the non-crit ticks of 8 fights (seeds 21-28).
+    var nc = function (k) { var out = []; for (var sd = 21; sd <= 28; sd++) { var mm = sd === 21 ? m : WL.simulateOnce(top, 'gnome', cfgWith(2, true), { seed: sd, duration: 150, log: true });
+      out = out.concat(mm.log.filter(function (e) { return e.type === 'tick' && e.spell === k && !e.crit; }).map(function (e) { return e.dmg; })); } return out; };
     var mean = function (a) { return a.reduce(function (x, y) { return x + y; }, 0) / a.length; }, t2 = nc('x2:corruption'), t1 = nc('corruption');
     T.ok(t2.length > 10 && t1.length > 10 && Math.max.apply(null, t2) <= Math.min.apply(null, t1) + 1 && mean(t2) < mean(t1), 'target-2 Corruption ticks are smaller (no ISB there; non-crit ticks): ' + mean(t2).toFixed(0) + ' < ' + mean(t1).toFixed(0));
     T.ok(m.log.some(function (e) { return e.type === 'cast' && e.spell === 'x2:corruption'; }), 'casts on target 2 appear in the log');

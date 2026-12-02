@@ -2,7 +2,7 @@
 (function () {
   function cfg(hit) {
     var c = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG));
-    c.gear.hitPct = hit; c.fight.durationVarPct = 0; c.options.useCurseOfElements = false; c.combat.levelResist.on = false; c.options.includePetDamage = true;
+    c.gear.hitPct = hit; c.fight.durationVarPct = c.fight.durationVarSec = 0; c.options.useCurseOfElements = false; c.combat.levelResist.on = false; c.options.includePetDamage = true;
     c.combat.petMelee.dodgePct = 0; c.combat.petMelee.glancePct = 0;
     return c;
   }

@@ -39,7 +39,7 @@ the fights.
 | Incinerate DS | 461 | 7.8% | 6.22% | 101 | 47 | 93 | 0 |
 | Wrack DS | 336 + 203 Shadow | 4% | 6.72% | 71 | 33 | 72 | 0 |
 
-- **Fight:** 180 s ± 10%, 1,000 fights per build and race, 1 target, execute phase below 35% boss health, healing on you 1,000 every 10 s.
+- **Fight:** 180 s ±5 s, 1,000 fights per build and race, 1 target, execute phase below 35% boss health, healing on you 1,000 every 10 s.
 - **Custom** (the other gear button): your own gear, starting naked — every gear value 0; the level-60 base Intellect, Spirit, Stamina and crit stay.
 <!-- /gen:gear -->
 
@@ -145,8 +145,10 @@ stat = (base + race + gear + raid buffs + consumables + pre-pull item buffs) × 
 
 ```
 maximum mana   = (1,373 + 20 + 15 × (Intellect − 20)) × (1 + Fel Vitality %) × (1 + Expansive Mind %)
-maximum health =  1,414 + 20 + 10 × (Stamina − 20)
+maximum health =  1,414 + 20 + 15 × (Stamina − 20)
 ```
+
+(15 health per point of Stamina above 20 since the patch of 1 December 2026; 10 before.)
 
 **Spell power**
 
@@ -269,7 +271,7 @@ The examples use the build **Shadow Demo** as an Undead in its Pre-BiS gear with
 - Spirit: (115 base + 5 Undead + 41 gear + 16 Mark / Gift of the Wild + 40 Divine Spirit / Prayer of Spirit (replaces Elixir of Sages)) × 1.10 Blessing of Kings = **238.7**
 - Stamina: (65 base + 1 Undead + 92 gear + 16 Mark / Gift of the Wild + 70 Power Word: Fortitude) × 1.09 Demonic Embrace × 1.10 Blessing of Kings = **292.6**
 - Maximum mana: (1,373 + 20 + 15 × (297 − 20)) × 1.15 Fel Vitality = **6,380.2**
-- Maximum health: 1,414 + 20 + 10 × (292.6 − 20) = **4,159.6**
+- Maximum health: 1,414 + 20 + 15 × (292.6 − 20) = **5,522.3**
 - Spell power: 419 gear + 150 Flask of Supreme Power + 35 Greater Arcane Elixir + 28 Baked Salmon / Lobster Stew + 24 Wizard Oil + 60 Demonic Knowledge = **716**; Shadow spells: + 56 gear + 21 Major Spellstone + 40 Elixir of Shadow Power = **833**
 - Hit: 83 base against a level-63 boss + 1 Suppression + 7.8 gear = **91.8%**
 - Crit: 6.12 sheet + 1.57 from 94 Intellect above the sheet ÷ 60 + 3 Moonkin Form aura + 2 Elixir of the Owl (does not stack with Elixir of Sages) − 0.03 from the Undead's −2 Intellect ÷ 60 = **12.65%**
@@ -295,15 +297,15 @@ The examples use the build **Shadow Demo** as an Undead in its Pre-BiS gear with
 (1,742 + 4 × 833) × 1.3029 auras = **6,611.2**; with the curse and Improved Shadow Bolt on the boss **8,726.7**; a crit deals × 1.5.
 
 #### 5. Touch of the Grave
-4,159.6 health × 5% = **208**. Nothing multiplies it: no aura, no curse, no Improved Shadow Bolt, no Power Infusion. No spell power, no crit, no resist roll. 30% chance per landed damaging cast, then nothing for 15 s.
+5,522.3 health × 5% = **276.1**. Nothing multiplies it: no aura, no curse, no Improved Shadow Bolt, no Power Infusion. No spell power, no crit, no resist roll. 30% chance per landed damaging cast, then nothing for 15 s.
 
 #### 6. The Succubus
-- Attack table of one swing: her melee hit = 8/17 × your spell hit 8.8% = 4.14%; miss 8% − 4.14% = **3.86%**, dodge **6.5%**, glancing blow **40%** (at 65% damage), crit her own 0.7 + your gear's crit 1 − 4.8 = **0%** (× 2), normal hit the remaining **49.64%**.
+- Attack table of one swing: her melee hit = 8/17 × your spell hit 8.8% = 4.14%; miss 8% − 4.14% = **3.86%**, dodge **6.5%**, glancing blow **40%** (at 65% damage), crit your spell crit 12.65 − 4.8 = **7.85%** (× 2), normal hit the remaining **41.79%**.
 - Attack power from you: 833 spell power (generic + your better school) ÷ 6 = 138.9. Damage per second: 73.5 + 138.9 ÷ 14 = 83.42.
 - Boss armor: 3,731 − armor debuffs = 976 → 976 ÷ (976 + 5,500) = 15.07% less physical damage.
 - One normal swing: 83.42 × 2 s × (1 − 0.1507) × 1.10 Unholy Power × 1.03 Soul Link = **160.5**. Master Demonologist and Curse of the Elements do not apply to melee.
 - Her spell power: 10% of 833 (generic + your better school) + 60 Demonic Knowledge = 143.3.
-- Lash of Pain: (50 × 1.30 Improved Sayaad + 0.429 × 143.3) × 1.10 × 1.03 × 1.10 Master Demonologist × 1.10 curse = **173.4**; it crits with her own 0% + your gear's crit (1%) for × 1.5.
+- Lash of Pain: (50 × 1.30 Improved Sayaad + 0.429 × 143.3) × 1.10 × 1.03 × 1.10 Master Demonologist × 1.10 curse = **173.4**; it crits with your spell crit (12.65%) for × 1.5.
 - Demonic Brand hit: (66.5 + 0.078 × 833 Shadow spell power) × the same four multipliers = **180.2**. It cannot miss or crit.
 
 #### 7. Life Tap
@@ -485,9 +487,9 @@ Demons are simulated as their own actors: they cast, swing, miss, crit and run o
 | Demon | Spell | Melee | Mana |
 |---|---|---|---|
 | Imp | Firebolt: 45.2 + 0.571 × demon SP, Fire, 2 s cast, 115 mana | — | 2,000, 30% of your Intellect as MP5 (18 a second at 299 Intellect: Shadow Demo in its Pre-BiS gear, Human, the page buffs) |
-| Succubus | Lash of Pain: 50 + 0.429 × demon SP, Shadow, instant, 12 s cooldown, 160 mana | 73.5 base DPS, one swing every 2 s, crit = its own 0.7% + your gear's crit, 5 yd range | 2,000, 10% of your Intellect as MP5 (6 a second at 299 Intellect: Shadow Demo in its Pre-BiS gear, Human, the page buffs) |
-| Felhunter | — | 40 base DPS, one swing every 2 s, crit = its own 0.7% + your gear's crit | 2,000, +8 per second |
-| Voidwalker | — | 43.2 base DPS, one swing every 2 s, all of it × 50%, crit = its own 0.7% + your gear's crit | 2,000, 10% of your Intellect as MP5 (6 a second at 299 Intellect: Shadow Demo in its Pre-BiS gear, Human, the page buffs) |
+| Succubus | Lash of Pain: 50 + 0.429 × demon SP, Shadow, instant, 12 s cooldown, 160 mana | 73.5 base DPS, one swing every 2 s, crit = your spell crit, 5 yd range | 2,000, 10% of your Intellect as MP5 (6 a second at 299 Intellect: Shadow Demo in its Pre-BiS gear, Human, the page buffs) |
+| Felhunter | — | 40 base DPS, one swing every 2 s, crit = your spell crit | 2,000, +8 per second |
+| Voidwalker | — | 43.2 base DPS, one swing every 2 s, all of it × 50%, crit = your spell crit | 2,000, 10% of your Intellect as MP5 (6 a second at 299 Intellect: Shadow Demo in its Pre-BiS gear, Human, the page buffs) |
 <!-- /gen:pets -->
 
 **What a demon gets from you** (measured in Forever)
@@ -561,7 +563,9 @@ your demon (a swing, a Firebolt, a Lash of Pain) spends one charge and adds:
 Demonic Brand hit = (66.5 + 0.078 × your Shadow spell power) × demon multipliers
 ```
 
-It is Fire for the Imp and Shadow for the Succubus, so Master Demonologist counts for both. It cannot miss or crit.
+It is Fire for the Imp and Shadow for the Succubus, so Master Demonologist counts for both. It cannot miss or crit. Your Shadow
+spell power is read at each hit: the Spellblasting potion and Blood Fury raise it, Blood Fury the whole of it, the Shadow-only
+part included (a public combat-log study, round 314).
 
 **Shaman totems.** Windfury Totem and Flametongue Totem only affect players, so they do nothing for your demon. Grace of
 Air Totem is gone as well: Agility does nothing for a demon's crit.
@@ -591,7 +595,7 @@ racials, so you can read off what each race adds.
 | Expansive Mind (Gnome) | Maximum mana +5%, times Fel Vitality (an official armory sheet: 4,318 × 1.15 × 1.05 = 5,214). |
 | Eureka! (Gnome) | 2 min cooldown, 8 s. Every damaging spell that finishes while it is up costs 10% less mana and deals +10%, added to its talent group (section 3): a spell with a cast time when the cast is complete, an instant when it is cast. A cast that is still going when the 8 s end gets nothing. A channel costs 10% less when it starts inside the 8 s, and each of its ticks that comes while Eureka! is up gets +10%. DoT ticks get nothing. The sim starts Eureka! right before a direct spell or channel of at least 1.4 s, under the default cooldown setting only when that cast is a filler of the priority (section 15, When cooldowns are used). |
 | Command (Orc) | Your demon deals 5% more damage: its spells, its melee and the Demonic Brand bonus. |
-| Blood Fury (Orc) | 2 min cooldown, 15 s: your spell power × 1.10. That also raises what your demon gets from you, and a Bane of Doom that explodes while it is up. |
+| Blood Fury (Orc) | 2 min cooldown, 15 s: your spell power × 1.10, the Shadow-only and Fire-only part too (a public combat-log study, round 314). That also raises what your demon gets from you, the Demonic Brand hit (its Shadow spell power as a whole; rounds 51–313 left the Shadow-only part of it unscaled), and a Bane of Doom that explodes while it is up. |
 | Berserking (Troll) | 3 min cooldown, 15 s: 10% haste. Shortens casts and the global cooldown. |
 | Touch of the Grave (Undead) | Each landed cast of a damaging spell (a direct spell, a DoT when it is applied, a drain or Wrack when it starts - never a tick, a curse, Life Tap, Hellfire's or Rain of Fire's cast) has a 30% chance to deal 5% of your maximum health as Shadow damage and heal you for the same amount. After it happens it cannot happen again for 15 s. |
 
@@ -846,7 +850,7 @@ The last entry is a filler that is always possible.
 <!-- gen:actions -->
 | Priority action | It casts when |
 |---|---|
-| Curse of the Elements if missing | The option "Keep Curse of the Elements up" is on, the curse is not on the boss and more than 10 s of the fight are left. |
+| Curse of the Elements if missing (or 3 s or less left) | The option "Keep Curse of the Elements up" is on, the curse is not on the boss and more than 10 s of the fight are left. |
 | Activate trinket (every on-use trinket that is ready; off the GCD) | An on-use trinket you wear (not a mana one) is off cooldown and not set to "never": it is used, off the global cooldown, and the priority goes on to the next action at once. With this action in the priority, the "Use" setting of each trinket is not read. |
 | Shadow Bolt (max rank) if Shadow Trance (Nightfall) is up | Shadow Trance (Nightfall) is up: an instant Shadow Bolt. |
 | Bane of Doom if ≥60 s left and ready, else Bane of Agony if no Bane (while it still pays off) | No Bane of yours is on the boss. Bane of Doom if it is off cooldown and at least 60 s are left; otherwise Bane of Agony, near the end only while it still pays off. |
@@ -970,7 +974,7 @@ one kind of enemy (Scented Runewood Brooch, Dismantle): with any other boss type
 | Eye of the Beast | +7% spell hit for 20 s (up to the hit cap), 5 min cooldown. |
 | Heart of the Primeval | +19 spell power for 30 s, 6 min cooldown. |
 | Cannonball Runner | A cannon for 10 s: 10 shots of 85–139 Holy damage, one per second (its Cannon Fire is a 1 s cast), each like a trinket hit above but without Curse of the Elements (Holy); twice against Undead. 5 min cooldown. |
-| Draconic Infused Emblem | 8% chance on a damaging cast: +35 spell power for 10 s, no internal cooldown (a new proc renews it); 70 against Dragonkin. |
+| Draconic Infused Emblem | 8% chance on each landing of a harmful spell, on every enemy: a direct hit, a DoT, drain or Wrack applied (on the boss or an extra target), a curse (Bane of Havoc's cast too), Rain of Fire's cast once for each enemy in its area; never a tick or pulse, never Hellfire. +35 spell power for 10 s, no internal cooldown (a new proc renews it); 70 against Dragonkin. A public combat-log study: 7.99% of 735,654 lone landings (round 314; before, a landing on an extra target rolled nothing). |
 | Bolt's Charged Eyeball | 15% chance on any damage you deal (hits and ticks), at most every 3 s: 60 Nature damage, 74% of the time to the boss (180 against Dinosaurs), 26% of the time to you: public evidence notes of live-realm combat logs (Forever 70862–71037, 2026-11-10 to 11-24) count 1,797 of 6,831 shocks of 34 wearers on the wearer, 26.3% (95%: 25.3–27.4%), one shock per proc (round 265; rounds 229–264: 32%, from a combat log of 210 procs, which confirmed the 3 s cooldown and about 14% per tick). |
 | Cursed Murloc Eye | 2 Shadow damage with each damaging cast (8 against Murlocs). |
 | Mindtap Talisman | 1,250 mana (counted at once), but −60 Intellect for 2 min (less crit; the lower maximum mana is not counted), 7 min cooldown. |
@@ -997,7 +1001,7 @@ hand: Other gear with an effect, below).
 |---|---|
 | Grand Sorcerer | 7% chance per landed damaging spell: +70 spell power and 400 mana for 20 s. |
 | Grand Arcanist (two-handed) | The same with +140 spell power. |
-| Insight | 5.4% chance per landed damaging spell: Spirit +100% for 10 s (more mana from Life Tap). The game file says 35%; 5.4% is a reading of players' logs (low to medium confidence). |
+| Insight | 35% chance per landed damaging spell, one roll per cast (on the boss or an extra target; Rain of Fire's cast once), then a 45 s cooldown from the gain: Spirit +100% for 10 s (more mana from Life Tap). A public combat-log study of Insight wearers (round 314): 33.6% to 36.2% of the landings with the cooldown ready, the smallest gap between two gains 45.0 s, one roll however many targets a cast reaches (rounds 244–313: 5.4% per spell, no cooldown — the rate over every landing). Not simulated: a spell 40 or more levels under you rolls nothing (none of a level-60 Warlock's ranks is). |
 | Revelation | +100% crit chance for 15 s (a new trigger while it is up starts the 15 s again). **Trigger:** a direct hit that lands and does not crit (on any target), and each Hellfire or Rain of Fire tick whose first hit that lands (the first target in order that the tick does not miss) does not crit: one roll per tick, however many targets it hits. A tick whose first landed hit crits rolls nothing, even if a later target's hit does not crit; a tick that misses every target rolls nothing. DoT ticks, drain and Wrack ticks, your demon and trinket or item procs never trigger it; a partial resist still can, a miss or full resist cannot. The chance is 11% × (1 − 2 × your crit chance), so 0 from 50% crit on (9.68% at 6% crit). The game's rule is a server script; this formula fits players' in-game counts (207 triggers in 2,300 casts that did not crit, at 3.5–13.5% crit; the formula gives 217), and 11 is the enchant's value in the game files. Your crit here is your character sheet's spell crit (no spell-only talents or trinket crit). **Use:** a direct spell (or Immolate's direct hit) takes it when its cast completes (an instant when it is cast) and crits when it lands, even after travel time; nothing else can use it meanwhile, and it is spent even if that spell misses. Immolate's ticks, Corruption, curses and Life Tap neither use nor spend it. **Channels:** a channel tick (Drain Life, Drain Soul, Wrack, Hellfire, Rain of Fire) that comes while it is up takes it: that one tick crits, and it is spent. The rest of the channel does not crit from it unless a new trigger comes. A Hellfire or Rain of Fire tick that takes it crits on every target it hits (it is one tick event), and it never triggers a new one in the same tick. These rules follow a public log study of Warcraft Logs reports (Forever 1.60.1.70862–70959), a live hotfix of 2026-11-24 (before it, every tick of a channel crit from the first tick it was up on until the channel ended, and a Hellfire or Rain of Fire tick rolled once on each target) and public evidence notes (a log study of Revelation wearers, Forever, hotfixes 2026-11-24 20:54 and 2026-11-25 01:13 UTC) for which hit of a tick decides its roll. **Old rule (rounds 250–252), kept so it can be restored:** a Hellfire or Rain of Fire tick that did not take it rolled once if *any* of its targets took a landed hit that did not crit, so a tick whose first landed hit crit could still roll on a later target's plain hit. In `engine/sim.js` `aoeTick` this was a flag `plain = false` set to `true` by every landed hit with `!crit`, and after the targets `if (REV && !rvc && plain) revRoll(false)`. Round 253 (the user: "yea change it but keep the old system written down so we can go back to it if we need to") replaced it with the first landing deciding: `first` holds the crit result of the first target that did not miss, and the roll needs `first === false`. To go back, put the `plain` flag and its condition back in place of `first`. Not simulated: damage you take triggering it (Hellfire's damage to you included). |
 | Dismantle | Only against Mechanical bosses: 10% chance per landed damaging spell (a guess: the game's chance is a server script; its aura's value is 10) for 60–90 Nature damage, like a trinket hit (no spell power; your spell hit and crit × 1.5). |
 
@@ -1005,8 +1009,8 @@ hand: Other gear with an effect, below).
 
 | Item | In the sim |
 |---|---|
-| Blade of Eternal Darkness (main hand, +62 spell power) | Each spell you cast that lands on an enemy rolls, whether it deals damage or not: direct spells, curses, DoTs and channels when they land or start, Bane of Havoc; never a DoT or channel tick, Life Tap, your demon or Hellfire's cast (it targets you, so it rolls no proc at all). The chance follows the cast time of that cast: 1.8 procs a minute, so 1.8 × max(1.5 s, cast time) / 60 — 4.5% on an instant, a channel or a 1.5 s cast, 7.5% on a 2.5 s Shadow Bolt. A proc deals 112 Shadow damage (no spell power; your spell hit and crit ×1.5; Curse of the Elements) and restores 104 mana, also when the hit is resisted; then 100 ms without a proc. Measured in game (2026-11-14 to 11-17): 554 procs of a mage, 49 of two warlocks and a priest. |
-| Kindling Stave (two-handed, +60 spell power, +1% crit, +12 Intellect) | Ignition: like Blade of Eternal Darkness, each spell you cast that lands on an enemy rolls once per enemy (curses too: Curse of the Elements 4.65% in game), never a DoT tick, a Hellfire Effect tick, a Rain of Fire pulse, a spell fired by a proc or a killing blow; Rain of Fire's cast rolls on each enemy in its area. 1.85 procs a minute on cast time, so 1.85 × max(1.5 s, cast time) / 60 — 4.6% on an instant, a channel or a 1.5 s cast, 7.7% on a 2.5 s Shadow Bolt; then 10 ms without a proc, so at most one proc per cast. A proc deals 60–81 Fire damage (no spell power; your spell hit and crit ×1.5; Curse of the Elements), three times as much against Plants; no mana. Public evidence notes of live-realm combat logs (Forever 70888–71139, 2026-11-11 to 11-26, 397 wearers): a fit of 1.837 a minute (1.810–1.865), Warlocks alone 1.800. |
+| Blade of Eternal Darkness (main hand, +62 spell power) | Each spell you cast that lands on an enemy rolls, whether it deals damage or not: direct spells, curses, DoTs and channels when they land or start, Bane of Havoc; never a DoT or channel tick, Life Tap, your demon or Hellfire's cast (it targets you, so it rolls no proc at all). The chance follows the cast time of that cast: 1.8 procs a minute, so 1.8 × max(1.5 s, cast time) / 60 — 4.5% on an instant, a drain or Wrack or a 1.5 s cast, 7.5% on a 2.5 s Shadow Bolt; Rain of Fire's cast rolls on each enemy in its area, priced on 1 s (3%; a public combat-log study, round 314 — before, the boss only, at 4.5%). A proc deals 112 Shadow damage (no spell power; your spell hit and crit ×1.5; Curse of the Elements) and restores 104 mana, also when the hit is resisted; then 100 ms without a proc. Measured in game (2026-11-14 to 11-17): 554 procs of a mage, 49 of two warlocks and a priest. |
+| Kindling Stave (two-handed, +60 spell power, +1% crit, +12 Intellect) | Ignition: like Blade of Eternal Darkness, each spell you cast that lands on an enemy rolls once per enemy (curses too: Curse of the Elements 4.65% in game), never a DoT tick, a Hellfire Effect tick, a Rain of Fire pulse, a spell fired by a proc or a killing blow; Rain of Fire's cast rolls on each enemy in its area, priced on 1 s (3.1% each; a public combat-log study, round 314 — rounds 265–313: 1.5 s). 1.85 procs a minute on cast time, so 1.85 × max(1.5 s, cast time) / 60 — 4.6% on an instant, a drain or Wrack or a 1.5 s cast, 7.7% on a 2.5 s Shadow Bolt; then 10 ms without a proc, so at most one proc per cast. A proc deals 60–81 Fire damage (no spell power; your spell hit and crit ×1.5; Curse of the Elements), three times as much against Plants; no mana. Public evidence notes of live-realm combat logs (Forever 70888–71139, 2026-11-11 to 11-26, 397 wearers): a fit of 1.837 a minute (1.810–1.865), Warlocks alone 1.800. |
 | Book of the Dead (off hand, +16 Shadow spell power, +15 Intellect) | Use (15 min cooldown, so once a fight; the trinket use rules: with your other cooldowns by default, the off hand's own Use setting, "Activate trinket"): a Summoned Skeleton for 60 s. It walks in from beside you (about 7 yd/s; the sim assumes 3 s, about 20 yards) and then swings every 2.0 s, 29 swings: 104–137.8 Physical damage (120.9 ± 14%), less the boss's armor after Sunder Armor and the like (as for your demon's melee), on its own attack table against a level-63 boss: 8.0% miss, 5.1% dodge, 36.2% glancing blows (at 65% damage, as for your demon), 50.7% hits, never a crit. Not your spell hit or crit, no spell power, no buffs. It is not your demon: no Demonic Brand charges, no Master Demonologist, Soul Link, Unholy Power or other demon bonus. Public evidence notes of live-realm combat logs (Forever 70938–71139, 2026-11-14 to 11-26): 240 summons of 37 owners, 4,162 swings in 65 reports, and 11 summons / 215 swings in combat logs. |
 | Headmaster's Charge (two-handed, +90 spell power, +30 Stamina, +20 Spirit) | Use (15 min, 10 min cooldown): +20 Intellect to your party. Used before the pull and up the whole fight: +20 Intellect for you, counted once, added with your raid buffs like Arcane Intellect (Blessing of Kings multiplies it; crit, mana and your demon's mana regeneration follow). It stacks with Arcane Intellect, elixirs and everything else (user, as it is in game today). No global cooldown, no cast in the fight, no setting, no cooldown shared with trinkets. It is a buff, so it is not in the sheet (gear) values. Source: the in-game tooltip. |
 
@@ -1016,7 +1020,7 @@ hand: Other gear with an effect, below).
 |---|---|
 | Necropile Raiment (3) | 13.9% per landing (a direct hit, a DoT applied, a drain or Wrack cast, Rain of Fire's cast; on each target): 28 Shadow damage. Never a tick or Hellfire's cast. |
 | Violet Sorcerer's Vestments (4) | 1.0 a minute on cast time, so max(cast time, 1.5 s) ÷ 60 per landing on each target (2.5% on an instant, 5% on a 3 s cast), 8.6% on Rain of Fire's cast, nothing on ticks or Hellfire: 15% of your Spirit regeneration also while casting, for 15 s. (5): an Arcane elemental that only melees, not simulated. |
-| Magister's Regalia (5), Vestments of the Devout (5) | 5% per landed damaging spell: 200 mana. |
+| Magister's Regalia (5), Vestments of the Devout (5) | 5% per cast that costs mana: 200 mana. It rolls when you cast, whether the spell deals damage, lands or misses (curses, Hellfire, summons, Bane of Havoc), never on Life Tap or another cast that costs nothing. A public combat-log study (round 314; before, 5% per landed damaging spell). |
 | Rotmender's Raiment (4) | Below 15% mana: 200 mana, once every 5 min. |
 | Deathmist Raiment | The pieces available in the game (set 1681) and its bonuses: (3) 8 MP5, (6) +23 spell power (the others: resistances, a heal, a fear). |
 
@@ -1044,34 +1048,34 @@ every target, as "Keep DoTs on the extra targets"; Bane of Havoc as usual).
 - Affliction: Suppression 1/5, Improved Corruption 1/5.
 - Demonology: Demonic Embrace 3/5, Unholy Power 5/5, Fel Vitality 3/3, Demonic Energies 1/2, Improved Sayaad 3/3, Demonic Sacrifice 1/1, Decimation 2/2, Demonic Brand 3/3, Soul Link 1/1, Demonic Knowledge 3/3, Master Demonologist 5/5, Demonic Pact 1/1.
 - Destruction: Improved Shadow Bolt 5/5, Bane 5/5, Ruin 5/5, Agonizing Flames 3/3.
-- Priority: 1. Death Coil as the finisher (when the filler would not land before the boss dies) · 2. Bane of Doom if ≥60 s left and ready, else Bane of Agony if no Bane (while it still pays off) · 3. Curse of the Elements if missing · 4. Searing Pain to (re)apply Demonic Brand when it is down or has less than 3 s left · 5. Corruption if missing/expiring · 6. Life Tap when the rest of the fight needs more mana than you have and no free mana is ready (below 80% mana, more than 45 s left) — only when (Bane of Doom time left <= 0 s or Bane of Doom time left >= 15 s) · 7. Activate trinket (every on-use trinket that is ready; off the GCD) · 8. Shadow Bolt (filler).
+- Priority: 1. Curse of the Elements if missing (or 3 s or less left) · 2. Death Coil as the finisher (when the filler would not land before the boss dies) · 3. Bane of Doom if ≥60 s left and ready, else Bane of Agony if no Bane (while it still pays off) · 4. Searing Pain to (re)apply Demonic Brand when it is down or has less than 3 s left · 5. Corruption if missing/expiring · 6. Life Tap when the rest of the fight needs more mana than you have and no free mana is ready (below 80% mana, more than 45 s left) — only when (Bane of Doom time left <= 0 s or Bane of Doom time left >= 15 s) · 7. Activate trinket (every on-use trinket that is ready; off the GCD) · 8. Shadow Bolt (filler).
 
 ### Fire Demo (2/31/18)
 - Imp out, Succubus sacrificed, Major Firestone.
 - Affliction: Suppression 1/5, Improved Corruption 1/5.
 - Demonology: Improved Imp 3/3, Demonic Embrace 2/5, Unholy Power 5/5, Fel Vitality 3/3, Demonic Energies 2/2, Demonic Sacrifice 1/1, Decimation 2/2, Demonic Brand 3/3, Soul Link 1/1, Demonic Knowledge 3/3, Master Demonologist 5/5, Demonic Pact 1/1.
 - Destruction: Bane 5/5, Cataclysm 3/3, Aftermath 2/5, Ruin 5/5, Agonizing Flames 3/3.
-- Priority: 1. Activate trinket (every on-use trinket that is ready; off the GCD) — only when fight time gone >= 60 s · 2. Death Coil as the finisher (when the filler would not land before the boss dies) · 3. Searing Pain to (re)apply Demonic Brand when it is down or has less than 0 s left · 4. Life Tap to feed the pet (Demonic Energies) when it is nearly out of mana · 5. Bane of Doom if ≥60 s left and ready, else Bane of Agony if no Bane (while it still pays off) · 6. Curse of the Elements if missing · 7. Immolate if missing/expiring · 8. Soul Fire while Decimation buff is up · 9. Corruption if missing/expiring · 10. Life Tap when the rest of the fight needs more mana than you have and no free mana is ready (below 80% mana, more than 45 s left) · 11. Searing Pain (filler).
+- Priority: 1. Curse of the Elements if missing (or 3 s or less left) · 2. Activate trinket (every on-use trinket that is ready; off the GCD) — only when fight time gone >= 60 s · 3. Death Coil as the finisher (when the filler would not land before the boss dies) · 4. Searing Pain to (re)apply Demonic Brand when it is down or has less than 0 s left · 5. Life Tap to feed the pet (Demonic Energies) when it is nearly out of mana · 6. Bane of Doom if ≥60 s left and ready, else Bane of Agony if no Bane (while it still pays off) · 7. Immolate if missing/expiring · 8. Soul Fire while Decimation buff is up · 9. Corruption if missing/expiring · 10. Life Tap when the rest of the fight needs more mana than you have and no free mana is ready (below 80% mana, more than 45 s left) · 11. Searing Pain (filler).
 
 ### Incinerate Pandemic (18/0/33)
 - Succubus out, nothing sacrificed, Major Firestone.
 - Affliction: Improved Life Tap 2/2, Suppression 5/5, Improved Corruption 5/5, Amplify Curse 1/1, Pandemic 3/3, Malevolence 2/5.
 - Destruction: Bane 5/5, Cataclysm 3/3, Aftermath 5/5, Ruin 5/5, Shadowburn 1/1, Agonizing Flames 3/3, Conflagrate 1/1, Bane of Havoc 1/1, Fire and Brimstone 3/3, Shadow and Flame 5/5, Incinerate 1/1.
-- Priority: 1. Death Coil as the finisher (when the filler would not land before the boss dies) · 2. Bane of Doom if ≥60 s left and ready, else Bane of Agony if no Bane (while it still pays off) · 3. Curse of the Elements if missing · 4. Immolate if missing/expiring · 5. Corruption if missing/expiring · 6. Conflagrate on cooldown while Immolate is up · 7. Shadowburn on cooldown (needs a Soul Shard) · 8. Life Tap when the rest of the fight needs more mana than you have and no free mana is ready (below 50% mana, more than 25 s left) · 9. Incinerate (filler).
+- Priority: 1. Curse of the Elements if missing (or 3 s or less left) · 2. Death Coil as the finisher (when the filler would not land before the boss dies) · 3. Bane of Doom if ≥60 s left and ready, else Bane of Agony if no Bane (while it still pays off) · 4. Immolate if missing/expiring · 5. Corruption if missing/expiring · 6. Conflagrate on cooldown while Immolate is up · 7. Shadowburn on cooldown (needs a Soul Shard) · 8. Life Tap when the rest of the fight needs more mana than you have and no free mana is ready (below 50% mana, more than 25 s left) · 9. Incinerate (filler).
 
 ### Incinerate DS (8/11/32)
 - no demon out, Succubus sacrificed, Major Firestone.
 - Affliction: Improved Life Tap 2/2, Suppression 5/5, Improved Corruption 1/5.
 - Demonology: Demonic Embrace 5/5, Demonic Aegis 2/2, Fel Vitality 3/3, Demonic Sacrifice 1/1.
 - Destruction: Bane 5/5, Cataclysm 3/3, Aftermath 4/5, Ruin 5/5, Shadowburn 1/1, Agonizing Flames 3/3, Conflagrate 1/1, Bane of Havoc 1/1, Fire and Brimstone 3/3, Shadow and Flame 5/5, Incinerate 1/1.
-- Priority: 1. Death Coil as the finisher (when the filler would not land before the boss dies) · 2. Bane of Doom if ≥60 s left and ready, else Bane of Agony if no Bane (while it still pays off) · 3. Curse of the Elements if missing · 4. Immolate if missing/expiring · 5. Corruption if missing/expiring · 6. Conflagrate on cooldown while Immolate is up · 7. Shadowburn on cooldown (needs a Soul Shard) · 8. Life Tap when the rest of the fight needs more mana than you have and no free mana is ready (below 50% mana, more than 25 s left) · 9. Activate trinket (every on-use trinket that is ready; off the GCD) · 10. Incinerate (filler).
+- Priority: 1. Curse of the Elements if missing (or 3 s or less left) · 2. Death Coil as the finisher (when the filler would not land before the boss dies) · 3. Bane of Doom if ≥60 s left and ready, else Bane of Agony if no Bane (while it still pays off) · 4. Immolate if missing/expiring · 5. Corruption if missing/expiring · 6. Conflagrate on cooldown while Immolate is up · 7. Shadowburn on cooldown (needs a Soul Shard) · 8. Life Tap when the rest of the fight needs more mana than you have and no free mana is ready (below 50% mana, more than 25 s left) · 9. Activate trinket (every on-use trinket that is ready; off the GCD) · 10. Incinerate (filler).
 
 ### Wrack DS (35/11/5)
 - no demon out, Imp sacrificed, Major Spellstone.
 - Affliction: Improved Life Tap 2/2, Suppression 5/5, Improved Corruption 5/5, Improved Bane of Agony 2/2, Amplify Curse 1/1, Pandemic 3/3, Malevolence 5/5, Nightfall 2/2, Siphon Life 1/1, Soul Siphon 3/3, Shadow Mastery 5/5, Wrack 1/1.
 - Demonology: Demonic Embrace 5/5, Demonic Aegis 2/2, Fel Vitality 3/3, Demonic Sacrifice 1/1.
 - Destruction: Improved Shadow Bolt 5/5.
-- Priority: 1. Death Coil as the finisher (when the filler would not land before the boss dies) · 2. Corruption if missing/expiring · 3. Bane of Agony if (Bane of Agony time left <= 1 s and (time since you last spent mana < 1.9 s or time since you last spent mana >= 5.5 s) and Bane of Agony still pays off) · 4. Bane of Agony if no Bane (never Bane of Doom) · 5. Shadow Bolt (max rank) if Shadow Trance (Nightfall) is up — only when (Shadow Trance (Nightfall) time left <= 6 s or time since you last spent mana < 1.9 s or time since you last spent mana >= 5.5 s) · 6. Siphon Life if (Siphon Life time left <= 2 s and (time since you last spent mana < 1.9 s or time since you last spent mana >= 5.5 s) and Siphon Life still pays off) · 7. Siphon Life if missing/expiring · 8. Curse of the Elements if missing · 9. Life Tap when the rest of the fight needs more mana than you have and no free mana is ready (below 40% mana, more than 25 s left) — only when time since you last spent mana >= 6 s · 10. Activate trinket (every on-use trinket that is ready; off the GCD) · 11. Wrack (filler channel), cast again on itself after its tick 0 (0 = never).
+- Priority: 1. Curse of the Elements if missing (or 3 s or less left) · 2. Death Coil as the finisher (when the filler would not land before the boss dies) · 3. Corruption if missing/expiring · 4. Bane of Agony if (Bane of Agony time left <= 1 s and (time since you last spent mana < 1.9 s or time since you last spent mana >= 5.5 s) and Bane of Agony still pays off) · 5. Bane of Agony if no Bane (never Bane of Doom) · 6. Shadow Bolt (max rank) if Shadow Trance (Nightfall) is up — only when (Shadow Trance (Nightfall) time left <= 6 s or time since you last spent mana < 1.9 s or time since you last spent mana >= 5.5 s) · 7. Siphon Life if (Siphon Life time left <= 2 s and (time since you last spent mana < 1.9 s or time since you last spent mana >= 5.5 s) and Siphon Life still pays off) · 8. Siphon Life if missing/expiring · 9. Life Tap when the rest of the fight needs more mana than you have and no free mana is ready (below 40% mana, more than 25 s left) — only when time since you last spent mana >= 6 s · 10. Activate trinket (every on-use trinket that is ready; off the GCD) · 11. Wrack (filler channel), cast again on itself after its tick 0 (0 = never).
 <!-- /gen:builds -->
 
 ---

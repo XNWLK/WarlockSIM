@@ -15,6 +15,9 @@
   function fight(race, c, dur) { return WL.simulateOnce(bk('wrack_ds'), race, c, { seed: 4242, duration: dur || 180, log: true }); }
   function times(r, type, re) { return r.log.filter(function (e) { return e.type === type && (!re || re.test(e.spell)); }).map(function (e) { return e.t; }); }
   function firstCast(r, k) { return times(r, 'cast', new RegExp('^' + k + '$'))[0]; }
+  // round 316: Curse of the Elements first — 'on the pull' pops come right before the first damaging cast (never before a curse or
+  // Life Tap), now ~1.47 s in, behind the opening Curse of the Elements
+  function firstDmg(r) { return r.log.filter(function (e) { return e.type === 'cast' && !/^curseOf|^lifeTap/.test(e.spell); })[0].t; }
 
   T.run('round 248: Wrack DS cooldowns with the Amplify Curse Bane of Agony', function () {
     T.group('the setting');
@@ -36,12 +39,13 @@
 
     T.group('other races and settings');
     var tr = fight('troll', cfgOf());
-    T.eq(times(tr, 'racial', /Berserking/)[0], 0, 'Troll: Berserking still on the pull (at the first Wrack it lost 2–4 DPS)');
+    T.eq(times(tr, 'racial', /Berserking/)[0], firstDmg(tr), 'Troll: Berserking still on the pull, right before the first damaging cast (' + firstDmg(tr) + ' s; at the first Wrack it lost 2–4 DPS)');   // round 316: Curse of the Elements first
     T.ok(times(tr, 'buff', /Power Infusion/)[0] > firstCast(tr, 'wrack'), 'Troll: Power Infusion still waits for the amplified Bane');
     var z = fight('orc', cfgOf(function (x) { x.options.activesAmpLeft = 0; })), zw = firstCast(z, 'wrack');
     T.ok(times(z, 'racial', /Blood Fury/)[0] === zw && times(z, 'buff', /Power Infusion/)[0] === zw, 'activesAmpLeft 0: Blood Fury and Power Infusion with the potion at the first Wrack (' + zw + ' s)');
     var p = fight('orc', cfgOf(function (x) { x.options.activesPolicy = 'pull'; }));
-    T.ok(times(p, 'racial', /Blood Fury/)[0] === 0 && times(p, 'consumable', /Spellblasting/)[0] === 0 && times(p, 'buff', /Power Infusion/)[0] === 0, '"on the pull": everything at 0 s, as before');
+    var p0 = firstDmg(p);   // round 316: Curse of the Elements first
+    T.ok(p0 <= 1.5 + 1e-6 && times(p, 'racial', /Blood Fury/)[0] === p0 && times(p, 'consumable', /Spellblasting/)[0] === p0 && times(p, 'buff', /Power Infusion/)[0] === p0, '"on the pull": everything right before the first damaging cast (' + p0 + ' s, behind the opening Curse of the Elements), as before');
     var cu = fight('orc', cfgOf(function (x) { x.options.activesPolicy = 'custom'; x.options.activesTimeline = { racial: [2] }; }));
     T.ok(times(cu, 'racial', /Blood Fury/)[0] < 3.5, 'custom timeline: a placed Blood Fury (2 s) is not held for the Bane (' + times(cu, 'racial', /Blood Fury/)[0] + ' s)');
     T.ok(times(cu, 'buff', /Power Infusion/)[0] > firstCast(cu, 'wrack'), 'custom timeline: an unplaced Power Infusion follows the rule');

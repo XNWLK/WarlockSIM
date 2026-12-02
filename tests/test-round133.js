@@ -5,7 +5,7 @@
   function det(mod) {
     var c = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG));
     c.combat.baseHitPct = 100; c.combat.maxHitPct = 100; c.gear.hitPct = 0; c.gear.critPct = -100; c.gear.critPct -= 2;
-    c.gear.pierce = 0; c.fight.durationVarPct = 0; c.options.useCurseOfElements = false; c.combat.levelResist.on = false; c.options.includePetDamage = false;
+    c.gear.pierce = 0; c.fight.durationVarPct = c.fight.durationVarSec = 0; c.options.useCurseOfElements = false; c.combat.levelResist.on = false; c.options.includePetDamage = false;
     c.options.activesPolicy = 'pull'; c.options.dotEndCheck = false; c.fight.healAmount = 0;
     Object.keys(c.buffs).forEach(function (k) { c.buffs[k].on = false; });
     Object.keys(c.debuffs).forEach(function (k) { c.debuffs[k].on = false; });
@@ -48,12 +48,12 @@
       var b = tb(t, pet), c = JSON.parse(JSON.stringify(cfg)); c.gear.sta = sta;         // sheet Stamina far down: very little health
       return { max: WL.computeStats(b, 'human', c).maxHealth, lost: run(b, c).health.self };
     };
-    var l0 = low(runeCfg, -120), lB = low(runeCfg, -120, BOTH, 'imp');
+    var l0 = low(runeCfg, -95), lB = low(runeCfg, -95, BOTH, 'imp');   // round 313: 15 health per Stamina (was -120 at 10)
     T.eq(l0.max + ' / ' + lB.max, '684 / 684', 'test setup: 684 health with and without the talents');
     T.eq(l0.lost + ' / ' + lB.lost, '0 / 504', 'with 684 health: no rune without the talents (it costs 800), a rune with both (504)');
-    var p0 = low(sapCfg, -130), pB = low(sapCfg, -130, BOTH, 'imp');
-    T.eq(p0.max + ' / ' + pB.max, '584 / 584', 'test setup: 584 health');
-    T.eq(p0.lost + ' / ' + pB.lost, '0 / 315', 'with 584 health: no Sapper without the talents (it can hit you for 625), one with both (at most 394)');
+    var p0 = low(sapCfg, -105), pB = low(sapCfg, -105, BOTH, 'imp');   // round 313: 534 health (584 before, at 10 per Stamina)
+    T.eq(p0.max + ' / ' + pB.max, '534 / 534', 'test setup: 534 health');
+    T.eq(p0.lost + ' / ' + pB.lost, '0 / 315', 'with 534 health: no Sapper without the talents (it can hit you for 625), one with both (at most 394)');
 
     T.group('Life Tap is not reduced');
     var t0 = run(tb(), det(), 120), tB = run(tb(BOTH, 'imp'), det(), 120);

@@ -12,7 +12,7 @@
 (function () {
   var SEED = 253, OFF = { hit: 0x1B873593, crit: 0x85EBCA6B, proc: 0xC2B2AE35 };   // engine/sim.js: the stream seeds
   var LAND = 0, MISS = 0.9999, CRIT = 0, PLAIN = 0.9999;                             // R.hit / R.crit values
-  function det(f) { var c = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG)); c.fight.durationVarPct = 0; c.fight.channelEndDelayMs = 0; if (f) f(c); return c; }   // round 288: no channel-end delay in these tick-by-tick fixtures
+  function det(f) { var c = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG)); c.fight.durationVarPct = c.fight.durationVarSec = 0; c.fight.channelEndDelayMs = 0; if (f) f(c); return c; }   // round 288: no channel-end delay in these tick-by-tick fixtures
   function wield(c) { c.gearBuilder = { on: true, slots: { mainHand: { id: 1 } }, enchants: { mainHand: { id: 8217 } }, manual: {} }; return c; }
   function base(k) { return String(k).replace(/^x\d:/, ''); }
   function isRev(e) { return e.spell === 'Revelation'; }

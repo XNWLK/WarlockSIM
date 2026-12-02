@@ -30,7 +30,7 @@
     T.eq(back.combat.resistModel, 'classic', 'a settings code carries the model');
 
     T.group('in a fight');
-    var s = JSON.parse(JSON.stringify(D)); s.fight.durationVarPct = 0; s.fight.duration = 3000; s.combat.baseHitPct = 100; s.combat.maxHitPct = 100;
+    var s = JSON.parse(JSON.stringify(D)); s.fight.durationVarPct = s.fight.durationVarSec = 0; s.fight.duration = 3000; s.combat.baseHitPct = 100; s.combat.maxHitPct = 100;
     s.gear.critPct = -2; s.gear.hitPct = 0; s.options.useCurseOfElements = false; s.combat.levelResist.on = false;
     var tb = function (rot) { return { key: 't', name: 't', talents: {}, pet: null, sacrifice: null, oil: 'none', rotation: rot }; };
     var r0 = WL.simulateOnce(tb(['shadowBolt']), 'human', s, { rng: WL.makeRng(5) }); s.gear.pierce = 15;
@@ -59,7 +59,7 @@
 
     T.group('in a fight [A116]');
     var b = JSON.parse(JSON.stringify(WL.BUILDS.filter(function (x) { return x.key === 'demo_pact_succ_sb'; })[0]));
-    var fight = function (sid) { var c = JSON.parse(JSON.stringify(D)); c.fight.durationVarPct = 0; if (sid) c.gearBuilder = wearIds(WL.SET_FX[sid].pieces); return WL.simulateOnce(b, 'orc', c, { seed: 4, duration: 180, log: true }); };
+    var fight = function (sid) { var c = JSON.parse(JSON.stringify(D)); c.fight.durationVarPct = c.fight.durationVarSec = 0; if (sid) c.gearBuilder = wearIds(WL.SET_FX[sid].pieces); return WL.simulateOnce(b, 'orc', c, { seed: 4, duration: 180, log: true }); };
     var n0 = fight(null), mg = fight(181);
     T.ok(mg.log.some(function (e) { return e.type === 'buff' && /Magister/.test(e.spell); }), "Magister's Regalia (5): mana procs in the log");
     var np = fight(122), nd = np.bySpell['trinket:set122'];

@@ -1,6 +1,6 @@
 // Round 167 tests (user: "start implementing enchants as well (like revelation)"): weapon enchant effects. [A106]
 (function () {
-  function det(f) { var c = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG)); c.fight.durationVarPct = 0; if (f) f(c); return c; }
+  function det(f) { var c = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG)); c.fight.durationVarPct = c.fight.durationVarSec = 0; if (f) f(c); return c; }
   function sheet(k) { return JSON.parse(JSON.stringify(WL.BUILDS.filter(function (b) { return b.key === k; })[0])); }
   function wield(c, ench) { c.gearBuilder = { on: true, slots: { mainHand: { id: 1 } }, enchants: ench ? { mainHand: { id: ench } } : {}, manual: {} }; return c; }
   T.run('round 167: weapon enchants with an effect', function () {
@@ -13,7 +13,9 @@
     var noW = wield(det(), 8217); noW.gearBuilder.slots = {}; T.eq(WL.equippedEnchantFx(noW).length, 0, '… and only on a weapon');
 
     T.group('in the fight (same fights with and without)');
-    var dps = function (c) { var s = 0; for (var i = 1; i <= 60; i++) s += WL.simulateOnce(b, 'human', c, { seed: i, duration: 180 }).dps; return s / 60; };
+    // round 316: Curse of the Elements first — Insight (+100% Spirit, mana only) is worth just ~+0.3%, and with the shifted opening
+    // 60 fights came out −1.4 DPS (seeds 61-120: +0.8, 121-180: +3.0): noise; 300 fights (≈ +2 DPS on any 300 seeds tried) settle it.
+    var dps = function (c) { var s = 0; for (var i = 1; i <= 300; i++) s += WL.simulateOnce(b, 'human', c, { seed: i, duration: 180 }).dps; return s / 300; };
     var base = dps(wield(det(), null));
     [[7942, 'Grand Sorcerer'], [7941, 'Grand Arcanist'], [8216, 'Insight'], [8217, 'Revelation']].forEach(function (x) {
       var v = dps(wield(det(), x[0])); T.ok(v > base, x[1] + ': more DPS (' + base.toFixed(1) + ' → ' + v.toFixed(1) + ')');

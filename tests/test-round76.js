@@ -14,7 +14,7 @@
     T.ok(h.firstFight.dps === full.firstFight.dps && h.firstFight.duration === full.firstFight.duration, 'fight #1 DPS and length identical');
     T.ok(h.build === b0 && h.dps === full.dps, 'hydrated: the page\'s build object, same DPS');
     var fp = WL.fightParams(c, 0);
-    T.ok(fp.seed === ((c.fight.seed * 7919) >>> 0) && Math.abs(fp.duration - c.fight.duration) <= c.fight.duration * c.fight.durationVarPct / 100, 'fight params: seed × 7919 + i, length within ±' + c.fight.durationVarPct + '%');
+    T.ok(fp.seed === ((c.fight.seed * 7919) >>> 0) && Math.abs(fp.duration - c.fight.duration) <= WL.durVarSec(c.fight) + 1e-9, 'fight params: seed × 7919 + i, length within ' + WL.durVarText(c.fight));   // round 316: ± 5 s by default
     var w = WL.statWeights(b0, 'human', c, 30), base = WL.statWeightRun(b0, 'human', c, 30, null), by = {};
     WL.STAT_WEIGHT_KEYS.forEach(function (k) { by[k] = WL.statWeightRun(b0, 'human', c, 30, k); });
     T.eq(JSON.stringify(WL.combineWeights(c, base, by)), JSON.stringify(w), 'the 7 separate runs combine to the same stat weights');

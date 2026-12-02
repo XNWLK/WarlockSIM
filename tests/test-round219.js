@@ -3,7 +3,7 @@
 // effect on the fight, and the trinket rows of the timeline.
 (function () {
   function sd() { return JSON.parse(JSON.stringify(WL.BUILDS.filter(function (b) { return b.key === 'demo_pact_succ_sb'; })[0])); }
-  function cfg() { var c = WL.pageDefaultConfig(); c.fight.durationVarPct = 0; c.fight.duration = 180; return c; }
+  function cfg() { var c = WL.pageDefaultConfig(); c.fight.durationVarPct = c.fight.durationVarSec = 0; c.fight.duration = 180; return c; }
   function uses(r) { return r.log.filter(function (e) { return e.type === 'trinket'; }).map(function (e) { return e.t; }); }
   function withAct(b, when) {
     b.rotation = b.rotation.filter(function (a) { return a !== 'activateTrinket'; }); b.rotation.unshift('activateTrinket');
@@ -41,7 +41,7 @@
     var B = {}; WL.BUILDS.forEach(function (x) { B[x.key] = x; });
     var fi = function (x) { return x.rotation.indexOf('activateTrinket') === x.rotation.length - 2; };
     T.ok(fi(B.demo_pact_succ_sb) && fi(B.destro_incin_ds) && fi(B.wrack_ds), 'Shadow Demo, Incinerate DS, Wrack DS: right above the filler, no condition');
-    T.ok(B.demo_pact_fire.rotation[0] === 'activateTrinket' && JSON.stringify(B.demo_pact_fire.actWhen.activateTrinket) === '{"t":"fight","what":"elapsed","op":">=","v":60}', 'Fire Demo: on top, once 60 s have gone');
+    T.ok(B.demo_pact_fire.rotation[1] === 'activateTrinket' && B.demo_pact_fire.rotation[0] === 'curseOfElements' && JSON.stringify(B.demo_pact_fire.actWhen.activateTrinket) === '{"t":"fight","what":"elapsed","op":">=","v":60}', 'Fire Demo: on top (after the curse, round 316), once 60 s have gone');
     T.ok(B.destro_incin_succ.rotation.indexOf('activateTrinket') < 0, 'Incinerate Pandemic: not in its priority (the old rule was best)');
 
     T.group('timeline');
@@ -75,7 +75,7 @@
     T.ok(new RegExp('for ' + bz.duration + ' sec').test(WL.SPELL_TEXT[bz.id]), 'Berserking: ' + bz.duration + ' s in its tooltip (was 10)');
 
     T.group('Shadow and Flame works in the fight (Incinerate DS, 5/5)');
-    var b = WL.BUILDS.filter(function (x) { return x.key === 'destro_incin_ds'; })[0], c = WL.pageDefaultConfig(); c.fight.durationVarPct = 0;
+    var b = WL.BUILDS.filter(function (x) { return x.key === 'destro_incin_ds'; })[0], c = WL.pageDefaultConfig(); c.fight.durationVarPct = c.fight.durationVarSec = 0;
     T.eq(b.talents.shadowAndFlame, 5, 'Incinerate DS has 5/5');
     // round 233: 150 s — near the end the rotation's damage-based choices differ with the bonus at 0 (Incinerate vs Bane of Agony at 164 s)
     var a = WL.simulateOnce(b, 'undead', c, { seed: 5, log: true, duration: 150 });

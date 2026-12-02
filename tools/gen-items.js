@@ -66,7 +66,10 @@ const STATS_FIX = { 254013: { s: { splpwr: 18, spldmg: 6, spi: 7 }, why: 'Earthe
   10252: { s: { shasplpwr: 40 }, name: "Master's Leggings of Shadow Wrath", why: 'random suffix: the Shadow Wrath roll, +40 (round 261, user: "shadow wrath pants go up to 40")' },
   // Round 309 (user: "yes add +30 shadow wrath gloves to the list"): Master's Gloves (ilvl 63, Requires Level 58, Binds when
   // equipped, world drop). +30 as the boots of the same item level; Wowhead lists no version with a suffix's stats.
-  10251: { s: { shasplpwr: 30 }, name: "Master's Gloves of Shadow Wrath", why: 'random suffix: the Shadow Wrath roll, +30 (round 309, user: "yes add +30 shadow wrath gloves to the list")' } };
+  10251: { s: { shasplpwr: 30 }, name: "Master's Gloves of Shadow Wrath", why: 'random suffix: the Shadow Wrath roll, +30 (round 309, user: "yes add +30 shadow wrath gloves to the list")' },
+  // Round 314 (a public evidence note of in-game tooltips: Searing Dagger shows 18 spell power in game, an implicit caster weapon
+  // value without the flag, so Wowhead's list has only its +4 Spirit).
+  273003: { s: { splpwr: 18, spi: 4 }, why: 'Searing Dagger: 18 implicit spell power in its in-game tooltip; the list has only +4 Spirit' } };
 // Round 217 (user: "swap wrack main to leggings of torment"): items missing from our Wowhead list (stats hidden when it was
 // collected), as raw records from their Wowhead Forever page (read 2026-11-15).
 const EXTRA = [
@@ -191,6 +194,9 @@ const unlinked = [];
 // Round 241: a unique-equipped category ("Unique-Equipped: Artisan's Tier (1)": at most 1 item of that category worn, across
 // all slots): from the trinket tooltip in the item data (x.tt), else from the item's Forever tooltip. Plain "Unique-Equipped"
 // (no category) stays `unique` (from mx).
+// Round 313 (patch 2026-12-01: "Don Julio's Band and Don Rodrigo's Band share a unique equip category"): until the item
+// data names that category, it is set here.
+const UNIQUE_FIX = { 19325: "Don's Band", 21563: "Don's Band" };
 function uniqueCat(x) {
   const m = String(x.tt || '').match(/Unique-Equipped: ([^\n(<]+?) \((\d+)\)/) || String(TIPH[x.id] || '').match(/Unique-Equipped: ([^\n(<]+?) \((\d+)\)/);
   return m ? { cat: decode(m[1].trim()), max: +m[2] } : null;
@@ -228,6 +234,7 @@ raw.items.slice().sort((a, b) => a.id - b.id).forEach(x => {
   if (x.set && setHas(x.set, x.id)) it.set = x.set; else if (x.set) unlinked.push(x.id + ' ' + x.n + ' (set ' + x.set + ')');   // round 241, item sync
   if (x.mx === 1) it.unique = true;
   const uc = uniqueCat(x); if (uc) { it.uniqueCat = uc.cat; it.uniqueMax = uc.max; }   // round 241, item sync
+  if (UNIQUE_FIX[x.id] && !uc) { it.uniqueCat = UNIQUE_FIX[x.id]; it.uniqueMax = 1; }   // round 313
   const side = x.rr && !(x.rr & HORDE) ? 'Alliance' : x.rr && !(x.rr & ALLIANCE) ? 'Horde' : '';
   if (side) it.side = side;
   const f = FROM_FIX[x.id] || from(x); if (f) it.from = f;

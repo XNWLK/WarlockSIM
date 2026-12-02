@@ -4,7 +4,7 @@
 (function () {
   function det(mod) {
     var c = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG));
-    c.fight.durationVarPct = 0; c.options.includePetDamage = false;
+    c.fight.durationVarPct = c.fight.durationVarSec = 0; c.options.includePetDamage = false;
     if (mod) mod(c);
     return c;
   }

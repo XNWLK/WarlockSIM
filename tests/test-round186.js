@@ -1,7 +1,7 @@
 // Round 186 tests (user): SM Ruin off the sheet, Wrack Succubus replaced by Wrack DS, Incinerate DS added; the condition
 // "time since you last spent mana" (the 5-second rule); the decision search hook of the engine (tools/explore-oracle.js).
 (function () {
-  function det(f) { var c = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG)); c.fight.durationVarPct = 0; if (f) f(c); return c; }
+  function det(f) { var c = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG)); c.fight.durationVarPct = c.fight.durationVarSec = 0; if (f) f(c); return c; }
   function sheet(k) { return JSON.parse(JSON.stringify(WL.findBuild(k))); }
   T.run('round 186: Wrack DS, Incinerate DS, time since mana spent, decision search', function () {
     T.group('the sheet');

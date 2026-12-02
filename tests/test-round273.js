@@ -8,7 +8,7 @@
   function bld(k) { return JSON.parse(JSON.stringify(WL.BUILDS.filter(function (b) { return b.key === k; })[0])); }
   function run(onCurse, seed) {
     var c = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG));
-    c.fight.durationVarPct = 0;
+    c.fight.durationVarPct = c.fight.durationVarSec = 0;
     c.gearBuilder = { on: true, slots: { trinket1: { id: EMB } }, manual: {}, enchants: {} };
     var p = WL.TRINKET_FX[EMB].proc, keep = p.onCurse;
     p.onCurse = onCurse;

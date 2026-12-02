@@ -114,7 +114,7 @@ async function climb(b, race, gen, label, keep) {
 }
 (async () => {
   const t0 = Date.now(), res = [];
-  say('explore-builds: fight ' + WL.DEFAULT_CONFIG.fight.duration + ' s ± ' + WL.DEFAULT_CONFIG.fight.durationVarPct + '%, screen ' + S + ', confirm ' + C + ', threshold ' + T + '%, ' + R + ' rounds, ' + pool.length + ' workers');
+  say('explore-builds: fight ' + WL.DEFAULT_CONFIG.fight.duration + ' s ' + WL.durVarText(WL.DEFAULT_CONFIG.fight) + ', screen ' + S + ', confirm ' + C + ', threshold ' + T + '%, ' + R + ' rounds, ' + pool.length + ' workers');
   for (const b0 of WL.BUILDS) {
     if (ONLY && ONLY.indexOf(b0.key) < 0) continue;
     const keep = keeper(b0);

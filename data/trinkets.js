@@ -115,7 +115,7 @@ WL.TRINKET_FX = {
   13382:  { name: 'Cannonball Runner',                  use: { kind: 'dmgOver', min: 85, max: 139, school: 'holy', shots: 10, every: 1, cd: 300, vs: { undead: 2 } } },   // a cannon for 10 s, Cannon Fire = 1 s cast [A113]
   10577:  { name: 'Goblin Mortar',                      use: { kind: 'dmg', min: 393, max: 531, school: 'fire', cd: 600 } },
   260802: { name: 'EZ-Thro Bronze Mortar',              use: { kind: 'dmg', min: 85, max: 115, school: 'fire', cd: 600 } },
-  22268:  { name: 'Draconic Infused Emblem',            proc: { kind: 'sp', chancePct: 8, sp: 35, duration: 10, vs: { dragonkin: 2 }, onCurse: true, areaCastPerTarget: true } },   // areaCastPerTarget: round 277 (user: "yes add both"; public evidence notes of live-realm combat logs, Forever, 2026-11-27): Rain of Fire's cast rolls it once per enemy in its area (1 − 0.92ⁿ a cast; 0 of 862 pulses); 7.84% over 1,480 wearers (Warlocks 7.55%), kept at 8%   // onCurse: Round 273 (user: "yes add curses"; a Warcraft Logs report, Forever, Stratholme, one Warlock wearer: Curse of the Elements procced it 8 ms after its cast): "on harmful spellcast" — your curse casts roll it too (Curse of the Elements, Bane of Havoc's cast)   // 8% per damaging cast, no internal cooldown (user, round 216: "draconic infused emblem is an 8% proc with no ICD. i just learned that"; was 100% + 75 s, rounds 209 / 211) [A113]
+  22268:  { name: 'Draconic Infused Emblem',            proc: { kind: 'sp', chancePct: 8, sp: 35, duration: 10, vs: { dragonkin: 2 }, onCurse: true, areaCastPerTarget: true, perTarget: true } },   // perTarget: round 314 (a public combat-log study: 7.99% on each landed harmful spell hit, 735,654 lone landings; every Warlock spell rolls once where it lands, by its hit or by its debuff, never on a tick) — a landing on an extra target rolls it too (rounds 209–313: your casts on the boss only)   // areaCastPerTarget: round 277 (user: "yes add both"; public evidence notes of live-realm combat logs, Forever, 2026-11-27): Rain of Fire's cast rolls it once per enemy in its area (1 − 0.92ⁿ a cast; 0 of 862 pulses); 7.84% over 1,480 wearers (Warlocks 7.55%), kept at 8%   // onCurse: Round 273 (user: "yes add curses"; a Warcraft Logs report, Forever, Stratholme, one Warlock wearer: Curse of the Elements procced it 8 ms after its cast): "on harmful spellcast" — your curse casts roll it too (Curse of the Elements, Bane of Havoc's cast)   // 8% per damaging cast, no internal cooldown (user, round 216: "draconic infused emblem is an 8% proc with no ICD. i just learned that"; was 100% + 75 s, rounds 209 / 211) [A113]
   // Bolt's Charged Eyeball: "to you or your current target" [A113]; round 229 (user, via a combat log of 210 procs, 2026-11-17):
   // 68% the target, 32% you; 3.0 s cooldown and ~14% per tick confirmed. Round 265 (user: "yes change it to 26"; public
   // evidence notes of live-realm combat logs, Forever 70862–71037, 2026-11-10 … 11-24): 1,797 of 6,831 shocks of 34 wearers
@@ -187,6 +187,12 @@ WL.trinketEquipFx = function (cfg) {
 // minCast s: ppm × max(minCast, cast time) / 60; a drain / Wrack cast prices as an instant, an area channel's cast rolls
 // aoeCastPct %. perTarget: it also rolls on each extra target a spell lands on (else only on the boss). A landing is a
 // direct hit or a DoT / channel applied — never a tick, Bane of Havoc or Hellfire's cast (engine/sim.js procChancePct).
+// Round 314 (a public combat-log study: Sudden Insight follows 6.99% of a Magister's wearer's Counterspells and none of the
+// free casts; Vestments of the Devout's row 450576 restores mana on 4.91% of Renews, its row states 5%): onManaCast = it rolls
+// chancePct on every cast of yours that costs mana — when the cast is made, whether it deals damage, lands or misses (curses,
+// Life Tap's none: it costs no mana; Hellfire and summons too) — and never on a cast that costs nothing (rounds 210–313: 5% per
+// landed damaging cast on the boss). A spell counts by its own cost, as a Faerie Fire in a form whose cost a form takes still
+// rolls in that study.
 // zones: × in that kind of area (fight.zone), as for trinkets. Not simulated: Violet Sorcerer's 5 (an Arcane elemental that
 // only melees), Dreadmist's / Deathmist's heal (healing), anything defensive.
 WL.SET_FX = {
@@ -195,9 +201,9 @@ WL.SET_FX = {
   122:  { name: 'Necropile Raiment', pieces: [14626, 14629, 14631, 14632, 14633],
           at: { 3: { kind: 'dmg', chancePct: 13.9, perTarget: true, min: 28, max: 28, school: 'shadow' } } },   // Necropile Drain 1299737 → 1299735
   181:  { name: "Magister's Regalia", pieces: [16682, 16683, 16684, 16685, 16686, 16687, 16688, 16689],
-          at: { 5: { kind: 'mana', chancePct: 5, amount: 200 } } },                                         // 450527
+          at: { 5: { kind: 'mana', chancePct: 5, amount: 200, onManaCast: true } } },                       // 450527
   182:  { name: 'Vestments of the Devout', pieces: [16690, 16691, 16692, 16693, 16694, 16695, 16696, 16697],
-          at: { 5: { kind: 'mana', chancePct: 5, amount: 200 } } },                                         // 450576
+          at: { 5: { kind: 'mana', chancePct: 5, amount: 200, onManaCast: true } } },                       // 450576
   2133: { name: "Rotmender's Raiment", pieces: [271207, 271214, 286978, 286979, 286980],
           at: { 4: { kind: 'lowMana', belowPct: 15, amount: 200, cd: 300, zones: { haunted: 2, wasteland: 2 } } } },   // 1321560
   // Round 244: 1.0 a minute on cast time, instants at 1.5 s, once per target (1.009 [0.968, 1.052] on 34,999 lone landings of
@@ -232,7 +238,7 @@ WL.equippedSetFx = function (cfg) {
 WL.setBonusNote = function (sid, b) {
   var s = WL.SET_FX[sid], fx = s && s.at[b.n], ns = (WL.SET_NOT_SIMULATED[sid] || {})[b.n];
   if (ns) return ns;
-  if (fx) return 'in the fight' + (fx.chancePct === 100 ? ' (on every landed damaging cast)' : fx.ppm ? ' (' + fx.ppm + ' a minute on cast time)' : fx.chancePct ? ' (' + fx.chancePct + '% per landing)' : '');   // round 244
+  if (fx) return 'in the fight' + (fx.chancePct === 100 ? ' (on every landed damaging cast)' : fx.ppm ? ' (' + fx.ppm + ' a minute on cast time)' : fx.onManaCast ? ' (' + fx.chancePct + '% per cast that costs mana)' : fx.chancePct ? ' (' + fx.chancePct + '% per landing)' : '');   // round 244; round 314: onManaCast
   if (b.stats) return '';
   return 'no effect in the sim';
 };
@@ -240,7 +246,8 @@ WL.setBonusNote = function (sid, b) {
 // Weapon enchants with an effect of their own (round 166, user: "start implementing enchants as well (like revelation)"). [A106]
 // Keyed by enchant id (WL.ENCHANTS); Wowhead Forever spell data, 2026-10-28. proc kinds:
 //   'sp'     + sp spell power (and + mana) for duration — chancePct per landed damaging cast ('Aura proc chance')
-//   'spiPct' Spirit × (1 + pct %) for duration — chancePct per landed damaging cast
+//   'spiPct' Spirit × (1 + pct %) for duration — chancePct per landed damaging cast; cd (round 314, Insight): no roll for cd s
+//            after a gain, and a cast on an extra target rolls too (one roll per cast)
 //   'crit'   Revelation: + pct % crit for duration s. Round 243 (the user's choices): a direct hit that does not crit, or
 //            a Hellfire / Rain of Fire tick with a landed hit that does not crit (one roll per tick since round 250),
 //            triggers it at WL.revelationChancePct (below; 11% × (1 − 2 × crit), fitted to players' in-game counts:
@@ -258,7 +265,13 @@ WL.ENCHANT_FX = {
   // Round 244 (the user's pick "The small ones"; a public combat-log study, Warcraft Logs, Forever — LOW to MEDIUM confidence,
   // the study itself does not adopt the number): about 5.4% per damage spell of the wearer (9.5% on heals) against the
   // row's 35% (rounds 167–243). about: rescaled by its uptime (1 − 0.946⁴ ≈ 20% against 1 − 0.65⁴ ≈ 82%).
-  8216: { name: 'Insight',        about: 7,  proc: { kind: 'spiPct', chancePct: 5.4, pct: 100, duration: 10 } },              // 1248758 → 1299796
+  // Round 314 (a public combat-log study of Insight wearers, Forever 1.60.1.71091–71139): 35% per landing (Chain Heal 33.6%
+  // [26.0, 42.1] of 128, Wrath 36.2% of 105, the four spells 34.0% of 394; the row's 35%) once its 45 s cooldown has run out
+  // (the smallest gap between two gains is 45.0 s), one roll per cast however many targets it reaches (a cast on an extra
+  // target is a cast of its own). The 5.4% of round 244 was the rate over every landing, cooldown included. Not simulated: a
+  // spell 40 or more levels under the wearer rolls nothing (every rank a level-60 Warlock casts is well within that). about:
+  // still ≈ 20% uptime (10 s up, then 45 s cooldown and about 3 casts to the next gain).
+  8216: { name: 'Insight',        about: 7,  proc: { kind: 'spiPct', chancePct: 35, cd: 45, pct: 100, duration: 10 } },       // 1248758 → 1299796
   8217: { name: 'Revelation',     about: 33, proc: { kind: 'crit', pct: 100, duration: 15 } },                               // 1248806 → 1248808 (+100% crit, 15 s)
   // Round 241 (user: "implement everything") [A129]: Enchant Weapon - Dismantle (item 273590, spell 435481), "all spells and
   // attacks to sometimes deal 60 to 90 additional damage to mechanical creatures". Aura 435467 (all magic schools, "Aura proc
@@ -293,19 +306,22 @@ WL.revelationChancePct = function (cb, critPct) {
 //             min…max (school), like a trinket's hit (no spell power, your spell hit and crit, Curse of the Elements),
 //             and restores `mana` (if any) even when that hit is resisted. Round 265: × vs / zones as for trinkets;
 //             areaCastPerTarget: an area channel's cast (Rain of Fire) also rolls on each extra target in its area (the
-//             icd still allows one proc per cast).
+//             icd still allows one proc per cast). Round 314 (a public combat-log study: Moonshadow Stave on Hurricane, 2.7%
+//             a roll = 1.6 a minute on 1 s; the Kindling Stave and Blade of Eternal Darkness notes take the same rule): an area
+//             channel's cast landing on each enemy is priced on WL.AREA_CAST_S = 1 s, below minCast (rounds 235–313: 1.5 s).
 // use (round 265): an on-use effect of a non-trinket slot (Book of the Dead, off hand) — the kinds and timing rules of a
 // trinket's use (WL.equippedTrinkets lists it after the trinkets; options.trinketUse[slot], "Activate trinket").
 // prepull (round 300): an on-use buff you put up before the pull that lasts the whole fight — { int, spi, sta }, counted once:
 // engine/stats.js adds it with your buffs (Blessing of Kings multiplies it; it stacks with everything). No global cooldown, no
 // cast in the fight, no setting, no shared cooldown. Not an item stat: the sheet (gear) values and the lists' sums leave it out.
+WL.AREA_CAST_S = 1;   // round 314: the cast time an area channel's cast (Rain of Fire) is priced on, on each enemy (ppmCast items)
 WL.ITEM_FX = {
   // "Chance on landing a damaging spell to deal 112 Shadow damage and restore 104 mana to you. (100ms cooldown)".
   // Measured in game: 1.8 a minute on cast time (1.65 to 1.96), at least 1.5 s: 4.5% on an instant or a 1.5 s cast,
   // 9% on a 3 s cast; harmful spells that deal no damage roll too (Corruption, Bane of Agony, Wrack and curse casts:
   // 34 procs in 963 landings, 3.5%); DoT ticks never.
   17780: { name: 'Blade of Eternal Darkness', slot: 'mainHand', about: 7,   // about: its rough worth in spell power for the list (round 235: 3.6 to 10.2 by build, 4 × 1000 fights)
-           proc: { kind: 'ppmCast', procsPerMin: 1.8, minCast: 1.5, icd: 0.1, min: 112, max: 112, school: 'shadow', mana: 104, binary: 'engulfingShadows' } },   // binary: round 277 (user: "yes add both"; public evidence notes of live-realm combat logs, Forever, 2026-11-27): Engulfing Shadows is fully resisted at the average share while the target has resistance left (41 of 99 casts, 39.8 expected), never partly, and takes no Spell Pierce bonus (0 of 484)
+           proc: { kind: 'ppmCast', procsPerMin: 1.8, minCast: 1.5, icd: 0.1, min: 112, max: 112, school: 'shadow', mana: 104, binary: 'engulfingShadows', areaCastPerTarget: true } },   // areaCastPerTarget: round 314 (a public combat-log study: "an area channel's cast landing on each enemy is priced on 1 s"; an area spell rolls once for each target) — Rain of Fire's cast rolls on each enemy in its area (rounds 235–313: the boss only)   // binary: round 277 (user: "yes add both"; public evidence notes of live-realm combat logs, Forever, 2026-11-27): Engulfing Shadows is fully resisted at the average share while the target has resistance left (41 of 99 casts, 39.8 expected), never partly, and takes no Spell Pierce bonus (0 of 484)
   // Round 265 (user: "do it anyway"; public evidence notes of live-realm combat logs, Forever 70888–71139, 2026-11-11 … 11-26,
   // 397 wearers) [A132]: Ignition, 60–81 Fire (×3 against Plants), rolled once per enemy a harmful spell of yours lands on,
   // 1.85 a minute on cast time, at least 1.5 s (fit 1.837, 1.810–1.865; Warlocks alone 1.800); 10 ms cooldown (one proc per
@@ -367,7 +383,7 @@ WL.itemFxText = function (fx) {
   if (u && u.kind === 'melee') return 'Use: a fighter for ' + u.duration + ' s (' + (u.cd >= 60 ? u.cd / 60 + ' min' : u.cd + ' s') + ' cooldown, once a fight): a swing every ' + u.every + ' s from ' + u.first +
     ' s after the use, ' + u.min + '–' + u.max + ' ' + cap(u.school) + ' damage less the boss\'s armor; its own attack table (' + u.missPct + '% miss, ' + u.dodgePct + '% dodge, ' + u.glancePct + '% glancing at ' +
     u.glanceDmgPct + '%, no crit) — not your demon (no Demonic Brand, no demon buffs)';
-  return p.procsPerMin + ' a minute on your cast time (at least ' + p.minCast + ' s): ' + (p.min === p.max ? p.min : p.min + '–' + p.max) + ' ' +
+  return p.procsPerMin + ' a minute on your cast time (at least ' + p.minCast + ' s; Rain of Fire\'s cast on ' + WL.AREA_CAST_S + ' s): ' + (p.min === p.max ? p.min : p.min + '–' + p.max) + ' ' +
     cap(p.school) + ' damage' + (p.mana ? ' and ' + p.mana + ' mana' : '') + vs(p) + ', on any landed spell you cast at an enemy (not on DoT ticks)' +
     (p.areaCastPerTarget ? '; Rain of Fire\'s cast rolls on each enemy in its area, its pulses never; one proc per cast' : '');
 };

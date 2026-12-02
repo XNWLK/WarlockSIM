@@ -6,7 +6,7 @@
   function det(f) {
     var c = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG));
     c.combat.baseHitPct = 100; c.combat.maxHitPct = 100; c.gear.hitPct = 0; c.gear.critPct = 0; c.combat.baseCritPct = 0; c.gear.critPct -= 2;
-    c.gear.pierce = 0; c.fight.durationVarPct = 0; c.options.useCurseOfElements = false; c.combat.levelResist.on = false; c.options.includePetDamage = false;
+    c.gear.pierce = 0; c.fight.durationVarPct = c.fight.durationVarSec = 0; c.options.useCurseOfElements = false; c.combat.levelResist.on = false; c.options.includePetDamage = false;
     c.options.activesPolicy = 'pull';
     Object.keys(c.buffs).forEach(function (k) { c.buffs[k].on = false; });
     Object.keys(c.debuffs).forEach(function (k) { c.debuffs[k].on = false; });
@@ -29,7 +29,7 @@
       var t0 = tog(run(b0, c0));
       T.ok(t0.length >= 10 && t0.every(function (e) { return e.dmg === base; }), 'no modifiers: every proc = 5% of ' + h0 + ' health = ' + base);
       var cS = det(function (c) { c.gear.sta += 100; }), hS = hp(b0, cS);
-      T.ok(hS === h0 + 1000 && tog(run(b0, cS)).every(function (e) { return e.dmg === Math.round(hS * 0.05); }), '+100 Stamina = +1000 health: ' + Math.round(hS * 0.05) + ' per proc (+50)');
+      T.ok(hS === h0 + 1500 && tog(run(b0, cS)).every(function (e) { return e.dmg === Math.round(hS * 0.05); }), '+100 Stamina = +1500 health (15 per point since the patch of 2026-12-01): ' + Math.round(hS * 0.05) + ' per proc (+75)');
       var cP = det(function (c) { c.gear.sp += 500; c.gear.shadowSp += 300; });
       T.ok(tog(run(b0, cP)).every(function (e) { return e.dmg === base; }), '+500 spell power and +300 Shadow spell power: unchanged (' + base + ')');
       var cC = det(function (c) { c.gear.critPct = 100; });

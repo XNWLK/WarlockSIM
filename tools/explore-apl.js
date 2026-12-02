@@ -94,7 +94,7 @@ async function climb(b, race) {
 (async () => {
   const t0 = Date.now(), res = [];
   const cfg0 = WL.pageDefaultConfig();
-  say('explore-apl: page defaults (gear ' + cfg0.gearMode + '), fight ' + cfg0.fight.duration + ' s ± ' + cfg0.fight.durationVarPct + '%, screen ' + S + ', confirm ' + C +
+  say('explore-apl: page defaults (gear ' + cfg0.gearMode + '), fight ' + cfg0.fight.duration + ' s ' + WL.durVarText(cfg0.fight) + ', screen ' + S + ', confirm ' + C +
     ', threshold ' + T + '% and 2 SE, ' + R + ' rounds, ' + pool.length + ' workers, chunks of ' + CHUNK);
   for (const b0 of WL.BUILDS) {
     if (ONLY && ONLY.indexOf(b0.key) < 0) continue;

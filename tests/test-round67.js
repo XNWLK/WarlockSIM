@@ -3,7 +3,7 @@
 (function () {
   function det() {
     var c = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG));
-    c.combat.baseHitPct = 100; c.combat.maxHitPct = 100; c.gear.hitPct = 0; c.fight.durationVarPct = 0;
+    c.combat.baseHitPct = 100; c.combat.maxHitPct = 100; c.gear.hitPct = 0; c.fight.durationVarPct = c.fight.durationVarSec = 0;
     c.options.useCurseOfElements = false; c.combat.levelResist.on = false; c.options.includePetDamage = false;
     return c;
   }
