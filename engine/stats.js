@@ -127,10 +127,11 @@ WL.computeStats = function (build, raceKey, cfg) {
   // --- Primary stats ---
   var cons = WL.activeConsumables(cfg).filter(function (c) { return c.group !== 'weapon' && c.group !== 'stone'; });
   // Round 249 (the user's pick; public evidence notes, Forever, 2026-11-23: in-game checks of the character sheet and buff
-  // tooltips): of the active elixirs marked elixirStats (data/consumables.js) only the largest amount of each stat counts
-  // (Elixir of the Owl + Cerebral Cortex Compound = +25 Intellect), and a raid buff with overwritesElixir (data/config.js:
-  // Arcane Intellect, Divine Spirit, Power Word: Fortitude) replaces that stat of the elixirs while it is up — the elixir
-  // then adds none of it, whichever is larger. Rounds 1–248: everything added up.
+  // tooltips): of the active elixirs marked elixirStats (data/consumables.js: Elixir of the Owl, Elixir of Sages) only the
+  // largest amount of each stat counts, and a raid buff with overwritesElixir (data/config.js: Arcane Intellect, Divine
+  // Spirit, Power Word: Fortitude) replaces that stat of the elixirs while it is up — the elixir then adds none of it,
+  // whichever is larger. Rounds 1–248: everything added up. Round 318 (user): Cerebral Cortex Compound is not marked any
+  // more and always adds (rounds 249–317: Owl + Cortex = +25 Intellect, none with Arcane Intellect up).
   var elixirsOf = function (s) { return cons.filter(function (c) { return c.elixirStats && c[s] > 0; }); };
   var overwriter = function (s) { return WL.activeBuffs(cfg).filter(function (b) { return b.overwritesElixir && [].concat(b.overwritesElixir).indexOf(s) >= 0; })[0] || null; };
   // Buffs that share a `group` do not stack: of the active ones only the biggest value of a stat counts (round 118, user).

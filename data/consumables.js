@@ -1,14 +1,21 @@
 // Warlock-relevant consumables in WoW: Forever. Values from the Forever item tooltips
 // (https://www.wowhead.com/forever/item=<id>&xml, retrieved 2026-09-24). `text` = the tooltip's "Use:" line.
-// group: only one consumable per group can be active (Classic-style categories; Forever rules unknown) [A57].
+// group: only one consumable per group can be active (Classic-style categories; Forever rules unknown) [A57]. The page shows
+//   one slot per group, a drop-down of its items and "None" (round 177; round 319, user: "can you have mutually exclusive
+//   consumables as a drop down instead?"); the settings stay one on/off flag per item key, so codes and links keep working.
+//   Round 319 groups: 'blastedLands' (Cerebral Cortex Compound, Gizzard Gum, Lung Juice Cocktail; 'cortex' before) and
+//   'rum' (the four Rumsey Rums; kept apart from Kreeg's Stout Beatdown's 'drink' — whether they stack is unknown).
 // Effect fields: sp, schoolSp{shadow,fire}, int, spi, sta, critPct, hitPct, hastePct, mp5, maxMana (flat, after %),
 //   critGroup (round 110, user: Elixir of the Owl and Elixir of Sages do not stack their 2% crit — of the active items
 //   with the same critGroup only the highest crit counts; their other stats still add up),
 //   elixirStats (round 249, the user's pick; public evidence notes, Forever, 2026-11-23: in-game checks): an elixir whose
-//   Intellect / Spirit / Stamina follow the elixir rule — of the active ones only the largest amount of each stat counts
-//   (Elixir of the Owl + Cerebral Cortex Compound = +25 Intellect, not +50), and none while a raid buff that overwrites
-//   it is up (data/config.js overwritesElixir: Arcane Intellect, Divine Spirit, Power Word: Fortitude). Spirit of Zanza and
-//   the foods / drinks are not marked and keep adding up (not covered by the notes),
+//   Intellect / Spirit / Stamina follow the elixir rule — of the active ones only the largest amount of each stat counts,
+//   and none while a raid buff that overwrites it is up (data/config.js overwritesElixir: Arcane Intellect, Divine Spirit,
+//   Power Word: Fortitude). Spirit of Zanza and the foods / drinks are not marked and keep adding up (not covered by the
+//   notes). Round 318 (user, 2026-12-03: "cerebral cortex and the other blasted lands consumables dont currently stack.
+//   they should"): Cerebral Cortex Compound is not marked any more — its +25 Intellect adds on top of Elixir of the Owl,
+//   Arcane Intellect, the foods and everything else (rounds 249–317: Owl + Cortex = +25, none with Arcane Intellect up);
+//   round 319: Gizzard Gum (+25 Spirit) and Lung Juice Cocktail (+25 Stamina) the same, and the Rumsey Rums are not marked,
 //   oil (weapon oil; stacks with the Spellstone/Firestone), buildOil (the build's own stone) / stone (round 271: that
 //   WL.OILS stone for every build) / stoneIds (round 271: the items whose tooltips the auto stone shows), spPotion {sp, duration} (popped with the other cooldowns:
 //   options.activesPolicy, then on cooldown),
@@ -44,7 +51,7 @@ WL.CONSUMABLES = {
                          text: 'Increases spell shadow damage by up to 40 for 30 min.' },
   firePower:           { on: false, id: 6373, icon: 'inv_potion_33', cat: 'Elixir', group: 'fireElixir', name: 'Elixir of Fire Power', desc: '+10 Fire spell damage', schoolSp: { fire: 10 },
                          text: 'Increases spell fire damage by up to 10 for 30 min.' },
-  elixirOwl:           { on: false, id: 250337, icon: 'inv_potion_164', cat: 'Elixir', group: 'intElixir', name: 'Elixir of the Owl', desc: '+25 Intellect (none with Arcane Intellect up; does not add to Cerebral Cortex Compound), +2% crit (the crit does not stack with Elixir of Sages)', int: 25, critPct: 2, critGroup: 'elixirCrit', elixirStats: true,
+  elixirOwl:           { on: false, id: 250337, icon: 'inv_potion_164', cat: 'Elixir', group: 'intElixir', name: 'Elixir of the Owl', desc: '+25 Intellect (none with Arcane Intellect up), +2% crit (the crit does not stack with Elixir of Sages)', int: 25, critPct: 2, critGroup: 'elixirCrit', elixirStats: true,
                          text: 'Drink to increase your Intellect by 25 and chance to critically hit by 2%. Lasts for 30 min.' },
   elixirSages:         { on: false, id: 250338, icon: 'inv_potion_165', cat: 'Elixir', group: 'spiElixir', name: 'Elixir of Sages', desc: '+25 Spirit (none with Divine Spirit up), +2% crit (the crit does not stack with Elixir of the Owl)', spi: 25, critPct: 2, critGroup: 'elixirCrit', elixirStats: true,
                          text: 'Drink to increase your Spirit by 25 and chance to critically hit by 2%. Lasts for 30 min.' },
@@ -52,8 +59,16 @@ WL.CONSUMABLES = {
                          text: 'Drink to regenerate 20 mana every 5 seconds. Lasts for 30 min.' },
   spiritOfZanza:       { on: false, id: 20079, icon: 'inv_potion_30', cat: 'Elixir', group: 'zanza', name: 'Spirit of Zanza', desc: '+50 Spirit, +50 Stamina', spi: 50, sta: 50,
                          text: "Increases the player's Spirit by 50 and Stamina by 50 for 2 hrs." },
-  cerebralCortex:      { on: false, id: 8423, icon: 'inv_potion_32', cat: 'Elixir', group: 'cortex', name: 'Cerebral Cortex Compound', desc: '+25 Intellect (none with Arcane Intellect up; does not add to Elixir of the Owl)', int: 25, elixirStats: true,
+  // Round 319 (user: "so add gizzard and the other one but as a drop down with cortex"): the Blasted Lands consumables in one
+  // group, 'blastedLands' (rounds 1–318: 'cortex', Cerebral Cortex Compound alone) — one of them at a time, shown as one
+  // drop-down. None is an elixirStats elixir (round 318: they stack with every other buff). Old settings codes keep working:
+  // they store the item keys, and cerebralCortex keeps its key. Wowhead Forever tooltips (items 8424 / 8411, read 2026-12-03).
+  cerebralCortex:      { on: false, id: 8423, icon: 'inv_potion_32', cat: 'Elixir', group: 'blastedLands', name: 'Cerebral Cortex Compound', desc: '+25 Intellect (stacks with everything: Arcane Intellect, Elixir of the Owl, food)', int: 25,   // round 318: not an elixirStats elixir
                          text: 'Increases Intellect by 25 when consumed. Effect lasts for 60 minutes.' },
+  gizzardGum:          { on: false, id: 8424, icon: 'inv_misc_food_30', cat: 'Elixir', group: 'blastedLands', name: 'Gizzard Gum', desc: '+25 Spirit (stacks with everything: Divine Spirit, Elixir of Sages, Spirit of Zanza)', spi: 25,
+                         text: 'Increases Spirit by 25 when consumed. Effect lasts for 60 minutes.' },
+  lungJuiceCocktail:   { on: false, id: 8411, icon: 'inv_drink_12', cat: 'Elixir', group: 'blastedLands', name: 'Lung Juice Cocktail', desc: '+25 Stamina (stacks with everything: Power Word: Fortitude, Spirit of Zanza, flasks)', sta: 25,
+                         text: 'Increases Stamina by 25 when consumed. Effect lasts for 60 minutes.' },
 
   // ---------------- Food & drink (one well-fed buff) ----------------
   // Round 237 (user, screenshot of Baked Salmon: "it seems we dont have that buff food"): the biggest of each kind (round 87
@@ -71,6 +86,21 @@ WL.CONSUMABLES = {
                          text: 'Restores 2065 health over 30 sec. Must remain seated while eating. If you spend at least 10 sec eating, you will become well fed and gain 1% Critical Strike chance for 15 min. Additionally, experience gained from kills is increased by 5%.' },
   kreegsStout:         { on: false, id: 18284, icon: 'inv_drink_05', cat: 'Food', group: 'drink', name: "Kreeg's Stout Beatdown", desc: '+25 Spirit, −5 Intellect', spi: 25, int: -5,
                          text: 'Increases Spirit by 25, but decreases Intelligence by 5 for 15 min.' },
+  // Round 319 (user: "also add the other rumsey rums, also as a drop down since you can only have one but there are multiple
+  // options."): every Rumsey Rum Forever can be had, in their own group 'rum' (one drop-down, one at a time). Wowhead Forever
+  // tooltips (read 2026-12-03): Black Label 21151 +15 Stamina, Dark 21114 +10, Rumsey Rum 17048 +10, Light 20709 +5, each
+  // 15 min. Left out: Warmed Rumsey Rum with Cream 227286 (+15 Stamina, 45 min — no Forever source on Wowhead, a Season of
+  // Discovery item) and a second Rumsey Rum Dark 287972 (the same +10, no source). Whether a rum stacks with Kreeg's Stout
+  // Beatdown in Forever is unknown: separate groups, so both can be on. Not marked elixirStats: they add on top of Power
+  // Word: Fortitude like the foods.
+  rumseyRumBlackLabel: { on: false, id: 21151, icon: 'inv_drink_04', cat: 'Food', group: 'rum', name: 'Rumsey Rum Black Label', desc: '+15 Stamina', sta: 15,
+                         text: 'Increases Stamina by 15 for 15 min and gets you drunk to boot!' },
+  rumseyRumDark:       { on: false, id: 21114, icon: 'inv_drink_04', cat: 'Food', group: 'rum', name: 'Rumsey Rum Dark', desc: '+10 Stamina', sta: 10,
+                         text: 'Increases Stamina by 10 for 15 min and gets you drunk to boot!' },
+  rumseyRum:           { on: false, id: 17048, icon: 'inv_drink_03', cat: 'Food', group: 'rum', name: 'Rumsey Rum', desc: '+10 Stamina', sta: 10,
+                         text: 'Increases Stamina by 10 for 15 min and gets you drunk to boot!' },
+  rumseyRumLight:      { on: false, id: 20709, icon: 'inv_drink_08', cat: 'Food', group: 'rum', name: 'Rumsey Rum Light', desc: '+5 Stamina', sta: 5,
+                         text: 'Increases Stamina by 5 for 15 min and gets you drunk to boot!' },
 
   // ---------------- Weapon: stone + oil ----------------
   // Round 86 (user, found in game): the Spellstone / Firestone and a weapon oil are NOT exclusive in Forever — you can

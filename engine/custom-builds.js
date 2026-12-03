@@ -28,6 +28,11 @@ WL.validateBuild = function (b) {
   if (b.sacrifice && b.pet && !t.demonicPact) errs.push('Keeping a pet out after a sacrifice needs Demonic Pact');
   if (b.sacrifice && b.pet && b.pet === b.sacrifice) errs.push('Demonic Pact: the sacrificed demon cannot be the one you keep out');
   if (!WL.OILS[b.oil]) errs.push('Unknown weapon oil "' + b.oil + '"');
+  Object.keys(b.ranks || {}).forEach(function (k) {                  // round 317: spell ranks of the build's own
+    var sk = k === 'nightfall' ? 'shadowBolt' : k, s = WL.SPELLS[sk], what = k === 'nightfall' ? 'Nightfall (Shadow Trance) Shadow Bolt' : s ? s.name : k;
+    if (!s) errs.push('A rank for an unknown spell "' + k + '"');
+    else if (!WL.rankEntry(sk, b.ranks[k])) errs.push(what + ': there is no Rank ' + b.ranks[k] + ' in the sim');
+  });
   // Round 157: rules ('rule:N'), groups ('group:Name', put in place) and variables of the build's own.
   (b.rotation || []).forEach(function (a) {
     var m = /^group:(.+)$/.exec(a); if (!m) return;
@@ -105,7 +110,7 @@ WL.TIMELINE_SPELLS = ['curseOfElements', 'baneOfDoom', 'baneOfAgony', 'corruptio
 // Time a timeline entry blocks the caster (cast or GCD, whichever is longer; channels their full duration), with the stats
 // of `cfg` (haste, Spellstone, Bane). Decimation / Shadow Trance can only make casts shorter, so they are not assumed.
 WL.timelineSpan = function (b, cfg, k) {
-  var st = WL.computeStats(b, 'human', cfg), tab = WL.buildSpellTable(b, st, cfg), s = WL.SPELLS[k], h = 1 + (st.hastePct || 0) / 100;
+  var st = WL.computeStats(b, 'human', cfg), tab = WL.buildSpellTable(b, st, cfg), s = (tab[k] && tab[k].spell) || WL.SPELLS[k], h = 1 + (st.hastePct || 0) / 100;   // round 317: at the build's rank
   var gcd = Math.max(cfg.combat.minGcd, cfg.combat.gcd / h);
   if (k === 'lifeTap' || !tab[k]) return { cast: 0, span: gcd, gcd: gcd };
   if (s.kind === 'channel') return { cast: s.duration, span: s.duration, gcd: gcd };
@@ -214,10 +219,12 @@ WL.encodeBuild = function (b) {
   if (b.vars && Object.keys(b.vars).length) o.vars = b.vars;
   if (b.actWhen && Object.keys(b.actWhen).length) o.aw = b.actWhen;                                                   // round 166
   if (b.gearOf) o.g = b.gearOf;                                                                                        // round 281: whose Pre-BiS gear list
+  var rk = WL.cleanRanks(b.ranks); if (rk) o.rk = rk;                                                                  // round 317: spell ranks
   return WL.BUILD_CODE_PREFIX + btoa(unescape(encodeURIComponent(JSON.stringify(o))));
 };
 
-// Shadow Bolt Rank 2 was gutted in Forever and removed (round 81): old build codes and saved builds still load — the Rank 2
+// Shadow Bolt Rank 2 actions were removed in round 81 (then said to be gutted; round 317, user 2026-12-03: "it's not gutted
+// anymore" — any rank is now a build setting, build.ranks). Old build codes and saved builds still load — the Rank 2
 // filler / ISB upkeep become their max-rank twins, "Rank 2 below 740 mana" and Rank 2 timeline entries are dropped.
 WL.R2_ACTIONS = { shadowBoltR2: 'shadowBolt', isbUpkeepR2: 'isbUpkeep', shadowBoltR2LowMana: null };
 WL.migrateRotation = function (rot) {
@@ -261,7 +268,38 @@ WL.decodeBuild = function (code) {
   if (o.groups && typeof o.groups === 'object') { b.groups = {}; Object.keys(o.groups).forEach(function (k) { if (Array.isArray(o.groups[k])) b.groups[String(k).slice(0, 30)] = o.groups[k].map(String); }); }
   if (o.aw && typeof o.aw === 'object') { b.actWhen = {}; Object.keys(o.aw).forEach(function (k) { if (WL.ACTIONS[k] && o.aw[k]) b.actWhen[k] = o.aw[k]; }); if (!Object.keys(b.actWhen).length) delete b.actWhen; }   // round 166
   if (o.vars && typeof o.vars === 'object') { b.vars = {}; Object.keys(o.vars).forEach(function (k) { var v = o.vars[k]; if (v && (v.cond || typeof v.num === 'number')) b.vars[String(k).slice(0, 30)] = v.cond ? { cond: v.cond } : { num: +v.num }; }); }
+  var rk = WL.cleanRanks(o.rk); if (rk) b.ranks = rk;                // round 317: spell ranks (a code without them: every spell at "Highest")
   return b;
+};
+
+// Round 317: a build's spell ranks (build.ranks = { <spell key>: <rank number>, nightfall: <Shadow Bolt rank under Shadow
+// Trance> }; a spell not named = "Highest") with only spells of the sim and whole rank numbers. undefined when none is left.
+WL.cleanRanks = function (r) {
+  var out = {}, any = false;
+  Object.keys(r && typeof r === 'object' ? r : {}).forEach(function (k) {
+    var n = r[k];
+    if ((k === 'nightfall' || WL.SPELLS.hasOwnProperty(k)) && typeof n === 'number' && n >= 1 && n <= 99 && Math.round(n) === n) { out[k] = n; any = true; }
+  });
+  return any ? out : undefined;
+};
+// The spells of build b whose rank can be picked: those its priority, rules, groups and timeline can cast (and Life Tap,
+// which every build casts), in the order of WL.SPELLS; each with more than one rank (WL.ranksOf). Plus 'nightfall' when the
+// build has the Nightfall talent and can cast Shadow Bolt.
+WL.ACTION_CASTS = { bane: ['baneOfDoom', 'baneOfAgony'], shadowTrance: ['shadowBolt'], lifeTapPet: ['lifeTap'], lifeTapBelow: ['lifeTap'], lifeTapNeed: ['lifeTap'],
+  wrackDots: ['wrack'], multiDot: ['curseOfElements', 'corruption', 'baneOfAgony', 'immolate', 'siphonLife'], shadowburnSnF: ['shadowburn'], conflagrateSnF: ['conflagrate'],
+  conflagrateExpire: ['conflagrate'], shadowBoltSpread: ['shadowBolt'], isbUpkeep: ['shadowBolt'], deathCoilFinisher: ['deathCoil'], searingPainBrand: ['searingPain'],
+  soulFireShards: ['soulFire'], searingPainExecute: ['searingPain'], searingPainDecimation: ['searingPain'], activateTrinket: [], swapToImp: [], swapToSuccubus: [] };
+WL.rankableSpells = function (b) {
+  var used = { lifeTap: 1 }, t = (b && b.talents) || {};
+  WL.actionsInUse(b || {}).forEach(function (a) {
+    var m = /^rule:(\d+)$/.exec(a), r = m && b.rules && b.rules[+m[1]];
+    if (r) { used[r.spell] = 1; return; }
+    (WL.ACTION_CASTS[a] || (WL.SPELLS[a] ? [a] : [])).forEach(function (k) { used[k] = 1; });
+  });
+  (b && b.timeline || []).forEach(function (e) { if (e && WL.SPELLS[e.k]) used[e.k] = 1; });
+  var out = Object.keys(WL.SPELLS).filter(function (k) { var s = WL.SPELLS[k]; return used[k] && WL.ranksOf(k) && !(s.talent && !t[s.talent]); });
+  if (t.nightfall && used.shadowBolt && WL.ranksOf('shadowBolt')) out.push('nightfall');
+  return out;
 };
 
 // Actions a user may put in a priority list (excludes test-only actions).
@@ -321,7 +359,7 @@ WL.buildWithoutPoint = function (b, key) {
   var t = JSON.parse(JSON.stringify(b.talents || {})), notes = [];
   var c = { short: b.short, talents: t, pet: b.pet || null, sacrifice: b.sacrifice || null, oil: b.oil, rotation: (b.rotation || []).slice(),
             timeline: b.timeline ? b.timeline.map(function (e) { return { t: e.t, k: e.k }; }) : undefined, params: b.params,
-            rules: b.rules, groups: b.groups, vars: b.vars, actWhen: b.actWhen };   // round 172: the APL parts go with it
+            rules: b.rules, groups: b.groups, vars: b.vars, actWhen: b.actWhen, ranks: b.ranks };   // round 172: the APL parts go with it; round 317: the spell ranks
   if (!t[key]) return { build: c, notes: notes };
   if (--t[key] > 0) return { build: c, notes: notes };
   delete t[key];

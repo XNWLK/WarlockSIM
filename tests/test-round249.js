@@ -26,8 +26,9 @@
     T.eq(WL.DEFAULT_CONFIG.buffs.divineSpirit.overwritesElixir, 'spi', 'Divine Spirit overwrites the elixirs\' Spirit');
     T.eq(WL.DEFAULT_CONFIG.buffs.fortitude.overwritesElixir, 'sta', 'Power Word: Fortitude overwrites the elixirs\' Stamina');
     T.ok(!WL.DEFAULT_CONFIG.buffs.markOfTheWild.overwritesElixir && !WL.DEFAULT_CONFIG.buffs.blessingOfKings.overwritesElixir, 'Mark of the Wild and Blessing of Kings overwrite nothing');
-    T.eq(Object.keys(WL.CONSUMABLES).filter(function (k) { return WL.CONSUMABLES[k].elixirStats; }).sort().join(','), 'cerebralCortex,elixirOwl,elixirSages',
-      'the stat elixirs: Elixir of the Owl, Elixir of Sages, Cerebral Cortex Compound (not Spirit of Zanza, not the foods)');
+    // round 318: Cerebral Cortex Compound left the elixir rule (it always adds) — the list was cerebralCortex,elixirOwl,elixirSages
+    T.eq(Object.keys(WL.CONSUMABLES).filter(function (k) { return WL.CONSUMABLES[k].elixirStats; }).sort().join(','), 'elixirOwl,elixirSages',
+      'the stat elixirs: Elixir of the Owl, Elixir of Sages (not Cerebral Cortex Compound since round 318, not Spirit of Zanza, not the foods)');
 
     T.group('Intellect');
     var ai = st(['arcaneIntellect'], []), aiOwl = st(['arcaneIntellect'], ['elixirOwl']), owl = st([], ['elixirOwl']);
@@ -37,13 +38,16 @@
     T.ok(src(aiOwl, 'int').every(function (x) { return !/^Elixir of the Owl/.test(x); }), 'the Intellect breakdown does not list the Owl');
     T.ok(src(aiOwl, 'int').some(function (x) { return /^Arcane Intellect \/ Brilliance \(replaces Elixir of the Owl\)$/.test(x); }), 'it says Arcane Intellect replaces it (' + src(aiOwl, 'int').join(' | ') + ')');
     T.near(aiOwl.critPct - ai.critPct, 2, 1e-9, 'the Owl\'s 2% crit still counts with Arcane Intellect up');
-    var oc = st([], ['elixirOwl', 'cerebralCortex']);
-    T.near(oc.int - s0.int, 25, 1e-9, 'Elixir of the Owl + Cerebral Cortex Compound: +25 Intellect, the larger one alone');
+    // round 318: Cerebral Cortex Compound always adds now, so the "two Intellect elixirs" checks use a test elixir
+    // (+40 Intellect, elixirStats) beside the Owl. Rounds 249–317 used the Cortex here (Owl + Cortex = +25, none with Arcane Intellect).
+    var intEl = function (n) { return function (c) { c.consumables.t249Int = { on: true, group: 't249i', cat: 'Elixir', name: 'Test Intellect elixir', desc: 'test', text: 'test', id: 1, int: n, elixirStats: true }; }; };
+    var oc = st([], ['elixirOwl'], 'orc', intEl(25));
+    T.near(oc.int - s0.int, 25, 1e-9, 'Elixir of the Owl + another +25 Intellect elixir: +25 Intellect, the larger one alone');
     T.ok(src(oc, 'int').some(function (x) { return /does not add to/.test(x); }), 'the breakdown says why (' + src(oc, 'int').join(' | ') + ')');
-    T.near(st(['arcaneIntellect'], ['elixirOwl', 'cerebralCortex']).int, ai.int, 1e-9, 'Arcane Intellect + Owl + Cortex: Arcane Intellect alone');
-    var big = st([], ['elixirOwl', 'cerebralCortex'], 'orc', function (c) { c.consumables.cerebralCortex.int = 40; });
-    T.near(big.int - s0.int, 40, 1e-9, 'with unequal amounts the larger one counts (Cortex set to 40 → +40)');
-    var small = st(['arcaneIntellect'], ['cerebralCortex'], 'orc', function (c) { c.consumables.cerebralCortex.int = 40; });
+    T.near(st(['arcaneIntellect'], ['elixirOwl'], 'orc', intEl(25)).int, ai.int, 1e-9, 'Arcane Intellect + Owl + that elixir: Arcane Intellect alone');
+    var big = st([], ['elixirOwl'], 'orc', intEl(40));
+    T.near(big.int - s0.int, 40, 1e-9, 'with unequal amounts the larger one counts (a +40 elixir → +40)');
+    var small = st(['arcaneIntellect'], [], 'orc', intEl(40));
     T.near(small.int, ai.int, 1e-9, 'Arcane Intellect overwrites even a larger elixir amount (the notes: it overwrites)');
 
     T.group('Spirit');

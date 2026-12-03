@@ -32,6 +32,8 @@
 //     'spi' / 'sp'  + spi Spirit / + sp spell power for duration; chancePct per landed damaging cast (icd: not again for that long)
 //     'dmg'     a hit of min…max (as 'dmg' above); per landed damaging cast, or onDamage: per damage event of yours (hits
 //               and ticks) with an internal cooldown `icd`; selfPct: that share of the procs hits you instead
+//     Round 318: ppm + minCast instead of chancePct = procs a minute on the landing's cast time (WL.procChancePct below);
+//     onCurse: also on a landed curse (Curse of the Elements, Bane of Havoc's cast); perTarget: also on each extra target.
 //   equip: always on while worn, when its condition holds — { sp, pierce (Spell Pierce, round 210), spellPen, mp5, petMp5 (pet: only that demon) }
 //   stats: the trinket's own item stats, for the gear builder, where Wowhead's list counts a zone bonus always.
 //   Conditions (round 209): vs { bossType: × } (fight.bossType, or the creature type it belongs to), zones { zone: × }
@@ -146,9 +148,16 @@ WL.TRINKET_FX = {
   276744: { name: "Zarla's Snack Pouch",                use: { kind: 'dmgOver', min: 213, max: 254, school: 'fire', shots: 4, first: 4, every: 3.3, cd: 900 } },
   // Scented Runewood Brooch: equip 1318323 ("Aura proc chance 100%") → 1318324, 84–126 Nature, "Harmful spell casts and
   // attacks against Furbolg have a chance to deal …": per landed damaging cast, nothing unless the boss is a Furbolg. The
-  // 100% is Wowhead's listed aura chance, the tooltip says "a chance". PLACEHOLDER 20% since round 306 (user, 2026-11-30: "it
-  // says 100 but we dont know for sure, use 20% for now as a placeholder"); rounds 241–305: 100%. No item stats.
-  269741: { name: 'Scented Runewood Brooch',            proc: { kind: 'dmg', chancePct: 20, min: 84, max: 126, school: 'nature', vs: { furbolg: 1 }, onlyVs: true } },   // 20%: a placeholder
+  // 100% is Wowhead's listed aura chance, the tooltip says "a chance". Rounds 306–317: a placeholder 20% per landed damaging
+  // cast (user, 2026-11-30); rounds 241–305: 100%. No item stats.
+  // Round 318 (user: "do all 4"; public evidence notes (Forever, 2026-11-12 … 12-02): 289 procs on 5,120 rolling hits of 45
+  // wearers against Furbolg (Blackmaw) targets, 1.60 [1.35, 1.88] a minute, observed; spell landings priced on their cast time,
+  // 1.5 s at least, fit better than on the weapon's speed): 1.6 a minute on the cast time of the cast that launched the
+  // landing, at least 1.5 s — chance = 1.6 × max(1.5, cast) / 60 (a 3 s Shadow Bolt 8%, an instant or a DoT / curse cast
+  // 4%; a drain / Wrack cast prices as an instant, Rain of Fire's cast on WL.AREA_CAST_S). A landing is a landed hit or a
+  // debuff applied (curses too: onCurse — Curse of the Elements, Bane of Havoc's cast), once per enemy (perTarget); ticks
+  // never. Still only against Furbolg.
+  269741: { name: 'Scented Runewood Brooch',            proc: { kind: 'dmg', ppm: 1.6, minCast: 1.5, min: 84, max: 126, school: 'nature', vs: { furbolg: 1 }, onlyVs: true, onCurse: true, perTarget: true } },
   18354:  { name: "Pimgib's Collar",                    equip: { petMp5: 9, pet: 'imp' } },   // + 14 Fire spell power always
   23207:  { name: 'Mark of the Champion',               equip: { sp: 85, vs: { demon: 1, undead: 1 } } },
   19812:  { name: 'Rune of the Dawn',                   equip: { sp: 46, vs: { undead: 1 } } },
@@ -217,9 +226,10 @@ WL.SET_FX = {
 // Round 244: a set proc's chance in % on a landing of spell s (WL.SPELLS entry; null = unknown) whose cast took castT s:
 // chancePct, or ppm × max(minCast, castT) / 60 × 100; a single-target channel's cast (drains, Wrack) prices as an instant,
 // an area channel's cast rolls aoeCastPct (Rain of Fire 8.6%; Hellfire's cast never gets here — it rolls nothing).
+// Round 318: without aoeCastPct (Scented Runewood Brooch) an area channel's cast is priced on WL.AREA_CAST_S, as for ppmCast items.
 WL.procChancePct = function (p, s, castT) {
   if (!p.ppm) return p.chancePct;
-  if (s && s.kind === 'channel') return s.aoe ? p.aoeCastPct || 0 : p.ppm * p.minCast / 60 * 100;
+  if (s && s.kind === 'channel') return s.aoe ? (p.aoeCastPct != null ? p.aoeCastPct : p.ppm * WL.AREA_CAST_S / 60 * 100) : p.ppm * p.minCast / 60 * 100;
   return p.ppm * Math.max(p.minCast, castT || 0) / 60 * 100;
 };
 WL.SET_NOT_SIMULATED = { 2134: { 5: 'not simulated: an Arcane elemental that only melees (a swing every 2 s for about 20 s, about 75 a hit at 60 before armor)' } };
@@ -329,6 +339,15 @@ WL.ITEM_FX = {
   // on the enemies in its area), spells fired by procs and killing blows never. Two-handed (main hand); no mana.
   11750: { name: 'Kindling Stave', slot: 'mainHand', about: 3,   // about: its proc's rough worth in spell power for the list (round 265: +1.0 to +2.2 DPS = 1.2 to 3.0 spell power by build, 30 × 1,000 paired fights)
            proc: { kind: 'ppmCast', procsPerMin: 1.85, minCast: 1.5, icd: 0.01, min: 60, max: 81, school: 'fire', vs: { plant: 3 }, areaCastPerTarget: true } },
+  // Round 318 (user: "do all 4"; public evidence notes (Forever, 2026-11-12 … 12-02): 40 procs on 702 lone cast-spell landings
+  // of 2 wearers, 1.94 a minute on a Mage and 2.12 on a Warlock, the game files' 2 PPM): Lord Sakrasis' Scepter (off hand,
+  // +6 Intellect, item stats before), "Smite your target with the power of the holy spring, inflicting 56 Holy damage", rolled
+  // on each landed harmful spell of yours at 2 a minute on the cast time of the cast that launched it, at least 1.5 s (as
+  // Kindling Stave: curses and DoT / channel casts roll, ticks never). The notes give its rate only: like the other item
+  // hits it takes no spell power and rolls your spell hit and crit (×1.5); Holy — no Curse of the Elements, and the boss's
+  // Shadow / Fire resistance does not touch it. No area-cast rule in the notes: Rain of Fire's cast rolls on the boss only.
+  5028: { name: "Lord Sakrasis' Scepter", slot: 'offHand', about: 2,   // about: its proc's rough worth in spell power for the list (round 318: +0.3 to +3.9 DPS by build and race, about +1.9 on average = about 2.4 spell power, 30 × 1,000 paired fights)
+          proc: { kind: 'ppmCast', procsPerMin: 2, minCast: 1.5, icd: 0, min: 56, max: 56, school: 'holy' } },
   // Round 265 (user: "do it too"; public evidence notes of live-realm combat logs, Forever 70938–71139, 2026-11-14 … 11-26:
   // 240 summons of 37 owners, 4,162 swings in 65 reports, plus 11 summons / 215 swings in combat logs) [A132]: use summons one
   // Summoned Skeleton for 60 s, 15 min cooldown (once a fight). A level-60 creature (its health and armor), no player buffs;
@@ -373,6 +392,22 @@ WL.equippedItemFx = function (cfg) {
     if (fx.slot === 'offHand' && ohBlocked) return null;
     return wid != null && +wid === +id ? { slot: fx.slot, id: +id, fx: fx } : null;
   }).filter(Boolean);
+};
+// Round 318 (user: "do all 4"; public evidence notes (Forever, 2026-09-27 … 11-25): health regeneration's HP5 ticks in combat)
+// [A83]: the items of the gear lists with "Equip: Restores +N health per 5 sec." (their Forever tooltips, data/item-tips.js,
+// 2026-11-23) — the item list (data/item-db.js) carries no HP5 stat. Only worn items count (the gear builder on); an off hand
+// only while the main hand is not a two-hander. Nothing else of the sim gives HP5 (Demon Armor and Troll's Blood potions are
+// not in it).
+WL.ITEM_HP5 = { 6461: 10, 6910: 5, 7684: 9, 10659: 6, 11922: 8, 13217: 6, 17743: 11, 18353: 18, 18602: 12, 273039: 5, 273053: 8,
+  275740: 9, 279853: 22, 284162: 29, 284668: 5, 285348: 8, 287028: 14, 287038: 18 };
+WL.gearHp5 = function (cfg) {
+  var gb = cfg && cfg.gearBuilder; if (!gb || !gb.on || !gb.slots) return 0;
+  var ohBlocked = WL.gearOffHandBlocked ? WL.gearOffHandBlocked(gb) : false, n = 0;
+  Object.keys(gb.slots).forEach(function (k) {
+    var e = gb.slots[k], id = e && (e.id != null ? e.id : e.custom && e.custom.id);
+    if (id != null && WL.ITEM_HP5[id] && !(k === 'offHand' && ohBlocked)) n += WL.ITEM_HP5[id];
+  });
+  return n;
 };
 // What an item's effect does, for the gear builder.
 WL.itemFxText = function (fx) {

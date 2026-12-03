@@ -27,6 +27,12 @@ WL.DEFAULT_CONFIG = {
     // Healing you receive (round 119, user): healAmount health every healEvery seconds, first at healEvery. Your health pays
     // for Life Tap (424), Hellfire's damage to yourself, the Demonic Rune and the Goblin Sapper. 0 = nobody heals you. [A83]
     healAmount: 1000, healEvery: 10,
+    // Round 318 (user: "do all 4"; public evidence notes (Forever, 2026-10-04 … 12-02): a leech heals its caster for the damage
+    // it dealt × a factor the target sets — 1.0 on one level-60 creature, about 0.73 on a level 61, 0.82–0.92 on levels 57–59
+    // of another, mostly 0.5 to 1.0; a level-63 boss is not measured and the notes give no formula): every leech — Drain Life,
+    // Siphon Life, Death Coil, Touch of the Grave — heals damage × leechFactor. Default 1 (user, 2026-12-03: "set default leech
+    // to 1"; the full heal, as in rounds 119–317); the setting lets you try the observed 0.5–1.0. [A83]
+    leechFactor: 1,
     // Round 209 (user): what the boss is and where the fight is — only trinket effects depend on them (WL.BOSS_TYPES,
     // WL.ZONE_TYPES in data/trinkets.js; '' = not set). [A113]
     bossType: '', zone: '',
@@ -52,6 +58,12 @@ WL.DEFAULT_CONFIG = {
     // Round 241 (user: "implement everything"): Dismantle (weapon enchant) deals 60–90 Nature to Mechanical bosses at this % per
     // landed damaging cast. GUESS: its aura's value 10 (Wowhead lists 100% on one aura, 30% on another; a server script). [A129]
     dismantleChancePct: 10,
+    // Round 318 (user: "do all 4"; public evidence notes (Forever, 2026-09-27 … 11-25): health regeneration in combat) [A83]: a
+    // tick every tickS s from the pull (the game's 2.02 s timer, which runs on at full health) credits HP5 × tickS / 5
+    // (0.404 × HP5) health; no base (Spirit) health regenerates in combat, except a Troll's: Regeneration keeps trollInCombat
+    // of its own out-of-combat tick, which is trollRegen × spiritK × the class table rate (Warlock, level 60: perSpi50 a
+    // point of Spirit up to 50, perSpiAbove beyond; the TBC Classic tables the notes read, × 1.517 in every class's logs).
+    healthRegen: { tickS: 2.02, trollInCombat: 0.2, trollRegen: 1.2, spiritK: 1.517, perSpi50: 5 / 39, perSpiAbove: 1 / 22 },
     gcd: 1.5,
     minGcd: 1.0,            // [A08]
     manaPerInt: 15,         // [A10]

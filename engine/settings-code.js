@@ -73,6 +73,9 @@ WL.applySettings = function (c, o) {
   if (o.fight && !('clipReaction' in o.fight) && c.fight && WL.DEFAULT_CONFIG) c.fight.clipReaction = WL.DEFAULT_CONFIG.fight.clipReaction;
   // Round 315: a code from before the seconds variation was made with the % one; it keeps that, whatever the page had.
   if (o.fight && !('durationVarMode' in o.fight) && c.fight) c.fight.durationVarMode = 'pct';
+  // Round 318: a code from before the leech factor gets its default (1: the full heal, as before round 318), not whatever
+  // the page had.
+  if (o.fight && !('leechFactor' in o.fight) && c.fight && WL.DEFAULT_CONFIG) c.fight.leechFactor = WL.DEFAULT_CONFIG.fight.leechFactor;
   [['buffs', 'buffs'], ['debuffs', 'debuffs'], ['cons', 'consumables']].forEach(function (p) {
     var list = (o[p[0]] || []).map(function (k) { return WL.RENAMED_SETTINGS[p[0] + '.' + k] || k; }), tgt = c[p[1]] || {};   // round 237
     Object.keys(tgt).forEach(function (k) { tgt[k].on = list.indexOf(k) >= 0; });

@@ -33,6 +33,6 @@
     T.ok(tA.length > 0 && tA.every(function (e) { return e.castTime === 0; }), 'Shadow Trance action: ' + tA.length + ' instant bolts');
 
     T.group('label');
-    T.ok(/max rank/.test(WL.ACTIONS.shadowTrance.label), 'priority action reads "' + WL.ACTIONS.shadowTrance.label + '"');
+    T.ok(/Nightfall rank/.test(WL.ACTIONS.shadowTrance.label),'priority action reads "' + WL.ACTIONS.shadowTrance.label + '"');
   });
 })();

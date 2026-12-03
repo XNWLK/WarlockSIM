@@ -21,7 +21,7 @@ window.WL = window.WL || {};
     cfg = WL.cfgFor(build, cfg);   // round 211: Pre-BiS gear per build
     stats = stats || WL.computeStats(build, raceKey, cfg);
     table = table || WL.buildSpellTable(build, stats, cfg);
-    var SPELLS = WL.spellsFor(cfg), cb = cfg.combat, race = WL.RACES[raceKey];
+    var SPELLS = WL.spellsFor(cfg, build), cb = cfg.combat, race = WL.RACES[raceKey];
     var tv = function (k, fld) { return WL.talentValue(build, k, fld); };
     var xt = /^x(\d):(.+)$/.exec(key), bk = xt ? xt[2] : key, extra = !!xt;
     var steps = [], notes = [], values = {};
@@ -118,7 +118,7 @@ window.WL = window.WL || {};
       step('Damage', tog.maxHealthPct + '% of your ' + f(stats.maxHealth, 0) + ' maximum health', f(tb0));
       values.hit = tb0;
       notes.push(tog.chancePct + '% chance on every landed cast of a damaging spell (a direct spell, a DoT when it is applied, a channel when it starts; never a tick)' +
-        (tog.icd ? ', then nothing for ' + tog.icd + ' s' : '') + '. It heals you for the same amount.');
+        (tog.icd ? ', then nothing for ' + tog.icd + ' s' : '') + '. It heals you for that amount × the leech factor (' + (cfg.fight.leechFactor != null ? cfg.fight.leechFactor : 1) + ', set in Fight & pets).');
       notes.push('It scales with Stamina, not with spell power. Nothing raises it: no talent, no aura, no debuff on the target, no Power Infusion. It cannot crit and is never resisted.');
       return { title: 'Touch of the Grave', steps: steps, notes: notes, values: values };
     }
@@ -261,6 +261,7 @@ window.WL = window.WL || {};
           : !WL.pierceBonusOn(cfg, pr.R) ? ' Spell Pierce gives no bonus damage while its share is under 1% (' + f(WL.fittedShare(-pr.R, cb.casterLevel || 60) * 100, 2) + '%; 6 Spell Pierce at level 60).' : '') : ''));   // round 249
     }
     if (extra) notes.push('On an extra target only its own Curse of the Elements and Improved Shadow Bolt count; Wrack\'s and Soul Siphon\'s bonuses do not apply there.');
+    if (s.nf && e.nf && tv('nightfall')) notes.push('Under Shadow Trance (Nightfall) this build casts Rank ' + s.nf.rank + ' instead: ' + s.nf.base + ' + ' + s.nf.coef + ' × spell power, ' + f(e.nf.cost, 0) + ' mana, instant.');   // round 317
     return { title: s.name + (s.rank ? ' (Rank ' + s.rank + ')' : ''), steps: steps, notes: notes, values: values };
   };
 })();

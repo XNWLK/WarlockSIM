@@ -325,7 +325,7 @@ WL.armoryReduce = function (state) {
     var src = null, best = -1; WL.BUILDS.forEach(function (b) { if (!b.custom && share(b) > best) { best = share(b); src = b; } });
     var copy = function (x) { return x ? JSON.parse(JSON.stringify(x)) : undefined; }, notes = [];
     var b = { short: (str(name, 32) || 'Armory') + ' (armory)', talents: t, pet: src.pet || null, sacrifice: src.sacrifice || null, oil: src.oil, rotation: src.rotation.slice(), params: copy(src.params), timeline: copy(src.timeline),
-      rules: copy(src.rules), groups: copy(src.groups), vars: copy(src.vars), actWhen: copy(src.actWhen), gearOf: src.key };
+      rules: copy(src.rules), groups: copy(src.groups), vars: copy(src.vars), actWhen: copy(src.actWhen), ranks: copy(src.ranks), gearOf: src.key };   // ranks: round 317
     // What these talents do not allow goes out of the priority.
     var okAct = function (a) {
       var m = /^rule:(\d+)$/.exec(a), r = m && b.rules && b.rules[+m[1]], s = r && WL.SPELLS[r.spell];

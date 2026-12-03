@@ -133,11 +133,13 @@ stat = (base + race + gear + raid buffs + consumables + pre-pull item buffs) × 
 - Percentage bonuses multiply with each other: Blessing of Kings +10% on all three; The Human Spirit +10% Spirit; Demonic
   Embrace +3 to 15% Stamina.
 - **Elixirs count each stat once** (round 249, public evidence notes, Forever, 2026-11-23: in-game checks of the
-  character sheet and buff tooltips): of Elixir of the Owl and Cerebral Cortex Compound only the larger Intellect counts
-  (+25, not +50), and a raid buff replaces that stat of the elixirs while it is up, whichever is larger: Arcane Intellect
+  character sheet and buff tooltips): of the stat elixirs (Elixir of the Owl, Elixir of Sages) only the largest amount of
+  each stat counts, and a raid buff replaces that stat of the elixirs while it is up, whichever is larger: Arcane Intellect
   their Intellect, Divine Spirit their Spirit, Power Word: Fortitude their Stamina. With Arcane Intellect up, Elixir of the
   Owl adds no Intellect (its 2% crit still counts). Mark of the Wild and Blessing of Kings stack with the elixirs, and
-  Greater Mageblood Elixir with Mana Spring Totem. Spirit of Zanza and the foods and drinks still add up.
+  Greater Mageblood Elixir with Mana Spring Totem. Spirit of Zanza and the foods and drinks still add up, and so does
+  Cerebral Cortex Compound (round 318, user): its +25 Intellect adds on top of Elixir of the Owl, Arcane Intellect and the
+  foods (rounds 249–317 it followed the elixir rule).
 - **Headmaster's Charge** worn: its Use, put up before the pull, is +20 Intellect for the whole fight; it stacks with Arcane
   Intellect and the elixirs (section 15, Other gear with an effect).
 
@@ -372,11 +374,11 @@ tooltip says 246 to 274). A spell's "family" decides which talents count it as a
 - **Bane of Agony.** The ticks ramp up: ticks 1-4 deal 50%, ticks 5-8 100% and ticks 9-12 150% of the tick value in the table. One Bane per target.
 - **Bane of Doom.** One hit after 60 s. It counts as a periodic tick (periodic talent group, it can crit). Only cast when at least 60 s of the fight are left. One Bane per target.
 - **Bane of Havoc.** Takes a global cooldown (patch of November 10); only cast with 2 or 3 targets, on target 2. While it is up, 15% of what you deal to the other targets is also dealt to target 2.
-- **Siphon Life.** A DoT that heals you for the damage it deals.
-- **Drain Life.** Channel; heals you for the damage it deals.
+- **Siphon Life.** A DoT that heals you for the damage it deals × the leech factor.
+- **Drain Life.** Channel; heals you for the damage it deals × the leech factor.
 - **Drain Soul.** Listed because talents name it. No priority action casts it.
 - **Wrack.** Channel. While it runs, your Corruption, Bane of Agony and Siphon Life on the target tick twice as often; they still last as long. It counts as a drain for Soul Siphon, Fel Concentration and Nightfall.
-- **Death Coil.** Heals you for the damage it deals. Projectile.
+- **Death Coil.** Heals you for the damage it deals × the leech factor. Projectile.
 - **Curse of the Elements.** Has to hit. On the target for 5 minutes: it takes 10% more damage from your spells, your demon's spells and your explosives, and its resistance drops by 75 (which removes the level resistance).
 - **Life Tap.** Instant, one global cooldown: 430 health become (430 + Spirit) mana, more with Improved Life Tap. It does not restart the 5-second rule.
 <!-- /gen:spells -->
@@ -597,7 +599,8 @@ racials, so you can read off what each race adds.
 | Command (Orc) | Your demon deals 5% more damage: its spells, its melee and the Demonic Brand bonus. |
 | Blood Fury (Orc) | 2 min cooldown, 15 s: your spell power × 1.10, the Shadow-only and Fire-only part too (a public combat-log study, round 314). That also raises what your demon gets from you, the Demonic Brand hit (its Shadow spell power as a whole; rounds 51–313 left the Shadow-only part of it unscaled), and a Bane of Doom that explodes while it is up. |
 | Berserking (Troll) | 3 min cooldown, 15 s: 10% haste. Shortens casts and the global cooldown. |
-| Touch of the Grave (Undead) | Each landed cast of a damaging spell (a direct spell, a DoT when it is applied, a drain or Wrack when it starts - never a tick, a curse, Life Tap, Hellfire's or Rain of Fire's cast) has a 30% chance to deal 5% of your maximum health as Shadow damage and heal you for the same amount. After it happens it cannot happen again for 15 s. |
+| Regeneration (Troll) | Round 318: 20% of its health regeneration keeps going in combat — 0.2 × 1.2 × 1.517 × the Spirit table rate every 2.02 s (section 10); it only matters when your health runs short. |
+| Touch of the Grave (Undead) | Each landed cast of a damaging spell (a direct spell, a DoT when it is applied, a drain or Wrack when it starts - never a tick, a curse, Life Tap, Hellfire's or Rain of Fire's cast) has a 30% chance to deal 5% of your maximum health as Shadow damage and heal you for that amount × the leech factor (section 10; round 318). After it happens it cannot happen again for 15 s. |
 
 **Touch of the Grave in full.**
 
@@ -667,12 +670,36 @@ Molten Skin (2% per point) and Soul Link (30% while a demon is out) reduce the l
 | Gives you health | Amount |
 |---|---|
 | Healing you receive | 1,000 every 10 s by default (both adjustable; 0 = nobody heals you) |
-| Drain Life, Siphon Life, Death Coil, Touch of the Grave | their damage |
+| Drain Life, Siphon Life, Death Coil, Touch of the Grave | their damage × the leech factor (1 by default, adjustable; combat logs show 0.5–1.0) |
 | Felhunter sacrifice | 3% of your maximum health every 4 s |
+| Health regeneration | every 2.02 s from the pull: 0.404 × the HP5 of your items, plus (Trolls only) a fifth of their out-of-combat Spirit tick |
+
+**Leeches.** A leech heals you for the damage it dealt times a factor the target sets. Public evidence notes (Forever,
+2026-10-04 to 12-02): every leech logs its heal as damage × that factor — 1.0 on one level 60 creature, about 0.73 on a
+level 61, 0.92 / 0.87 / 0.82 on levels 57 / 58 / 59 of another, mostly 0.5 to 1.0. A level 63 boss is not measured and
+the notes give no formula, so the sim takes 0.5, the lowest of the range (both measured creatures read lower with each
+level). The heal never crits on its own; a crit heals for the crit's damage. (Rounds 119–317: the full damage.)
+
+```
+leech heal = damage dealt × leech factor
+```
+
+**Health regeneration in combat.** Public evidence notes (Forever, 2026-09-27 to 11-25): health regenerates on a 2.02 s
+timer that keeps running at full health; each tick credits HP5 / 5 a second over the tick, and no base (Spirit) health
+regenerates in combat — except a Troll's: Regeneration keeps 20% of its own out-of-combat tick, which is 1.2 × 1.517 × the
+class table rate. The sim's ticks come at 2.02, 4.04, … s from the pull:
+
+```
+health a tick = 0.404 × HP5 + (Troll) 0.2 × 1.2 × 1.517 × (5/39 × min(Spirit, 50) + 1/22 × max(Spirit − 50, 0))
+```
+
+A Troll with 240 Spirit regenerates about 5.5 health a tick (about 490 in a 3 minute fight, when there is room for it).
+HP5 comes only from worn items whose tooltip says "Restores +N health per 5 sec." (18 items, 5 to 29 HP5, while the gear
+builder is on); Demon Armor and Troll's Blood potions are not in the sim.
 
 Nothing may kill you: a Life Tap waits for health, a rune or Sapper is not used without enough health (for the Sapper:
-more than its biggest hit), and Hellfire is only started when your health, plus the heals due during it, covers the
-whole channel.
+more than its biggest hit), and Hellfire is only started when your health, plus the heals (and regeneration ticks) due
+during it, covers the whole channel.
 
 ---
 
@@ -808,15 +835,21 @@ exclude each other in Forever is assumed.*
 | Greater Arcane Elixir | Elixir | off | +35 spell damage | — |
 | Elixir of Shadow Power | Elixir | off | +40 Shadow spell damage | — |
 | Elixir of Fire Power | Elixir | off | +10 Fire spell damage | — |
-| Elixir of the Owl | Elixir | off | +25 Intellect (none with Arcane Intellect up; does not add to Cerebral Cortex Compound), +2% crit (the crit does not stack with Elixir of Sages) | — |
+| Elixir of the Owl | Elixir | off | +25 Intellect (none with Arcane Intellect up), +2% crit (the crit does not stack with Elixir of Sages) | — |
 | Elixir of Sages | Elixir | off | +25 Spirit (none with Divine Spirit up), +2% crit (the crit does not stack with Elixir of the Owl) | — |
 | Greater Mageblood Elixir | Elixir | off | 20 mana every 5 s | — |
 | Spirit of Zanza | Elixir | off | +50 Spirit, +50 Stamina | — |
-| Cerebral Cortex Compound | Elixir | off | +25 Intellect (none with Arcane Intellect up; does not add to Elixir of the Owl) | — |
+| Cerebral Cortex Compound | Elixir | off | +25 Intellect (stacks with everything: Arcane Intellect, Elixir of the Owl, food) | Gizzard Gum, Lung Juice Cocktail |
+| Gizzard Gum | Elixir | off | +25 Spirit (stacks with everything: Divine Spirit, Elixir of Sages, Spirit of Zanza) | Cerebral Cortex Compound, Lung Juice Cocktail |
+| Lung Juice Cocktail | Elixir | off | +25 Stamina (stacks with everything: Power Word: Fortitude, Spirit of Zanza, flasks) | Cerebral Cortex Compound, Gizzard Gum |
 | Baked Salmon / Lobster Stew | Food | off | Well fed: +28 spell damage | Soaring Pamplona / Bat Hachee / Prehistoric Pulled Raptor, Hot Smoked Bass |
 | Soaring Pamplona / Bat Hachee / Prehistoric Pulled Raptor | Food | off | Well fed: +20 Intellect | Baked Salmon / Lobster Stew, Hot Smoked Bass |
 | Hot Smoked Bass | Food | off | Well fed: +1% crit | Baked Salmon / Lobster Stew, Soaring Pamplona / Bat Hachee / Prehistoric Pulled Raptor |
 | Kreeg's Stout Beatdown | Food | off | +25 Spirit, −5 Intellect | — |
+| Rumsey Rum Black Label | Food | off | +15 Stamina | Rumsey Rum Dark, Rumsey Rum, Rumsey Rum Light |
+| Rumsey Rum Dark | Food | off | +10 Stamina | Rumsey Rum Black Label, Rumsey Rum, Rumsey Rum Light |
+| Rumsey Rum | Food | off | +10 Stamina | Rumsey Rum Black Label, Rumsey Rum Dark, Rumsey Rum Light |
+| Rumsey Rum Light | Food | off | +5 Stamina | Rumsey Rum Black Label, Rumsey Rum Dark, Rumsey Rum |
 | Spellstone / Firestone (auto: best for the build) | Weapon | on | Auto pick best: each build gets the stone listed in its details (Shadow builds: Spellstone +2% haste, +21 Shadow SP · Fire builds: Firestone +2% crit, +21 Fire SP) | Major Spellstone, Major Firestone |
 | Major Spellstone | Weapon | off | +2% haste, +21 Shadow SP, for every build | Spellstone / Firestone (auto: best for the build), Major Firestone |
 | Major Firestone | Weapon | off | +2% crit, +21 Fire SP, for every build | Spellstone / Firestone (auto: best for the build), Major Spellstone |
@@ -835,6 +868,14 @@ exclude each other in Forever is assumed.*
 
 - **Spellstone / Firestone.** Each build uses one: the Major Spellstone (+2% haste, +21 Shadow spell power) or the Major
   Firestone (+2% spell crit, +21 Fire spell power). It stacks with a weapon oil.
+- **The page** shows one drop-down per group: pick one item of it, or None.
+- **Blasted Lands.** Cerebral Cortex Compound (+25 Intellect), Gizzard Gum (+25 Spirit) and Lung Juice Cocktail (+25
+  Stamina) are one group: one of them at a time. Each one adds on top of everything else: raid buffs (Arcane Intellect,
+  Divine Spirit, Power Word: Fortitude), the elixirs, Spirit of Zanza, flasks and food.
+- **Rumsey Rums** (+15 / +10 / +10 / +5 Stamina) are one group as well, so only one rum at a time. They add on top of the
+  raid buffs. Whether a rum and Kreeg's Stout Beatdown stack in Forever is not known; the sim lets both be on.
+- **Stamina** gives you more health, which leaves more room for Life Tap. For an Undead it also feeds Touch of the Grave
+  (5% of your maximum health).
 - **Major Spellblasting Potion** is used with your other cooldowns and then whenever it is ready.
 - **Explosives** (Engineering) are thrown whenever their cooldown is ready: instant, with a 1 s global cooldown of their
   own. Their damage is a roll between the two numbers. No spell power and no talents. They can miss (your hit chance) and
@@ -852,7 +893,7 @@ The last entry is a filler that is always possible.
 |---|---|
 | Curse of the Elements if missing (or 3 s or less left) | The option "Keep Curse of the Elements up" is on, the curse is not on the boss and more than 10 s of the fight are left. |
 | Activate trinket (every on-use trinket that is ready; off the GCD) | An on-use trinket you wear (not a mana one) is off cooldown and not set to "never": it is used, off the global cooldown, and the priority goes on to the next action at once. With this action in the priority, the "Use" setting of each trinket is not read. |
-| Shadow Bolt (max rank) if Shadow Trance (Nightfall) is up | Shadow Trance (Nightfall) is up: an instant Shadow Bolt. |
+| Shadow Bolt (Nightfall rank) if Shadow Trance (Nightfall) is up | Shadow Trance (Nightfall) is up: an instant Shadow Bolt. |
 | Bane of Doom if ≥60 s left and ready, else Bane of Agony if no Bane (while it still pays off) | No Bane of yours is on the boss. Bane of Doom if it is off cooldown and at least 60 s are left; otherwise Bane of Agony, near the end only while it still pays off. |
 | Bane of Agony if no Bane (never Bane of Doom) | No Bane of yours is on the boss; near the end only while it still pays off. Never casts Bane of Doom. |
 | Corruption if missing/expiring | Corruption is missing or would run out before a new cast lands; near the end only while it still pays off. |
@@ -865,7 +906,7 @@ The last entry is a filler that is always possible.
 | Conflagrate only to keep Shadow and Flame (Shadow bonus) up (≤ 3 s left) | Shadow and Flame is talented, Conflagrate is off cooldown, Immolate is on the boss, and the Shadow buff is missing or has at most 3 s left. |
 | Keep Curse of the Elements and DoTs on the extra targets (multi-DoT) | With 2 or 3 targets: on each extra target, first your Curse of the Elements (if the option is on), then Corruption, Siphon Life, Bane of Agony and Immolate when missing or about to run out. No Bane of Agony on the Bane of Havoc target. Added by itself when "Multi-DoT the extra targets" is ticked and the list does not place it: right above Life Tap when needed (round 242), or right above the filler if the list has no such Life Tap (never below Shadow Bolt an extra target). |
 | Shadow Bolt an extra target that has your DoTs but no Improved Shadow Bolt | With 2 or 3 targets and Improved Shadow Bolt: a Shadow Bolt at an extra target that carries one of your DoTs and whose own Improved Shadow Bolt is missing or runs out before the bolt lands. |
-| Shadow Bolt (max rank) to keep Improved Shadow Bolt up on the boss | Improved Shadow Bolt is talented and the debuff on the boss is missing or runs out within one Shadow Bolt cast. |
+| Shadow Bolt to keep Improved Shadow Bolt up on the boss | Improved Shadow Bolt is talented and the debuff on the boss is missing or runs out within one Shadow Bolt cast. |
 | Death Coil on cooldown | Death Coil is off cooldown. |
 | Death Coil as the finisher (when the filler would not land before the boss dies) | Death Coil is off cooldown, less time is left than the filler's cast (a channel: one tick) and the coil can still land. |
 | At execute: sacrifice the pet, Fel Domination, summon the Imp | Once, at the first decision below 35% boss health: Demonic Sacrifice on the demon that is out, Fel Domination, then the Imp is summoned. Needs Demonic Sacrifice, Demonic Pact, Fel Domination and another demon out. |
@@ -988,7 +1029,7 @@ one kind of enemy (Scented Runewood Brooch, Dismantle): with any other boss type
 | Blackhand's Breadth | Marks the boss: +5% crit for your spells on it for 20 s (10% against Orcs and Ogres), 5 min cooldown. Not for your demon, not on extra targets. |
 | Everlook Pathcarver | 607 Physical damage (split between up to 4 enemies; one boss takes it all), like a trinket hit above but less the boss's armor after Sunder Armor and the like (as for your demon's melee) and without Curse of the Elements; twice against Plants. Its range is 8 yards: the sim assumes you are that close. 5 min cooldown. |
 | Zarla's Snack Pouch | A Black Dragon Whelp for 15 s: 4 Fireballs of 213–254 Fire damage (3 s casts with short gaps, from a combat log: the first cast 1 s after the summon, so they land at about 4.0, 7.3, 10.6 and 13.9 s; a 5th is cut off when the whelp leaves), each like a trinket hit above with your hit and crit. 15 min cooldown. |
-| Scented Runewood Brooch | 20% chance per damaging cast: 84–126 Nature damage, only against Furbolg (nothing otherwise). 20% is a placeholder: the tooltip says "a chance", Wowhead lists 100%, the real chance is not known. |
+| Scented Runewood Brooch | Only against Furbolg (nothing otherwise): 84–126 Nature damage (no spell power; your spell hit and crit ×1.5; no Curse of the Elements). 1.6 procs a minute on the cast time of the cast that launched each landing, at least 1.5 s: 1.6 × max(1.5 s, cast time) / 60 — 4% on an instant, a DoT or curse cast, a drain or Wrack, 8% on a 3 s Shadow Bolt, 6.7% on a 2.5 s one; Rain of Fire's cast 2.7% (priced on 1 s). A landing is a landed hit or a debuff applied: direct spells, DoTs and channels when they land, curses too (Curse of the Elements, Bane of Havoc's cast), once on each enemy it lands on; never a tick, Life Tap or Hellfire. Public evidence notes (Forever, 2026-11-12 to 12-02): 289 procs on 5,120 rolling hits of 45 wearers against Furbolg, 1.60 a minute (1.35–1.88), observed. Rounds 306–317: a 20% placeholder per damaging cast; before that 100%. |
 
 Other trinkets (threat, defence, resistance, movement, melee-range and random effects, a summoned fighter such as Abyss
 Shard's Voidwalker, and drawbacks on you such as Scalding Flamehoof's +14% Fire damage taken) only bring their stats.
@@ -1011,6 +1052,7 @@ hand: Other gear with an effect, below).
 |---|---|
 | Blade of Eternal Darkness (main hand, +62 spell power) | Each spell you cast that lands on an enemy rolls, whether it deals damage or not: direct spells, curses, DoTs and channels when they land or start, Bane of Havoc; never a DoT or channel tick, Life Tap, your demon or Hellfire's cast (it targets you, so it rolls no proc at all). The chance follows the cast time of that cast: 1.8 procs a minute, so 1.8 × max(1.5 s, cast time) / 60 — 4.5% on an instant, a drain or Wrack or a 1.5 s cast, 7.5% on a 2.5 s Shadow Bolt; Rain of Fire's cast rolls on each enemy in its area, priced on 1 s (3%; a public combat-log study, round 314 — before, the boss only, at 4.5%). A proc deals 112 Shadow damage (no spell power; your spell hit and crit ×1.5; Curse of the Elements) and restores 104 mana, also when the hit is resisted; then 100 ms without a proc. Measured in game (2026-11-14 to 11-17): 554 procs of a mage, 49 of two warlocks and a priest. |
 | Kindling Stave (two-handed, +60 spell power, +1% crit, +12 Intellect) | Ignition: like Blade of Eternal Darkness, each spell you cast that lands on an enemy rolls once per enemy (curses too: Curse of the Elements 4.65% in game), never a DoT tick, a Hellfire Effect tick, a Rain of Fire pulse, a spell fired by a proc or a killing blow; Rain of Fire's cast rolls on each enemy in its area, priced on 1 s (3.1% each; a public combat-log study, round 314 — rounds 265–313: 1.5 s). 1.85 procs a minute on cast time, so 1.85 × max(1.5 s, cast time) / 60 — 4.6% on an instant, a drain or Wrack or a 1.5 s cast, 7.7% on a 2.5 s Shadow Bolt; then 10 ms without a proc, so at most one proc per cast. A proc deals 60–81 Fire damage (no spell power; your spell hit and crit ×1.5; Curse of the Elements), three times as much against Plants; no mana. Public evidence notes of live-realm combat logs (Forever 70888–71139, 2026-11-11 to 11-26, 397 wearers): a fit of 1.837 a minute (1.810–1.865), Warlocks alone 1.800. |
+| Lord Sakrasis' Scepter (off hand, +6 Intellect) | Like Kindling Stave, each spell you cast that lands on an enemy rolls (curses, DoT and channel casts too; never a tick, Life Tap or Hellfire): 2 procs a minute on cast time, at least 1.5 s — 2 × max(1.5 s, cast time) / 60: 5% on an instant, a drain or Wrack, 10% on a 3 s Shadow Bolt; Rain of Fire's cast rolls on the boss only (on 1 s). A proc deals 56 Holy damage: no spell power, your spell hit and crit (×1.5), no Curse of the Elements, and the boss's Shadow and Fire resistance does not touch it. Public evidence notes (Forever, 2026-11-12 to 12-02): 40 procs on 702 lone landings of 2 wearers, 1.94 a minute on a Mage, 2.12 on a Warlock — the game files' 2 a minute. +0.3 to +3.9 DPS by build and race (about +1.9), against the same off hand slot empty. |
 | Book of the Dead (off hand, +16 Shadow spell power, +15 Intellect) | Use (15 min cooldown, so once a fight; the trinket use rules: with your other cooldowns by default, the off hand's own Use setting, "Activate trinket"): a Summoned Skeleton for 60 s. It walks in from beside you (about 7 yd/s; the sim assumes 3 s, about 20 yards) and then swings every 2.0 s, 29 swings: 104–137.8 Physical damage (120.9 ± 14%), less the boss's armor after Sunder Armor and the like (as for your demon's melee), on its own attack table against a level-63 boss: 8.0% miss, 5.1% dodge, 36.2% glancing blows (at 65% damage, as for your demon), 50.7% hits, never a crit. Not your spell hit or crit, no spell power, no buffs. It is not your demon: no Demonic Brand charges, no Master Demonologist, Soul Link, Unholy Power or other demon bonus. Public evidence notes of live-realm combat logs (Forever 70938–71139, 2026-11-14 to 11-26): 240 summons of 37 owners, 4,162 swings in 65 reports, and 11 summons / 215 swings in combat logs. |
 | Headmaster's Charge (two-handed, +90 spell power, +30 Stamina, +20 Spirit) | Use (15 min, 10 min cooldown): +20 Intellect to your party. Used before the pull and up the whole fight: +20 Intellect for you, counted once, added with your raid buffs like Arcane Intellect (Blessing of Kings multiplies it; crit, mana and your demon's mana regeneration follow). It stacks with Arcane Intellect, elixirs and everything else (user, as it is in game today). No global cooldown, no cast in the fight, no setting, no cooldown shared with trinkets. It is a buff, so it is not in the sheet (gear) values. Source: the in-game tooltip. |
 
@@ -1075,7 +1117,7 @@ every target, as "Keep DoTs on the extra targets"; Bane of Havoc as usual).
 - Affliction: Improved Life Tap 2/2, Suppression 5/5, Improved Corruption 5/5, Improved Bane of Agony 2/2, Amplify Curse 1/1, Pandemic 3/3, Malevolence 5/5, Nightfall 2/2, Siphon Life 1/1, Soul Siphon 3/3, Shadow Mastery 5/5, Wrack 1/1.
 - Demonology: Demonic Embrace 5/5, Demonic Aegis 2/2, Fel Vitality 3/3, Demonic Sacrifice 1/1.
 - Destruction: Improved Shadow Bolt 5/5.
-- Priority: 1. Curse of the Elements if missing (or 3 s or less left) · 2. Death Coil as the finisher (when the filler would not land before the boss dies) · 3. Corruption if missing/expiring · 4. Bane of Agony if (Bane of Agony time left <= 1 s and (time since you last spent mana < 1.9 s or time since you last spent mana >= 5.5 s) and Bane of Agony still pays off) · 5. Bane of Agony if no Bane (never Bane of Doom) · 6. Shadow Bolt (max rank) if Shadow Trance (Nightfall) is up — only when (Shadow Trance (Nightfall) time left <= 6 s or time since you last spent mana < 1.9 s or time since you last spent mana >= 5.5 s) · 7. Siphon Life if (Siphon Life time left <= 2 s and (time since you last spent mana < 1.9 s or time since you last spent mana >= 5.5 s) and Siphon Life still pays off) · 8. Siphon Life if missing/expiring · 9. Life Tap when the rest of the fight needs more mana than you have and no free mana is ready (below 40% mana, more than 25 s left) — only when time since you last spent mana >= 6 s · 10. Activate trinket (every on-use trinket that is ready; off the GCD) · 11. Wrack (filler channel), cast again on itself after its tick 0 (0 = never).
+- Priority: 1. Curse of the Elements if missing (or 3 s or less left) · 2. Death Coil as the finisher (when the filler would not land before the boss dies) · 3. Corruption if missing/expiring · 4. Bane of Agony if (Bane of Agony time left <= 1 s and (time since you last spent mana < 1.9 s or time since you last spent mana >= 5.5 s) and Bane of Agony still pays off) · 5. Bane of Agony if no Bane (never Bane of Doom) · 6. Shadow Bolt (Nightfall rank) if Shadow Trance (Nightfall) is up — only when (Shadow Trance (Nightfall) time left <= 6 s or time since you last spent mana < 1.9 s or time since you last spent mana >= 5.5 s) · 7. Siphon Life if (Siphon Life time left <= 2 s and (time since you last spent mana < 1.9 s or time since you last spent mana >= 5.5 s) and Siphon Life still pays off) · 8. Siphon Life if missing/expiring · 9. Life Tap when the rest of the fight needs more mana than you have and no free mana is ready (below 40% mana, more than 25 s left) — only when time since you last spent mana >= 6 s · 10. Activate trinket (every on-use trinket that is ready; off the GCD) · 11. Wrack (filler channel), cast again on itself after its tick 0 (0 = never).
 <!-- /gen:builds -->
 
 ---

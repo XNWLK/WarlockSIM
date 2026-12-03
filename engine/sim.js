@@ -72,7 +72,7 @@ window.WL = window.WL || {};
   // makes it once and passes it on as opt.pre; a single fight makes its own. Nothing in it changes a number: each value is the
   // one the fight worked out itself before.
   function prep(build, raceKey, cfg, stats, table) {
-    var SPELLS = WL.spellsFor(cfg), race = WL.RACES[raceKey];
+    var SPELLS = WL.spellsFor(cfg, build), race = WL.RACES[raceKey];   // round 317: with the build's own spell ranks
     var tv = function (k, f) { return WL.talentValue(build, k, f); };
     var racialOf = function (effect) { for (var i = 0; i < race.racials.length; i++) if (race.racials[i].effect === effect) return race.racials[i]; return null; };
     var cd = racialOf('cooldown'), buffList = WL.activeBuffs(cfg), PI = buffList.filter(function (b) { return b.spellDmgPct; })[0] || null;
@@ -125,6 +125,7 @@ window.WL = window.WL || {};
     P0.trAplL = T(function (x) { return x.u && x.kind !== 'mana' && x.pol !== 'never' && x.uon; });
     P0.EPR = WL.equippedEnchantFx ? WL.equippedEnchantFx(cfg) : [];
     P0.IFX = (WL.equippedItemFx ? WL.equippedItemFx(cfg) : []).filter(function (x) { return x.fx.proc; });
+    P0.hpRegen = WL.healthRegenTick(cfg, raceKey, stats);              // round 318: health regeneration ticks in combat [A83]
     // the priority (round 157: built-in actions and the build's rules)
     P0.ROT = WL.effectiveRotation(build, cfg);
     P0.ACTS = P0.ROT.map(function (k) { return WL.actionOf(k, build); });
@@ -148,10 +149,23 @@ window.WL = window.WL || {};
     o.exp = pr.landP * pr.flat * d.reduce(function (a, x) { return a + x.p * (1 + x.pct / 100); }, 0);
     return o;
   }
-  function CastX(castMult, target, tl, castT, rev) { this.castMult = castMult; this.target = target; this.tl = tl; this.castT = castT; this.rev = rev; this.dead = false; }
+  // nf (round 317): a Shadow Bolt cast under Shadow Trance at the build's Nightfall rank (table entry .nf)
+  function CastX(castMult, target, tl, castT, rev, nf) { this.castMult = castMult; this.target = target; this.tl = tl; this.castT = castT; this.rev = rev; this.dead = false; this.nf = !!nf; }
   var NO_CD = {};
   function upTimeOf(t, E, cd, w) { var s = 0; for (; t < E; t += cd) s += Math.min(w, E - t); return s; }   // waitLoses
 
+  // Round 318 (user: "do all 4"; public evidence notes (Forever, 2026-09-27 … 11-25)) [A83]: health regeneration in combat —
+  // { tick: s, amt: health a tick, hp5, troll } or null when nothing regenerates. A tick every combat.healthRegen.tickS (2.02 s)
+  // from the pull credits HP5 × tickS / 5 (0.404 × HP5; HP5 = the worn items', WL.gearHp5); no Spirit health regeneration in
+  // combat, except a Troll's 0.2 of its own out-of-combat tick (Regeneration: 1.2 × 1.517 × the Warlock's table rate, 5/39 a
+  // point of Spirit up to 50 and 1/22 above).
+  WL.healthRegenTick = function (cfg, raceKey, stats) {
+    var hr = cfg && cfg.combat && cfg.combat.healthRegen; if (!hr || !(hr.tickS > 0)) return null;
+    var hp5 = WL.gearHp5 ? WL.gearHp5(cfg) : 0, spi = (stats && stats.spi) || 0, troll = 0;
+    if (raceKey === 'troll') troll = hr.trollInCombat * hr.trollRegen * hr.spiritK * (hr.perSpi50 * Math.min(spi, 50) + hr.perSpiAbove * Math.max(spi - 50, 0));
+    var amt = hp5 * hr.tickS / 5 + troll;
+    return amt > 0 ? { tick: hr.tickS, amt: amt, hp5: hp5, troll: troll } : null;
+  };
   WL.simulateOnce = function (build, raceKey, cfg, opt) {
     opt = opt || {};
     var P0 = opt.pre, stats, table;
@@ -161,7 +175,7 @@ window.WL = window.WL || {};
       P0 = prep(build, raceKey, cfg, stats, opt.table || WL.buildSpellTable(build, stats, cfg));
     }
     cfg = P0.cfg; stats = P0.stats; table = P0.table;
-    var K = P0.K, SPELLS = P0.spells;                                    // trainer ranks, or the AQ20 book ranks (round 42)
+    var K = P0.K, SPELLS = P0.spells;                                    // trainer ranks, or the AQ20 book ranks (round 42); the build's ranks (round 317)
     var isSB = WL.isShadowBolt;                                          // Shadow Bolt (only Rank 9 since round 81)
     // Independent random streams per roll type (common random numbers for stat weights):
     // changing hit only moves hit rolls, changing crit only moves crit rolls, etc.
@@ -186,11 +200,12 @@ window.WL = window.WL || {};
       targetHpPct: 100,
     };
     var inst = 0, decideToken = 0, BU = S.buffs;
-    S.prio = P0.prio;                                                    // round 311: the fillers / DoTs of the priority (engine/rotation.js WL.prioOf)
+    S.spells = SPELLS;                                                   // round 317: the spells at the build's ranks (engine/rotation.js)
+    S.prio = P0.prio;                                                   // round 311: the fillers / DoTs of the priority (engine/rotation.js WL.prioOf)
     var res = { bySpell: {}, lifeTaps: 0, manaFromTaps: 0, manaFromSpirit: 0, fsrOutTime: 0, manaFromSac: 0, threat: 0,
       // health (round 119): lowest point, health paid for Life Tap / lost to your own spells and items, health gained from the
       // healing setting / leeching spells / the Felhunter sacrifice, seconds a Life Tap had to wait for health
-      health: { min: stats.maxHealth, tap: 0, self: 0, healed: 0, leech: 0, sac: 0, blocked: 0 }, minMana: stats.maxMana, total: 0, oom: 0, clipped: 0, idle: 0, pushbacks: 0, pushbackTime: 0, pushResisted: 0, vulnHits: {}, petOomTime: 0, exDmg: 0 };
+      health: { min: stats.maxHealth, tap: 0, self: 0, healed: 0, leech: 0, sac: 0, blocked: 0, regen: 0 }, minMana: stats.maxMana, total: 0, oom: 0, clipped: 0, idle: 0, pushbacks: 0, pushbackTime: 0, pushResisted: 0, vulnHits: {}, petOomTime: 0, exDmg: 0 };
 
     function row(key) {
       return res.bySpell[key] || (res.bySpell[key] = { casts: 0, landed: 0, misses: 0, crits: 0, hits: 0, ticks: 0, tickCrits: 0, dmg: 0, castTime: 0, glances: 0, threat: 0 });
@@ -336,6 +351,7 @@ window.WL = window.WL || {};
       trackAuras(S.t, t < dur ? t : dur);
       S.t = t; S.remaining = Math.max(0, dur - t);
       S.targetHpPct = 100 * (1 - t / dur);                                                               // [A24]
+      if (RGN) regenTo(t);                                                                               // round 318: health regeneration ticks [A83]
       if (stats.mp5) { S.mana = Math.min(stats.maxMana, S.mana + stats.mp5 / 5 * (t - S.lastRegen)); }  // [A11]
       // 5-second rule (round 114, user) [A82]: Spirit regeneration runs while no mana was spent for FSR seconds. A cast-time
       // spell spends its mana when the cast completes (S.spendAt, moved by pushback); instants and channels when they start.
@@ -392,11 +408,19 @@ window.WL = window.WL || {};
     // ---------- health (round 119, user) [A83] ----------
     // Your health starts full. It pays for Life Tap (424), Hellfire's ticks on yourself, the Demonic Rune (800) and the Goblin
     // Sapper; it comes back from the healing setting (fight.healAmount every fight.healEvery s), from Drain Life, Siphon Life,
-    // Death Coil and Touch of the Grave (their damage) and from the Felhunter sacrifice. Nothing may take you to 0: a Life Tap
+    // Death Coil and Touch of the Grave (their damage × fight.leechFactor since round 318), from the Felhunter sacrifice and
+    // (round 318) from health regeneration ticks (HP5 of worn items, a Troll's in-combat share). Nothing may take you to 0: a Life Tap
     // waits for health, a rune / Sapper is not used, Hellfire is only started when the whole channel is affordable (counting
     // the heals due during it) and ends early if the next tick would kill you. Damage from the boss is not modelled.
     var HEAL = cfg.fight.healAmount > 0 && cfg.fight.healEvery > 0 ? { amt: cfg.fight.healAmount, every: cfg.fight.healEvery } : null;
     var TAP_HP = SPELLS.lifeTap.healthCost || 0;
+    // Round 318 (user: "do all 4"; public evidence notes (Forever, 2026-10-04 … 12-02)) [A83]: a leech heals its damage × the
+    // factor the target sets (fight.leechFactor; a crit's heal follows the crit's damage, the heal never crits on its own).
+    var LEECH_F = isFinite(cfg.fight.leechFactor) && cfg.fight.leechFactor >= 0 ? +cfg.fight.leechFactor : WL.DEFAULT_CONFIG.fight.leechFactor;
+    // Round 318 [A83]: health regeneration ticks (WL.healthRegenTick) — a tick at every multiple of RGN.tick from the pull, credited
+    // when time reaches it (updateTime); health only changes at events, so ticks between two events add up (capped at the maximum).
+    var RGN = P0.hpRegen, rgnN = 0;
+    function regenTo(t) { var n = Math.floor((Math.min(t, dur) + EPS) / RGN.tick) - rgnN; if (n > 0) { rgnN += n; gainHealth(n * RGN.amt, 'regen'); } }
     function gainHealth(amt, src) { var before = S.health; S.health = Math.min(stats.maxHealth, S.health + amt); res.health[src] += S.health - before; }
     function loseHealth(amt, src) { S.health -= amt; res.health[src] += amt; if (S.health < res.health.min) res.health.min = S.health; }
     function canTap() { return S.health > TAP_HP; }
@@ -407,7 +431,10 @@ window.WL = window.WL || {};
     // Round 133 (user): the Demonic Rune and the Goblin Sapper are reduced the same way; Life Tap is not (a cost). [A90]
     function selfTakenMult() { return (1 - tv('moltenSkin', 'dmgTakenPct') / 100) * (stats.petActive ? 1 - tv('soulLink', 'toPetPct') / 100 : 1); }
     function selfTick(key) { var s = SPELLS[key]; return s.selfDamage ? Math.round((s.tickBase + s.tickCoef * spNow(table[key])) * selfTakenMult()) : 0; }
-    function healsDue(until) { return HEAL ? HEAL.amt * (Math.floor((until + EPS) / HEAL.every) - Math.floor((S.t + EPS) / HEAL.every)) : 0; }
+    function healsDue(until) {
+      return (HEAL ? HEAL.amt * (Math.floor((until + EPS) / HEAL.every) - Math.floor((S.t + EPS) / HEAL.every)) : 0) +
+        (RGN ? RGN.amt * (Math.floor((Math.min(until, dur) + EPS) / RGN.tick) - rgnN) : 0);   // round 318: and the regeneration ticks due
+    }
     function healthOk(k) { var s = SPELLS[k]; return !s || !s.selfDamage || S.health + healsDue(S.t + s.duration) > selfTick(k) * table[k].ticks; }
     // ---------- threat (round 119, user) [A84] ----------
     // 1 damage = 1 threat, Searing Pain twice that ("a high amount of threat"; less with Demonic Brand), all of it reduced by
@@ -806,11 +833,12 @@ window.WL = window.WL || {};
     // your casts on the boss only, as before. [A116]
     // Round 273 (user: "yes add curses"; a Warcraft Logs report, Forever, Stratholme, one Warlock wearer: Curse of the Elements procced it 8 ms after its cast) [A113]: a proc with onCurse also rolls on a
     // landed curse that deals no damage (Curse of the Elements, on any target; Bane of Havoc's cast): its tooltip says "on harmful
-    // spellcast". Only buff procs (kind 'sp') use it.
-    function trOnCurse(key) {
+    // spellcast". Buff procs (kind 'sp') and, since round 318, hits (kind 'dmg': Scented Runewood Brooch, on target ti) use it.
+    function trOnCurse(key, ti) {
       P0.trCurseL.forEach(function (x) {
         var p = x.p, st = TS[x.ix];
         if (R.proc() * 100 >= procChancePct(p, key)) return;
+        if (p.kind === 'dmg') { trHit(x, p, ti); return; }               // round 318 (public evidence notes (Forever, 2026-12-02): a debuff applied rolls the Brooch)
         if (st.procUntil <= S.t + EPS) L('buff', x.fx.name); st.procUntil = S.t + p.duration;
       });
     }
@@ -1054,7 +1082,7 @@ window.WL = window.WL || {};
       if (!ki.pet) {                                                                // threat and leeched health (round 119)
         var th = (amount + copied) * ki.threat;
         r.threat += th; res.threat += th;
-        if (ki.leech) gainHealth(amount * ki.leech, 'leech');
+        if (ki.leech) gainHealth(amount * ki.leech * LEECH_F, 'leech');   // round 318: × the target's factor (Touch of the Grave too) [A83]
       }
     }
 
@@ -1139,7 +1167,7 @@ window.WL = window.WL || {};
         if (table[cs.key] && table[cs.key].cd && S.cds[cs.key]) S.cds[cs.key] += lost;   // its cooldown starts at the later cast end (round 107)
         if (S.spendAt != null) S.spendAt += lost;                                        // and so does the 5-second rule (round 114)
         var ox = cs.ev.x;
-        cs.ev = new Ev(cs.ev.t + lost, cs.ev.o, 'castEnd', cs.ev.key, 0, 0, 0, new CastX(ox.castMult, ox.target, ox.tl, ox.castT, ox.rev));
+        cs.ev = new Ev(cs.ev.t + lost, cs.ev.o, 'castEnd', cs.ev.key, 0, 0, 0, new CastX(ox.castMult, ox.target, ox.tl, ox.castT, ox.rev, ox.nf));
         H.push(cs.ev);
         row(cs.rk).castTime += lost;
         L('pushback', k, { delay: +lost.toFixed(3) });
@@ -1233,22 +1261,23 @@ window.WL = window.WL || {};
       var crit = critRoll(key, e.critPct, ti);
       if (crit) amt *= e.critMult;
       deal(rk, amt, crit, true, ti);
-      if (logOn) L('tick', rk, Object.assign({ dmg: Math.round(amt), crit: crit, n: i + 1, of: e.ticks }, vulnLog(amt)));
+      if (logOn) L('tick', rk, Object.assign({ dmg: Math.round(amt), crit: crit, n: i + 1, of: e.ticks, rank: s.rankPicked ? s.rank : undefined }, vulnLog(amt)));
       if (K.nf && P0.NF[key] && R.proc() * 100 < K.nfProc) {
         BU.shadowTrance = S.t + 10; bset(B_TRANCE); L('proc', 'shadowTrance');
       }
     }
     // A spell landing on an extra target: Curse of the Elements (round 39), a DoT, Immolate, or a direct spell (Shadow Bolt
     // spread for Improved Shadow Bolt, round 39).
-    function landExtra(key, eureka, castMult, ti, rev) {             // rev: as for land (round 243)
+    function landExtra(key, eureka, castMult, ti, rev, nf) {         // rev, nf: as for land (rounds 243, 317)
       var s = SPELLS[key], e = table[key], rk = xkey(ti, key), r = row(rk);
+      if (nf && e.nf !== undefined) { e = e.nf; s = e.spell; }
       if (missRoll(key)) { r.misses++; L('miss', rk); return false; }
       if (binResisted(key, ti)) { r.misses++; r.resisted = (r.resisted || 0) + 1; L('miss', rk, { resisted: true }); return false; }   // round 239 [A128]
       r.landed++;
       if (IFX.length) itemOnLand(ti, landCT);                              // Blade of Eternal Darkness (round 235)
       if (key === 'baneOfAgony') S.ampUp = false;                                        // Amplify Curse spent on a landed Bane (round 200)
       if (s.kind === 'utility') {                                         // your Curse of the Elements on this target
-        if (key === 'curseOfElements') { xdebSet(ti, 'coe', S.t + s.duration); L('debuff', rk); if (TRC) trOnCurse(key); }   // round 273
+        if (key === 'curseOfElements') { xdebSet(ti, 'coe', S.t + s.duration); L('debuff', rk); if (TRC) trOnCurse(key, ti); }   // round 273; round 318: on that target
         return true;
       }
       if (s.kind === 'hybrid' || s.kind === 'direct') {                   // Immolate's direct part / a direct spell
@@ -1264,7 +1293,7 @@ window.WL = window.WL || {};
         if (REV && !rev) revRoll(crit);
         if (crit) amt *= e.critMult;
         deal(rk, amt, crit, false, ti);
-        if (logOn) L('hit', rk, Object.assign({ dmg: Math.round(amt), crit: crit, rev: rev || undefined }, vulnLog(amt)));
+        if (logOn) L('hit', rk, Object.assign({ dmg: Math.round(amt), crit: crit, rev: rev || undefined, rank: s.rankPicked ? s.rank : undefined }, vulnLog(amt)));
         if (crit && K.isb && isSB(key)) { xdebSet(ti, 'isb', S.t + 12); L('debuff', xkey(ti, 'isb')); }
       }
       if (s.kind !== 'direct') { applyDotX(ti, key, makeSnap(castMult)); L('apply', rk, castMult > 1 ? { amp: castMult } : null); }
@@ -1288,7 +1317,7 @@ window.WL = window.WL || {};
       var crit = critRoll(key, e.critPct + rvc);                                                         // [A07]
       if (crit) amt *= e.critMult;
       deal(key, amt, crit, true);
-      if (logOn) L('tick', key, Object.assign({ dmg: Math.round(amt), crit: crit, rev: rvc ? true : undefined, n: (n != null ? n : i) + 1, of: n != null ? undefined : e.ticks, part: frac != null ? +frac.toFixed(3) : undefined }, vulnLog(amt)));
+      if (logOn) L('tick', key, Object.assign({ dmg: Math.round(amt), crit: crit, rev: rvc ? true : undefined, n: (n != null ? n : i) + 1, of: n != null ? undefined : e.ticks, part: frac != null ? +frac.toFixed(3) : undefined, rank: s.rankPicked ? s.rank : undefined }, vulnLog(amt)));
       if (K.nf && P0.NF[key] && R.proc() * 100 < K.nfProc) {                                              // [A21]
         BU.shadowTrance = S.t + 10; bset(B_TRANCE); L('proc', 'shadowTrance');
       }
@@ -1319,7 +1348,7 @@ window.WL = window.WL || {};
         if (first === null) first = crit;
         if (crit) amt *= e.critMult;
         deal(rk, amt, crit, true, ti);
-        if (logOn) L('tick', rk, Object.assign({ dmg: Math.round(amt), crit: crit, rev: rvc ? true : undefined, n: i + 1, of: e.ticks }, vulnLog(amt)));
+        if (logOn) L('tick', rk, Object.assign({ dmg: Math.round(amt), crit: crit, rev: rvc ? true : undefined, n: i + 1, of: e.ticks, rank: s.rankPicked ? s.rank : undefined }, vulnLog(amt)));
       }
       if (REV && !rvc && first === false) revRoll(false);                // round 253: one roll per tick, only if its first landing did not crit [A106]
       if (s.selfDamage) loseHealth(selfTick(key), 'self');     // Hellfire: the tick's base damage to yourself, no damage talents, no crit (round 119); less with Molten Skin / Soul Link (round 132)
@@ -1329,9 +1358,11 @@ window.WL = window.WL || {};
     // for it; round 123 (user): there is no separate roll — a crit is guaranteed to apply it.
     // Direct-damage landing (cast finished or instant). Returns true if it hit.
     // rev (round 243): this cast took Revelation when it was cast (revTake) [A106].
-    function land(key, eureka, castMult, target, rev) {
-      if (target > 1) return landExtra(key, eureka, castMult, target, rev);
+    // nf (round 317): a Shadow Bolt cast under Shadow Trance at the build's Nightfall rank — that rank's damage and coefficient.
+    function land(key, eureka, castMult, target, rev, nf) {
+      if (target > 1) return landExtra(key, eureka, castMult, target, rev, nf);
       var s = SPELLS[key], e = table[key], r = row(key);
+      if (nf && e.nf !== undefined) { e = e.nf; s = e.spell; }
       if (missRoll(key)) { r.misses++; L('miss', key); return false; }                  // [A01][A17]; cheat mode (round 166)
       if (binResisted(key, 0)) { r.misses++; r.resisted = (r.resisted || 0) + 1; L('miss', key, { resisted: true }); return false; }   // a binary spell fully resisted (round 239) [A128]
       r.landed++;
@@ -1361,7 +1392,7 @@ window.WL = window.WL || {};
       if (crit) amt *= e.critMult;
       deal(key, amt, crit, false);
       if (crit && TRK.length) trCritDone();                                  // Weakness Analyzer ends on a direct crit (round 166)
-      if (logOn) L('hit', key, Object.assign({ dmg: Math.round(amt), crit: crit, rev: rev || undefined }, vulnLog(amt)));
+      if (logOn) L('hit', key, Object.assign({ dmg: Math.round(amt), crit: crit, rev: rev || undefined, rank: s.rankPicked ? s.rank : undefined }, vulnLog(amt)));
       if (crit && K.isb && isSB(key)) { BU.isb = S.t + 12; bset(B_ISB); L('debuff', 'isb'); }
       if (key === 'searingPain' && K.brand && P) {                                                       // [A51] Demonic Brand
         BU.brand = S.t + cfg.demonicBrand.duration; bset(B_BRAND); S.brandCharges = K.brandN;
@@ -1411,8 +1442,11 @@ window.WL = window.WL || {};
     }
 
     // ---------- casting ----------
+    // Round 317: the table entry a cast of `key` started now uses — the Nightfall rank's for a Shadow Bolt under Shadow Trance
+    // (when the build picked another rank for it), else the spell's own.
+    function ent(key) { var e = table[key]; return e.nf !== undefined && BU.shadowTrance > S.t + EPS ? e.nf : e; }
     function effectiveCost(key) {
-      var c = table[key].cost;
+      var c = ent(key).cost;
       if (EUREKA !== null && eurekaAt(key, finishesAt(key))) c *= 1 - EUREKA.costRedPct / 100;   // [A31][A93]
       if (P0.trCostL.length && c > 0) c = Math.max(0, c - trCostRed());                                   // Burst of Knowledge (round 209)
       return c;
@@ -1420,7 +1454,7 @@ window.WL = window.WL || {};
 
     // Cost if Eureka! were popped now (used to decide whether popping racials is worthwhile before this cast).
     function discountedCost(key) {
-      var cd = CDR, c = table[key].cost;
+      var cd = CDR, c = ent(key).cost;
       if (cd && cd.costRedPct && (S.buff('eureka') || S.ready('racial'))) c *= 1 - cd.costRedPct / 100;
       return c;
     }
@@ -1429,6 +1463,8 @@ window.WL = window.WL || {};
       var s = SPELLS[key], e = table[key], rk = target > 1 ? xkey(target, key) : key;
       var castT = S.castTime(key), gcdT = S.gcd();
       var instantTrance = isSB(key) && BU.shadowTrance > S.t + EPS;
+      var nfc = instantTrance && e.nf !== undefined;                       // round 317: cast at the build's Nightfall rank
+      if (nfc) { e = e.nf; s = e.spell; }
       var paid = effectiveCost(key);
       S.mana -= paid;
       if (P0.trManaCastL.length && e.cost > 0) trOnManaCast();             // round 314: a cast that costs mana (its spell's cost) [A116]
@@ -1454,7 +1490,8 @@ window.WL = window.WL || {};
       row(rk).casts++;
       S.minManaCheck();
       if (logOn) L('cast', rk, { castTime: +castT.toFixed(3), gcd: +gcdT.toFixed(3), channel: s.kind === 'channel' ? s.duration : undefined,
-                       eureka: eurekaCast || undefined, trance: instantTrance || undefined, timeline: fromTL || undefined, amp: castMult > 1 ? castMult : undefined });   // amp: round 316 (user: show Amplify Curse)
+                       eureka: eurekaCast || undefined, trance: instantTrance || undefined, timeline: fromTL || undefined, amp: castMult > 1 ? castMult : undefined,   // amp: round 316 (user: show Amplify Curse)
+                       rank: s.rankPicked ? s.rank : undefined });   // round 317: a rank other than "Highest"
 
       S.cast = null;
       if (s.kind === 'channel') {
@@ -1492,7 +1529,7 @@ window.WL = window.WL || {};
         S.busyUntil = S.t + castT; S.gcdReady = S.t + gcdT;
         row(rk).castTime += castT;
         // projectiles land `TRAVEL` s after the cast ends (round 39; the caster is free at cast end)
-        var ce = new Ev(S.busyUntil + (s.projectile ? TRAVEL : 0), 1, 'castEnd', key, 0, 0, 0, new CastX(castMult, target, fromTL, castT, null));
+        var ce = new Ev(S.busyUntil + (s.projectile ? TRAVEL : 0), 1, 'castEnd', key, 0, 0, 0, new CastX(castMult, target, fromTL, castT, null, nfc));
         H.push(ce);
         S.cast = { key: key, rk: rk, full: castT, end: S.busyUntil, ev: ce, n: 0 };     // pushback (round 78)
         // Round 243 [A106]: a projectile in flight took Revelation when its cast completed — checked then (revCast).
@@ -1502,10 +1539,10 @@ window.WL = window.WL || {};
         S.busyUntil = S.t; S.gcdReady = S.t + gcdT;
         row(rk).castTime += gcdT;
         var rvt = REV ? revTake(key) : false;                             // round 243: an instant takes Revelation when cast [A106]
-        if (s.projectile && TRAVEL > EPS) H.push(new Ev(S.t + TRAVEL, 1, 'castEnd', key, 0, 0, 0, new CastX(castMult, target, fromTL, castT, rvt)));
+        if (s.projectile && TRAVEL > EPS) H.push(new Ev(S.t + TRAVEL, 1, 'castEnd', key, 0, 0, 0, new CastX(castMult, target, fromTL, castT, rvt, nfc)));
         else {
           landCT = castT;
-          if (!land(key, eurekaAt(key, S.t), castMult, target, rvt) && fromTL) TL.turn = true;
+          if (!land(key, eurekaAt(key, S.t), castMult, target, rvt, nfc) && fromTL) TL.turn = true;
         }
         scheduleDecide(S.gcdReady);
       }
@@ -1782,8 +1819,11 @@ window.WL = window.WL || {};
     // Time a cast takes away from other casts: cast time or GCD, a channel its full duration.
     function occupies(key) { return SPELLS[key].kind === 'channel' ? SPELLS[key].duration : Math.max(S.castTime(key), S.gcd()); }
     // Expected damage of one cast of a direct spell or a full channel right now.
-    function expCast(key, ti, noImmolate) {
+    // nf (round 317): true / false = the Shadow Bolt at the build's Nightfall rank / its filler rank; not given = the one a
+    // cast now would be (the Nightfall rank while Shadow Trance is up).
+    function expCast(key, ti, noImmolate, nf) {
       var s = SPELLS[key], e = table[key], amt;
+      if (e.nf !== undefined && (nf === undefined ? BU.shadowTrance > S.t + EPS : nf)) { e = e.nf; s = e.spell; }
       if (s.aoe) {                                                          // area channel: the same ticks on every target (round 100)
         var sum = 0;
         for (var tj = 1; tj <= NT; tj++) sum += e.ticks * (s.tickBase + s.tickCoef * spNow(e)) * e.periodicMult * lmult(key, tj, true) * expVuln(s.school, tj, false, key);
@@ -1876,8 +1916,10 @@ window.WL = window.WL || {};
       if (WL.NIGHTFALL_SPELLS.indexOf(key) >= 0 && tv('nightfall') && sbKey) {
         var procTicks = 0;
         for (var j = 1; j <= nTicks; j++) if (times[j - 1] <= dur - gcd + EPS) procTicks++;
-        var sbNow = expCast(sbKey, 0), sbCast = table[sbKey].cast / S.hasteFactor();
-        value += hit * procTicks * tv('nightfall', 'procPct') / 100 * Math.max(0, sbNow - gcd * (sbKey === f ? sbNow / Math.max(sbCast, gcd) : fRate));
+        // round 317: the proc bolt at the build's Nightfall rank, the filler bolt it replaces at its own rank
+        var sbNow = expCast(sbKey, 0, false, true), sbCast = table[sbKey].cast / S.hasteFactor();
+        var sbFill = table[sbKey].nf !== undefined ? expCast(sbKey, 0, false, false) : sbNow;
+        value += hit * procTicks * tv('nightfall', 'procPct') / 100 * Math.max(0, sbNow - gcd * (sbKey === f ? sbFill / Math.max(sbCast, gcd) : fRate));
       }
       if (f && SPELLS[f].drain && tv('soulSiphon') && ti <= 1 && WL.SOUL_SIPHON_EFFECTS.indexOf(key) >= 0) {   // Soul Siphon on the drain
         var others = 0, per = tv('soulSiphon', 'perEffectPct'), cap = tv('soulSiphon', 'maxPct');
@@ -1930,7 +1972,7 @@ window.WL = window.WL || {};
         if (table.baneOfHavoc.cost > 0) S.lastSpend = S.t;
         row('baneOfHavoc').casts++; row('baneOfHavoc').castTime += hg; if (logOn) L('cast', 'baneOfHavoc', { castTime: 0, gcd: +hg.toFixed(3) });
         if (IFX.length) itemOnLand(HAV_T, 0);                            // a curse on target 2 (round 235)
-        if (TRC) trOnCurse('baneOfHavoc');                               // round 273: a harmful cast (Draconic Infused Emblem)
+        if (TRC) { landCT = 0; trOnCurse('baneOfHavoc', HAV_T); }        // round 273: a harmful cast (Draconic Infused Emblem); round 318: an instant on target 2 (the Brooch's chance on 1.5 s)
         S.busyUntil = S.t; S.gcdReady = S.t + hg; scheduleDecide(S.gcdReady); return;
       }
       manaBuffCheck();
@@ -2057,7 +2099,7 @@ window.WL = window.WL || {};
         landCT = cx.castT || 0;                               // the cast time of this cast (Blade of Eternal Darkness, round 235)
         // Round 243 [A106]: Revelation is taken when the cast completes — now, unless it flew (then at revCast / the instant's cast).
         var rvl = cx.rev != null ? cx.rev : REV && !(SPELLS[ev.key].projectile && TRAVEL > EPS) ? revTake(ev.key) : false;
-        if (!land(ev.key, eurekaAt(ev.key, fin), cx.castMult, cx.target, rvl) && cx.tl && TL) TL.turn = true;   // missed timeline cast → priority turn
+        if (!land(ev.key, eurekaAt(ev.key, fin), cx.castMult, cx.target, rvl, cx.nf) && cx.tl && TL) TL.turn = true;   // missed timeline cast → priority turn
       } else if (ev.type === 'revCast') {                     // a projectile's cast completes (round 243): it may take Revelation [A106]
         var rcs = ev.x;
         if (S.cast !== rcs) continue;
@@ -2234,7 +2276,7 @@ window.WL = window.WL || {};
     var pre = prep(build, raceKey, cfgG, stats, table);                        // what every fight of this run shares
     var dpsList = [], agg = {}, first = null, lifeTaps = 0, movingTaps = 0, minMana = Infinity, clipped = 0, durSum = 0, push = { n: 0, time: 0, resisted: 0 }, upPct = {};
     var tapPct = 0, petOomFights = 0, petOomSec = 0, idleSec = 0, spiRegen = 0, fsrOut = 0, sacMana = 0;
-    var tpsSum = 0, hp = { min: Infinity, tap: 0, self: 0, healed: 0, leech: 0, sac: 0, blocked: 0 };   // threat and health (round 119)             // W3 mana / pet-mana summary
+    var tpsSum = 0, hp = { min: Infinity, tap: 0, self: 0, healed: 0, leech: 0, sac: 0, blocked: 0, regen: 0 };   // threat and health (round 119)             // W3 mana / pet-mana summary
     var exDmg = 0, exTime = 0, preDmg = 0, preTime = 0;                        // execute split (round 44)
     var skipAgg = {};                                                          // end-of-fight DoT skips (round 53)
     for (var i = 0; i < n; i++) {
@@ -2245,7 +2287,7 @@ window.WL = window.WL || {};
       for (var uk in r.uptime) upPct[uk] = (upPct[uk] || 0) + 100 * r.uptime[uk] / r.duration;
       tapPct += 100 * (r.tapTime || 0) / r.duration; idleSec += r.idle; spiRegen += r.manaFromSpirit || 0; fsrOut += r.fsrOutTime || 0; sacMana += r.manaFromSac || 0;
       tpsSum += r.threat / r.duration; hp.min = Math.min(hp.min, r.health.min);
-      var rh = r.health; hp.tap += rh.tap; hp.self += rh.self; hp.healed += rh.healed; hp.leech += rh.leech; hp.sac += rh.sac; hp.blocked += rh.blocked;
+      var rh = r.health; hp.tap += rh.tap; hp.self += rh.self; hp.healed += rh.healed; hp.leech += rh.leech; hp.sac += rh.sac; hp.blocked += rh.blocked; hp.regen += rh.regen || 0;
       exDmg += r.exDmg; exTime += r.exTime; preDmg += r.preDmg; preTime += r.preTime;
       Object.keys(r.dotSkips || {}).forEach(function (k) {
         var x = r.dotSkips[k], a = skipAgg[k] || (skipAgg[k] = { key: x.key, target: x.target, fights: 0, left: 0, value: 0, cost: 0, alt: {} });
@@ -2260,7 +2302,7 @@ window.WL = window.WL || {};
       }
     }
     Object.keys(agg).forEach(function (k) { Object.keys(agg[k]).forEach(function (f) { agg[k][f] /= n; }); });
-    ['tap', 'self', 'healed', 'leech', 'sac', 'blocked'].forEach(function (k) { hp[k] /= n; });
+    ['tap', 'self', 'healed', 'leech', 'sac', 'blocked', 'regen'].forEach(function (k) { hp[k] /= n; });
     var mean = dpsList.reduce(function (a, b) { return a + b; }, 0) / n;
     var sorted = dpsList.slice().sort(function (a, b) { return a - b; });
     var median = n % 2 ? sorted[(n - 1) / 2] : (sorted[n / 2 - 1] + sorted[n / 2]) / 2;
@@ -2275,7 +2317,7 @@ window.WL = window.WL || {};
     return {
       uptimePct: upPct, dpsHist: { min: lo, max: hi, width: w, counts: counts },
       tps: tpsSum / n,                                                            // threat per second (round 119)
-      health: { max: stats.maxHealth, min: hp.min, tapAvg: hp.tap, selfAvg: hp.self, healedAvg: hp.healed, leechAvg: hp.leech, sacAvg: hp.sac, blockedSecAvg: hp.blocked },
+      health: { max: stats.maxHealth, min: hp.min, tapAvg: hp.tap, selfAvg: hp.self, healedAvg: hp.healed, leechAvg: hp.leech, sacAvg: hp.sac, blockedSecAvg: hp.blocked, regenAvg: hp.regen },
       mana: { sacAvg: sacMana / n, spiritRegenAvg: spiRegen / n, fsrOutSecAvg: fsrOut / n, tapTimePct: tapPct / n, petOomFightsPct: 100 * petOomFights / n, petOomSecAvg: petOomFights ? petOomSec / petOomFights : 0, idleSecAvg: idleSec / n },
       build: build, race: raceKey, stats: stats, table: table, iterations: n,
       dps: mean, dpsMedian: median, dpsSd: sd, dpsMin: sorted[0], dpsMax: sorted[n - 1],

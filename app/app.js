@@ -76,9 +76,18 @@
   // notes (.tt-rule) in a box under it.
   function ttRow(l, r) { return '<div class="tt-row"><span>' + l + '</span>' + (r ? '<span>' + r + '</span>' : '') + '</div>'; }
   function secs(x) { return x >= 60 && x % 60 === 0 ? (x / 60) + ' min' : (+x.toFixed(2)) + ' sec'; }
-  function spellBlock(key) {
-    var s = WL.spellsFor(cfg)[key];                       // the rank in use (book ranks option, round 42)
+  function spellBlock(key, b, nf) {
+    var s = WL.spellsFor(cfg, b && b.talents ? b : null)[key];   // the rank in use (book ranks option, round 42; the build's own ranks, round 317)
+    if (s && nf && s.nf) s = s.nf;                        // round 317: the Shadow Bolt cast under Shadow Trance
     if (!s) return '';
+    if (!(WL.SPELL_TEXT || {})[s.id] && s.id !== (WL.SPELLS[key] || {}).id) {   // round 317: a rank without game text of its own
+      var dmg = s.base != null ? (+s.base.toFixed(1)) + ' damage (+' + s.coef + ' × spell power)' : s.tickBase != null ? (+s.tickBase.toFixed(1)) + ' damage every ' + s.tickEvery + ' s (+' + s.tickCoef + ' × spell power per tick)' + (s.duration ? ' for ' + s.duration + ' s' : '')
+        : s.manaBase != null ? 'Converts ' + s.healthCost + ' health into ' + s.manaBase + ' mana' : '';
+      var cast0 = s.kind === 'channel' ? 'Channeled' : s.cast ? secs(s.cast) + ' cast' : 'Instant';
+      return '<div class="tt-row tt-head"><span class="tt-name">' + esc(s.name) + '</span><span class="tt-rank">Rank ' + s.rank + (s.book ? ' (AQ20 book)' : '') + '</span></div>' +
+        ttRow(s.cost ? s.cost + ' Mana' : '', s.range ? s.range + ' yd range' : '') + ttRow(cast0, s.cd ? secs(s.cd) + ' cooldown' : '') +
+        '<div class="tt-body">' + esc(dmg) + '</div>';
+    }
     var cast = s.kind === 'channel' ? 'Channeled' : s.cast ? secs(s.cast) + ' cast' : 'Instant';
     return '<div class="tt-row tt-head"><span class="tt-name">' + esc(s.name) + '</span>' + (s.rank ? '<span class="tt-rank">Rank ' + s.rank + '</span>' : '') + '</div>' +
       ttRow(s.cost ? s.cost + ' Mana' : '', s.range ? s.range + ' yd range' : '') + ttRow(cast, s.cd ? secs(s.cd) + ' cooldown' : '') +
@@ -112,7 +121,7 @@
     return a === 'havocAuto' ? HAVOC_LABEL : a === 'precastAuto' ? 'Precast: ' + precastName(precastFor(b, runCfg)) + ' (lands as the fight starts)' : WL.actionLabel(b, a);
   }
   function actionTip(a, b) {
-    if (a === 'precastAuto') return spellBlock(precastFor(b, runCfg)) + '<div class="tt-rule">' + esc(PRECAST_RULE) + '</div>';
+    if (a === 'precastAuto') return spellBlock(precastFor(b, runCfg), b) + '<div class="tt-rule">' + esc(PRECAST_RULE) + '</div>';
     if (a === 'havocAuto') return spellBlock('baneOfHavoc') + '<div class="tt-rule">' + esc(HAVOC_LABEL) + '</div>';
     if (a === 'swapToImp' || a === 'swapToSuccubus') {             // mid-fight pet swap (round 35)
       var to = a === 'swapToImp' ? 'Imp' : 'Succubus';
@@ -127,7 +136,7 @@
         'It takes no time: the priority goes on to the next action at once. With it in the priority, the "Use" setting of each trinket in the gear builder is not read, except "never". ' +
         'Its effect shows as a row of its own in the timeline.</div><div class="tt-rule">Priority rule: ' + esc(actLabel(a, b)) + '</div>';
     }
-    return (ACTION_SPELLS[a] || ownSpells(a, b) || [a]).filter(function (k) { return WL.SPELLS[k]; }).map(spellBlock).join('<hr>') + '<div class="tt-rule">Priority rule: ' + esc(actLabel(a, b)) + '</div>';
+    return (ACTION_SPELLS[a] || ownSpells(a, b) || [a]).filter(function (k) { return WL.SPELLS[k]; }).map(function (k) { return spellBlock(k, b, a === 'shadowTrance'); }).join('<hr>') + '<div class="tt-rule">Priority rule: ' + esc(actLabel(a, b)) + '</div>';
   }
   function racialTip(rc) {
     return '<div class="tt-row tt-head"><span class="tt-name">' + esc(rc.name) + '</span><span class="tt-rank">Racial</span></div>' + ttRow(rc.cd ? 'Instant' : 'Passive', rc.cd ? secs(rc.cd) + ' cooldown' : '') +
@@ -306,6 +315,7 @@
     ['showPct', 'options', 'showWithinPct'],
     ['latencyMs', 'fight', 'latencyMs'], ['channelEndDelayMs', 'fight', 'channelEndDelayMs'], ['travelMs', 'fight', 'travelMs'], ['moveEvery', 'fight', 'moveEvery'], ['moveDuration', 'fight', 'moveDuration'], ['hitEvery', 'fight', 'hitEvery'], ['targets', 'fight', 'targets'],
     ['healAmount', 'fight', 'healAmount'], ['healEvery', 'fight', 'healEvery'],   // round 119: healing you receive
+    ['leechFactor', 'fight', 'leechFactor'],   // round 318: what a leech heals, × its damage
   ];
   // Encounter presets (W11): fill the fight fields; everything else stays as it is.
   // Round 288 (user: "yes do it as one package."): each also sets the channel-end delay to its default 150 ms, as it sets the latency.
@@ -384,8 +394,8 @@
     $('consBoxes').innerHTML = groups.map(function (blk) {
       var req = cfg.consumables[blk.keys[0]].requires;
       return '<div class="cslot"' + (req ? ' data-req="' + req + '"' : '') + '><button type="button" class="cslotbtn" data-cslot="' + esc(blk.g) + '" aria-haspopup="true" aria-expanded="false"></button>' +
-        '<div class="cslotmenu" role="menu" hidden><button type="button" role="menuitem" data-cpick="' + esc(blk.g) + ':"><span class="cempty" aria-hidden="true"></span><span><b>None</b></span></button>' +
-        blk.keys.map(function (k) { var o = cfg.consumables[k]; return '<button type="button" role="menuitem" data-cpick="' + esc(blk.g) + ':' + k + '" data-tip="' + esc(conTip(k)) + '">' + icon('consumable_' + k, o.name) + '<span><b>' + esc(o.name) + '</b><span class="eff">' + esc(o.desc || '') + '</span></span></button>'; }).join('') + '</div>' +
+        '<div class="cslotmenu" role="menu" hidden><button type="button" role="menuitemradio" data-cpick="' + esc(blk.g) + ':"><span class="cempty" aria-hidden="true"></span><span><b>None</b></span></button>' +
+        blk.keys.map(function (k) { var o = cfg.consumables[k]; return '<button type="button" role="menuitemradio" data-cpick="' + esc(blk.g) + ':' + k + '" data-tip="' + esc(conTip(k)) + '">' + icon('consumable_' + k, o.name) + '<span><b>' + esc(o.name) + '</b><span class="eff">' + esc(o.desc || '') + '</span></span></button>'; }).join('') + '</div>' +
         '<span hidden>' + blk.keys.map(function (k) { return '<input id="c_' + k + '" type="checkbox"' + (cfg.consumables[k].on ? ' checked' : '') + ' aria-label="' + esc(cfg.consumables[k].name) + '">'; }).join('') + '</span></div>';
     }).join('');
     renderConsSlots();
@@ -420,10 +430,14 @@
       var g = btn.getAttribute('data-cslot'), keys = Object.keys(cfg.consumables).filter(function (k) { return cfg.consumables[k].group === g; });
       var on = keys.filter(function (k) { return $('c_' + k) && $('c_' + k).checked; })[0], o = on && cfg.consumables[on];
       btn.innerHTML = (on ? icon('consumable_' + on, o.name) : '<span class="cempty" aria-hidden="true"></span>') +
-        '<span class="cslott"><span class="cslotg">' + esc(CON_GROUPS[g] || g) + '</span><span class="cslotv">' + (on ? esc(o.name) : 'None') + '</span></span>';
+        '<span class="cslott"><span class="cslotg">' + esc(CON_GROUPS[g] || g) + '</span><span class="cslotv">' + (on ? esc(o.name) : 'None') + '</span></span>' +
+        '<span class="cslotcaret" aria-hidden="true">▾</span>';   // round 319 (user: "as a drop down"): it reads as one
       btn.classList.toggle('on', !!on);
       if (on) btn.setAttribute('data-tip', conTip(on)); else btn.removeAttribute('data-tip');
       btn.setAttribute('aria-label', (CON_GROUPS[g] || g) + ': ' + (on ? o.name : 'none') + ' — choose');
+      Array.prototype.forEach.call(btn.parentNode.querySelectorAll('[data-cpick]'), function (p) {   // round 319: the list marks the current pick
+        var cur = p.getAttribute('data-cpick') === g + ':' + (on || ''); p.classList.toggle('cur', cur); p.setAttribute('aria-checked', cur ? 'true' : 'false');
+      });
     });
   }
   function closeConsMenus() { Array.prototype.forEach.call(document.querySelectorAll('.cslotmenu'), function (m) { m.hidden = true; }); Array.prototype.forEach.call(document.querySelectorAll('[data-cslot]'), function (b) { b.setAttribute('aria-expanded', 'false'); }); }
@@ -449,8 +463,9 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeConsMenus(); });
   window.addEventListener('scroll', closeConsMenus, true);   // the list stays where it was opened: close it on any scroll
   var CON_GROUPS = { flask: 'Flask', spElixir: 'Spell power elixir', shadowElixir: 'Shadow elixir', fireElixir: 'Fire elixir',
-    intElixir: 'Intellect elixir', spiElixir: 'Spirit elixir', manaElixir: 'Mana regeneration elixir', zanza: 'Zanza', cortex: 'Cerebral Cortex',
-    food: 'Food (well fed)', drink: 'Drink', stone: 'Weapon stone (stacks with an oil)', weapon: 'Weapon oil', potion: 'Potion (shared cooldown)', rune: 'Rune (own cooldown)',
+    intElixir: 'Intellect elixir', spiElixir: 'Spirit elixir', manaElixir: 'Mana regeneration elixir', zanza: 'Zanza',
+    blastedLands: 'Blasted Lands',                   // round 319 (was cortex: 'Cerebral Cortex')
+    food: 'Food (well fed)', drink: 'Drink', rum: 'Rumsey Rum', stone: 'Weapon stone (stacks with an oil)', weapon: 'Weapon oil', potion: 'Potion (shared cooldown)', rune: 'Rune (own cooldown)',
     sapper: 'Engineering: Sapper (own 5 min cooldown)', explosive: 'Engineering: explosive (shared 1 min cooldown)' };
   function tabCounts() {
     var on = function (o) { return Object.keys(o).filter(function (k) { return o[k].on; }).length; };
@@ -523,7 +538,8 @@
   // rotation), and the best consumable of every group. Potion: always Major Spellblasting (user, round 111; round 110 had
   // Major Mana Potion, which shares its cooldown — 04_EXPLORATION §44). No Engineering explosives: that is a profession, switched on in the Stats panel.
   var MAX_CONS = ['flaskSupremePower', 'greaterArcaneElixir', 'shadowPower', 'firePower', 'elixirOwl', 'elixirSages', 'greaterMageblood', 'spiritOfZanza',
-    'cerebralCortex', 'bakedSalmon', 'kreegsStout', 'buildOil', 'brilliantWizardOil', 'majorSpellblasting', 'demonicRune'];
+    'cerebralCortex', 'bakedSalmon', 'kreegsStout', 'rumseyRumBlackLabel', 'buildOil', 'brilliantWizardOil', 'majorSpellblasting', 'demonicRune'];
+  // Round 319 (user: "turn on the best rumsey and cortex for the max preset"): + Rumsey Rum Black Label (+15 Stamina); the Cortex was already in.
   var SIDE_GROUPS = ['buffs', 'debuffs', 'consumables'];
   // Round 248 (user: "add a gear preset to realistic pre-bis and custom, called Max Pre-BiS … the maximum power available right
   // now, regardless of reputation or money constraints"): cfg.gearMode 'maxBis' — every build in its own Max Pre-BiS list
@@ -1188,6 +1204,54 @@
     var tip = 'Amplify Curse (talent): the next Bane of Agony that lands deals 50% more on every tick. 3 min cooldown, off the global cooldown. A Bane that misses keeps it for the next one. Blood Fury and Power Infusion wait for the last ticks of that Bane.';
     return '<li' + (cls ? ' class="' + cls + '"' : '') + '>' + icon('talent_amplifyCurse', 'Amplify Curse', '', tip) + ' Amplify Curse right before Bane of Agony, whenever it is ready (3 min cooldown)' + (suffix || '') + '</li>';
   }
+  // Round 317: " (Rank N)" for a log entry of a spell cast at a rank other than "Highest" (the build's own ranks).
+  function rankText(e) { return e && e.rank != null ? ' (Rank ' + e.rank + ')' : ''; }
+  // The "Spell ranks" list of build b (round 317, user: pick the rank of each spell the priority casts, and of the Shadow
+  // Bolt cast under Shadow Trance): a dropdown per spell with more than one rank; "Highest" = the highest trainer rank (the
+  // AQ20 book rank with that option on). attr = the select's data attribute (data-edrank in the editor, data-rankof="<key>"
+  // on a build's details).
+  function rankLabel(s, k) {
+    var dmg = k === 'lifeTap' ? s.manaBase + ' mana for ' + s.healthCost + ' health'
+      : s.base != null && s.tickBase != null ? (+s.base.toFixed(1)) + ' dmg + ' + (+s.tickBase.toFixed(1)) + ' per tick'
+      : s.base != null ? (+s.base.toFixed(1)) + ' dmg' : s.tickBase != null ? (+s.tickBase.toFixed(1)) + ' dmg per tick' : '';
+    var t = s.kind === 'channel' ? s.duration + ' s channel' : s.cast ? s.cast + ' s' : 'instant';
+    return 'Rank ' + s.rank + ' — ' + [dmg, k === 'lifeTap' ? '' : s.cost + ' mana', t].filter(Boolean).join(', ') + (s.book ? ' (AQ20 book)' : '');
+  }
+  function ranksHtml(b, attr) {
+    var list = WL.rankableSpells(b), R = b.ranks || {};
+    if (!list.length) return '';
+    return '<div class="kv rankkv">' + list.map(function (k) {
+      var sk = k === 'nightfall' ? 'shadowBolt' : k, hi = WL.highestRank(sk, cfg), cur = R[k] != null && WL.rankEntry(sk, R[k]) ? R[k] : '';
+      var name = k === 'nightfall' ? 'Nightfall (Shadow Trance) Shadow Bolt' : WL.SPELLS[k].name;
+      var opts = '<option value=""' + (cur === '' ? ' selected' : '') + '>Highest (Rank ' + hi.rank + ')</option>' + WL.SPELL_RANKS[sk].map(function (r) {
+        return '<option value="' + r.rank + '"' + (cur === r.rank ? ' selected' : '') + '>' + esc(rankLabel(WL.spellAtRank(sk, r), sk)) + '</option>';
+      }).slice().reverse().join('');
+      return '<span>' + icon(iconKeyOf(sk), name) + ' ' + esc(name) + '</span><span><select ' + attr + ' data-rk="' + k + '" aria-label="' + esc(name) + ' rank">' + opts + '</select></span>';
+    }).join('') + '</div>';
+  }
+  // A rank picked on a build's details: the build (a copy of a built-in one) opens in the build editor with it, as Import APL does.
+  // The ranks a saved build keeps: only those of spells its "Spell ranks" list shows (a spell it no longer casts goes back to Highest).
+  function keptRanks(b) {
+    var r = WL.cleanRanks(b.ranks); if (!r) return undefined;
+    var list = WL.rankableSpells(b), o = {};
+    Object.keys(r).forEach(function (k) { if (list.indexOf(k) >= 0) o[k] = r[k]; });
+    return Object.keys(o).length ? o : undefined;
+  }
+  function rankFromResults(key, k, v) {
+    var src = WL.BUILDS.filter(function (y) { return y.key === key; })[0]; if (!src) return;
+    edStart(src); $('editor').open = true;
+    edSetRank(k, v);
+    var save = ed.editing ? 'Update on the sheet' : 'Add to the sheet';
+    edMsg((src.custom ? 'Editing "' + src.short + '"' : 'Loaded a copy of "' + src.short + '"') + ' with the new spell rank — press "' + save + '" to keep it.');
+    if ($('editor').scrollIntoView) $('editor').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function edSetRank(k, v) {
+    var n = parseInt(v, 10);
+    ed.b.ranks = ed.b.ranks || {};
+    if (n > 0) ed.b.ranks[k] = n; else delete ed.b.ranks[k];
+    if (!Object.keys(ed.b.ranks).length) delete ed.b.ranks;
+    renderEditor();
+  }
   function spellName(k) {
     if (WL.SPELLS[k]) return WL.SPELLS[k].name;
     if (k === 'pet:melee') return 'Pet melee';
@@ -1599,6 +1663,9 @@
       (b.timeline && b.timeline.length ? '<p class="meta"><b>Fight timeline:</b> ' + b.timeline.length + ' spells at fixed times (' +
         Math.min.apply(null, b.timeline.map(function (e) { return e.t; })).toFixed(1) + '–' + Math.max.apply(null, b.timeline.map(function (e) { return e.t; })).toFixed(1) +
         ' s), cast before the priority and marked "timeline" in the log; the priority fills the gaps and takes over after it.</p>' : '') + '</div>';
+    var rkh = ranksHtml(b, 'data-rankof="' + esc(b.key) + '"');          // round 317: spell ranks
+    if (rkh) T.build += '<div class="dcard"><h2>Spell ranks</h2>' + rkh + '<p class="meta">The rank each spell is cast at. Highest = the highest rank from the trainer' +
+      (cfg.options && cfg.options.bookRanks ? ' (here the AQ20 book rank: Fight &amp; pets → Options)' : '') + '. Picking another one opens ' + (b.custom ? 'this build' : 'a copy of this build') + ' in the build editor with it.</p></div>';
     var others = {};
     results.forEach(function (x) { if (x.build.key !== b.key && !isBase(x) && (!others[x.build.key] || x.dps > others[x.build.key].dps)) others[x.build.key] = x; });
     T.overview += '<div class="dcard"><h2>This build vs the others</h2><div class="kv">' + Object.keys(others).map(function (k) { return others[k]; })
@@ -1634,7 +1701,7 @@
         if (e.resisted) note.push('fully resisted (binary spell: the boss has resistance left)');   // round 239 [A128]
         if (e.type === 'skip') note.push('not recast: ' + e.left + ' s left, would add ' + fmt(e.value) + ' < ' + fmt(e.cost) + ' from ' + spellName(e.filler));
         return '<tr class="' + cls + '"><td class="n">' + clock(e.t) + '</td><td>' + esc(e.type) + '</td>' +
-          '<td><span class="sw" style="background:' + colorOf(e.spell) + '"></span>' + esc(spellName(e.spell)) + '</td>' +
+          '<td><span class="sw" style="background:' + colorOf(e.spell) + '"></span>' + esc(spellName(e.spell) + rankText(e)) + '</td>' +
           '<td class="n' + (e.crit ? ' crit' : '') + '">' + (e.dmg != null ? fmt(e.dmg) + (e.crit ? ' crit' : '') : '') +
           (e.vulnPct ? '<span class="vuln" title="Spell Pierce: +' + e.vulnPct + '% vulnerable damage — ' + fmt(e.vulnDmg) + ' of the ' + fmt(e.dmg) + ' damage">+' + e.vulnPct + '% vuln (' + fmt(e.vulnDmg) + ')</span>' : '') +
           (e.resistPct ? '<span class="resisted" title="Partial resist (boss resistance): ' + e.resistPct + '% of this hit was resisted' + (e.resistDmg != null ? ' — ' + fmt(e.resistDmg) + ' damage lost' : '') + '">−' + e.resistPct + '% resisted' + (e.resistDmg != null ? ' (' + fmt(e.resistDmg) + ')' : '') + '</span>' : '') + '</td>' +
@@ -1784,7 +1851,7 @@
     var h = r.health; if (!h) return '';
     return kv('Health spent on Life Tap per fight', fmt(h.tapAvg, 0)) +
       (h.selfAvg > 0.5 ? kv('Health lost to your own spells and items', fmt(h.selfAvg, 0)) : '') +
-      kv('Health healed back per fight', fmt(h.healedAvg, 0) + (h.leechAvg > 0.5 ? ' + ' + fmt(h.leechAvg, 0) + ' drained' : '') + (h.sacAvg > 0.5 ? ' + ' + fmt(h.sacAvg, 0) + ' Felhunter' : '')) +
+      kv('Health healed back per fight', fmt(h.healedAvg, 0) + (h.leechAvg > 0.5 ? ' + ' + fmt(h.leechAvg, 0) + ' drained' : '') + (h.sacAvg > 0.5 ? ' + ' + fmt(h.sacAvg, 0) + ' Felhunter' : '') + (h.regenAvg > 0.5 ? ' + ' + fmt(h.regenAvg, 0) + ' regeneration' : '')) +   // round 318: regeneration
       kv('Lowest health in any fight', fmt(h.min, 0) + ' / ' + fmt(h.max, 0)) +
       (h.blockedSecAvg > 0.05 ? '<span style="color:var(--bad)">Waiting for health to Life Tap</span><span class="n" style="color:var(--bad)">' + fmt(h.blockedSecAvg, 1) + ' s per fight</span>' : '');
   }
@@ -1839,7 +1906,7 @@
       // off-GCD instants (gcd 0: Bane of Havoc, Demonic Sacrifice, Fel Domination) are drawn as a thin marker
       var end = e.t + (e.channel || (e.castTime > 1e-9 ? e.castTime : (e.gcd != null ? e.gcd : 1.5)));
       if (e.channel) { var c = clips.filter(function (x) { return x.spell === e.spell && x.t > e.t - 1e-9 && x.t < end; })[0]; if (c) end = c.t; }
-      casts.push({ a: e.t, b: Math.min(end, D), g: e.gcd > 0 ? Math.min(e.t + e.gcd, D) : null, k: e.spell, instant: !e.channel && !(e.castTime > 1e-9), tip: clock(e.t) + ' ' + spellName(e.spell) + (e.precast != null ? ' (precast: its ' + e.precast.toFixed(2) + ' s cast ended as the fight started)' : e.channel ? ' (channel)' : e.castTime > 1e-9 ? ' (' + e.castTime.toFixed(2) + ' s cast)' : e.gcd === 0 ? ' (instant, off the GCD)' : ' (instant, GCD)') });
+      casts.push({ a: e.t, b: Math.min(end, D), g: e.gcd > 0 ? Math.min(e.t + e.gcd, D) : null, k: e.spell, instant: !e.channel && !(e.castTime > 1e-9), tip: clock(e.t) + ' ' + spellName(e.spell) + rankText(e) + (e.precast != null ? ' (precast: its ' + e.precast.toFixed(2) + ' s cast ended as the fight started)' : e.channel ? ' (channel)' : e.castTime > 1e-9 ? ' (' + e.castTime.toFixed(2) + ' s cast)' : e.gcd === 0 ? ' (instant, off the GCD)' : ' (instant, GCD)') });
     });
     // Boss health (round 34): HP falls linearly 100% → 0% over the fight [A24]; the execute phase (below executePct,
     // where Decimation gives its Soul Fire buff; its damage applies at any health since round 275) is drawn in red and marked by a dashed line through every lane.
@@ -1983,7 +2050,7 @@
       }).join('') + '</tbody></table></div><p class="meta">Averages over the fights with a skip, at the moment of the first skip.</p></div>';
   }
   function dotChartBlock(r) {
-    var ff = r.firstFight, log = r.log || [], D = ff.duration, au = ff.auras || {}, SP = WL.spellsFor(runCfg);
+    var ff = r.firstFight, log = r.log || [], D = ff.duration, au = ff.auras || {}, SP = WL.spellsFor(runCfg, r.build);
     var exPct = (runCfg.fight && runCfg.fight.executePct != null) ? runCfg.fight.executePct : 35, exT = D * (1 - exPct / 100);
     var pos = function (t) { return (100 * Math.max(0, Math.min(D, t)) / D).toFixed(3) + '%'; };
     // A lane = one or more parts (the two Banes share a lane: only one Bane per target, Doom then Agony at the end).
@@ -2390,7 +2457,7 @@
     curseOfElements: 'Curse of the Elements', bane: 'Bane of Doom, else Bane of Agony', baneOfAgony: 'Bane of Agony only (never Doom)',
     corruption: 'Corruption', siphonLife: 'Siphon Life', immolate: 'Immolate',
     multiDot: 'Keep DoTs on the extra targets', shadowBoltSpread: 'Shadow Bolt an extra target (for its ISB)',
-    shadowTrance: 'Shadow Bolt (max rank) on Shadow Trance (Nightfall)', isbUpkeep: 'Shadow Bolt (max rank) to keep ISB up',
+    shadowTrance: 'Shadow Bolt (Nightfall rank) on Shadow Trance (Nightfall)', isbUpkeep: 'Shadow Bolt to keep ISB up',   // round 317: no "(max rank)"
     deathCoil: 'Death Coil on cooldown', deathCoilFinisher: 'Death Coil as the finisher', conflagrate: 'Conflagrate', shadowburn: 'Shadowburn on cooldown',
     shadowburnSnF: 'Shadowburn for Shadow and Flame', conflagrateSnF: 'Conflagrate for Shadow and Flame', conflagrateExpire: 'Conflagrate when Immolate is about to expire', soulFire: 'Soul Fire during Decimation', searingPainBrand: 'Searing Pain for Demonic Brand',
     searingPainExecute: 'Searing Pain in the execute phase', searingPainDecimation: 'Searing Pain to trigger Decimation', lifeTapPet: 'Life Tap to feed the pet', lifeTapNeed: 'Life Tap when the rest of the fight needs it (you set the cap)', lifeTapBelow: 'Life Tap below a mana % (you set it)', wrackDots: 'Wrack while the DoTs have time left (you set it)',
@@ -2429,6 +2496,7 @@
       groups: b.groups && Object.keys(b.groups).length ? JSON.parse(JSON.stringify(b.groups)) : undefined,
       vars: b.vars && Object.keys(b.vars).length ? JSON.parse(JSON.stringify(b.vars)) : undefined,
       actWhen: b.actWhen && Object.keys(b.actWhen).length ? JSON.parse(JSON.stringify(b.actWhen)) : undefined,   // round 172: was lost
+      ranks: keptRanks(b),                                                                                      // round 317: spell ranks
       gearOf: b.gearOf || undefined };   // round 281: whose Pre-BiS gear list it wears
   }
   function edStart(src) {
@@ -2438,6 +2506,7 @@
       params: src.params ? JSON.parse(JSON.stringify(src.params)) : undefined,
       rules: src.rules ? JSON.parse(JSON.stringify(src.rules)) : undefined, groups: src.groups ? JSON.parse(JSON.stringify(src.groups)) : undefined,   // round 157
       vars: src.vars ? JSON.parse(JSON.stringify(src.vars)) : undefined, actWhen: src.actWhen ? JSON.parse(JSON.stringify(src.actWhen)) : undefined,   // actWhen: round 172 (Wrack Succubus lost its condition here)
+      ranks: src.ranks ? JSON.parse(JSON.stringify(src.ranks)) : undefined,   // round 317: spell ranks
       gearOf: src.custom ? src.gearOf : src.key }   // round 281: a copy keeps the Pre-BiS gear list of the build it came from
       : { short: 'My build', talents: {}, pet: null, sacrifice: null, oil: 'spellstone', rotation: ['curseOfElements', 'bane', 'corruption', 'immolate', 'shadowBolt'] };   // round 316: the curse first
     ed.editing = src && src.custom ? src.key : null; ed.held = null; ruleEd = null;
@@ -2512,6 +2581,7 @@
     }).join('') + ampLine(b, 'meta', ' (automatic)') + '<li class="meta">' + icon('lifeTap', 'Life Tap', '', spellTipByKey('lifeTap')) + ' Life Tap whenever mana is below the next spell\'s cost (automatic)</li>';   // ampLine: round 316
     var errs = WL.validateBuild(b).concat(timelineErrors().map(function (x) { return 'Timeline: ' + x.msg; }));
     renderTimeline(); renderRuleEd(); renderApl();                        // renderRuleEd: round 157; renderApl: round 172
+    $('edRanks').innerHTML = ranksHtml(b, 'data-edrank') || '<p class="meta">No spell of this priority has another rank.</p>';   // round 317
     $('edErrs').innerHTML = errs.length ? errs.map(function (e) { return '<li>' + esc(e) + '</li>'; }).join('') : '<li class="ok">Legal build — ready to add.</li>';
     $('edSave').disabled = !!errs.length;
     $('edSave').textContent = ed.editing ? 'Update on the sheet' : 'Add to the sheet';
@@ -2918,7 +2988,7 @@
   function buildSig(b) {                                   // what decides a build's numbers (its name does not)
     var t = b.talents || {};
     return JSON.stringify([Object.keys(t).sort().map(function (k) { return k + t[k]; }), b.pet || null, b.sacrifice || null, b.oil, b.rotation,
-      b.timeline && b.timeline.length ? b.timeline : null, WL.cleanParams(b.params, b.rotation) || null, b.rules || null, b.groups || null, b.vars || null, b.actWhen || null]);   // round 172: APL parts too
+      b.timeline && b.timeline.length ? b.timeline : null, WL.cleanParams(b.params, b.rotation) || null, b.rules || null, b.groups || null, b.vars || null, b.actWhen || null, WL.cleanRanks(b.ranks) || null]);   // round 172: APL parts too; round 317: spell ranks
   }
   function quickFromSheet() {
     if (!ed.from || running || dirty) return null;
@@ -3173,6 +3243,11 @@
 
   $('edTrees').addEventListener('contextmenu', function (e) {
     var c = e.target.closest('[data-ed]'); if (!c) return; e.preventDefault(); edTalent(c.getAttribute('data-ed'), -1);
+  });
+  document.addEventListener('change', function (e) {                   // round 317: spell ranks (build details / editor)
+    var t = e.target, rk = t.getAttribute && t.getAttribute('data-rk'); if (!rk) return;
+    if (t.hasAttribute('data-rankof')) rankFromResults(t.getAttribute('data-rankof'), rk, t.value);
+    else if (t.hasAttribute('data-edrank') && ed.b) edSetRank(rk, t.value);
   });
   document.addEventListener('change', function (e) {
     if (!ed.b) return;
@@ -4229,7 +4304,9 @@
       + (q.petMp5 ? '+' + q.petMp5 + ' MP5 for your ' + cap1(q.pet || 'demon') : '') + cond(q, true) + (WL.fxHolds(cfg, q) ? '' : ' (not in this fight: set Boss type / Zone in Fight & pets)');
     if (p) {
       var on = (p.onDamage ? '% chance per damage you deal' : '% chance per damaging cast') + (p.perTarget ? ' on each enemy it lands on' : '') + (p.icd ? ' (' + p.icd + ' s cooldown)' : '');   // round 314: perTarget (Draconic Infused Emblem)
-      return p.chancePct + on + ': ' + (p.kind === 'spi' ? '+' + p.spi + ' Spirit for ' + p.duration + ' s'
+      // Round 318: a rate on cast time (Scented Runewood Brooch: 1.6 a minute, at least 1.5 s; curses roll too)
+      if (p.ppm) on = ' a minute on your cast time (at least ' + p.minCast + ' s), per landed spell' + (p.onCurse ? ' (curses too)' : '') + (p.perTarget ? ' on each enemy it lands on' : '');
+      return (p.ppm || p.chancePct) + on + ': ' + (p.kind === 'spi' ? '+' + p.spi + ' Spirit for ' + p.duration + ' s'
         : p.kind === 'sp' ? '+' + p.sp + ' spell power for ' + p.duration + ' s'
         : (p.min === p.max ? p.min : p.min + '–' + p.max) + ' ' + cap1(p.school) + ' damage' + (p.selfPct ? ' (' + p.selfPct + '% of the time to you)' : '')) + cond(p);
     }
@@ -4886,7 +4963,7 @@
     if (src) { edStart(src); $('editor').open = true; aplDlg.key = null; }
     else if (!ed.b) edStart(null);
     var tb = WL.aplToBuild(r.lines, ed.b), nb = tb.build;
-    ['rotation', 'params', 'actWhen', 'rules', 'groups', 'vars'].forEach(function (k) { if (nb[k] !== undefined) ed.b[k] = nb[k]; else delete ed.b[k]; });
+    ['rotation', 'params', 'actWhen', 'rules', 'groups', 'vars', 'ranks'].forEach(function (k) { if (nb[k] !== undefined) ed.b[k] = nb[k]; else delete ed.b[k]; });   // round 317: + ranks (the ranks its rows cast)
     ruleEd = null; renderEditor();
     var w = r.warnings.concat(tb.warnings), save = ed.editing ? 'Update on the sheet' : 'Add to the sheet';
     aplMsg('Imported: ' + nb.rotation.length + ' priority entries' + (tb.errors.length ? ' — see the checks' : '') + '. Press "' + save + '" in the build editor to keep it.', !!tb.errors.length);

@@ -6,10 +6,15 @@ window.WL = window.WL || {};
 WL.buildSpellTable = function (build, stats, cfg) {
   cfg = WL.cfgFor(build, cfg);   // round 211: Pre-BiS gear per build
   var tv = function (k, f) { return WL.talentValue(build, k, f); };
-  var table = {}, SPELLS = WL.spellsFor(cfg);             // trainer ranks, or AQ20 book ranks (round 42)
+  var table = {}, SPELLS = WL.spellsFor(cfg, build);      // trainer ranks, or AQ20 book ranks (round 42); the build's own ranks (round 317)
   Object.keys(SPELLS).forEach(function (key) {
     var s = SPELLS[key];
     if (s.talent && !build.talents[s.talent]) return;       // untalented spell not available
+    table[key] = entryOf(key, s);
+    if (s.nf) table[key].nf = entryOf(key, s.nf);           // round 317: the Shadow Bolt rank cast under Shadow Trance (Nightfall)
+  });
+  return table;
+  function entryOf(key, s) {
     var e = { key: key, spell: s, notes: [] };
 
     // Cast time (before haste).
@@ -78,7 +83,6 @@ WL.buildSpellTable = function (build, stats, cfg) {
       e.ticks = Math.round(s.duration / s.tickEvery);
       e.tickDmg = (s.tickBase + s.tickCoef * e.sp) * e.periodicMult;   // average tick (BoA ramp applied per tick in sim)
     }
-    table[key] = e;
-  });
-  return table;
+    return e;
+  }
 };

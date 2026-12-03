@@ -27,6 +27,10 @@
 // "time since you last spent mana < a" / ">= b" in a build whose filler is a channel (free after a cast or a full channel, not
 // in a running one) is exported as "the channel is not running" (spellIsChanneling), which is what it stands for there; the
 // build's own APL lines that do not read back as they are carry "[rule #hash]" and a hidden "[line …]" row with the whole line.
+// Round 317: the export casts the build's spell ranks (build.ranks; the Nightfall rank on a Shadow Bolt row that needs Shadow
+// Trance); the import reads them back: each line carries ranks: [{ spell, rank, top, trance }] of its rows, and
+// WL.aplToBuild sets build.ranks from them (a spell at its top trainer rank = "Highest", left out; one spell at several ranks:
+// the first row's, with a warning).
 // Not part of the simulation: not in engine/worker.js or tools/load-wl.js (no result changes).
 window.WL = window.WL || {};
 (function () {
@@ -73,9 +77,22 @@ window.WL = window.WL || {};
     ID_KEY = {};
     Object.keys(WL.SPELLS).forEach(function (k) { ID_KEY[WL.SPELLS[k].id] = k; });
     Object.keys(WL.BOOK_RANKS || {}).forEach(function (k) { if (WL.BOOK_RANKS[k].id) ID_KEY[WL.BOOK_RANKS[k].id] = k; });
-    ID_KEY[695] = 'shadowBolt';                // Shadow Bolt rank 2 (removed here, round 81): read as the max rank
+    Object.keys(WL.SPELL_RANKS || {}).forEach(function (k) { WL.SPELL_RANKS[k].forEach(function (r) { if (r.id && !ID_KEY[r.id]) ID_KEY[r.id] = k; }); });   // round 317: every rank (Shadow Bolt Rank 2, 695, too: a regular rank again)
     return ID_KEY;
   }
+  // Round 317: the rank a spell id casts → { spell, rank, top } (top: the highest trainer rank, "Highest"), or null (an id
+  // of no spell with ranks to pick). A book rank is not "top": it is picked by its number.
+  var RANK_OF = null;
+  function rankOfId(id) {
+    if (!id || id.tag || id.spellId == null) return null;
+    if (!RANK_OF) { RANK_OF = {}; Object.keys(WL.SPELL_RANKS || {}).forEach(function (k) { if (WL.ranksOf(k)) WL.SPELL_RANKS[k].forEach(function (r) { if (r.id) RANK_OF[r.id] = { spell: k, r: r }; }); }); }
+    var x = RANK_OF[id.spellId]; if (!x) return null;
+    var hi = WL.highestRank(x.spell, null);
+    return { spell: x.spell, rank: x.r.rank, top: !!hi && hi.id === x.r.id };
+  }
+  function rowSpellId(a) { var k = a.castSpell ? 'castSpell' : a.channelSpell ? 'channelSpell' : a.multidot ? 'multidot' : a.strictMultidot ? 'strictMultidot' : null; return k && a[k] ? a[k].spellId : null; }
+  // A condition part "Shadow Trance (Nightfall) is up": a Shadow Bolt row with it casts the Nightfall rank (export and import).
+  function isTrance(c) { return !!c && c.t === 'aura' && c.aura === 'shadowTrance' && ((c.op === '>' && +c.v >= 0) || (c.op === '>=' && +c.v > 0)); }
   function idName(a) { names(); if (!a) return '?'; if (a.itemName) return 'item.' + a.itemName; if (a.itemId) return 'item ' + a.itemId; if (a.unknownName) return a.unknownName; if (a.otherId) return String(a.otherId); return NAME_OF[(a.spellId || 0) + ':' + (a.tag || 0)] || 'spell ' + a.spellId; }
 
   // ---------- small JSON helpers ----------
@@ -105,7 +122,8 @@ window.WL = window.WL || {};
   var MARK = /\[([A-Za-z]+)(?::([-\d.,]+))?(?:\+(\d+))? #([0-9a-z]{6})\]\s*$/;
 
   // ======================================== export ========================================
-  function sid(k, cfg) { var b = cfg && cfg.options && cfg.options.bookRanks && WL.BOOK_RANKS && WL.BOOK_RANKS[k]; return b && b.id ? b.id : WL.SPELLS[k].id; }
+  // Round 317: the id of the rank the build casts (its own ranks, else "Highest": the trainer rank, or the book rank with the option).
+  function sid(k, cfg, b) { var s = WL.spellsFor(cfg, b)[k]; return s ? s.id : WL.SPELLS[k].id; }
   function isFsr(c) { return !!c && c.t === 'fsr' && (c.op === '<' || c.op === '<=' || c.op === '>' || c.op === '>=') && isFinite(+c.v); }   // round 301
   var TRUE = { __true: 1 };                   // "holds there by itself" (the other sim checks it when it casts)
 
@@ -120,7 +138,8 @@ window.WL = window.WL || {};
   }
   Exporter.prototype.warn = function (s) { var m = (this.where ? this.where + ': ' : '') + s; if (this.warnings.indexOf(m) < 0) this.warnings.push(m); };
   Exporter.prototype.note = function (s) { if (this.notes.indexOf(s) < 0) this.notes.push(s); };
-  Exporter.prototype.id = function (k) { return aid(sid(k, this.cfg)); };
+  Exporter.prototype.id = function (k) { return aid(sid(k, this.cfg, this.b)); };
+  Exporter.prototype.nfId = function () { var s = WL.spellsFor(this.cfg, this.b).shadowBolt; return aid((s.nf || s).id); };   // round 317: the Nightfall rank
   Exporter.prototype.execPct = function () { var c = this.cfg || WL.DEFAULT_CONFIG; return c && c.fight && c.fight.executePct != null ? c.fight.executePct : 35; };
   Exporter.prototype.conf = function () { return this.cfg || WL.DEFAULT_CONFIG; };
   Exporter.prototype.stats = function () { return this._st || (this._st = WL.computeStats(this.b, this.race, this.conf())); };
@@ -331,7 +350,7 @@ window.WL = window.WL || {};
         if (n.act === 'lifeTapPet') {            // round 281: the demon's mana < 2 of its spells, and room for a whole tap
           var pk = this.b.pet, pc = pk && this.conf().pets && this.conf().pets[pk], ps = pc && pc.spell;
           if (!this.b.talents || !this.b.talents.demonicEnergies || !ps || PET_INDEX[pk] == null) { this.warn('"' + WL.APL_CHECKS[n.act] + '" never holds for this build (Demonic Energies and a demon that casts) — left out'); return null; }
-          var st = this.stats(), gain = (WL.SPELLS.lifeTap.manaBase + st.spi) * (1 + WL.talentValue(this.b, 'improvedLifeTap', 'manaPct') / 100);
+          var st = this.stats(), gain = (WL.spellsFor(this.conf(), this.b).lifeTap.manaBase + st.spi) * (1 + WL.talentValue(this.b, 'improvedLifeTap', 'manaPct') / 100);
           this.warn('"' + WL.APL_CHECKS[n.act] + '" is exported as "' + pc.name + '\'s mana < ' + 2 * ps.cost + ' (2 × ' + ps.name + ') and max mana − mana ≥ ' + Math.round(gain) + ' (a Life Tap with this build\'s Spirit here)"');
           return AND([cmpV('<', { currentMana: { sourceUnit: petUnit(pk) } }, C(2 * ps.cost)),
             cmpV('>=', { math: { op: 'OpSub', lhs: { maxMana: {} }, rhs: { currentMana: {} } } }, C(Math.round(gain)))]);
@@ -369,7 +388,11 @@ window.WL = window.WL || {};
     if (!vals.length && (a.lost || e.lost)) { this.warn('left out: nothing of its condition has an equivalent there, so it would be cast at any time'); return null; }
     var act = {};
     if (vals.length) act.condition = AND(vals);
-    var sp = this.id(spell), ch = WL.SPELLS[spell] && WL.SPELLS[spell].kind === 'channel' ? chanClip(above || [], sp, recastTick) : null;
+    // round 317: a Shadow Bolt row that needs Shadow Trance up casts the build's Nightfall rank
+    var trance = spell === 'shadowBolt' && (tpl || []).concat(extra || []).some(isTrance);
+    var sp = trance ? this.nfId() : this.id(spell), ch = WL.SPELLS[spell] && WL.SPELLS[spell].kind === 'channel' ? chanClip(above || [], sp, recastTick) : null;
+    if (spell === 'shadowBolt' && !trance && this.nfId().spellId !== sp.spellId && this.b.talents && this.b.talents.nightfall)
+      this.note('Shadow Bolt under Shadow Trance (Nightfall) is Rank ' + WL.spellsFor(this.cfg, this.b).shadowBolt.nf.rank + ' here; a Shadow Bolt row without a Shadow Trance condition is exported with the rank of the other casts.');
     if (ch) {
       act.channelSpell = { spellId: sp, interruptIf: ch.interruptIf };
       if (ch.allowRecast) act.channelSpell.allowRecast = true;
@@ -544,7 +567,7 @@ window.WL = window.WL || {};
     });
     X.where = '';
     // The automatic Life Tap (mana below the next spell's cost): a Life Tap row under the filler there
-    items.push(auto({ action: { castSpell: { spellId: aid(WL.SPELLS.lifeTap.id) } } }, 'Life Tap when nothing above can be cast (this sim does that by itself)'));
+    items.push(auto({ action: { castSpell: { spellId: X.id('lifeTap') } } }, 'Life Tap when nothing above can be cast (this sim does that by itself)'));   // round 317: at the build's Life Tap rank
     X.note('Added Life Tap under the filler: this sim taps by itself when mana is short.');
     if (b.timeline && b.timeline.length) X.warn('The fight timeline (' + b.timeline.length + ' spells at fixed times) is not exported');
     // Precast: a prepull row whose spell lands as the fight starts. Round 283 (user: "yes add the precast"): with Fight & pets →
@@ -1262,7 +1285,11 @@ window.WL = window.WL || {};
   Reader.prototype.item = function (item, env, out, above, next) {
     var self = this, a = item.action || {};
     var mk = this.marker(item);
-    if (mk && mk.key === 'auto') return;                       // a row the export added (Life Tap, cooldowns, Havoc): automatic here
+    if (mk && mk.key === 'auto') {                             // a row the export added (Life Tap, cooldowns, Havoc): automatic here
+      var ar = env.when.length ? null : rankOfId(rowSpellId(a));   // round 317: the automatic Life Tap's rank still counts
+      if (ar && ar.spell === 'lifeTap') (this.autoRanks = this.autoRanks || []).push(ar);
+      return;
+    }
     var wm = /: (\{.*\}) \[when #([0-9a-z]{6})\]\s*$/.exec(item.notes || '');
     if (wm && item.hide) {                                     // an action's extra condition, kept whole by the export
       var prev = out[out.length - 1], cw = null;
@@ -1273,11 +1300,16 @@ window.WL = window.WL || {};
     // Round 301: a line of your own, kept whole by the export: its row unchanged, the hidden row after it has the whole line
     var kl = keptLine(item), kn = mk && mk.key === 'rule' && !env.when.length ? keptLine(next) : null;
     if (kl) { if (kl.alone && !env.when.length) { kl.line.where = this.where; out.push(kl.line); } return; }
-    if (kn && !kn.alone) { kn.line.where = this.where; out.push(kn.line); return; }
+    if (kn && !kn.alone) {
+      var kr = rankOfId(rowSpellId(a));                         // round 317: the rank its row casts
+      if (kr && kr.spell === kn.line.spell) { if (kr.spell === 'shadowBolt') kr.trance = conjOf(kn.line.when).some(isTrance); kn.line.ranks = [kr]; }
+      kn.line.where = this.where; out.push(kn.line); return;
+    }
     if (mk && WL.ACTIONS[mk.key] && !env.when.length) {
-      var last = out[out.length - 1];
-      if (last && last.act === mk.key && last.mk) return;       // the action's next line (Bane of Doom, else Bane of Agony)
+      var last = out[out.length - 1], mr = this.rowRank(a, a.condition ? (a.condition.and ? a.condition.and.vals : [a.condition]) : [], env.ph);
+      if (last && last.act === mk.key && last.mk) { if (mr) (last.ranks = last.ranks || []).push(mr); return; }   // the action's next line (Bane of Doom, else Bane of Agony)
       var o = { act: mk.key, mk: true }, P = WL.ACTIONS[mk.key].params;
+      if (mr) o.ranks = [mr];
       if (P && mk.params) { o.params = {}; P.forEach(function (p, j) { if (isFinite(mk.params[j])) o.params[p.key] = mk.params[j]; }); }
       var nw = next && next.hide ? /: (\{.*\}) \[when #/.test(next.notes || '') : false;   // round 301: the hidden row after it has the whole condition
       if (mk.k && !nw) {
@@ -1340,7 +1372,6 @@ window.WL = window.WL || {};
     if (!spell) { var nm = idName(o2.spellId); this.warn('"' + nm + '" is not a spell this sim casts in its priority' + (/^summon_|fel_domination|demonic_sacrifice/.test(nm) ? ' (pets are a build setting here)' : /blood_fury|berserking|power_infusion|eureka|innervate|mana_tide/.test(nm) ? ' (racials and outside buffs are settings here)' : '') + ' — left out'); return; }
     if (spell === 'baneOfHavoc') { this.note('Bane of Havoc rows are left out: this sim casts it by itself with 2 or more targets (and the talent).'); return; }
     if (WL.RULE_SPELLS.indexOf(spell) < 0) { this.warn(WL.SPELLS[spell].name + ' is not used in this sim\'s priority — left out'); return; }
-    if (o2.spellId && o2.spellId.spellId === 695) this.once('r2', 'Shadow Bolt Rank 2 is read as the max rank (Rank 2 is not in this sim).');
     if (unk.length) {
       if (spell === 'lifeTap') { this.warn('part of its condition has no equivalent here (' + unk.join('; ') + '), so this Life Tap is left out (this sim taps by itself when mana is short)'); return; }
       if (!parts.length) { this.warn('nothing of its condition has an equivalent here (' + unk.join('; ') + '), so it would be cast at any time — left out'); return; }
@@ -1349,8 +1380,24 @@ window.WL = window.WL || {};
     if (!parts.length && WL.SPELLS[spell].cd) parts.push({ t: 'cd', spell: spell, op: '<=', v: 0 });   // "cast X" = X on cooldown (not a filler)
     var line = { spell: spell }; if (parts.length) line.when = parts.length === 1 ? parts[0] : { t: 'all', c: parts };
     if (recastTick > 0 && recastTick <= 5) line.recastTick = recastTick;   // round 288
+    var rk = this.rowRank(a, null, null, parts); if (rk && rk.spell === spell) line.ranks = [rk];   // round 317
     line.where = this.where;
     out.push(line);
+  };
+  // Round 317: the rank row action a casts → { spell, rank, top, trance } (trance: a Shadow Bolt row that needs Shadow Trance
+  // up, as the export decides), or null. parts: its condition as read; without them (a marker row) conj is read for this
+  // alone, with nothing it reads reported.
+  Reader.prototype.rowRank = function (a, conj, ph, parts) {
+    var rk = rankOfId(rowSpellId(a)); if (!rk) return null;
+    if (rk.spell !== 'shadowBolt') return rk;
+    if (!parts) {
+      var W = this.W, where = this.where, self = this;
+      parts = []; this.W = warnBag();
+      try { (conj || []).forEach(function (c) { var r = self.asBool(self.val(c, { ph: ph || {} })); if (r.c) parts.push.apply(parts, conjOf(r.c)); }); } catch (e) { parts = []; }
+      this.W = W; this.where = where;
+    }
+    rk.trance = parts.some(isTrance);
+    return rk;
   };
   function warnBag() {
     var W = { warnings: [], notes: [], seen: {} };
@@ -1408,6 +1455,7 @@ window.WL = window.WL || {};
       });
       out = out.slice(0, fi + 1);
     }
+    if (RD.autoRanks && out.length) { var ll = out[out.length - 1]; ll.ranks = (ll.ranks || []).concat(RD.autoRanks); }   // round 317: the automatic Life Tap row's rank goes with the last line
     out.forEach(function (l) { delete l.where; delete l.mk; });
     if (!out.length) return done([], 'Nothing in it is a spell this sim casts in its priority.');
     return done(out);
@@ -1434,8 +1482,9 @@ window.WL = window.WL || {};
       var go = base.gearOf || (base.custom ? null : base.key); if (go) b.gearOf = go;   // round 281: it wears the base build's Pre-BiS gear list (no key of its own)
       return b;
     };
+    var used = [];                                              // round 317: the lines the build keeps (their ranks count)
     var pass = function (ctxRot) {
-      var b = fresh(), keys = [];
+      var b = fresh(), keys = []; used = [];
       b.rotation = ctxRot.slice();                              // what the actions' lines read while matching (Immolate and conflagrateExpire)
       // a line with no condition keeps its plain action (the filler): an earlier line of the same spell with a condition is not
       // matched to that action with an extra condition (it would take the filler's action)
@@ -1445,7 +1494,7 @@ window.WL = window.WL || {};
         if (l.act) {
           var need = (WL.ACTION_TALENTS[l.act] || []).filter(function (k) { return !t[k]; });
           if (need.length) { warn('"' + WL.ACTIONS[l.act].label.replace(/_/g, '…') + '" needs ' + need.map(function (k) { return WL.TALENT_BY_KEY[k].name; }).join(' and ') + ', which this build does not have — left out'); continue; }
-          keys.push(l.act);
+          keys.push(l.act); used.push(l);
           if (l.params) { b.params = b.params || {}; b.params[l.act] = Object.assign({}, WL.actionParams(b, l.act), l.params); }
           if (l.extra) { b.actWhen = b.actWhen || {}; b.actWhen[l.act] = l.extra; }
           continue;
@@ -1454,7 +1503,8 @@ window.WL = window.WL || {};
         if (!s || WL.RULE_SPELLS.indexOf(l.spell) < 0) { warn('"' + l.spell + '" is not a spell of this sim — left out'); continue; }
         if (s.talent && !t[s.talent]) { warn(s.name + ' needs the ' + WL.TALENT_BY_KEY[s.talent].name + ' talent, which this build does not have — left out'); continue; }
         var bl = WL.aplLines('bane', b), nx = lines[i + 1];     // two lines that are "Bane of Doom, else Bane of Agony"
-        if (nx && !nx.act && keys.indexOf('bane') < 0 && JSON.stringify([{ spell: l.spell, when: l.when }, { spell: nx.spell, when: nx.when }]) === JSON.stringify(bl)) { keys.push('bane'); i++; continue; }
+        if (nx && !nx.act && keys.indexOf('bane') < 0 && JSON.stringify([{ spell: l.spell, when: l.when }, { spell: nx.spell, when: nx.when }]) === JSON.stringify(bl)) { keys.push('bane'); used.push(l, nx); i++; continue; }
+        used.push(l);
         var r = { spell: l.spell }; if (l.when) r.when = clone(l.when);
         if (l.recastTick > 0) r.recastTick = l.recastTick;   // round 288
         if (l.name) r.name = l.name;                         // round 301: a line kept whole
@@ -1473,8 +1523,28 @@ window.WL = window.WL || {};
     b.params = WL.cleanParams(b.params, b.rotation);
     if (b.actWhen && !Object.keys(b.actWhen).length) delete b.actWhen;
     if (b.rules && !b.rules.length) delete b.rules;
+    var rk = importRanks(used, warn); if (rk) b.ranks = rk;    // round 317
     return { build: b, warnings: warnings, errors: WL.validateBuild(b) };
   };
+  // Round 317: the ranks the imported rows cast → build.ranks, or null. A spell at "Highest" (its top trainer rank) is left
+  // out; a book rank is set by its number. Shadow Bolt rows that need Shadow Trance give the Nightfall rank. A spell cast at
+  // several ranks there: the first row's rank, with a warning.
+  function importRanks(lines, warn) {
+    var seen = {}, order = [], out = null;
+    lines.forEach(function (l) {
+      (l.ranks || []).forEach(function (r) {
+        var k = r.spell === 'shadowBolt' && r.trance ? 'nightfall' : r.spell;
+        if (!seen[k]) { seen[k] = []; order.push(k); }
+        if (!seen[k].some(function (x) { return x.rank === r.rank; })) seen[k].push(r);
+      });
+    });
+    order.forEach(function (k) {
+      var L = seen[k], r = L[0];
+      if (L.length > 1) warn((k === 'nightfall' ? 'Shadow Bolt under Shadow Trance (Nightfall)' : WL.SPELLS[k].name) + ' is cast at different ranks (' + L.map(function (x) { return 'Rank ' + x.rank; }).join(', ') + '): Rank ' + r.rank + ', the first row\'s, is used for all of them here (Spell ranks)');
+      if (!r.top) (out = out || {})[k] = r.rank;
+    });
+    return out;
+  }
   WL.APL_IO = { hash: hash, canon: canon, parseText: function (t) { var W = warnBag(); return { rotation: parseText(t, W), warnings: W.warnings }; }, SELF_AURAS: SELF_AURAS, TARGET_AURAS: TARGET_AURAS, TALENT_IDS: TALENT_IDS,
     precastFights: null };   // round 283: fights per spell when the export picks the precast (null: PRECAST_FIGHTS); tests set fewer
 })();

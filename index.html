@@ -844,6 +844,9 @@
   .cslotg { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cslotv { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cslotbtn:not(.on) .cslotv { color: var(--muted); }
+  .cslotcaret { margin-left: auto; flex: none; font-size: 11px; color: var(--muted); }   /* round 319: a drop-down's arrow */
+  .cslotbtn[aria-expanded="true"] .cslotcaret { color: var(--accent); }
+  .cslotmenu button.cur { background: var(--accent-soft); box-shadow: inset 2px 0 0 var(--accent); }   /* round 319: the current pick */
   .cslotmenu { position: fixed; z-index: 60; width: min(340px, calc(100vw - 16px)); max-height: 340px; overflow: auto; display: grid; gap: 2px; padding: 4px;
                background: var(--surface); border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 8px 24px rgba(0, 0, 0, .35); }
   .cslotmenu[hidden] { display: none; }
@@ -991,6 +994,7 @@
   .edcol[open] > summary { margin-bottom: 6px; }
   .edcol .edrot { margin-top: 0; }
   .edcol > p.meta { margin: 0 0 6px; font-size: 11.5px; }
+  .rankkv { align-items: center; } .rankkv select { max-width: 100%; font-size: 12px; }   /* round 317: spell ranks */
   .edapl { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 3px; font-size: 12px; }
   .edapl > li { display: flex; align-items: flex-start; gap: 6px; padding: 3px 4px; border-radius: 4px; background: var(--ground); }
   .edapl > li.meta { background: none; }
@@ -1449,9 +1453,10 @@
           <label class="f" for="executePct">Execute below (% HP)<input id="executePct" type="number" min="0" max="100"></label>
           <label class="f" for="precast" style="grid-template-columns: minmax(0, 96px) minmax(56px, 114px)" title="A precast is a spell you start before the pull so that its cast finishes as the fight timer starts. It lands at second 0, its cast time costs no fight time, its mana is already spent and its cooldown starts at second 0. Only spells with a cast bar can be precast. A build that cannot precast the chosen spell (Incinerate without the talent, Corruption made instant by talents) starts the fight as usual. Your cooldowns are not used for it.">Precast<select id="precast"></select></label>
         </fieldset>
-        <fieldset><legend title="Your health is simulated: Life Tap costs 424 health, Hellfire burns you every second, a Demonic Rune costs 800 and a Goblin Sapper hurts you too. Drain Life, Siphon Life, Death Coil and Touch of the Grave give health back. Without enough health a Life Tap has to wait. Damage from the boss is not simulated.">Healing you receive</legend>
+        <fieldset><legend title="Your health is simulated: Life Tap costs 424 health, Hellfire burns you every second, a Demonic Rune costs 800 and a Goblin Sapper hurts you too. Drain Life, Siphon Life, Death Coil and Touch of the Grave give health back (their damage × the leech factor below). Items with health per 5 seconds, and a Troll's Regeneration (a fifth of it), keep regenerating in combat every 2.02 s. Without enough health a Life Tap has to wait. Damage from the boss is not simulated.">Healing you receive</legend>
           <label class="f" for="healAmount" title="Health you are healed for each time. 0 = nobody heals you.">Healed for (health)<input id="healAmount" type="number" min="0" step="100"></label>
           <label class="f" for="healEvery" title="Seconds between two heals; the first one comes after this many seconds.">… every (s)<input id="healEvery" type="number" min="0" step="1"></label>
+          <label class="f" for="leechFactor" title="Drain Life, Siphon Life, Death Coil and Touch of the Grave heal you for their damage times this factor, which the target sets: 1.0 on a level 60 creature in combat logs, about 0.73 on a level 61, mostly 0.5 to 1.0. A level 63 boss is not measured: 1 (the full heal) by default.">Leech heals (× damage)<input id="leechFactor" type="number" min="0" max="2" step="0.05"></label>
         </fieldset>
         <fieldset><legend>Encounter</legend>
           <label class="f" for="encPreset">Preset<select id="encPreset">
@@ -1578,6 +1583,9 @@
         <ol id="edApl" class="edapl"></ol>
         <div id="edRules"></div></details>
     </div>
+    <!-- Round 317 (user): the rank each spell of the priority is cast at, and the Shadow Bolt rank under Shadow Trance -->
+    <details class="edcol edranks" id="edRanksBox" open><summary>Spell ranks <span class="meta">— Highest = the highest rank from the trainer</span></summary>
+      <div id="edRanks"></div></details>
     </div>
     <div class="edchecks"><h2>Checks</h2><ul id="edErrs" class="ederrs"></ul></div>
     <label class="c tlon" for="edTlOn" title="Script the fight yourself: drag spells onto a timeline at the exact moment you want them cast. The priority above still runs: it fills every gap, recasts what misses and takes over when the timeline ends."><input id="edTlOn" type="checkbox"> Super advanced: fight timeline</label>

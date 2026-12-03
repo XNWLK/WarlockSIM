@@ -54,8 +54,8 @@
     T.group('round 306: data/trinkets.js (user, 2026-11-30)');
     T.eq(WL.TRINKET_FX[272439].use.cd, 360, 'Serenity Field: 6 min cooldown (was 90 s)');
     T.eq(WL.TRINKET_FX[19288].proc.chancePct, 3, 'Darkmoon Card: Blue Dragon: 3% (was 2%)');
-    T.eq(WL.TRINKET_FX[269741].proc.chancePct, 20, 'Scented Runewood Brooch: 20%, a placeholder (was 100%)');
-    T.ok(L.meta(byId[269741]).note.indexOf('20% proc chance assumed (placeholder)') >= 0, 'its row on the page says so');
+    T.eq(WL.TRINKET_FX[269741].proc.ppm, 1.6, 'Scented Runewood Brooch: 1.6 a minute on cast time (round 318; rounds 306–317: a 20% placeholder, before 100%)');   // round 318
+    T.ok(L.meta(byId[269741]).note.indexOf('1.6 procs a minute on cast time') >= 0, 'its row on the page says so');   // round 318 (was "20% proc chance assumed (placeholder)")
     T.group('round 306: level 60 (user: 5% spell hit, the rest as Classic)');
     T.ok(run.indexOf('60: { ready: true, set: c => { c.combat.baseHitPct = 95; c.combat.levelResist.levelDiff = 0; Object.assign(c.combat.petMelee, { missPct: 5, dodgePct: 5, glancePct: 10, glanceDmgPct: 95, critSuppressionPct: 0 }); } }') >= 0, 'trinkets.js: 95% base hit, no level resistance, the melee table of the demon at equal level');
     T.ok(/5% spell hit needed; the rest are Classic values; the armor of a level 60 enemy is unknown/.test(tp), 'the caption says so');

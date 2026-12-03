@@ -30,7 +30,7 @@
     T.ok(p && p.kind === 'sp' && p.chancePct === 8 && p.sp === 35 && p.duration === 10 && !p.icd, '8% per harmful cast, +35 spell power for 10 s, no internal cooldown (the log of round 272: 6.8%, 95% 5.0–9.1%, gaps down to 1.5 s)');
     T.ok(p && p.onCurse === true, 'onCurse: curse casts roll it too');
     var others = Object.keys(WL.TRINKET_FX).filter(function (k) { var q = WL.TRINKET_FX[k].proc; return q && q.onCurse && +k !== EMB; });
-    T.eq(others.length, 0, 'no other trinket rolls on curses');
+    T.eq(others.join(','), '269741', 'the only other trinket that rolls on curses: Scented Runewood Brooch (round 318)');
 
     T.group('in the fight (Fire Demo, 40 × 600 s)');
     var on = 0, off = 0;
@@ -40,6 +40,6 @@
 
     T.group('the source');
     var s = src('../engine/sim.js');
-    if (s) T.ok(/function trOnCurse\(key\)/.test(s) && /if \(TRC\) trOnCurse\('baneOfHavoc'\)/.test(s) && (s.match(/if \(TRC\) trOnCurse\(key\)/g) || []).length === 2, 'engine/sim.js: trOnCurse on Curse of the Elements (main and extra targets) and on Bane of Havoc\'s cast');
+    if (s) T.ok(/function trOnCurse\(key(, ti)?\)/.test(s) && /trOnCurse\('baneOfHavoc'(, HAV_T)?\)/.test(s) && (s.match(/if \(TRC\) trOnCurse\(key(, ti)?\)/g) || []).length === 2,   // round 318: + the target 'engine/sim.js: trOnCurse on Curse of the Elements (main and extra targets) and on Bane of Havoc\'s cast');
   });
 })();

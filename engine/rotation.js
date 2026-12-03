@@ -19,7 +19,7 @@ function dotNeeded(S, key, minTicks) {
   if (!S.has(key)) return false;
   if (S.dotLeft(key) > S.castTime(key)) return false;
   var w = S.dotWorth ? S.dotWorth(key, 0) : null;                         // round 311: the old rule is only worked out when it decides
-  return w === null ? S.remaining - S.castTime(key) >= WL.SPELLS[key].tickEvery * (minTicks || 2) : w;
+  return w === null ? S.remaining - S.castTime(key) >= (S.spells || WL.SPELLS)[key].tickEvery * (minTicks || 2) : w;
 }
 // Round 311 (speed): what the checks below read of the whole priority — its fillers (actions, conditional ones too, in order) and
 // the DoTs it keeps up (WL.DOT_ACTIONS). The engine makes it once a run and keeps it in S.prio; without it, or for another build
@@ -70,7 +70,7 @@ WL.ACTIONS = {
   },
   // Nightfall proc: instant Shadow Bolt.
   shadowTrance: {
-    label: 'Shadow Bolt (max rank) if Shadow Trance (Nightfall) is up',
+    label: 'Shadow Bolt (Nightfall rank) if Shadow Trance (Nightfall) is up',   // round 317: was "(max rank)"; the build's Nightfall rank (Spell ranks, default Highest)
     pick: function (S) { return S.buff('shadowTrance') ? 'shadowBolt' : null; },
   },
   // One Bane per target: Bane of Doom when ready and it will explode before the fight ends, else Bane of Agony.
@@ -159,7 +159,7 @@ WL.ACTIONS = {
           if (!S.has(k) || (k === 'baneOfAgony' && ti === S.havocTarget)) continue;
           if (S.xDotLeft(ti, k) > S.castTime(k)) continue;
           var w = S.dotWorth ? S.dotWorth(k, ti) : null;
-          if (!(w === null ? S.remaining - S.castTime(k) >= WL.SPELLS[k].tickEvery * 2 : w)) continue;
+          if (!(w === null ? S.remaining - S.castTime(k) >= (S.spells || WL.SPELLS)[k].tickEvery * 2 : w)) continue;
           S.nextTarget = ti; return k;
         }
       }
@@ -186,7 +186,7 @@ WL.ACTIONS = {
   // missing or runs out before the bolt lands, so a Fire build's Shadow damage (Corruption, Banes, Shadowburn, Siphon Life)
   // gets +20%; the rest of the time the build's own filler (e.g. Incinerate). Put it right above the filler. Needs the talent.
   isbUpkeep: {
-    label: 'Shadow Bolt (max rank) to keep Improved Shadow Bolt up on the boss',
+    label: 'Shadow Bolt to keep Improved Shadow Bolt up on the boss',   // round 317: was "(max rank)"; the build's Shadow Bolt rank
     pick: function (S) {
       if (!S.build.talents.improvedShadowBolt) return null;
       var left = S.buff('isb') ? S.buffs.isb - S.t : 0;
@@ -207,7 +207,7 @@ WL.ACTIONS = {
       var F = prioOf(S).fillers, f = null;
       // what the list would cast as its filler right now: a conditional filler (preFiller, round 106) when it applies, else the filler
       for (var i = 0; i < F.length && !f; i++) f = F[i].pick(S);
-      var sf = f && WL.SPELLS[f], need = !f ? S.gcd() : sf.kind === 'channel' ? sf.tickEvery : Math.max(S.castTime(f), 0.001);
+      var sf = f && (S.spells || WL.SPELLS)[f], need = !f ? S.gcd() : sf.kind === 'channel' ? sf.tickEvery : Math.max(S.castTime(f), 0.001);
       var travel = Math.max(0, (S.cfg.fight.travelMs || 0) / 1000);
       return S.remaining < need - 1e-6 && S.remaining > travel + 1e-6 ? 'deathCoil' : null;
     },
@@ -409,7 +409,7 @@ WL.ruleCond = function (n, S, build, depth) {
     case 'pet': return !!(b && b.pet);
     case 'setting': return n.key === 'coe' && !!S.cfg.options.useCurseOfElements;
     case 'refresh': return !!WL.SPELLS[n.spell] && dotNeeded(S, n.spell);
-    case 'paysOff': return !!WL.SPELLS[n.spell] && !!S.has(n.spell) && dotWorthOr(S, n.spell, 0, n.spell === 'baneOfAgony' ? S.remaining >= 12 : S.remaining - S.castTime(n.spell) >= WL.SPELLS[n.spell].tickEvery * 2);
+    case 'paysOff': return !!WL.SPELLS[n.spell] && !!S.has(n.spell) && dotWorthOr(S, n.spell, 0, n.spell === 'baneOfAgony' ? S.remaining >= 12 : S.remaining - S.castTime(n.spell) >= (S.spells || WL.SPELLS)[n.spell].tickEvery * 2);
     case 'manaNeed': return !!S.manaNeedLeft && S.mana < S.manaNeedLeft();
     case 'freeMana': return !!S.freeManaLevel && S.mana >= S.freeManaLevel() && S.freeManaLevel() > 0;
     case 'minDot': return ruleCmp(WL.minDotLeft(S), n.op, val());
