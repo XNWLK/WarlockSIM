@@ -3,6 +3,10 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v239
+- **Classic Warlock Discord:** a second Discord button at the top of the page, next to the sim's own Discord, opens the Classic Warlock community server.
+- Nothing else changed; the results are the same as in v238.
+
 ## v238
 - **Spell ranks per build:** a build's "Talents & rotation" tab and the build editor have a "Spell ranks" box: pick the rank of every spell the build casts (default **Highest**, as before). The values of every rank come from the Forever client data (build 1.60.1.71139), e.g. Shadow Bolt Ranks 1–10, Incinerate 3 ranks, Conflagrate 6. Lower ranks cost less mana and deal less damage; Forever has no low-rank penalty on spell power, only Shadow Bolt Ranks 1–3 scale a bit less because their casts are shorter.
 - **Nightfall rank:** a build with Nightfall picks separately which Shadow Bolt rank it casts on a Shadow Trance proc (default Highest).
