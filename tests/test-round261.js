@@ -46,7 +46,8 @@
     var it = WL.ITEMS[INFERNO];
     T.ok(it && it.name === 'Inferno Gloves' && it.src === 'crafted' && it.stats.fireSp === 33 && it.stats.int === 9, 'Inferno Gloves: crafted, +33 Fire, +9 Int');
     var P = WL.PRE_RAID_BIS, M = WL.MAX_PRE_RAID_BIS;
-    T.ok(['demo_pact_fire', 'destro_incin_succ', 'destro_incin_ds'].every(function (k) { return P[k].hands === HOP; }), 'Realistic: Hands of Power stays (Inferno −0.58 / −1.97 / −1.02)');
+    // round 321 (user: "yes rerun"): Sandworm Skin Gloves (20716) replaced Hands of Power on these lists; Inferno Gloves stay off
+    T.ok(['demo_pact_fire', 'destro_incin_succ', 'destro_incin_ds'].every(function (k) { return P[k].hands === 20716 && P[k].hands !== HOP; }), 'Realistic: Sandworm Skin Gloves since round 321 (Inferno lost to Hands of Power before: −0.58 / −1.97 / −1.02)');
     T.ok(M.demo_pact_fire.hands === 226911 && M.destro_incin_succ.hands === 14146 && M.destro_incin_ds.hands === 226911, 'Max: Deathmist Wraps / Gloves of Spell Mastery / Deathmist Wraps stay (Inferno −3.1 / −6.4 / −4.0)');
     T.ok(Object.keys(P).every(function (k) { return P[k].hands !== INFERNO && M[k].hands !== INFERNO; }), 'on no list');
   });

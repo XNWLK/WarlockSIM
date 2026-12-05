@@ -3,6 +3,12 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v240
+- **Sandworm Skin Gloves** are in the game: the gear builder's Phase 1 list now offers them.
+- **Realistic Pre-BiS:** Shadow Demo, Fire Demo, Incinerate Pandemic and Incinerate DS now wear Sandworm Skin Gloves instead of Hands of Power (about +1 DPS). Wrack DS keeps Felcloth Gloves. The Max Pre-BiS lists are unchanged.
+- **New default results:** Shadow Demo 931.9 (Orc, was 930.9), Fire Demo 942.2 (Orc, was 940.4), Incinerate Pandemic 904.1 (now **Undead**, a 0.1 DPS tie with Orc at 904.0; was Orc 903.9), Incinerate DS 883.9 (Undead), Wrack DS 955.8 (Orc), unchanged.
+- The BiS page is measured again: the gloves, and Zarla's Snack Pouch is now an upgrade over Royal Seal of Eldre'Thalas for Fire Demo and Incinerate Pandemic (about +0.6 DPS).
+
 ## v239
 - **Classic Warlock Discord:** a second Discord button at the top of the page, next to the sim's own Discord, opens the Classic Warlock community server.
 - Nothing else changed; the results are the same as in v238.

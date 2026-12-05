@@ -103,6 +103,7 @@ WL.ITEM_PHASE_SET = {
   20538: 5,   // Runed Stygian Leggings
   20539: 5,   // Runed Stygian Belt
   20641: 5,   // Southsea Mojo Boots
+  20716: 1,   // Sandworm Skin Gloves (round 321, user: "sandworm skin gloves are in the game btw")
   21201: 5,   // Signet Ring of the Bronze Dragonflight
   21202: 5,   // Signet Ring of the Bronze Dragonflight
   21203: 5,   // Signet Ring of the Bronze Dragonflight

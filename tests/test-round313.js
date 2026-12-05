@@ -30,7 +30,9 @@
     T.group('round 313: the shipped results');
     var txt = src('../data/default-results.js'), best = function (k) { var m = txt.match(new RegExp('"' + k + '":\\{"race":"([a-z]+)"')); return m ? m[1] : '?'; };
     T.eq(best('destro_incin_ds'), 'undead', 'Incinerate DS: Undead is the best race now (Touch of the Grave grows with health)');
-    ['demo_pact_succ_sb', 'demo_pact_fire', 'destro_incin_succ', 'wrack_ds'].forEach(function (k) { T.eq(best(k), 'orc', k + ': Orc stays the best race'); });
+    ['demo_pact_succ_sb', 'demo_pact_fire', 'wrack_ds'].forEach(function (k) { T.eq(best(k), 'orc', k + ': Orc stays the best race'); });
+    // round 321b: with Sandworm Skin Gloves Incinerate Pandemic's Undead (904.1) edges out Orc (904.0), a tie on 1,000 fights
+    T.ok(['orc', 'undead'].indexOf(best('destro_incin_succ')) >= 0, 'destro_incin_succ: Orc or Undead (a tie since round 321b) — ' + best('destro_incin_succ'));
 
     T.group('round 313: Don Julio\'s and Don Rodrigo\'s Band');
     var J = WL.ITEMS[19325], D = WL.ITEMS[21563];

@@ -1380,7 +1380,7 @@ WL.ITEMS = {
   20705: {"name":"Cenarion Reservist's Pants","slot":"legs","quality":"rare","ilvl":63,"req":58,"stats":{"sp":15,"sta":13},"icon":443,"from":"Quest: Armaments of War","src":"quest","phase":5},
   20706: {"name":"Cenarion Reservist's Pants","slot":"legs","quality":"rare","ilvl":63,"req":0,"stats":{"sp":15,"sta":13},"icon":443},
   20707: {"name":"Cenarion Reservist's Pants","slot":"legs","quality":"rare","ilvl":63,"req":58,"stats":{"sp":10,"sta":13},"icon":443,"from":"Quest: Armaments of War","src":"quest","phase":5},
-  20716: {"name":"Sandworm Skin Gloves","slot":"hands","quality":"rare","ilvl":63,"req":58,"stats":{"sp":27,"int":5,"sta":8},"icon":133,"from":"Quest: Armaments of War","src":"quest","phase":5},
+  20716: {"name":"Sandworm Skin Gloves","slot":"hands","quality":"rare","ilvl":63,"req":58,"stats":{"sp":27,"int":5,"sta":8},"icon":133,"from":"Quest: Armaments of War","src":"quest"},
   20717: {"name":"Desert Bloom Gloves","slot":"hands","quality":"rare","ilvl":63,"req":58,"stats":{"sp":17,"int":5,"spi":5,"sta":5},"icon":133,"from":"Quest: Armaments of War","src":"quest","phase":5},
   20724: {"name":"Corrupted Blackwood Staff","slot":"twoHand","quality":"uncommon","ilvl":62,"req":58,"stats":{"sp":54,"int":22,"sta":11},"icon":8,"weapon":"staff","from":"Quest: Into The Maw of Madness","src":"quest","phase":5},
   21179: {"name":"Band of Earthen Wrath","slot":"finger","quality":"rare","ilvl":62,"req":60,"stats":{"critPct":1,"int":8,"mp5":3},"icon":306,"unique":true,"from":"Quest: Volunteer's Battlegear","src":"quest","phase":5},

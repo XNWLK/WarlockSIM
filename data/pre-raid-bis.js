@@ -28,6 +28,9 @@
 // Valthalak) is the main top ring of four builds, next to Channeler's Ring (paired fights against the pair before: Shadow Demo
 // +3.2 ± 0.4, Fire Demo +4.2, Incinerate Pandemic +3.5, Incinerate DS +4.2 DPS); Wrack DS keeps its rings (it isn't ahead there).
 // No Realistic list wears Songstone of Ironforge any more.
+// Round 321 (user: "sandworm skin gloves are in the game btw" → "go max power and yes rerun"): Sandworm Skin Gloves (20716,
+// Phase 1 now) replace Hands of Power in the four lists that wore it (paired fights, 20 × 1,000: +0.75 … +1.32 DPS); Wrack DS
+// keeps Felcloth Gloves (the Sandworm gloves −3.41 there).
 window.WL = window.WL || {};
 WL.PRE_RAID_BIS_PHASE = 1;
 WL.PRE_RAID_BIS = {
@@ -38,7 +41,7 @@ WL.PRE_RAID_BIS = {
     back: 272411,       // Arcanoweave Cloak
     chest: 280057,      // Robes of Dark Summons (round 216: closest blue, was Robe of the Void)
     wrist: 13409,       // Tearfall Bracers of Shadow Wrath (round 220, user: "those bracers can roll up to 22. put them on the bis list"; +22 Shadow, +2.0 DPS over Sublime Wristguards)
-    hands: 13253,       // Hands of Power
+    hands: 20716,       // Sandworm Skin Gloves (round 321, user: "sandworm skin gloves are in the game btw" → "yes rerun"; +0.75 ± 0.15 DPS over Hands of Power, 20 × 1,000 paired fights; was Hands of Power)
     waist: 11662,       // Ban'thok Sash
     legs: 22342,        // Leggings of Torment (round 240, user: "have torment be the default for shadow demo since it's an upgrade and skyshroud be the alternative"; was Skyshroud Leggings)
     feet: 11822,        // Omnicast Boots
@@ -56,7 +59,7 @@ WL.PRE_RAID_BIS = {
     back: 272411,       // Arcanoweave Cloak
     chest: 280057,      // Robes of Dark Summons (round 216: closest blue, was Robe of the Void)
     wrist: 18497,       // Sublime Wristguards
-    hands: 13253,       // Hands of Power (round 216: all blue, was Deathmist Wraps)
+    hands: 20716,       // Sandworm Skin Gloves (round 321, user: "sandworm skin gloves are in the game btw" → "yes rerun"; +1.32 ± 0.08 DPS over Hands of Power, 20 × 1,000 paired fights; was Hands of Power, round 216: all blue, was Deathmist Wraps)
     waist: 11662,       // Ban'thok Sash
     legs: 13170,        // Skyshroud Leggings
     feet: 11822,        // Omnicast Boots
@@ -74,7 +77,7 @@ WL.PRE_RAID_BIS = {
     back: 272411,       // Arcanoweave Cloak
     chest: 280057,      // Robes of Dark Summons (round 216: closest blue, was Robe of the Void)
     wrist: 18497,       // Sublime Wristguards
-    hands: 13253,       // Hands of Power (round 216: all blue, was Deathmist Wraps)
+    hands: 20716,       // Sandworm Skin Gloves (round 321, user: "sandworm skin gloves are in the game btw" → "yes rerun"; +0.91 ± 0.14 DPS over Hands of Power, 20 × 1,000 paired fights; was Hands of Power, round 216: all blue, was Deathmist Wraps)
     waist: 11662,       // Ban'thok Sash
     legs: 13170,        // Skyshroud Leggings
     feet: 11822,        // Omnicast Boots
@@ -92,7 +95,7 @@ WL.PRE_RAID_BIS = {
     back: 272411,       // Arcanoweave Cloak
     chest: 280057,      // Robes of Dark Summons (round 216: closest blue, was Robe of the Void)
     wrist: 18497,       // Sublime Wristguards
-    hands: 13253,       // Hands of Power (round 216: all blue, was Deathmist Wraps)
+    hands: 20716,       // Sandworm Skin Gloves (round 321, user: "sandworm skin gloves are in the game btw" → "yes rerun"; +0.90 ± 0.11 DPS over Hands of Power, 20 × 1,000 paired fights; was Hands of Power, round 216: all blue, was Deathmist Wraps)
     waist: 11662,       // Ban'thok Sash
     legs: 13170,        // Skyshroud Leggings (round 263, user: "yes" to Skyshroud as the main again: with the 8/11/32 talents it ties Deathmist Leggings, +0.17 ± 0.12, 30 × 1,000, and is far easier to get; round 259 had Deathmist +0.31 ± 0.07 on the old talents)
     feet: 11822,        // Omnicast Boots
