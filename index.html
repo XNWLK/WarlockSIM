@@ -822,6 +822,15 @@
   .tourhead b { font: 600 15px var(--display); }
   .tourcard p { margin: 0; font-size: 12.5px; line-height: 1.5; }
   .tourcard .tourgap { flex: 1; }
+  /* round 324: the "Try the new layout" popup under the header button (app/layout-switch.js), once per browser */
+  .lnudge { position: absolute; z-index: 65; width: min(320px, calc(100vw - 16px)); background: var(--surface); color: var(--ink); border: 1px solid var(--accent);
+            border-radius: 8px; padding: 10px 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, .45); display: grid; gap: 7px; }
+  .lnudge[hidden] { display: none; }
+  .lnudge::before { content: ''; position: absolute; top: -6px; left: var(--ax, 50%); width: 10px; height: 10px; margin-left: -6px; background: var(--surface);
+                    border-left: 1px solid var(--accent); border-top: 1px solid var(--accent); transform: rotate(45deg); }
+  .lnudge b { font: 600 15px var(--display); }
+  .lnudge p { margin: 0; font-size: 12.5px; line-height: 1.5; }
+  .lnudge .lnrow { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
   /* round 177: buffs and debuffs as compact tiles; consumables as slots */
   #buffBoxes, #debuffBoxes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); gap: 3px 6px; }
   .btile { position: relative; display: flex; align-items: center; gap: 6px; padding: 3px 6px; border: 1px solid transparent; border-radius: 4px; cursor: pointer; min-width: 0; }

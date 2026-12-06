@@ -55,6 +55,66 @@
       window.addEventListener('pageshow', function () { btn.disabled = false; });   // back to this page from the browser's cache
     }
     retell();
+    if (btn) nudge(btn);
+  }
+  // Round 324 (user: give people a little popup that says "try the new layout"): on the classic page only, once per
+  // browser, a small popup under the header button. Not shown when a layout was ever picked here ('wfs.layoutPick'),
+  // once it was closed ('wfs.layoutNudge'), or while the welcome tour is open (it waits for the tour to end).
+  // No storage (a private window, the artifact viewer): no popup, as it could not stay closed.
+  var NUDGE = 'wfs.layoutNudge';
+  function read(k) { try { return localStorage.getItem(k); } catch (e) { return '1'; } }
+  function nudge(btn) {
+    if (isNew() || read(KEY) || read(NUDGE)) return;
+    var box = null, tour = document.getElementById('tourCard');
+    function place() {
+      if (!box || box.hidden) return;
+      var r = btn.getBoundingClientRect();
+      if (!r.width) { box.style.display = 'none'; return; }   // the button is not on screen (page arranged without it)
+      box.style.display = '';
+      var w = box.offsetWidth, vw = document.documentElement.clientWidth, mid = r.left + r.width / 2;
+      var left = Math.max(8, Math.min(mid - w / 2, vw - w - 8));
+      box.style.left = (left + window.scrollX) + 'px';
+      box.style.top = (r.bottom + window.scrollY + 10) + 'px';
+      box.style.setProperty('--ax', Math.max(14, Math.min(w - 14, mid - left)) + 'px');
+    }
+    function onKey(e) { if (e.key === 'Escape') close(); }
+    function close() {
+      store(NUDGE, '1');
+      if (!box) return;
+      box.hidden = true;
+      window.removeEventListener('resize', place);
+      document.removeEventListener('keydown', onKey);
+    }
+    function show() {
+      if (box || read(KEY) || read(NUDGE) || btn.hidden) return;
+      box = document.createElement('div');
+      box.className = 'lnudge';
+      box.id = 'layoutNudge';
+      box.setAttribute('role', 'dialog');
+      box.setAttribute('aria-labelledby', 'layoutNudgeTitle');
+      box.innerHTML = '<b id="layoutNudgeTitle">Try the new layout</b>' +
+        '<p>Same sim, same numbers, a fresh look: every build in one ranked list, all the analytics in one place with tabs, ' +
+        'and your character in one column. Your settings come along, and “Classic layout” brings you back any time.</p>' +
+        '<div class="lnrow"><button type="button" class="resetbtn" data-n="no">No thanks</button>' +
+        '<button type="button" class="primary" data-n="go">Try the new layout</button></div>';
+      document.body.appendChild(box);
+      box.addEventListener('click', function (e) {
+        var b = e.target.closest && e.target.closest('[data-n]');
+        if (!b) return;
+        close();
+        if (b.getAttribute('data-n') === 'go' && !btn.disabled) go(btn);
+      });
+      window.addEventListener('resize', place);
+      document.addEventListener('keydown', onKey);
+      place();
+    }
+    function afterTour(fn) {
+      if (!tour || tour.hidden || !window.MutationObserver) return fn();
+      var mo = new MutationObserver(function () { if (tour.hidden) { mo.disconnect(); setTimeout(fn, 700); } });
+      mo.observe(tour, { attributes: true, attributeFilter: ['hidden'] });
+    }
+    btn.addEventListener('click', close);   // the header button itself: seen, and the page moves on anyway
+    setTimeout(function () { afterTour(show); }, 1500);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

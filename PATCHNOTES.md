@@ -3,6 +3,10 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v242
+- **A little popup for the new layout:** the classic page now points out **Try the new layout** with a small popup under the button. **Try the new layout** opens it with your settings, **No thanks** closes it for good. It shows once per browser, waits for the welcome tour to finish, and never shows if you already picked a layout.
+- Nothing else changed; the results are the same as in v241.
+
 ## v241
 - **A new layout to try:** the page has a redesigned layout. Press **Try the new layout** at the top to open it, and **Classic layout** to come back. Your settings come along both ways, and your browser remembers which one you picked. The classic layout stays the default for now.
 - **What the new layout adds:**
