@@ -1,0 +1,74 @@
+<!-- 45-dock-extra.html (P4): the dock's Stat weights, Upgrades and Compare tabs. app/new/dock-extra.js registers the three
+     dock tabs and moves each box below into the host the dock (P3) gives that tab (render(r, host)): the boxes are static
+     and live (moved, never re-made). #compare and #gbNext stay <details> (app.js sets $('compare').open = true and reads
+     .open); #gbNext moved here from the gear builder card. data-reveal: dock:weights, dock:upgrades, dock:compare. The six
+     weight heads keep the help texts and words of index.html's ranking heads (the weights left the build rows: owner's
+     decision). -->
+  <div class="dx dxw" id="dxWeights" data-reveal="dock:weights">
+    <div class="dxw-grid">
+      <div class="box dxw-chartbox" data-dx="chartbox">
+        <h3>What one more point is worth, by how much you have <span class="meta" data-dx="who"></span></h3>
+        <div class="dxw-tools">
+          <span class="seg" role="group" aria-label="Stat" data-dx="stats"></span>
+          <span class="seg" role="group" aria-label="Unit" data-dx="units">
+            <button type="button" data-wunit="sp" aria-pressed="true" title="Spell power worth of one more point (1% of hit, crit or haste): the DPS it adds divided by the DPS of 1 spell power">SP worth</button><button type="button" data-wunit="dps" aria-pressed="false" title="DPS from one more point (1% of hit, crit or haste)">DPS per point</button><button type="button" data-wunit="tot" aria-pressed="false" title="The build's DPS with that much of the stat (as DPS by a stat in Charts)">DPS</button>
+          </span>
+          <span class="seg" role="group" aria-label="Compare with" data-dx="cmp"></span>
+        </div>
+        <div class="dxw-chart" data-dx="chart"></div>
+        <div class="dxw-run" data-dx="run"></div>
+        <p class="note" data-dx="note"></p>
+      </div>
+      <div class="stack dxw-side">
+        <div class="box dxw-at" data-dx="at"></div>
+        <div class="box dxw-all">
+          <h3>Every build today <span class="meta">bold = the best of hit, crit and haste</span></h3>
+          <div class="dxw-scroll"><table class="dt dxw-wall">
+            <thead><tr><th>Build</th>
+              <th class="w" style="--c:var(--c-sp)" title="DPS per 1 spell power">SP<span class="sub">DPS per 1</span></th>
+              <th class="w" style="--c:var(--c-hit)" title="1% hit is worth this much spell power (hit weight ÷ SP weight)">Hit<span class="sub">SP per 1%</span></th>
+              <th class="w" style="--c:var(--c-crit)" title="1% crit is worth this much spell power">Crit<span class="sub">SP per 1%</span></th>
+              <th class="w" style="--c:var(--c-haste)" title="1% haste is worth this much spell power">Haste<span class="sub">SP per 1%</span></th>
+              <th class="w" style="--c:var(--c-int)" title="1 Intellect is worth this much spell power (mana + 60 Int = 1% crit)">Int<span class="sub">SP per 1</span></th>
+              <th class="w" style="--c:var(--c-pierce)" title="1 Spell Pierce is worth this much spell power (lowers the target's resistance)">Pierce<span class="sub">SP per 1</span></th>
+            </tr></thead>
+            <tbody data-dx="all"></tbody>
+          </table></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="dx dxu" id="dxUpgrades" data-reveal="dock:upgrades">
+    <div class="dxu-bar"><span class="meta" data-dx="for"></span></div>
+    <div class="dxu-grid">
+      <details class="gbopt" id="gbNext" data-reveal="dock:upgrades"><summary>What should I get next? The best upgrades for your gear</summary><div id="gbNextBody"></div></details>
+      <div class="box dxu-opt">
+        <h3>Best combination <span class="meta">your items in every slot</span></h3>
+        <p class="note">What you wear, your ★ favourites and the bag items of your last gear code, tried together in every slot, for <b data-dx="optfor"></b>. It runs in the Gear tab, where you can untick items and lock slots.</p>
+        <div class="btnrow"><button type="button" class="xs primary" data-dx="opt" title="Best combination: your starred items and the bag items of your last gear code, tried together in every slot (in the Gear tab)">Best combination of your items ›</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="dx dxc" id="dxCompare" data-reveal="dock:compare">
+    <div class="dxc-bar">
+      <span class="meta" data-dx="head"></span>
+      <span class="grow"></span>
+      <button type="button" class="xs" data-dx="swap" title="A and B change places (the first two pinned builds)" hidden>⇄ Swap A and B</button>
+      <button type="button" class="xs" data-dx="rot" title="Make the next pinned build A" hidden>Rotate A ⟳</button>
+    </div>
+    <div class="dxc-pinned" data-dx="pinned"></div>
+    <p class="meta dxc-abnote" data-dx="abnote" hidden></p>
+  <details class="card toolcard" id="compare" data-reveal="dock:compare">
+    <summary>Compare two builds <span class="meta" data-dx="cmpsum"></span></summary>
+    <div class="cmpbar">
+      <div class="cmpside"><b class="cmptag a">A</b>
+        <select id="cmpA" aria-label="Build A"></select>
+        <select id="cmpAR" class="cmprace" aria-label="Race of build A"></select></div>
+      <button type="button" id="cmpSwap" title="Swap A and B" aria-label="Swap A and B">⇄</button>
+      <div class="cmpside"><b class="cmptag b">B</b>
+        <select id="cmpB" aria-label="Build B"></select>
+        <select id="cmpBR" class="cmprace" aria-label="Race of build B"></select></div>
+    </div>
+    <div id="cmpOut"></div>
+  </details>
+  </div>

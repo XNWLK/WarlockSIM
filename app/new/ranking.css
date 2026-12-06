@@ -1,0 +1,223 @@
+/* ranking.css: P2, the ranking (#buildPanel = .rank, .tbox, #results rows, legend, notes) and the compare tray.
+   Layout M's rows (M 170-237, 474-548, 823-828, 863-877, 978-981, 1238-1239, consolidated: the last value wins).
+   The table rules start with #results.rk: classic.css styles #results rows by id (padding, font size), and these
+   must win over it. The .work grid itself is column.css's (P5); the dock's rows when sized / folded are dock.css's. */
+
+/* ---------- the box: scrolls by itself under the toolbar, the dock below it ---------- */
+.rank { grid-column: 1; grid-row: 1; min-height: 0; max-height: 46vh; overflow: auto; display: grid; grid-template-columns: minmax(0, 1fr);
+        align-content: start; position: relative; }
+.work.sized .rank, .work.folded .rank { max-height: none; }
+.tbox { min-width: 0; }
+
+/* ---------- the table ---------- */
+#results.rk { font-size: var(--fs-l); width: 100%; min-width: 0; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+#results.rk.measure { width: auto !important; }
+#results.rk th { padding: 4px 5px 3px; background: var(--surface); white-space: nowrap; vertical-align: bottom; }
+#results.rk thead th { position: sticky; top: 0; z-index: 2; }
+#results.rk td { padding: 3px 5px; vertical-align: middle; white-space: nowrap; border-bottom: 1px solid var(--line); }
+#results.rk tr.row > td { padding: 3px 5px; font-size: inherit; }
+#results.rk tbody tr.row { cursor: pointer; height: 39px; }
+#results.rk tbody tr.row:hover > td { background: var(--ground); }
+#results.rk tr.yours > td { background: color-mix(in srgb, var(--accent-soft) 45%, transparent); }
+#results.rk tbody tr.row.sel > td { background: var(--accent-soft); }
+#results.rk tbody tr.row.sel > td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+#results.rk tbody tr.row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+#results.rk .ico { width: 18px; height: 18px; max-width: none; border-radius: 2px; border: 1px solid var(--line); display: inline-block; vertical-align: middle; flex: none; background: var(--sunk); }
+#results.rk .ico.noico { display: inline-grid; place-items: center; font: 600 var(--fs-xs) var(--f-num); color: var(--muted); }
+
+/* pin + rank */
+#results.rk tr > td.pin, #results.rk th.pin { width: 26px; min-width: 26px; padding: 0 0 0 4px; }
+.rank .pinb { border: 0; background: none; padding: 2px; color: var(--muted); opacity: .4; display: inline-flex; align-items: center; gap: 1px;
+              font: 600 var(--fs-xs) var(--f-num); border-radius: 2px; }
+.rank .pinb svg { width: 12px; height: 12px; flex: none; }
+.rank tr:hover .pinb, .rank .pinb:focus-visible { opacity: .85; }
+.rank .pinb.on { color: var(--accent); opacity: 1; }
+#results.rk tr > td.no, #results.rk th.no { width: 30px; color: var(--muted); font: 400 var(--fs-s) var(--f-num); text-align: right; padding-left: 0; padding-right: 4px; }
+#results.rk .mv { font: 600 var(--fs-xs) var(--f-num); margin: 0 3px 0 0; }
+#results.rk td.no .mv.same { display: none; }   /* "same place": nothing shown (as M), its help text is on the # cell */
+
+/* the build: talent split in tree colours, name; race, tags, "+4 races", reference run on a second line */
+#results.rk tr > td.bn { position: relative; padding-right: 6px; max-width: 250px; overflow: hidden; text-overflow: clip; line-height: 1.3; }
+#results.rk td.bn > div:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#results.rk td.bn b { font-weight: 600; }
+#results.rk tr.yours td.bn b { color: var(--accent); }
+#results.rk td.bn .l2 { display: flex; align-items: center; gap: 3px; font-size: var(--fs-s); color: var(--muted); line-height: 14px; margin-top: 1px; white-space: nowrap;
+                        min-width: 0; overflow: hidden; }
+#results.rk td.bn .l2 > * { flex: none; }
+#results.rk td.bn .l2 .ico { width: 14px; height: 14px; border-radius: 2px; }
+/* one line, as M: when it is too long the tree tags shrink first (… and their own help text on hover) */
+#results.rk td.bn .l2 > .ctag[class*="t-"] { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#results.rk td.bn .act { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); opacity: 0; }
+#results.rk tr:hover td.bn .act, #results.rk td.bn .act:focus-visible { opacity: 1; }
+/* no hover (a touch screen): no button over the tags; the analytics below the table has the selected row's own "Edit a copy" */
+@media (hover: none) { #results.rk td.bn .act { display: none; } }
+#results.rk .tsplit { font: 600 var(--fs-m) var(--f-num); letter-spacing: -.02em; margin-right: 6px; }
+#results.rk .tsplit .ta { color: rgb(var(--tr-affliction)); }
+#results.rk .tsplit .td { color: rgb(var(--tr-demonology)); }
+#results.rk .tsplit .tx { color: rgb(var(--tr-destruction)); }
+#results.rk .tsplit .sl { color: var(--muted); font-weight: 400; }
+#results.rk .ctag { display: inline-block; font: 600 var(--fs-xs)/12px var(--f-text); text-transform: uppercase; letter-spacing: .05em; border: 1px solid;
+                    border-radius: 2px; padding: 0 3px; margin-left: 2px; vertical-align: 1px; color: var(--c-crit); }
+#results.rk .ctag.t-affliction { color: rgb(var(--tr-affliction)); border-color: rgba(var(--tr-affliction), .7); background: rgba(var(--tr-affliction), .08); }
+#results.rk .ctag.t-demonology { color: rgb(var(--tr-demonology)); border-color: rgba(var(--tr-demonology), .7); background: rgba(var(--tr-demonology), .08); }
+#results.rk .ctag.t-destruction { color: rgb(var(--tr-destruction)); border-color: rgba(var(--tr-destruction), .7); background: rgba(var(--tr-destruction), .08); }
+#results.rk .ctag.ref { color: var(--c-hit); border-color: var(--c-hit); }
+.rank .ytag { display: inline-block; font: 600 var(--fs-xs)/12px var(--f-text); text-transform: uppercase; letter-spacing: .06em; color: var(--accent);
+              border: 1px solid var(--accent); border-radius: 2px; padding: 0 4px; margin-right: 5px; vertical-align: 1px; }
+#results.rk td.bn .ytag { margin: 0 0 0 2px; }
+#results.rk .morer { display: inline-flex; align-items: center; gap: 2px; font: 600 var(--fs-xs)/13px var(--f-text); color: var(--accent); border: 1px solid var(--accent);
+                     border-radius: 999px; padding: 0 5px; background: none; margin-left: 1px; }
+#results.rk .morer[aria-expanded=true] { background: var(--accent-soft); }
+#results.rk .refd { display: inline; margin-left: 4px; font: 600 var(--fs-xs) var(--f-num); white-space: nowrap; }
+#results.rk td.c .u2 .refd { margin-left: 0; line-height: 11px; }   /* under the DPS number: the row keeps its height */
+
+/* pets */
+#results.rk th.pc, #results.rk tr > td.pc { padding-left: 3px; padding-right: 3px; }
+#results.rk .pets { display: flex; gap: 3px; align-items: center; white-space: nowrap; }
+#results.rk .pets .ico { width: 19px; height: 19px; }
+#results.rk .sac { position: relative; display: inline-block; line-height: 0; }
+#results.rk .nopet { color: var(--muted); font-size: var(--fs-m); }
+
+/* DPS: one column (Show all races off) or one per race (on); the build's best race tinted */
+#results.rk th.race { text-align: right; width: 52px; letter-spacing: .03em; padding-left: 2px; padding-right: 2px; }
+#results.rk th.race[data-race] { cursor: pointer; }
+#results.rk th.race[data-race]:hover { color: var(--ink); }
+#results.rk th.race.on { color: var(--accent); box-shadow: inset 0 -2px 0 var(--accent); }
+#results.rk th.race .fac { display: block; font-size: var(--fs-xs); letter-spacing: 0; text-transform: none; font-weight: 400; opacity: .8; }
+#results.rk th.race .ico { width: 14px; height: 14px; border-radius: 2px; margin-right: 2px; vertical-align: -3px; }
+#results.rk tr > td.c { text-align: right; font-family: var(--f-num); font-size: var(--fs-m); color: var(--muted); line-height: 1.15; padding-left: 2px; padding-right: 2px; }
+#results.rk td.c .u2 { display: block; font-size: var(--fs-xs); line-height: 11px; font-weight: 400; color: var(--muted); min-height: 11px; }
+#results.rk td.c .u2.add { color: var(--good); }
+/* ▲▼ (M): the DPS change since the run before, in the ± error's place (the since-popup's "Show ▲▼ in the table") */
+#results.rk td.c .u2 .dl { font: 400 var(--fs-xs)/11px var(--f-num); white-space: nowrap; }
+#results.rk td.c .dl.up, .rank .tnote .dlleg .up { color: var(--good); }
+#results.rk td.c .dl.down, .rank .tnote .dlleg .down { color: var(--bad); }
+.rank .tnote .dlleg b { font-weight: 600; }
+#results.rk tr > td.c.best { color: var(--accent); font-weight: 700; background: color-mix(in srgb, var(--accent) 13%, transparent); }
+#results.rk tbody tr.row:hover > td.c.best, #results.rk tbody tr.row.sel > td.c.best { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+#results.rk td.c.col { color: var(--ink); }
+#results.rk td.c.base { opacity: .75; }
+#results.rk tr > td.c.one { color: var(--accent); font-weight: 700; font-size: var(--fs-l); background: color-mix(in srgb, var(--accent) 13%, transparent); }
+#results.rk tr.racerow > td.c { color: var(--ink); font-weight: 400; }
+#results.rk td.c[data-id]:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }
+#results.rk tr > td.c.selc { box-shadow: inset 0 0 0 1px var(--accent); color: var(--accent); }
+#results.rk tr > td.vs, #results.rk th.vs { text-align: right; padding-left: 3px; padding-right: 3px; }
+#results.rk tr > td.vs { font: 400 var(--fs-s) var(--f-num); color: var(--muted); }
+#results.rk td.vs.top { color: var(--good); }
+#results.rk td.vs.vnr.basecell { color: var(--muted); }
+#results.rk th.vs.ref { cursor: pointer; }
+#results.rk th.vs.ref:hover { color: var(--ink); }
+#results.rk td.c[data-id]:focus-visible, #results.rk th[data-race]:focus-visible, #results.rk th[data-rk]:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* Spells & damage: app.js's strip; 7 slots (roomy), 5 (narrow), 4 + "+N" (tight) */
+#results.rk thead th:last-child, #results.rk tbody td:last-child { padding-left: 4px; }
+#results.rk:not(.narrow):not(.measure) thead th:last-child { width: 99%; }   /* spare width goes to the spell strip, not between the numbers */
+#results.rk .pdrow { display: flex; align-items: flex-start; gap: 3px; flex-wrap: nowrap; }
+#results.rk .pdown { flex: none; display: flex; align-items: flex-start; gap: 3px; min-width: calc(6 * 24px + 5 * 3px); }
+#results.rk .pd { flex: none; display: flex; flex-direction: column; align-items: center; width: 24px; gap: 1px; cursor: pointer; }
+#results.rk .pd .ico { width: 20px; height: 20px; border-radius: 3px; }
+#results.rk .pd:hover .ico { border-color: var(--accent); }
+#results.rk .pd.on .ico { border-color: var(--accent); outline: 1px solid var(--accent); }
+#results.rk .pd.on .pct { color: var(--accent); }
+#results.rk .pd .pbar { display: block; width: 20px; height: 2px; border-radius: 1px; background: var(--sunk); overflow: hidden; }
+#results.rk .pd .pbar b, #results.rk .pd .pbar span { display: block; height: 100%; }
+#results.rk .pd .pbar span { display: flex; }
+#results.rk .pd .pct { font: 600 var(--fs-xs) var(--f-num); color: var(--muted); line-height: 1; letter-spacing: -.03em; }
+#results.rk .pdsep { flex: none; align-self: stretch; width: 1px; background: var(--line); margin: 0 3px; }
+#results.rk:not(.narrow) .pdown { min-width: calc(7 * 26px + 6 * 3px); }
+#results.rk:not(.narrow) .pd { width: 26px; }
+#results.rk:not(.narrow) .pd .ico { width: 22px; height: 22px; }
+#results.rk:not(.narrow) .pd .pbar { width: 22px; }
+#results.rk.narrow .pdown { min-width: calc(5 * 24px + 4 * 3px); }
+#results.rk .pdmore { display: none; }
+#results.rk.tight .pd.x5, #results.rk.tight .pdsep.x5 { display: none; }
+#results.rk.tight .pdown { min-width: 0; }
+#results.rk.tight .pdmore { display: inline-grid; place-items: center; flex: none; align-self: flex-start; min-width: 22px; height: 20px; padding: 0 4px; margin-left: 2px;
+                            border: 1px solid var(--line2); border-radius: 4px; font: 700 var(--fs-xs) var(--f-num); color: var(--muted); background: var(--sunk); cursor: help; }
+#results.rk.tight tr > td.bn { max-width: 150px; }
+#results.rk.tight tr > td.no { width: 22px; }
+#results.rk.tight th.race .fac { display: none; }
+
+/* race sub-rows ("+4 races") */
+#results.rk tbody tr.racerow { height: 24px; }
+#results.rk tr.racerow > td { background: var(--ground); font-size: var(--fs-m); padding-top: 1px; padding-bottom: 1px; }
+#results.rk tbody tr.racerow:hover > td { background: var(--sunk); }
+#results.rk tbody tr.racerow.sel > td { background: var(--accent-soft); }
+#results.rk tr.racerow td.bn { padding-left: 22px; }
+#results.rk tr.racerow td.bn b { font-weight: 600; }
+#results.rk tr.baserow td.bn b { font-weight: 400; color: var(--muted); }
+#results.rk .rcl { display: inline-block; max-width: 130px; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; font-size: var(--fs-s); }
+#results.rk .rvs { font-size: var(--fs-s); }
+
+/* the draft, "N builds hidden", "+ New build" */
+#results.rk tbody tr.newrow, #results.rk tbody tr.pend { height: 39px; }
+#results.rk tr.pend > td { color: var(--muted); border-top: 1px dashed var(--line2); background: none; cursor: default; font-size: var(--fs-m); white-space: normal; }
+#results.rk tr.pend b { color: var(--ink); font-weight: 600; }
+#results.rk tr.pend b.est { color: var(--accent); font-family: var(--f-num); }
+#results.rk tr.pend .ico { width: 14px; height: 14px; vertical-align: -2px; }
+#results.rk tr.pend .tsplit { margin-left: 4px; }
+#results.rk tr.newrow > td { color: var(--muted); font-size: var(--fs-m); cursor: default; white-space: normal; border-bottom: 0; }
+#results.rk tr.newrow .meta b { color: var(--ink); font-weight: 600; }
+#results.rk tr.hidnote > td { white-space: normal; overflow-wrap: anywhere; font-size: var(--fs-s); line-height: 1.4; padding-top: 4px; padding-bottom: 4px; }
+
+/* ---------- the legend, the run line, Notes ---------- */
+.rank .tnote { display: flex; flex-wrap: wrap; gap: 2px 14px; padding: 3px 8px; font-size: var(--fs-s); color: var(--muted); align-items: center; }
+.rank .tnote .rkleg, .rank .tnote .rkleg2 { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; }
+.rank .tnote .rkleg:empty { display: none; }
+.rank .tnote .rkleg2 { gap: 2px 8px; }
+.rank .tnote .sw { display: inline-block; width: 9px; height: 9px; border-radius: 2px; vertical-align: -1px; margin-right: 3px; }
+.rank .tnote .sw.best { background: color-mix(in srgb, var(--accent) 35%, transparent); }
+.rank .tnote .sch-shadow { background: var(--sch-shadow); } .rank .tnote .sch-fire { background: var(--sch-fire); }
+.rank .tnote .sch-phys { background: var(--sch-phys); } .rank .tnote .sch-item { background: var(--sch-item); }
+.rank .tnote b { color: var(--ink); font-weight: 600; }
+.rank .tnote .refd { display: inline; font: 600 var(--fs-xs) var(--f-num); margin-right: 3px; }
+.rank .tnote .new { margin-left: 4px; }
+.rank #moveNote { font-size: var(--fs-s); display: inline; }
+.rank #moveNote[hidden] { display: none; }
+.rank #moveNote .mv { font: 600 var(--fs-xs) var(--f-num); margin: 0; }
+.rank .tnote kbd { margin: 0 2px; }
+/* the run line: one line after the help line (cut with …, its full text on hover: ranking.js sets the title); it wraps
+   where there is no hover */
+.rank #runMeta { flex: 1 1 18em; font-size: var(--fs-s); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (hover: none), (max-width: 760px) { .rank #runMeta { flex-basis: 100%; white-space: normal; overflow-wrap: anywhere; } }
+.rank .tnote .foot { flex: 1 1 100%; margin: 2px 0 0; font-size: var(--fs-s); line-height: 1.45; color: var(--muted); max-width: 150ch; }
+.rank .tnote .foot[hidden] { display: none; }
+.rank .tnote .foot p { margin: 0 0 3px; }
+.rank .tnote .wname { color: var(--c); font-weight: 600; cursor: help; }
+
+/* ---------- the compare tray: sticks to the bottom of the ranking while pins exist ---------- */
+.rank .tray { position: sticky; bottom: 0; z-index: 3; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 4px 8px;
+              border-top: 1px solid var(--accent); background: var(--surface); font-size: var(--fs-m); }
+.rank .tray[hidden] { display: none; }
+.rank .tray .tl { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 600; }
+.rank .tray .new { margin-left: -2px; }
+.rank .tchip { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--line2); border-radius: 2px; padding: 0 2px 0 0; background: var(--ground); }
+.rank .tchip .tg { font: 600 var(--fs-xs)/16px var(--f-text); color: var(--surface); padding: 0 4px; border-radius: 1px 0 0 1px; }
+.rank .tchip b { font-weight: 600; }
+.rank .tchip .n { font-size: var(--fs-m); color: var(--muted); }
+.rank .tchip button { border: 0; background: none; padding: 0 3px; color: var(--muted); font-weight: 400; }
+.rank .tchip button:hover { color: var(--ink); }
+.rank .tray .slot { border: 1px dashed var(--line2); border-radius: 2px; padding: 0 6px; color: var(--muted); font-size: var(--fs-s); line-height: 16px; }
+.rank .tray .slot.more { border-style: solid; }
+.rank .tray .end { margin-left: auto; display: flex; gap: 4px; align-items: center; }
+
+/* ---------- narrow screens: the page scrolls, the table scrolls sideways in its own box ---------- */
+@media (max-width: 1100px) {
+  .rank { max-height: none; overflow: visible; }
+  .tbox { overflow-x: auto; }
+  #results.rk thead th { position: static; }
+}
+/* touch screens and phone-narrow windows: the page's finger-sized buttons (38 px) would blow up the small pills of a row;
+   the pin gets classic's row size (32 px), the "+4 races" pill keeps its look with a bigger invisible tap area */
+@media (max-width: 640px), (pointer: coarse) {
+  .rank .pinb { min-height: 32px; }
+  #results.rk .morer, .rank .tchip button, .rank .tray .end button, #results.rk tr.newrow button, #results.rk tr.pend button, #results.rk tr.hidnote button,
+  .rank .tnote button.link { min-height: 0; position: relative; }
+  #results.rk .morer::after, .rank .tchip button::after, .rank .tray .end button::after, #results.rk tr.newrow button::after, #results.rk tr.pend button::after,
+  #results.rk tr.hidnote button::after, .rank .tnote button.link::after { content: ''; position: absolute; inset: -8px -3px; }
+}
+@media (max-width: 760px) {
+  #results.rk { min-width: 760px; }
+  #results.rk tr > td.bn, #results.rk.tight tr > td.bn { max-width: 240px; }   /* the table is 760 px wide here anyway: room for the second line */
+  .rank .tray { position: static; }
+}

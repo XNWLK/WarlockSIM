@@ -1,0 +1,240 @@
+/* dock-extra.css: P4, the dock's Stat weights, Upgrades and Compare tabs (layout M round 8 / 12 / 13: M 829-862, the
+   compare boxes M 303-312, 1240-1243, M's tCompare / tUpgrades). Everything is scoped under .dx (the three tab boxes,
+   app/new/html/45-dock-extra.html) with dx-prefixed names, so nothing here reaches the ranking, the dock's other tabs or
+   what app.js draws elsewhere. The classic compare (#compare: app.js's renderCompare) and the upgrades list (#gbNext:
+   renderNext) keep their markup; inside the dock they take M's box look. A / B use the pin colours (A = --s1, B = --s2), as
+   the tray's A-D tags. The layout follows the dock's own width (the dock is the container "dock", dock.css), not the
+   window's: the column is wider while editing, can be dragged and folded. */
+
+.dx { min-width: 0; display: grid; gap: 7px; align-content: start; }
+.dx .box { padding-top: 7px; min-width: 0; }
+/* section titles in the dock's look (M 736-740 + round 7): an accent mark, a line under it */
+.dx .box > h3, .dx #compare .cmpgrid > div > h2, .dx #compare > summary, .dx #gbNext > summary {
+  position: relative; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
+  font: 700 var(--fs-m)/1.3 var(--f-text); text-transform: uppercase; letter-spacing: .08em; color: var(--ink);
+  padding: 0 9px 5px 9px; margin: 0 -9px 6px; border-bottom: 1px solid var(--line); }
+.dx .box > h3::before, .dx #compare .cmpgrid > div > h2::before, .dx #compare > summary::before, .dx #gbNext > summary::before {
+  content: ''; position: absolute; left: 0; top: -1px; width: 3px; height: 14px; background: var(--hc, var(--accent)); border-radius: 0 1px 1px 0; }
+.dx .box > h3 .meta, .dx #compare > summary .meta, .dx #cmpOut .cmpgrid > div > h2 .dxh {
+  color: var(--muted); font-size: var(--fs-s); text-transform: none; letter-spacing: 0; font-weight: 400; }
+.dx .note { font-size: var(--fs-s); }
+.dxsw { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 5px; vertical-align: 0; }
+.dxsplit { font: 600 var(--fs-s) var(--f-num); color: var(--muted); margin-right: 5px; }
+
+/* ---------- Stat weights ---------- */
+.dxw-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(360px, 1fr); gap: 7px; align-items: start; }
+.dxw-chartbox { --hc: var(--c-hit); }
+.dxw-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 4px; }
+.dxw-chart { position: relative; min-height: 210px; }
+.dxw-chart svg { display: block; max-width: 100%; }
+.dxw-chart svg text { font: var(--fs-s) var(--f-num); fill: var(--muted); }
+.dxw-chart svg text.now { fill: var(--ink); font-weight: 700; }
+.dxw-chart svg text.yl { font: 600 var(--fs-s) var(--f-text); fill: var(--muted); }
+.dxw-chart svg text.endl { font: 700 var(--fs-s) var(--f-text); }
+.dxw-chart svg text.cap2 { font: 400 var(--fs-s) var(--f-text); fill: var(--muted); }
+.dxw-chart svg text.capl { font: 600 var(--fs-s) var(--f-text); fill: var(--c-hit); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }
+.dxw-chart svg .grid { stroke: var(--line); stroke-width: 1; }
+.dxw-chart svg .ax { stroke: var(--muted); stroke-width: 1; opacity: .6; }
+.dxw-chart svg .tick { stroke: var(--line2); }
+.dxw-chart svg .nowl { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 2 3; opacity: .45; }
+.dxw-chart svg .cap { stroke: var(--c-hit); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.dxw-chart svg .xh { stroke: var(--ink); stroke-width: 1; opacity: .5; }
+.dxw-chart svg .err { stroke-width: 1.5; opacity: .7; }
+.dxw-empty { margin: 30px 10px; text-align: center; }
+/* no curve yet: a line under the chart (never over the plot, where the dot is) */
+.dxw-hint { margin: 2px 0 0; text-align: center; font-size: var(--fs-s); color: var(--muted); }
+.dxtip { position: absolute; top: 14px; z-index: 3; min-width: 150px; background: var(--surface); border: 1px solid var(--line2); border-radius: 4px;
+         box-shadow: 0 4px 14px rgba(0, 0, 0, .18); padding: 5px 8px 6px; font-size: var(--fs-s); pointer-events: none; }
+.dxtip .th { font-weight: 700; color: var(--ink); margin-bottom: 3px; }
+.dxtip .tr { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; gap: 0 6px; align-items: center; line-height: 16px; }
+.dxtip .tr i { width: 8px; height: 3px; }
+.dxtip .tr b { font: 700 var(--fs-s) var(--f-num); color: var(--ink); text-align: right; }
+.dxtip .tf { color: var(--muted); font-size: var(--fs-xs); margin-top: 3px; }
+.dxw-run { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 4px 0 3px; }
+.dxw-run .meta { font-size: var(--fs-s); }
+/* "Stat weights at your gear" (M's "At your gear and further up", with the measured numbers) */
+.dxw-at { --hc: var(--c-sp); }
+table.dxw-tab td { padding-top: 2px; padding-bottom: 2px; }
+table.dxw-tab td .meta { font-size: var(--fs-s); }
+table.dxw-tab td.dxw-wv { font-weight: 700; }
+table.dxw-tab tr.pick { cursor: pointer; }
+table.dxw-tab tr.pick:hover td { background: var(--sunk); }
+table.dxw-tab tr.dxbest td, table.dxw-wall tr.dxon td { background: var(--accent-soft); }
+table.dxw-tab tr.dxbest td:first-child, table.dxw-wall tr.dxon td:first-child { box-shadow: inset 2px 0 0 var(--accent); }
+table.dxw-tab tr.on td:first-child { font-weight: 700; }
+.dxw-next { margin: 6px 0 0; font-size: var(--fs-m); line-height: 1.45; color: var(--muted); }
+.dxw-next b { color: var(--accent); }
+.dxw-kv { margin-top: 5px; font-size: var(--fs-m); }
+.dxw-at .btnrow { margin-top: 6px; }
+.dxw-at .btnrow button { font-size: var(--fs-s); padding: 2px 8px; }
+.dxw-notes { margin-top: 5px; }
+.dxw-notes > summary { cursor: pointer; font-size: var(--fs-s); color: var(--muted); }
+.dxw-notes > p.meta { margin: 4px 0 0; font-size: var(--fs-s); line-height: 1.4; }
+.dxw-all { container: dxwall / inline-size; }
+.dxw-scroll { overflow-x: auto; }
+table.dxw-wall { width: 100%; }
+table.dxw-wall th, table.dxw-wall td { padding-left: 3px; padding-right: 3px; }
+table.dxw-wall td { padding-top: 2px; padding-bottom: 2px; }
+table.dxw-wall td:first-child { max-width: 125px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-left: 4px; }
+table.dxw-wall th.w { text-align: right; color: var(--c); }
+table.dxw-wall th .sub { display: block; font-size: 8.5px; letter-spacing: .02em; text-transform: none; font-weight: 500; white-space: nowrap; }
+table.dxw-wall td.wt { font: 400 var(--fs-s) var(--f-num); text-align: right; color: var(--c); }
+table.dxw-wall td.wt.top { font-weight: 700; text-decoration: none; }
+table.dxw-wall tr.pick { cursor: pointer; }
+table.dxw-wall tr.pick:hover td { background: var(--sunk); }
+.dxw-wall .ctag { margin: 0 4px 0 0; }
+/* index.html's unit words under the heads when the box has room for them (they are in the heads' help texts too);
+   after the rule above, which it overrides */
+@container dxwall (max-width: 430px) { table.dxw-wall th .sub { display: none; } }
+
+/* ---------- Upgrades ---------- */
+.dxu-bar { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: var(--fs-m); }
+.dxu-bar .meta b { color: var(--ink); }
+.dxu-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 300px); gap: 7px; align-items: start; }
+.dxu-opt { --hc: var(--c-int); }
+.dxu-opt .note { margin: 0 0 6px; line-height: 1.4; }
+.dx #gbNext { background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 7px 9px 8px; margin: 0; min-width: 0; --hc: var(--q4); }
+.dx #gbNext > summary { list-style: none; cursor: default; }
+.dx #gbNext > summary::-webkit-details-marker { display: none; }
+.dx #gbNextBody > p.meta { font-size: var(--fs-s); line-height: 1.4; }
+.dx #gbNextBody > p.meta:first-child { margin-top: 0; }
+.dx #gbNextBody h4 { margin: 10px 0 3px; }
+/* renderNext's rows in M's compact look: one line per upgrade (icon, item, slot · instead of · source, +DPS ±, Put it on) */
+.dx #gbNextBody .nglist { gap: 0; }
+.dx #gbNextBody .nglist li { gap: 6px; padding: 2px 4px; border-bottom: 1px solid var(--line); border-radius: 0; }
+.dx #gbNextBody .nglist li:last-child { border-bottom: 0; }
+.dx #gbNextBody .ngitem { grid-template-columns: 18px minmax(0, max-content) minmax(0, 1fr) auto; gap: 0 8px; }
+.dx #gbNextBody .ngitem .gbico { width: 18px; height: 18px; grid-row: auto; font-size: 10px; }
+.dx #gbNextBody .ngitem .gbhn, .dx #gbNextBody .ngitem .gbhm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
+.dx #gbNextBody .ngitem .gbhn { font-size: var(--fs-m); max-width: 230px; }
+.dx #gbNextBody .ngitem .gbhm { grid-column: 3; font-size: var(--fs-s); }
+.dx #gbNextBody .ngv { grid-column: 4; grid-row: 1; font: 600 var(--fs-m) var(--f-num); }
+.dx #gbNextBody .ngv small { display: inline; margin-left: 4px; font-size: var(--fs-xs); }
+.dx #gbNextBody .nglist .resetbtn { padding: 1px 7px; font-size: var(--fs-s); }
+.dx #gbNextBody .ngslots { gap: 0 14px; }
+.dx #gbNextBody .ngslots h4 { margin-top: 6px; }
+.dxu-slots { margin-top: 8px; }
+.dxu-slots > summary { cursor: pointer; font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 600; }
+
+/* ---------- Compare ---------- */
+.dxc-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.dxc-bar .meta { font-size: var(--fs-s); }
+.dxc-pinned { display: grid; gap: 7px; }
+.dxc-pinned[hidden] { display: none; }
+.dxc-g2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 7px; align-items: start; }
+.dxc-wide { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+/* three pinned builds: Numbers and Damage by spell one under the other unless the dock is wide; four: always */
+.dxc-wide.dxc-many { grid-template-columns: minmax(0, 1fr); }
+.dxc-g2.dxc-one { grid-template-columns: minmax(0, 1fr); }
+.dxc-num { --hc: var(--accent); }
+.dxc-dmg { --hc: var(--sch-shadow); }
+.dxc-scroll { overflow-x: auto; }
+table.dxc-t td { font-size: var(--fs-m); }
+table.dxc-t td.n { font-family: var(--f-num); }
+table.dxc-t td.dxc-txt { font-family: var(--f-text); white-space: normal; }
+.dxc-head td { vertical-align: bottom; border-bottom: 1px solid var(--line); }
+.dxc-head td.n { min-width: 112px; }
+.dxc-name { display: flex; justify-content: flex-end; align-items: center; gap: 5px; }
+.dxc-name b { font: 600 var(--fs-m) var(--f-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 150px; }
+.dxc-head select { margin-top: 2px; width: auto; max-width: 150px; }
+.dxbig { font: 600 var(--fs-xxl)/1.1 var(--f-num); }
+.dxbig small { font-size: var(--fs-s); color: var(--muted); font-weight: 400; margin-left: 3px; }
+.dxdd { font-size: var(--fs-s); }
+.dxc-ar { font-size: var(--fs-xs); margin-left: 3px; }
+.dxc-sp { white-space: nowrap; }
+.dxc-sp .ico { width: 16px; height: 16px; vertical-align: -3px; margin-right: 2px; }
+.dxc-barc { width: 36%; min-width: 60px; }
+.dxbar { display: grid; gap: 1px; }
+.dxbar i { display: block; height: 3px; border-radius: 1px; }
+table.dxc-t td.dxc-s { font-size: var(--fs-s); }
+table.dxc-t tr.dxc-grp td { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .07em; color: var(--muted); padding-top: 5px; }
+.dxlg { display: flex; flex-wrap: wrap; gap: 3px 12px; margin-top: 4px; font-size: var(--fs-s); color: var(--muted); }
+.dxlg i { display: inline-block; width: 10px; height: 3px; vertical-align: 3px; margin-right: 4px; }
+/* one column per pinned build (Priority, the histograms) */
+.dxc-n { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 8px; }
+ol.dxc-rot { margin: 4px 0 0; padding-left: 20px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; font-size: var(--fs-m); }
+ol.dxc-rot li { min-width: 0; overflow-wrap: anywhere; }
+ol.dxc-rot li::marker { color: var(--muted); font: 400 var(--fs-s) var(--f-num); }
+ol.dxc-rot li.only { background: var(--accent-soft); border-radius: 2px; }
+ol.dxc-rot .dxc-li { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }   /* long rules: 2 lines, the rest in the title */
+ol.dxc-rot .ico { width: 16px; height: 16px; vertical-align: -3px; }
+ol.dxc-rot .meta { font-size: var(--fs-s); }
+.dxc-hist svg.hist { width: 100%; max-width: 420px; height: auto; display: block; margin-top: 2px; }
+.dxc-hist .dxc-n p.meta { margin: 2px 0 0; font-size: var(--fs-s); }
+.dxc-trees > summary { cursor: pointer; color: var(--accent); font-size: var(--fs-m); font-weight: 600; }
+.dxc-tree { margin-top: 8px; }
+.dxc-tree > .trees { margin-top: 6px; }
+.dxc-abnote { margin: 0; padding: 4px 8px; background: var(--accent-soft); border-radius: 3px; font-size: var(--fs-s); }
+.dxc-abnote[hidden] { display: none; }
+.dxc-abnote b { color: var(--ink); }
+
+/* the classic compare (#compare) as the tab's lower half: its summary is a title (a fold with 2+ pins), its sections boxes */
+.dx #compare { display: block; background: none; border: 0; padding: 0; margin: 0; box-shadow: none; }
+.dx #compare > summary { list-style: none; cursor: default; background: var(--surface); border: 1px solid var(--line); border-bottom: 0;
+  border-radius: 4px 4px 0 0; margin: 0; padding: 7px 9px 5px; }
+.dx #compare > summary::-webkit-details-marker { display: none; }
+.dx #compare > summary::before { left: 0; top: 6px; }
+.dx #compare:not([open]) > summary { border-bottom: 1px solid var(--line); border-radius: 4px; }
+.dxc-folds #compare > summary { cursor: pointer; }
+.dxc-folds #compare > summary::after { content: '▸ open'; margin-left: auto; font: 600 var(--fs-s) var(--f-text); text-transform: none; letter-spacing: 0; color: var(--accent); }
+.dxc-folds #compare[open] > summary::after { content: '▾ fold'; }
+.dx #compare .cmpbar { background: var(--surface); border: 1px solid var(--line); border-top: 0; border-radius: 0 0 4px 4px; padding: 2px 9px 8px; gap: 6px 8px; }
+.dx #compare .cmpside select { height: 22px; }
+.dx #compare .cmptag { width: 20px; height: 20px; border-radius: 2px; font: 700 var(--fs-s) var(--f-text); background: var(--s1); }
+.dx #compare .cmptag.b { background: var(--s2); }
+.dx #compare #cmpSwap { padding: 1px 8px; }
+.dx #cmpOut .cmpgrid { gap: 7px; margin-top: 7px; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); }
+.dx #cmpOut .cmpgrid > div:not(.cmphead):not(.cmpverdict) { background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 7px 9px 7px; min-width: 0; }
+.dx #cmpOut .cmpgrid > div > h2 { margin-bottom: 6px; }
+.dx #cmpOut .cmphead { gap: 7px; }
+.dx #cmpOut .cmphead > div { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--s1); border-radius: 4px; padding: 6px 10px; }
+.dx #cmpOut .cmphead > div.b { border-left-color: var(--s2); }
+.dx #cmpOut .cmphead h2 { margin: 0 0 2px; padding: 0; border: 0; font-size: var(--fs-s); }
+.dx #cmpOut .cmphead h2::before { display: none; }
+.dx #cmpOut .cmphead .dps b { font: 600 var(--fs-xxl) var(--f-num); }
+.dx #cmpOut .cmpverdict { background: var(--accent-soft); border-radius: 4px; padding: 7px 10px; font-size: var(--fs-m); }
+.dx #cmpOut .cmpt th.a, .dx #cmpOut .cmpup .ch.a { color: var(--s1); }
+.dx #cmpOut .cmpt th.b, .dx #cmpOut .cmpup .ch.b { color: var(--s2); }
+.dx #cmpOut .twin i { background: var(--s1); height: 3px; border-radius: 1px; }
+.dx #cmpOut .twin i.b { background: var(--s2); }
+.dx #cmpOut .cmpup .twin { min-width: 0; }        /* the bars stay in their grid column (classic: 90 px in a 60 px column) */
+.dx #cmpOut .cmptag { width: 18px; height: 18px; font: 700 var(--fs-xs) var(--f-text); border-radius: 2px; background: var(--s1); }
+.dx #cmpOut .cmptag.b { background: var(--s2); }
+.dx #cmpOut .cmpt td { font-size: var(--fs-m); }
+.dx #cmpOut .cmpfold > summary { font-weight: 600; font-size: var(--fs-m); }
+
+/* ---------- the dock's width (container "dock"): narrow while editing, dragged, on phones; wide when the column is folded ---------- */
+@container dock (min-width: 1100px) {
+  .dxc-wide.dxc-many:not(.dxc-four) { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+}
+@container dock (max-width: 820px) {
+  .dxw-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@container dock (max-width: 760px) {
+  .dxu-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@container dock (max-width: 720px) {
+  .dxc-g2, .dxc-wide { grid-template-columns: minmax(0, 1fr); }
+  .dx #cmpOut .cmpgrid { grid-template-columns: minmax(0, 1fr); }
+  .dxc-head td.n { min-width: 0; }               /* four pins while editing: the Numbers columns fit */
+  .dxc-head select { max-width: 120px; }
+  .dxc-four .dxbig { font-size: var(--fs-xl); }
+  .dxc-four .dxc-head select { max-width: 100px; }
+  .dxc-four table.dxc-t td, .dxc-four table.dxc-t th { padding-left: 3px; padding-right: 3px; }
+}
+@container dock (max-width: 560px) {
+  .dxc-head td.n { min-width: 0; }
+  .dxc-head select { max-width: 112px; }
+  .dxc-name b { max-width: 90px; }
+  .dxbig { font-size: var(--fs-xl); }
+  table.dxc-t td, table.dxc-t th { padding-left: 3px; padding-right: 3px; }
+  table.dxc-t td.dxc-txt { white-space: nowrap; }
+  .dxc-n { grid-template-columns: repeat(var(--n2, 2), minmax(0, 1fr)); }
+  table.dxc-t td.dxc-ul { white-space: normal; }  /* uptime names wrap, smaller bars: the table fits a phone */
+  .dxc-barc { width: 22%; min-width: 36px; }
+  .dx #cmpOut .cmpt td:first-child { min-width: 150px; }
+  .dx #gbNextBody .ngitem { grid-template-columns: 18px minmax(0, 1fr) auto; }
+  .dx #gbNextBody .ngitem .gbhm { grid-column: 2; grid-row: 2; }
+  .dx #gbNextBody .ngv { grid-column: 3; grid-row: 1 / span 2; }
+  table.dxw-wall th .sub { display: none; }
+}

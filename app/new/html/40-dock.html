@@ -1,0 +1,34 @@
+<!-- 40-dock.html (P3): the dock, the analytics of the selected row (app/new/dock.js fills it; look: app/new/dock.css).
+     #dkHandle: drag to resize (height kept in wfs.new.dockH). #dockbar: the title row (#dkWho: race, build name, DPS, the
+     build's facts; #dkActs: Share this build, Rows vs this one, Edit a copy, the ⋯ menu, Fold) and the tab bar #dkTabs
+     (made from NEWUI.dockTabs()). #dockbody: one host per tab (div.dkhost, made by dock.js, data-reveal="dock:<tab>");
+     a direct child of #dockbody with data-reveal="dock:<tab>" (P4's #compare, #gbNext) shows only while that tab is open.
+     45-dock-extra.html (P4) is included in its body: never empty #dockbody with innerHTML. -->
+  <section class="dock" id="dock" data-reveal="unfold:dock" aria-label="Analytics of the selected row">
+    <div class="handle" id="dkHandle" role="separator" aria-orientation="horizontal" aria-label="Resize the analytics" tabindex="0" title="Drag to make the analytics taller or shorter. Double-click: back to the normal height."></div>
+    <div class="dockbar" id="dockbar">
+      <div class="dtitle">
+        <div class="who" id="dkWho"><span class="meta">The analytics of the row you pick in the table show here.</span></div>
+        <div class="acts" id="dkActs">
+          <button type="button" class="ghost xs" id="dkShare" title="Copies a link that opens the sim with the settings of this run and this build opened" disabled>Share this build</button>
+          <button type="button" class="ghost xs" id="dkVs" aria-pressed="false" title="Show every row's difference against this one (the vs ref column). Click again to stop." disabled>Rows vs this one</button>
+          <button type="button" class="xs" id="dkEdit" title="Edit a copy in the build editor" disabled>Edit a copy</button>
+          <span class="dkmore">
+            <button type="button" class="ghost xs" id="dkMoreBtn" data-pop="dkMore" aria-haspopup="true" aria-expanded="false" title="More for this row" aria-label="More for this row">⋯</button>
+            <div class="pop" id="dkMorePop" hidden>
+              <div class="menu" role="menu">
+                <button type="button" class="pi" role="menuitem" id="dkCmp">Compare with another build</button>
+                <button type="button" class="pi" role="menuitem" id="dkFind">Show this row in the table</button>
+                <button type="button" class="pi" role="menuitem" id="dkReset">Back to the normal height</button>
+              </div>
+            </div>
+          </span>
+          <button type="button" class="ghost xs" id="dkFold" aria-expanded="true" aria-controls="dockbody" aria-keyshortcuts="D" title="Fold the analytics away (key D). Click again to open them.">Fold ▾</button>
+        </div>
+      </div>
+      <div class="dktabs" id="dkTabs" role="tablist" aria-label="Analytics of the selected row"></div>
+    </div>
+    <div class="dockbody" id="dockbody">
+<!--#include 45-dock-extra.html-->
+    </div>
+  </section>

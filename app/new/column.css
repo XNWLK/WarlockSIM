@@ -1,0 +1,317 @@
+/* column.css: P5 character column (frame, presets, views, Stats card, settings tabs and panes, fold / rail, Layout popup)
+   and the .work grid itself (columns, .cleft / .cfold / .wideed). Layout M's look on the real markup of 50-column.html and
+   on what app/app.js generates inside it (tiles, slots, the Stats table, the cheat list, the cooldown timeline).
+   Scoped to #work, #char, #settings, #pane_gear, #presetMenu, #crail and #layoutPop: the build editor (#editor, P7), the gear
+   builder (#gear, P6) and Codes & batch (#tools, P8) live inside #char too and keep their own rules. The classic class
+   .chead (the rule editor's condition head) and .ch (the cheat list's head cells) are not this file's: the column head is
+   "#char > .chead", a changed setting is ".cchg". */
+
+/* ================= the work area grid (P0.md 3.10: P5 owns these rules) ================= */
+.work { display: grid; grid-template-columns: minmax(0, 1fr) var(--cw); grid-template-rows: auto minmax(0, 1fr); min-height: 0; min-width: 0;
+        background: var(--surface); border: 1px solid var(--line); border-top: 0; border-radius: 0 0 4px 4px; transition: grid-template-columns .2s ease; }
+.work.cleft { grid-template-columns: var(--cw) minmax(0, 1fr); }
+.work.cfold { grid-template-columns: minmax(0, 1fr) 34px; }
+.work.cleft.cfold { grid-template-columns: 34px minmax(0, 1fr); }
+.work.wideed { --cw: var(--cwe); }                       /* the Build editor: wider while editing (a dragged width wins: inline --cw) */
+/* the ranking and the dock (P2 / P3 own their boxes): their cells, at no weight, so the owners' own rules win */
+:where(.work) > :where(.rank) { grid-column: 1; grid-row: 1; min-width: 0; }
+:where(.work) > :where(.dock) { grid-column: 1; grid-row: 2; min-width: 0; }
+.work.cleft .rank, .work.cleft .dock { grid-column: 2; }
+body.cdrag, body.cdrag * { cursor: col-resize !important; user-select: none; }
+body.cdrag .work { transition: none; }
+@media (prefers-reduced-motion: reduce) { .work { transition: none; } }
+body.cdrag iframe { pointer-events: none; }
+
+/* ================= the column frame: head, views, body, footer ================= */
+.char { grid-column: 2; grid-row: 1 / 3; min-height: 0; min-width: 0; position: relative; display: grid;
+        grid-template-rows: auto auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr);
+        border-left: 1px solid var(--line); background: var(--surface); }
+.work.cleft .char { grid-column: 1; border-left: 0; border-right: 1px solid var(--line); }
+.work.cfold .char { display: none; }
+/* the drag handle on the column's inner edge */
+.cgrip { position: absolute; top: 0; bottom: 0; left: -4px; width: 8px; cursor: col-resize; z-index: 6; touch-action: none; }
+.cgrip::after { content: ''; position: absolute; top: 0; bottom: 0; left: 3px; width: 2px; background: transparent; transition: background .12s; }
+.cgrip:hover::after, .cgrip.drag::after { background: var(--accent); }
+.work.cleft .cgrip { left: auto; right: -4px; }
+
+/* head: the title, Presets, the message line, fold */
+#char > .chead { display: flex; flex-wrap: nowrap; align-items: center; gap: 4px 6px; padding: 4px 6px 4px 10px; border-bottom: 1px solid var(--line); min-width: 0; }
+#char > .chead > h2 { margin: 0; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+                      font-size: var(--fs-l); font-weight: 700; color: var(--ink); letter-spacing: .03em; }
+#char > .chead .presetbar { flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; gap: 6px; font-size: var(--fs-m); }
+#presetMore { flex: none; font: 600 var(--fs-s)/16px var(--f-text); color: var(--accent); border: 1px solid var(--accent); border-radius: 8px; background: none; padding: 0 8px; }
+#presetMore[aria-expanded="true"] { background: var(--accent-soft); }
+#presetMsg { flex: 1 1 0; min-width: 0; font-size: var(--fs-s); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#cFoldBtn { flex: none; white-space: nowrap; font-size: var(--fs-m); }
+#cFoldBtn .new { margin-left: 3px; }
+/* the presets list (app.js opens, places and closes it: position fixed) in M's popover look */
+/* M's width (420 px, never wider than the column); column.js puts it at the column's right edge after app.js opens it */
+#presetMenu { width: min(420px, calc(100vw - 30px), calc(var(--cw, 480px) - 12px)); padding: 5px 4px; gap: 0; border: 1px solid var(--accent); border-radius: 3px; background: var(--surface);
+              box-shadow: 0 6px 20px rgba(0, 0, 0, .18); font-size: var(--fs-m); }
+#presetMenu .pmhead { font-size: var(--fs-xs); letter-spacing: .06em; padding: 4px 5px 1px; }
+#presetMenu .pmrow { border-radius: 2px; }
+#presetMenu .pmrow:hover { background: var(--sunk); }
+#presetMenu .pmrow > button { padding: 2px 5px; font-weight: 400; font-size: var(--fs-m); border-radius: 2px; }
+#presetMenu .pmrow > button:first-child:hover { background: none; color: var(--accent); }
+#presetMenu .pmrow > .pdel { font-size: var(--fs-s); }
+#presetMenu .pmnone { padding: 0 5px 2px; font-size: var(--fs-m); }
+#presetMenu .pmsave { gap: 4px; padding: 5px 5px 0; margin-top: 4px; }
+#presetMenu .pmsave button { padding: 1px 9px; }
+#presetMenu .pmreset { border-top: 1px solid var(--line); margin-top: 5px; padding: 4px 1px 0; }
+#presetMenu .pmfoot { margin: 3px 5px 0; font-size: var(--fs-s); }
+
+/* the three views: Character & fight, Build editor, Codes & batch (+ "Wide while editing" in the Build editor) */
+#char .cvrow { display: flex; flex-wrap: wrap; align-items: stretch; border-bottom: 1px solid var(--line); padding: 0 4px; min-width: 0; }
+#cviews { display: flex; flex-wrap: wrap; min-width: 0; }
+#cviews button { border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; margin-bottom: -1px; padding: 4px 8px 3px;
+                 font-weight: 600; font-size: var(--fs-m); color: color-mix(in srgb, var(--ink) 35%, var(--muted)); }
+#cviews button:hover { color: var(--ink); }
+#cviews button[aria-selected="true"], #cviews button[aria-selected="true"]:hover { color: var(--accent); border-bottom-color: var(--accent); font-weight: 700; }
+#cviews .sn { font: 600 var(--fs-xs) var(--f-num); color: var(--muted); margin-left: 3px; }
+#cviews .dot { color: var(--accent); }
+#char .widetog { margin-left: auto; align-self: center; display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-s); color: var(--muted);
+                 white-space: nowrap; padding: 2px 4px; cursor: pointer; }
+#char:not([data-view="build"]) .widetog { display: none; }
+
+/* the body: scrolls inside the column */
+#cbody { overflow: auto; min-height: 0; padding: 6px 7px 10px; display: grid; gap: 7px; align-content: start; background: var(--ground); scrollbar-width: thin; }
+#cbody > * { min-width: 0; }
+#cvChar { display: grid; gap: 0; min-width: 0; }
+#settings { display: grid; gap: 7px; min-width: 0; }
+
+/* footer: the step you are on (Back / Next), or how the steps work */
+#cfoot { display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-top: 1px solid var(--line); min-width: 0; background: var(--surface); }
+#cfoot:empty { display: none; }
+#cfoot .meta { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#cfoot button { flex: none; }
+
+/* ================= the cards: Stats, the settings tabs ================= */
+#settings > .card { border-radius: 4px; padding: 5px 7px 6px; gap: 4px; min-width: 0; }
+#settings .cardhead { justify-content: flex-start; gap: 4px 6px; flex-wrap: wrap; }
+#settings .statcard .cardhead h2 { margin: 0; font-size: var(--fs-s); font-weight: 700; letter-spacing: .07em; color: color-mix(in srgb, var(--ink) 45%, var(--muted)); }
+#gbNote { font: 600 var(--fs-xs)/14px var(--f-text); color: var(--accent); background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 2px; padding: 0 5px; }
+/* the reset buttons in M's quiet look (app.js arms them: .armed) */
+#resetStats, #resetSide, #resetAll { border-color: transparent; background: none; color: var(--muted); font-weight: 400; font-size: var(--fs-s); padding: 0 6px; line-height: 16px; }
+#resetStats:hover, #resetSide:hover, #resetAll:hover { color: var(--ink); border-color: var(--line2); }
+/* "Untick all" (cheat mode) and "Clear timeline": small bordered buttons, as in M (they are actions, not hints) */
+#cheatClear, #cdClear { border: 1px solid var(--line2); background: var(--surface); color: var(--ink); font-weight: 600; font-size: var(--fs-s); padding: 0 8px; line-height: 18px; }
+#cheatClear:hover, #cdClear:hover { border-color: var(--accent); color: var(--accent); }
+#resetStats.armed, #resetSide.armed, #resetAll.armed, #cheatClear.armed, #cdClear.armed { color: var(--bad); border-color: var(--bad); }
+#settings .ctreset { display: flex; justify-content: flex-end; padding: 0 7px 6px; }
+
+/* Stats: race and the two options, then the table */
+#settings .totbar { display: flex; flex-wrap: wrap; gap: 3px 12px; align-items: center; font-size: var(--fs-m); }
+#settings .totbar label.c { gap: 5px; font-size: var(--fs-m); }
+#settings .totbar label[for="o_eng"] { order: 1; }                 /* M: Race and Engineering on the first line, the crit option after */
+#settings .totbar label[for="o_critAll"] { order: 2; }
+#settings .totbar #t_race { height: 20px; width: auto; min-width: 0; max-width: 100%; field-sizing: content; }   /* as wide as the race shown (M) */
+#settings .statcard .scroll { overflow: visible; }
+#totalTable { min-width: 0; table-layout: fixed; font-size: var(--fs-m); }
+#totalTable th { padding: 2px 4px; font-size: var(--fs-xs); white-space: normal; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; }
+#totalTable th:nth-child(1) { width: 132px; }
+#totalTable th:nth-child(2) { width: 56px; }
+#totalTable th:nth-child(3) { width: 54px; }
+#totalTable td { padding: 0 4px; height: 19px; font-size: var(--fs-m); }
+#totalTable td.stat { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#totalTable td.stat b { width: 7px; height: 7px; border-radius: 1px; margin-right: 5px; }
+#totalTable td.stat label { cursor: pointer; }
+#totalTable td.gin { padding: 1px 3px; }
+#totalTable td.gin input { width: 100%; height: 17px; padding: 0 4px; -moz-appearance: textfield; appearance: textfield; }
+#totalTable td.gin input::-webkit-outer-spin-button, #totalTable td.gin input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+/* totals in their stat's colour (M), not index's green "raised by buffs"; % on the three % rows (a mark only: the number is app.js's) */
+#totalTable td.tv { font-weight: 700; text-align: right; color: var(--ink); }
+#totalTable #tv_sp, #totalTable #tv_shadowSp { color: var(--c-sp); }
+#totalTable #tv_fireSp, #totalTable #tv_critPct { color: var(--c-crit); }
+#totalTable #tv_hitPct { color: var(--c-hit); }
+#totalTable #tv_hastePct { color: var(--c-haste); }
+#totalTable #tv_pierce { color: var(--c-pierce); }
+#totalTable #tv_int { color: var(--c-int); }
+#tv_hitPct::after, #tv_critPct::after, #tv_hastePct::after { content: '%'; }
+/* "SHEET" over "(gear)", as in M (the head is app.js's one cell "Sheet (gear)": its first line in capitals) */
+#totalTable thead th:nth-child(2) { text-transform: none; letter-spacing: 0; }
+#totalTable thead th:nth-child(2)::first-line { text-transform: uppercase; letter-spacing: .06em; }
+#totalTable td.src { font-size: var(--fs-s); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#totalTable tbody tr:last-child td { border-bottom: 0; }
+#totalTable tfoot td { white-space: normal; height: auto; padding: 3px 4px 0; border-bottom: 0; border-top: 1px solid var(--line); }
+#totalTable tfoot td.src { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.4; }   /* #totNote: the whole line, wrapped */
+#totalTable tr.cchg td:first-child { box-shadow: inset 2px 0 0 var(--c-crit); }
+#settings .statcard > p.meta, #settings .cmore > p.meta { margin: 0; font-size: var(--fs-s); line-height: 1.4; }
+#settings .cmore > summary { cursor: pointer; font-size: var(--fs-s); color: var(--muted); width: max-content; max-width: 100%; }
+#settings .cmore > summary:hover, #settings .cmore[open] > summary { color: var(--ink); }
+#settings .cmore[open] > summary { margin-bottom: 2px; }
+#settings .totbar label.cchg { box-shadow: inset 2px 0 0 var(--c-crit); padding-left: 5px; }
+
+/* the settings tabs: a sticky tab row (it stays on top while the column scrolls) */
+#settings .sidecard { padding: 0; gap: 0; }
+#settings .tabrow { position: sticky; top: -6px; z-index: 4; background: var(--surface); border-bottom: 1px solid var(--line); border-radius: 4px 4px 0 0; padding: 0 3px; }
+#settings .tabs { margin: 0; border: 0; gap: 0; min-width: 0; }
+#settings .tabs button { padding: 5px 6px 3px; font-size: var(--fs-m); font-weight: 600; color: color-mix(in srgb, var(--ink) 35%, var(--muted)); }
+#settings .tabs button:hover { color: var(--ink); }
+#settings .tabs button[aria-selected="true"], #settings .tabs button[aria-selected="true"]:hover { color: var(--accent); font-weight: 700; border-bottom-color: var(--accent); }
+#settings .tabs .cnt { font: 600 var(--fs-xs) var(--f-num); color: var(--accent); margin-left: 3px; }
+.chd { color: var(--c-crit); font-weight: 700; margin-left: 2px; font-size: var(--fs-s); }
+#settings .pane, #pane_gear { padding: 6px 7px 7px; gap: 7px; min-width: 0; }
+#settings .pane > *, #pane_gear > * { min-width: 0; }
+/* the Gear pane sits after #settings (its inputs must not reach the settings' change handler): drawn as the same card's body */
+#pane_gear { background: var(--surface); border: 1px solid var(--line); border-top: 0; border-radius: 0 0 4px 4px; }
+/* While the Gear tab is open the tab row stays on top as the column scrolls, as in the other tabs (hooks/p6.md 8, word for
+   word): without the boxes of #settings and .sidecard the sticky row sticks inside #cvChar, which also holds #pane_gear, and
+   draws the card's top edge itself. */
+#settings:has(#tab_gear[aria-selected="true"]), #settings:has(#tab_gear[aria-selected="true"]) > .sidecard { display: contents; }
+#settings:has(#tab_gear[aria-selected="true"]) .tabrow { margin-top: 7px; border: 1px solid var(--line); border-radius: 4px 4px 0 0; }
+#settings:has(#tab_gear[aria-selected="true"]) .ctreset { display: none; }
+/* a pane's tool row: what a click does, Undo, DPS worth */
+#char .ptools { display: flex; align-items: center; gap: 4px 6px; flex-wrap: wrap; font-size: var(--fs-m); min-width: 0; }
+#char .ptools > .meta { font-size: var(--fs-m); }
+.cundow { display: inline-flex; align-items: baseline; white-space: nowrap; }
+.cundow .new { margin-left: 3px; }
+#char .sw2 { display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-m); white-space: nowrap; cursor: pointer; }
+#settings legend { font-size: var(--fs-s); font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: color-mix(in srgb, var(--ink) 45%, var(--muted));
+                   margin: 0 0 3px; padding: 0; }
+#settings legend .meta { text-transform: none; letter-spacing: 0; font-weight: 400; font-size: var(--fs-s); }
+#settings legend .hashelp { border-bottom-color: color-mix(in srgb, var(--muted) 60%, transparent); }
+
+/* Buffs & debuffs: tiles, two a row (three when the column is wide) */
+#pane_buffs { container: ccol / inline-size; }
+#buffBoxes, #debuffBoxes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 4px; }
+@container ccol (min-width: 560px) { #buffBoxes, #debuffBoxes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+#settings .btile { height: 24px; padding: 0 4px; gap: 5px; font-size: var(--fs-m); min-width: 0; }
+#settings .btile .ico { width: 20px; height: 20px; }
+#settings .btile .btn2 { flex: 1 1 auto; }
+#settings .btile input.bcount { width: 32px; height: 16px; padding: 0 2px; margin: 0 1px 0 auto; font-size: var(--fs-s); flex: none; }
+#settings .btile .wv { flex: none; margin-left: auto; font: 400 var(--fs-xs) var(--f-num); color: var(--muted); }
+#settings .btile .bcount ~ .wv { margin-left: 4px; }
+#settings .btile:has(> input:checked) .wv { color: var(--accent); }
+#settings .btile.cchg::after, #consBoxes .cslotbtn.cchg::after { content: ''; position: absolute; top: 2px; right: 2px; width: 5px; height: 5px; border-radius: 1px; background: var(--c-crit); }
+
+/* Consumables: the slots two a row. A slot's list (app.js's .cslotmenu, position fixed on index.html) opens inline as in M:
+   each .cslot gives its button and its list to the grid (display: contents), the open list spans the card under the row
+   of its slot (dense flow: the slot to its right stays in that row) and pushes the slots below down. */
+#pane_cons > .ptools { order: 0; }
+#pane_cons > #consBoxes { order: 1; }
+#pane_cons > p.meta { order: 2; margin: 0; font-size: var(--fs-s); line-height: 1.4; }
+#consBoxes.cslots { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row dense; gap: 3px 4px; }
+#consBoxes .cslot { display: contents; }
+#consBoxes .cslot.off > .cslotbtn { opacity: .45; }
+#consBoxes .cslotmenu { position: static; grid-column: 1 / -1; width: auto; max-height: none; overflow: visible; z-index: auto; margin: 0 0 3px; }
+#consBoxes .cslotbtn { position: relative; gap: 6px; padding: 2px 5px; border-radius: 4px; border-color: var(--line); background: var(--sunk); font-weight: 400; min-width: 0; }
+#consBoxes .cslotbtn.on { border-color: var(--accent); background: var(--accent-soft); }
+#consBoxes .cslotbtn[aria-expanded="true"] { border-color: var(--accent); }
+#consBoxes .cslotbtn .ico, #consBoxes .cslotbtn .cempty { width: 22px; height: 22px; }
+#consBoxes .cslott { line-height: 1.2; flex: 1 1 auto; }
+#consBoxes .cslotg { font-size: var(--fs-xs); font-weight: 600; }
+#consBoxes .cslotv { font-size: var(--fs-m); }
+#consBoxes .cslotcaret { margin-left: 0; font-size: var(--fs-xs); }
+#consBoxes .cslotbtn .wv { flex: none; align-self: flex-end; font: 400 var(--fs-xs) var(--f-num); color: var(--accent); }
+#settings .wv.wvold { opacity: .5; }   /* the last run's DPS worth while a Sim! measures the weights again */
+#consBoxes .cslotmenu { border: 1px solid var(--accent); border-radius: 4px; padding: 3px; gap: 1px; box-shadow: none; background: var(--surface); }
+#consBoxes .cslotmenu button { gap: 7px; padding: 2px 4px; font-weight: 400; font-size: var(--fs-m); border-radius: 2px; }
+#consBoxes .cslotmenu button:hover, #consBoxes .cslotmenu button:focus-visible { background: var(--sunk); }
+#consBoxes .cslotmenu button.cur { background: var(--accent-soft); }
+#consBoxes .cslotmenu .ico, #consBoxes .cslotmenu .cempty { width: 20px; height: 20px; }
+#consBoxes .cslotmenu button > span:not(.wv):not(.cempty) { flex: 1 1 auto; }
+#consBoxes .cslotmenu button b { font-weight: 600; }
+#consBoxes .cslotmenu .eff { font-size: var(--fs-s); }
+#consBoxes .cslotmenu .wv { flex: none; align-self: center; font: 400 var(--fs-xs) var(--f-num); color: var(--muted); }
+
+/* Fight & pets: one column, the name on the left and the field on the right; Advanced and Cheat mode fold */
+#pane_fight .fcols { columns: auto; display: grid; gap: 8px; margin: 0; }
+#pane_fight .fcols > fieldset { margin: 0; gap: 2px; break-inside: auto; }
+#pane_fight label.f { grid-template-columns: minmax(0, 1fr) auto !important; justify-content: stretch; gap: 2px 8px; font-size: var(--fs-m); min-height: 22px; }
+#pane_fight label.f > input[type=number] { width: 72px; justify-self: end; }
+#pane_fight label.f > select { width: 170px; justify-self: end; }
+/* Targets: M's 1 | 2 | 3 switch (column.js); app.js's #targets stays in the label, out of sight */
+#pane_fight label.f[for="targets"] { position: relative; }
+#pane_fight label.f > #targets { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; opacity: 0; pointer-events: none; }
+#pane_fight .ctseg { justify-self: end; }
+#pane_fight .ctseg button { min-width: 28px; padding: 1px 8px; font-size: var(--fs-m); }
+#pane_fight .fcols label.c { flex-direction: row-reverse; justify-content: space-between; gap: 8px; font-size: var(--fs-m); min-height: 20px; }
+#pane_fight .wsel { display: grid; gap: 2px; font-size: var(--fs-m); }
+#wStats { display: flex; flex-wrap: wrap; gap: 1px 10px; }
+#pane_fight label.f:has(> input:disabled) { display: none; }
+#pane_fight label.cchg { box-shadow: inset 2px 0 0 var(--c-crit); padding-left: 5px; }
+#pane_fight details.adv { border-top: 1px solid var(--line); padding-top: 5px; font-size: var(--fs-m); }
+#pane_fight details.adv > summary { color: var(--muted); font-weight: 600; font-size: var(--fs-m); }
+#pane_fight details.adv > summary:hover { color: var(--ink); }
+#pane_fight details.adv[open] > summary { color: var(--ink); margin-bottom: 5px; }
+#pane_fight details.adv > summary .meta { font-weight: 400; font-size: var(--fs-s); }
+#pane_fight details.adv > p.meta { margin: 0 0 4px; font-size: var(--fs-s); line-height: 1.4; }
+#cheatOn { color: var(--c-crit); border-color: var(--c-crit); }
+#cheatList { grid-template-columns: minmax(0, 1fr) auto auto; gap: 1px 14px; font-size: var(--fs-m); margin: 5px 0; }
+#cheatList .ch { font-size: var(--fs-xs); border-bottom: 1px solid var(--line); padding-bottom: 2px; }
+#cheatList > span:not(.ch):not(.meta) { display: flex; align-items: center; gap: 5px; min-width: 0; white-space: nowrap; overflow: hidden; }
+#cheatList .ico { width: 16px; height: 16px; flex: none; }
+#cheatList label { justify-content: center; }
+#pane_fight .cdbox { border-top: 1px solid var(--line); padding-top: 6px; gap: 5px; }
+#pane_fight .cdhead { font-size: var(--fs-s); }
+#pane_fight .cdhead label.c { font-size: var(--fs-m); gap: 4px 8px; }
+#pane_fight .cdhead select { max-width: 100%; }
+/* the timeline's axis: "ends 175–185 s" gets a line of its own (in the column's narrower lanes it ran into the last ticks) */
+#pane_fight .cdaxis { height: 37px; }
+#pane_fight .cdaxis i.end { top: 24px; }
+
+/* ================= the folded column: a slim rail ================= */
+.crail { display: none; }
+.work.cfold .crail { display: flex; flex-direction: column; align-items: center; gap: 3px; grid-column: 2; grid-row: 1 / 3; padding: 5px 0; min-height: 0; overflow: hidden;
+                     border-left: 1px solid var(--line); background: var(--surface); }
+.work.cleft.cfold .crail { grid-column: 1; border-left: 0; border-right: 1px solid var(--line); }
+.crail button { width: 26px; height: 26px; padding: 0; display: grid; place-items: center; border-color: transparent; background: none; position: relative; }
+.crail button:hover { border-color: var(--line2); background: var(--sunk); }
+.crail .copen { font-size: var(--fs-l); color: var(--accent); }
+.crail .ico { width: 20px; height: 20px; border-radius: 2px; }
+.crail .isp { display: block; background-repeat: no-repeat; }
+.crail .rl { writing-mode: vertical-rl; transform: rotate(180deg); font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; margin-top: 4px; white-space: nowrap; }
+.crail .new { margin: 4px 0 0; }
+.crail .chd { position: absolute; top: 1px; right: 1px; width: 5px; height: 5px; margin: 0; background: var(--c-crit); border-radius: 1px; }
+
+/* ================= the Layout popup (#layoutPop: P1's box in the header, its contents and place are P5's) ================= */
+#layoutPop { width: min(680px, calc(100vw - 20px)); min-width: 0; z-index: 70; box-shadow: 0 6px 20px rgba(0, 0, 0, .18); }
+#layoutPop .lopt { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 2px 6px; align-items: center; font-size: var(--fs-m); }
+#layoutPop .lopt label { display: contents; cursor: pointer; }
+#layoutPop .lyb { border-top: 1px solid var(--line); padding-top: 6px; display: grid; gap: 5px; }
+#layoutPop .lyb > p { margin: 0; }
+#layoutPop .lyh { display: flex; align-items: center; }
+#layoutPop .lygrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+#layoutPop .lygrid > section { min-width: 0; display: grid; grid-template-rows: auto 1fr; grid-template-columns: minmax(0, 1fr); }
+#layoutPop .lygrid > section:last-child { margin-left: 4px; }   /* the narrow list a little apart from the two wide ones */
+#layoutPop .lygrid h4 { display: flex; align-items: flex-end; margin: 0 0 3px; font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600;
+                        white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#layoutPop ol.lylist { list-style: none; margin: 0; padding: 2px; min-height: 30px; border: 1px dashed var(--line2); border-radius: 3px; display: grid; grid-template-columns: minmax(0, 1fr);
+                       gap: 3px; align-content: start; min-width: 0; }
+#layoutPop ol.lylist.dropin { border-color: var(--accent); background: var(--accent-soft); }
+#layoutPop ol.lylist li { display: flex; align-items: center; gap: 3px; padding: 1px 3px; min-height: 22px; border: 1px solid var(--line); border-radius: 3px; background: var(--surface); font-size: var(--fs-s);
+                          cursor: grab; touch-action: none; }
+#layoutPop ol.lylist li.fix { cursor: default; background: var(--sunk); color: var(--muted); border-style: dashed; padding-left: 6px; }   /* stays where it is */
+#layoutPop ol.lylist li.cur { border-color: var(--accent); }
+#layoutPop ol.lylist li.dragging { opacity: .45; }
+#layoutPop ol.lylist li.dropabove { box-shadow: 0 -2px 0 var(--accent); }
+#layoutPop ol.lylist li.dropbelow { box-shadow: 0 2px 0 var(--accent); }
+#layoutPop ol.lylist .lyg { color: var(--muted); user-select: none; }
+#layoutPop ol.lylist .lyn { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#layoutPop ol.lylist .lyt { flex: none; font-size: var(--fs-xs); color: var(--muted); }
+#layoutPop ol.lylist button { padding: 0; width: 16px; height: 16px; font-size: var(--fs-xs); line-height: 14px; min-width: 0; flex: none; }
+
+/* ================= narrower windows: one column (the ranking, the analytics, the character column: the Layout popup's
+   narrow list sets their order, column.js writes it as --ly-builds / --ly-dock / --ly-char on #work) ================= */
+@media (max-width: 1100px) {
+  .work, .work.cleft, .work.cfold { display: flex; flex-direction: column; }
+  :where(.work) > :where(.rank) { order: var(--ly-builds, 1); }
+  :where(.work) > :where(.dock) { order: var(--ly-dock, 2); }
+  .work > .char { order: var(--ly-char, 3); }
+  .char, .work.cfold .char, .work.cleft .char { display: grid; border-left: 0; border-right: 0; border-top: 2px solid var(--accent); }
+  .work.cfold .crail { display: none; }
+  #cbody { overflow: visible; }
+  #settings .tabrow { position: static; }
+  #cFoldBtn, .cgrip { display: none; }
+  #layoutPop { left: 8px; }
+}
+@media (max-width: 760px) {
+  #char > .chead { padding-left: 8px; }
+  #char .widetog { display: none; }
+  #settings .btile .wv, #consBoxes .wv, #char .cworth { display: none; }   /* phones: no room for the DPS worth numbers (as in M) */
+  #layoutPop .lygrid { grid-template-columns: minmax(0, 1fr); gap: 5px; }
+  #layoutPop .lygrid > section:last-child { margin-left: 0; }
+  #settings .tabs button { padding: 5px 3px 3px; }
+  #settings .tabs .cnt { margin-left: 2px; }
+  #cfoot .meta { white-space: normal; }
+}

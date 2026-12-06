@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<!-- GENERATED FILE: tools/build-new-html.js makes new.html from app/new/html/*.html. Do not edit new.html by hand:
+     edit the partials, then run  node tools/build-new-html.js  (with --check it only tests that new.html is up to date). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Xn's Forever Warlock Sim</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/png" sizes="64x64" href="art/logo-64.png">
+<link rel="apple-touch-icon" href="art/logo-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=Cinzel:wght@600&display=swap">
+<!-- 00-shell.html (P0): the page frame of new.html (layout M). tools/build-new-html.js replaces every include directive
+     with that partial. Regions: #app > header, #simBar, .topcard, #work (#buildPanel, #dock, #char, #crail); then
+     #chartArea, the dialogs, #toast and the compat stubs. Scripts: index.html's list (same files, same order) with
+     app/new/core.js and the eight area modules right before app/app.js, and app/new/boot.js after it. -->
+<script src="app/new/theme.js"></script>
+<link rel="stylesheet" href="app/new/classic.css">
+<link rel="stylesheet" href="app/new/base.css">
+<link rel="stylesheet" href="app/new/header.css">
+<link rel="stylesheet" href="app/new/ranking.css">
+<link rel="stylesheet" href="app/new/dock.css">
+<link rel="stylesheet" href="app/new/dock-extra.css">
+<link rel="stylesheet" href="app/new/column.css">
+<link rel="stylesheet" href="app/new/gear.css">
+<link rel="stylesheet" href="app/new/editor.css">
+<link rel="stylesheet" href="app/new/charts.css">
+</head>
+<body>
+<div class="app" id="app">
+<!-- partial: 10-header.html -->
+<!-- 10-header.html (P1): the page header in M's look: logo, the title (Cinzel), the small buttons (theme #themeBtn, Layout
+     #nLayoutBtn, Twitch, both Discords, #layoutSwitch), then the link row (Tour #tourLink, Charts, the project links).
+     Every link, title and help text of index.html's header is here word for word. #layoutBtn (the classic Layout button)
+     is a compat stub in 00-shell.html. #nLayoutBtn has data-pop="layout": core toggles the empty box #layoutPop below;
+     P5 registers NEWUI.popover('layout') and fills, styles and places it. #layoutSwitch: P9 gives it its behaviour (hidden
+     until then). Behaviour of the rest: app/new/header.js; look: app/new/header.css. -->
+  <header>
+    <div class="hrow">
+      <img class="logo" src="art/logo-64.png" width="26" height="26" alt="">
+      <h1>Xn's Forever Warlock Sim</h1>
+      <button type="button" id="themeBtn" class="hbtn">Auto</button>
+      <button type="button" id="nLayoutBtn" class="hbtn" data-pop="layout" aria-expanded="false" title="Arrange the page the way you like (kept in this browser)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 2h6v5H1zM9 2h6v12H9zM1 9h6v5H1z"/></svg>Layout</button>
+      <a class="hbtn tw" href="https://www.twitch.tv/ascalontv" target="_blank" rel="noopener" title="Xn's live stream: come by with questions, or just to say hi"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 1 1.5 3.5v10h3V15h1.7l1.6-1.5h2.5L13.5 10V1h-11zm9.8 8.4-2 1.9H7.8L6.2 12.8v-1.5H4.1V2.2h8.2v7.2zM10.6 4.5h-1.2v3.4h1.2V4.5zm-3.2 0H6.2v3.4h1.2V4.5z"/></svg>Twitch</a>
+      <a class="hbtn dc" href="https://discord.gg/uepKAsY" target="_blank" rel="noopener" title="Xn's Discord server: questions, ideas and bug reports"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 3.2A12.3 12.3 0 0 0 10.4 2.3l-.4.8a11.4 11.4 0 0 0-4 0l-.4-.8a12.3 12.3 0 0 0-3.1.9C.6 6.1.1 8.9.3 11.7a12.4 12.4 0 0 0 3.8 1.9l.8-1.3a8 8 0 0 1-1.3-.6l.3-.2a8.8 8.8 0 0 0 7.6 0l.3.2a8 8 0 0 1-1.3.6l.8 1.3a12.4 12.4 0 0 0 3.8-1.9c.3-3.3-.5-6-2.3-8.5zM5.6 10.1c-.7 0-1.3-.7-1.3-1.5s.6-1.5 1.3-1.5 1.3.7 1.3 1.5-.6 1.5-1.3 1.5zm4.8 0c-.7 0-1.3-.7-1.3-1.5s.6-1.5 1.3-1.5 1.3.7 1.3 1.5-.6 1.5-1.3 1.5z"/></svg>Xn's Discord</a>
+      <a class="hbtn dc" href="https://discord.gg/8mrt6DE" target="_blank" rel="noopener" title="The Classic Warlock Discord: the Warlock community server"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 3.2A12.3 12.3 0 0 0 10.4 2.3l-.4.8a11.4 11.4 0 0 0-4 0l-.4-.8a12.3 12.3 0 0 0-3.1.9C.6 6.1.1 8.9.3 11.7a12.4 12.4 0 0 0 3.8 1.9l.8-1.3a8 8 0 0 1-1.3-.6l.3-.2a8.8 8.8 0 0 0 7.6 0l.3.2a8 8 0 0 1-1.3.6l.8 1.3a12.4 12.4 0 0 0 3.8-1.9c.3-3.3-.5-6-2.3-8.5zM5.6 10.1c-.7 0-1.3-.7-1.3-1.5s.6-1.5 1.3-1.5 1.3.7 1.3 1.5-.6 1.5-1.3 1.5zm4.8 0c-.7 0-1.3-.7-1.3-1.5s.6-1.5 1.3-1.5 1.3.7 1.3 1.5-.6 1.5-1.3 1.5z"/></svg>Classic Warlock Discord</a>
+      <button type="button" id="layoutSwitch" class="hbtn" title="Open the classic layout of this page, with your settings">Classic layout</button>
+    </div>
+    <nav class="links toplinks" aria-label="Project links">
+      <a href="#" id="tourLink" title="A short look around the page">Tour</a><span class="sep" aria-hidden="true">·</span>
+      <a href="#chartArea" data-nact="charts" aria-keyshortcuts="C" title="Charts of all builds side by side (key C)">Charts</a><span class="sep" aria-hidden="true">·</span>
+      <a href="https://github.com/XNWLK/WarlockSIM/blob/main/PATCHNOTES.md" target="_blank" rel="noopener" title="The patch notes: what each version added or changed">Latest update</a><span class="sep" aria-hidden="true">·</span>
+      <a href="https://github.com/XNWLK/WarlockSIM" target="_blank" rel="noopener">GitHub</a><span class="sep" aria-hidden="true">·</span>
+      <a href="https://github.com/XNWLK/WarlockSIM/blob/main/MECHANICS.md" target="_blank" rel="noopener" title="The rule book: every formula, and what each talent, spell, pet, racial, buff and consumable does in the sim, with worked examples">How it's calculated</a><span class="sep" aria-hidden="true">·</span>
+      <a href="https://xnwlk.github.io/BIS/" target="_blank" rel="noopener" title="Pre-raid best in slot for every build: the Realistic Pre-BiS lists with upgrades and alternatives, and the Real Pre-BiS (the best Phase 1 pieces whatever they cost)">BiS list</a><span class="sep" aria-hidden="true">·</span>
+      <span class="lk"><span class="lt">3D practice sim:</span> <a href="https://xnwlk.github.io/ForeverWarlocking/" target="_blank" rel="noopener">Forever Warlocking</a>
+        <span class="lt">(</span><a href="https://github.com/XNWLK/ForeverWarlocking" target="_blank" rel="noopener">GitHub</a><span class="lt">)</span></span><span class="sep" aria-hidden="true">·</span>
+      <span class="lk"><span class="lt">In-game addon:</span> <a href="https://www.curseforge.com/wow/addons/xns-warlock-sim" target="_blank" rel="noopener" title="The sim inside the game: it reads your own character (talents, race, demon and stats) and sims it there. Settings codes and build codes work both ways.">Xn's Warlock Sim</a>
+        <span class="lt">(</span><a href="https://github.com/XNWLK/WarlockSIMAddon" target="_blank" rel="noopener">GitHub</a><span class="lt">)</span></span>
+    </nav>
+    <div class="pop" id="layoutPop" hidden></div>
+  </header>
+<!-- /partial: 10-header.html -->
+<!-- partial: 20-toolbar.html -->
+<!-- 20-toolbar.html (P1): the Sim bar (#simBar) and the Builds card on top of the work area (M's look):
+     - Sim bar: Sim! / Stop (#runBtn), the status (#simStatus: Up to date / Settings changed, the since-pop button, the last run,
+       the progress while a run is on), the stat chips of the selected row (#statbar), Builds up (#simToTop), the since-pop
+       (#sincePop). header.js overrides renderSimStatus / renderStatbar (app.js's own work runs first, then M's look).
+     - Builds toolbar (.tbar): the Quick setup (#quickbar keeps every data-qgear / data-qside button and #quickMsg; the message
+       also shows as a toast), Rank for (#myRace), Show all races (#allRaces), then the tools: the reference run (#refBar,
+       app.js fills it), Share link, Copy results, Codes & batch (the column's Codes & batch view), Keys (#keysPop).
+     - #shareOut: the share message box (app.js shows it), floating under the tools. #stale: one compact line.
+     - The step strip (#strip > .from, ol#stepStrip): Start from (copies #edFrom's list and loads with #edLoadFrom; #nFromUndo
+       puts a changed draft back after a load), Import from the armory (data-armopen), steps 1-7 + Sim with live values; a click
+       = NEWUI.focusStep(n). header.js fills it.
+     Contract: NO element with id "steps" (app.js hides #steps after the first Sim!): the strip is ol#stepStrip. -->
+  <div class="simbar" id="simBar" role="region" aria-label="Simulate">
+    <button class="primary simgo" id="runBtn" type="button" aria-keyshortcuts="S">Sim!</button>
+    <div class="simstatus" id="simStatus" aria-live="polite"></div>
+    <div class="statbar" id="statbar" aria-label="Stats of the selected row, as it was simmed"></div>
+    <button type="button" class="ghost xs" id="simToTop" title="Back to the build list">Builds ↑</button>
+    <div class="pop" id="sincePop" hidden></div>
+  </div>
+  <section class="card topcard" aria-labelledby="buildsTitle">
+    <div class="tbar">
+      <h2 id="buildsTitle">Builds</h2>
+      <div class="nqbar" id="quickbar" aria-label="Quick setup">
+        <span class="grp"><span class="lbl">Gear</span>
+          <span class="seg" role="group" aria-label="Gear preset"><button type="button" data-qgear="prebis" aria-pressed="false">Realistic Pre-BiS</button><button type="button" data-qgear="maxbis" aria-pressed="false">Max Pre-BiS</button><button type="button" data-qgear="custom" aria-pressed="false">Custom</button></span></span>
+        <span class="grp"><span class="lbl">Buffs &amp; consumables</span>
+          <span class="seg" role="group" aria-label="Buffs and consumables preset"><button type="button" data-qside="default" aria-pressed="false">Default</button><button type="button" data-qside="max" aria-pressed="false">Max</button></span></span>
+        <span class="meta qmsg" id="quickMsg" role="status"></span>
+      </div>
+      <label class="c" for="myRace" title="Rank the builds for the race you play. Each build's best race: every build is listed with whichever race does the most damage with it."><span class="lbl">Rank for</span> <select id="myRace"></select></label>
+      <label class="c" for="allRaces" title="Open every build's other races and its no-race baseline under its row. The pill next to each race still opens or closes one build."><input id="allRaces" type="checkbox"> Show all races</label>
+      <span class="tools">
+        <span class="refbar" id="refBar"></span>
+        <button type="button" id="shareBtn" class="ghost sm" title="Copies a link that opens the sim with these settings loaded">Share link</button>
+        <button type="button" id="copyResBtn" class="ghost sm" title="Copies the results table as text that reads well in a chat (Discord), with a link that opens these settings">Copy results</button>
+        <button type="button" id="nIoBtn" class="ghost sm" aria-expanded="false" title="Settings codes, build codes and the batch compare (in the column)">Codes &amp; batch ▾</button>
+        <button type="button" id="nKeysBtn" class="ghost sm" data-pop="keys" aria-expanded="false" aria-keyshortcuts="?" title="Keyboard shortcuts (key ?)"><kbd>?</kbd> Keys<span class="new" id="nKeysNew">new</span></button>
+        <div class="pop" id="keysPop" hidden></div>
+      </span>
+    </div>
+    <div class="shareout" id="shareOut" hidden>
+      <div class="cardhead"><span class="meta" id="shareMsg" role="status"></span><button type="button" id="shareClose" class="ghost sm">Close</button></div>
+      <textarea id="shareText" rows="2" readonly spellcheck="false" aria-label="Text to share" hidden></textarea>
+    </div>
+    <div class="stale" id="stale" role="status" hidden>
+      <span id="staleMsg"><b>Settings changed since this run.</b> The results below are from the previous settings.</span>
+      <button type="button" id="staleRun" class="primary sm">Sim!</button>
+    </div>
+    <div class="strip" id="strip">
+      <div class="from"><label class="lbl" for="nFrom">Start from</label><select id="nFrom" title="Start your build in the editor from this build (a pick loads it at once and opens the build editor; with the keyboard: choose, then Enter)"></select><button type="button" class="ghost sm" id="nFromUndo" hidden title="Puts back the build you were editing before this one was loaded">Undo</button><span class="arm"><span class="lbl">or</span><button type="button" class="sm" data-armopen aria-haspopup="dialog" title="Your own character from its official armory page: gear, enchants, talents, race">Import from the armory</button></span></div>
+      <ol class="nsteps" id="stepStrip" aria-label="Steps"></ol>
+    </div>
+  </section>
+<!-- /partial: 20-toolbar.html -->
+  <div class="work" id="work">
+<!-- partial: 30-ranking.html -->
+<!-- 30-ranking.html (P2): the ranking, layout M's rows (talent split, name, race, tags, pins A-D, pets, races, vs #1,
+     spells). app/new/ranking.js draws the head and the rows (NEWUI.provide('ranking')), the legend's first part and the
+     compare tray; the look is app/new/ranking.css. Contracts: table#results keeps its id, a thead and a tbody; rows are
+     tr.row[data-id="buildKey|race"] with button[data-pin] / button[data-races] / button[data-editcopy] (app.js handles
+     those clicks); app.js's showStale toggles #results.old. #runMeta and #moveNote are app.js's: it writes / shows them.
+     The head below is the one-race head (Show all races off); ranking.js redraws it, keeping these help texts. -->
+  <section class="rank" id="buildPanel" aria-labelledby="buildsTitle">
+    <div class="tbox"><table id="results" class="rk"><thead><tr>
+      <th class="pin" title="Pin a row: it stays shown whatever the cut-off. The first four pins (A to D) can be compared (P)"></th>
+      <th class="no">#</th>
+      <th class="bh" title="The race the build is listed with: its best race, or your race if you picked one in Rank for (above the table). The +4 races pill shows the other races and the no-race baseline; Show all races opens them for every build.">Build</th>
+      <th class="pc">Pets</th>
+      <th class="race on dh">DPS<span class="fac">± error</span></th>
+      <th class="vs">vs #1</th>
+      <th class="vs vnr" title="What the race adds: DPS change vs the same build with no race (Human base stats, no racials).">vs no race</th>
+      <th class="sp" title="Your damaging spells, largest share of the damage first, with their share of the total damage (bar length relative to the build's biggest source); Bane of Doom and Bane of Agony share one split icon (one Bane per target). Pet, Demonic Brand, Touch of the Grave and explosives after the divider. Spells under 1% of the damage are left out here (the details list them all). Curses, Life Tap and racial cooldowns are in the details' full priority list.">Spells &amp; damage</th>
+    </tr></thead><tbody></tbody></table></div>
+    <div class="tnote">
+      <span class="rkleg"></span>
+      <span class="rkleg2"><span><span class="sw sch-shadow"></span>Shadow</span><span><span class="sw sch-fire"></span>Fire</span><span><span class="sw sch-phys"></span>Pet melee</span><span><span class="sw sch-item"></span>Items</span></span>
+      <span>click a spell icon: its numbers below<span class="new">new</span></span>
+      <span class="meta" id="moveNote" hidden><span class="mv up">▲</span> <span class="mv down">▼</span> places gained / lost since the previous run (hover for the DPS change)</span>
+      <span class="grow"></span>
+      <span class="rkhelp">Click a row: its analytics below · pin rows to compare · <kbd>?</kbd> keys · <button type="button" class="link" data-rk="notes" aria-expanded="false">Notes</button></span>
+      <div class="meta" id="runMeta">Starting…</div>
+      <div class="foot" hidden>
+        <p>Click a row for talents, stats, the DoT chart, per-spell numbers, race comparison and the full rotation log: they open in the analytics under the table. The "+4 races" pill next to the race
+          (or Show all races above the table) shows the build's other races. Stat weights: DPS per 1 spell power; hit / crit / haste / Int shown as the spell power they are worth,
+          computed on each build's best race with common random numbers (hit/haste carry some noise). Data: Wowhead Forever (beta 1.60.1).</p>
+        <p>The stat weights are in the Stat weights tab under the table (hover a name for its unit):
+          <span class="wname" style="--c:var(--c-sp)" title="DPS per 1 spell power">SP</span> ·
+          <span class="wname" style="--c:var(--c-hit)" title="1% hit is worth this much spell power (hit weight ÷ SP weight)">Hit</span> ·
+          <span class="wname" style="--c:var(--c-crit)" title="1% crit is worth this much spell power">Crit</span> ·
+          <span class="wname" style="--c:var(--c-haste)" title="1% haste is worth this much spell power">Haste</span> ·
+          <span class="wname" style="--c:var(--c-int)" title="1 Intellect is worth this much spell power (mana + 60 Int = 1% crit)">Int</span> ·
+          <span class="wname" style="--c:var(--c-pierce)" title="1 Spell Pierce is worth this much spell power (lowers the target's resistance)">Pierce</span>.</p>
+      </div>
+    </div>
+    <div class="tray" hidden></div>
+  </section>
+<!-- /partial: 30-ranking.html -->
+<!-- partial: 40-dock.html -->
+<!-- 40-dock.html (P3): the dock, the analytics of the selected row (app/new/dock.js fills it; look: app/new/dock.css).
+     #dkHandle: drag to resize (height kept in wfs.new.dockH). #dockbar: the title row (#dkWho: race, build name, DPS, the
+     build's facts; #dkActs: Share this build, Rows vs this one, Edit a copy, the ⋯ menu, Fold) and the tab bar #dkTabs
+     (made from NEWUI.dockTabs()). #dockbody: one host per tab (div.dkhost, made by dock.js, data-reveal="dock:<tab>");
+     a direct child of #dockbody with data-reveal="dock:<tab>" (P4's #compare, #gbNext) shows only while that tab is open.
+     45-dock-extra.html (P4) is included in its body: never empty #dockbody with innerHTML. -->
+  <section class="dock" id="dock" data-reveal="unfold:dock" aria-label="Analytics of the selected row">
+    <div class="handle" id="dkHandle" role="separator" aria-orientation="horizontal" aria-label="Resize the analytics" tabindex="0" title="Drag to make the analytics taller or shorter. Double-click: back to the normal height."></div>
+    <div class="dockbar" id="dockbar">
+      <div class="dtitle">
+        <div class="who" id="dkWho"><span class="meta">The analytics of the row you pick in the table show here.</span></div>
+        <div class="acts" id="dkActs">
+          <button type="button" class="ghost xs" id="dkShare" title="Copies a link that opens the sim with the settings of this run and this build opened" disabled>Share this build</button>
+          <button type="button" class="ghost xs" id="dkVs" aria-pressed="false" title="Show every row's difference against this one (the vs ref column). Click again to stop." disabled>Rows vs this one</button>
+          <button type="button" class="xs" id="dkEdit" title="Edit a copy in the build editor" disabled>Edit a copy</button>
+          <span class="dkmore">
+            <button type="button" class="ghost xs" id="dkMoreBtn" data-pop="dkMore" aria-haspopup="true" aria-expanded="false" title="More for this row" aria-label="More for this row">⋯</button>
+            <div class="pop" id="dkMorePop" hidden>
+              <div class="menu" role="menu">
+                <button type="button" class="pi" role="menuitem" id="dkCmp">Compare with another build</button>
+                <button type="button" class="pi" role="menuitem" id="dkFind">Show this row in the table</button>
+                <button type="button" class="pi" role="menuitem" id="dkReset">Back to the normal height</button>
+              </div>
+            </div>
+          </span>
+          <button type="button" class="ghost xs" id="dkFold" aria-expanded="true" aria-controls="dockbody" aria-keyshortcuts="D" title="Fold the analytics away (key D). Click again to open them.">Fold ▾</button>
+        </div>
+      </div>
+      <div class="dktabs" id="dkTabs" role="tablist" aria-label="Analytics of the selected row"></div>
+    </div>
+    <div class="dockbody" id="dockbody">
+<!-- partial: 45-dock-extra.html -->
+<!-- 45-dock-extra.html (P4): the dock's Stat weights, Upgrades and Compare tabs. app/new/dock-extra.js registers the three
+     dock tabs and moves each box below into the host the dock (P3) gives that tab (render(r, host)): the boxes are static
+     and live (moved, never re-made). #compare and #gbNext stay <details> (app.js sets $('compare').open = true and reads
+     .open); #gbNext moved here from the gear builder card. data-reveal: dock:weights, dock:upgrades, dock:compare. The six
+     weight heads keep the help texts and words of index.html's ranking heads (the weights left the build rows: owner's
+     decision). -->
+  <div class="dx dxw" id="dxWeights" data-reveal="dock:weights">
+    <div class="dxw-grid">
+      <div class="box dxw-chartbox" data-dx="chartbox">
+        <h3>What one more point is worth, by how much you have <span class="meta" data-dx="who"></span></h3>
+        <div class="dxw-tools">
+          <span class="seg" role="group" aria-label="Stat" data-dx="stats"></span>
+          <span class="seg" role="group" aria-label="Unit" data-dx="units">
+            <button type="button" data-wunit="sp" aria-pressed="true" title="Spell power worth of one more point (1% of hit, crit or haste): the DPS it adds divided by the DPS of 1 spell power">SP worth</button><button type="button" data-wunit="dps" aria-pressed="false" title="DPS from one more point (1% of hit, crit or haste)">DPS per point</button><button type="button" data-wunit="tot" aria-pressed="false" title="The build's DPS with that much of the stat (as DPS by a stat in Charts)">DPS</button>
+          </span>
+          <span class="seg" role="group" aria-label="Compare with" data-dx="cmp"></span>
+        </div>
+        <div class="dxw-chart" data-dx="chart"></div>
+        <div class="dxw-run" data-dx="run"></div>
+        <p class="note" data-dx="note"></p>
+      </div>
+      <div class="stack dxw-side">
+        <div class="box dxw-at" data-dx="at"></div>
+        <div class="box dxw-all">
+          <h3>Every build today <span class="meta">bold = the best of hit, crit and haste</span></h3>
+          <div class="dxw-scroll"><table class="dt dxw-wall">
+            <thead><tr><th>Build</th>
+              <th class="w" style="--c:var(--c-sp)" title="DPS per 1 spell power">SP<span class="sub">DPS per 1</span></th>
+              <th class="w" style="--c:var(--c-hit)" title="1% hit is worth this much spell power (hit weight ÷ SP weight)">Hit<span class="sub">SP per 1%</span></th>
+              <th class="w" style="--c:var(--c-crit)" title="1% crit is worth this much spell power">Crit<span class="sub">SP per 1%</span></th>
+              <th class="w" style="--c:var(--c-haste)" title="1% haste is worth this much spell power">Haste<span class="sub">SP per 1%</span></th>
+              <th class="w" style="--c:var(--c-int)" title="1 Intellect is worth this much spell power (mana + 60 Int = 1% crit)">Int<span class="sub">SP per 1</span></th>
+              <th class="w" style="--c:var(--c-pierce)" title="1 Spell Pierce is worth this much spell power (lowers the target's resistance)">Pierce<span class="sub">SP per 1</span></th>
+            </tr></thead>
+            <tbody data-dx="all"></tbody>
+          </table></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="dx dxu" id="dxUpgrades" data-reveal="dock:upgrades">
+    <div class="dxu-bar"><span class="meta" data-dx="for"></span></div>
+    <div class="dxu-grid">
+      <details class="gbopt" id="gbNext" data-reveal="dock:upgrades"><summary>What should I get next? The best upgrades for your gear</summary><div id="gbNextBody"></div></details>
+      <div class="box dxu-opt">
+        <h3>Best combination <span class="meta">your items in every slot</span></h3>
+        <p class="note">What you wear, your ★ favourites and the bag items of your last gear code, tried together in every slot, for <b data-dx="optfor"></b>. It runs in the Gear tab, where you can untick items and lock slots.</p>
+        <div class="btnrow"><button type="button" class="xs primary" data-dx="opt" title="Best combination: your starred items and the bag items of your last gear code, tried together in every slot (in the Gear tab)">Best combination of your items ›</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="dx dxc" id="dxCompare" data-reveal="dock:compare">
+    <div class="dxc-bar">
+      <span class="meta" data-dx="head"></span>
+      <span class="grow"></span>
+      <button type="button" class="xs" data-dx="swap" title="A and B change places (the first two pinned builds)" hidden>⇄ Swap A and B</button>
+      <button type="button" class="xs" data-dx="rot" title="Make the next pinned build A" hidden>Rotate A ⟳</button>
+    </div>
+    <div class="dxc-pinned" data-dx="pinned"></div>
+    <p class="meta dxc-abnote" data-dx="abnote" hidden></p>
+  <details class="card toolcard" id="compare" data-reveal="dock:compare">
+    <summary>Compare two builds <span class="meta" data-dx="cmpsum"></span></summary>
+    <div class="cmpbar">
+      <div class="cmpside"><b class="cmptag a">A</b>
+        <select id="cmpA" aria-label="Build A"></select>
+        <select id="cmpAR" class="cmprace" aria-label="Race of build A"></select></div>
+      <button type="button" id="cmpSwap" title="Swap A and B" aria-label="Swap A and B">⇄</button>
+      <div class="cmpside"><b class="cmptag b">B</b>
+        <select id="cmpB" aria-label="Build B"></select>
+        <select id="cmpBR" class="cmprace" aria-label="Race of build B"></select></div>
+    </div>
+    <div id="cmpOut"></div>
+  </details>
+  </div>
+<!-- /partial: 45-dock-extra.html -->
+    </div>
+  </section>
+<!-- /partial: 40-dock.html -->
+<!-- partial: 50-column.html -->
+<!-- 50-column.html (P5): the character column #char and its rail. #char[data-view] = char | build | io (core.js
+     switches it; view containers carry data-reveal="view:..."). Contracts: the Stats card and the Buffs, Consumables, Fight & pets
+     panes inside #settings; #pane_gear (> #gearTop > #gear) OUTSIDE #settings, right after it; class "tabs" only on the settings tab
+     row. Includes 55-gear.html, 60-editor.html, 75-tools.html.
+     Layout M (P5): head = title, Presets (app.js's menu; "Restore all defaults" sits at its foot, as in M), the message line, the
+     fold button; the view tabs; the body; the footer #cfoot and the rail #crail are filled by app/new/column.js. Added marks (no
+     ids): .chd[data-chd] = "changed since the last run" dots, .cundo[data-cundo] = Undo per tab (the Gear tab's Undo is P6's,
+     inside #gear), [data-cworth] = DPS worth on the tiles, [data-lgcount] = "N of M" in the list heads. #resetSide sits at the
+     foot of its card (.ctreset). -->
+  <aside class="char" id="char" data-view="char" data-reveal="unfold:char" aria-labelledby="charTitle">
+    <div class="cgrip" id="cGrip" title="Drag to make the column wider or narrower · double-click: the default width" aria-hidden="true"></div>
+    <div class="chead">
+    <h2 class="parth" id="charTitle">Your character and the fight</h2>
+    <div class="presetbar" id="presetBar" aria-label="Saved setups">
+      <button type="button" class="pdrop" id="presetMore" aria-haspopup="true" aria-expanded="false" title="Load, save or delete a whole setup">Presets ▾</button>
+      <div class="pmenu" id="presetMenu" role="menu" aria-label="Presets" hidden><div id="presetList"></div>
+        <div class="pmsave"><input id="presetName" type="text" placeholder="Name for your current settings" aria-label="Name for a new preset" maxlength="40"><button type="button" id="presetSave" class="primary" title="Save everything you have set — stats, buffs, debuffs, consumables, fight and pet settings — under this name. Kept in this browser.">Save</button></div>
+        <div class="pmreset"><button type="button" id="resetAll" class="resetbtn" data-label="Restore all defaults" data-armed="Click again: every setting back to the default" title="Stats, buffs, debuffs, consumables, fight and pet settings, cheat mode — all back to the defaults (your builds, presets and layout stay)">Restore all defaults</button></div>
+        <p class="meta pmfoot">Your presets are kept in this browser.</p></div>
+      <span class="meta" id="presetMsg" role="status"></span>
+    </div>
+    <button type="button" class="ghost xs" id="cFoldBtn" aria-pressed="false" aria-keyshortcuts="F" title="Fold this column to a slim rail (F)">»<span class="new">new</span></button>
+    </div>
+    <div class="cvrow">
+    <div class="cviews" id="cviews" role="tablist" aria-label="Your character, the build editor, codes and batch">
+      <button type="button" role="tab" data-view="char" aria-selected="true">Character &amp; fight<span class="sn" aria-hidden="true">5–7</span></button>
+      <button type="button" role="tab" data-view="build" aria-selected="false">Build editor<span class="sn" aria-hidden="true">1–4</span><span class="dot" data-cdraft hidden title="Your draft has changes"> •</span></button>
+      <button type="button" role="tab" data-view="io" aria-selected="false">Codes &amp; batch</button>
+    </div>
+    <label class="widetog" title="While you edit a build the column is 140 px wider (620 px at 1400, 680 at 1600, 720 at 1920) and goes back for Character &amp; fight. A width you dragged yourself gets the same 140 px more here."><input type="checkbox" data-cwide checked> Wide while editing<span class="new">new</span></label>
+    </div>
+    <div class="cbody" id="cbody">
+    <div class="cview" id="cvChar" data-reveal="view:char">
+  <section class="setup" id="settings" aria-label="Stats and fight settings">
+    <div class="card statcard">
+      <div class="cardhead">
+        <h2>Stats</h2> <span class="gbbadge" id="gbNote" hidden title="Gear builder on: each Sheet (gear) value is a naked character plus your items in the gear builder; what you type here is added on top.">Sheet = gear builder</span>
+        <span class="chd" data-chd="stats" hidden></span><span class="grow"></span>
+        <span class="cundow" hidden><button type="button" class="link cundo" data-cundo="stats" title="Back to what the last run used">Undo</button><span class="new">new</span></span>
+        <button type="button" id="resetStats" class="resetbtn" title="Reset gear values, race, the crit option and Engineering to the defaults. Buffs, consumables and fight settings (the tabs below) are not touched.">Reset to defaults</button>
+      </div>
+      <div class="totbar">
+        <label class="c" for="t_race">Race <select id="t_race"></select></label>
+        <label class="c" for="o_critAll"><input id="o_critAll" type="checkbox"> Sheet crit % already includes talents, racials &amp; oil</label>
+        <label class="c" for="o_eng" title="Engineering unlocks the explosives in the Consumables tab. No other profession has a DPS effect for a Warlock in Forever."><input id="o_eng" type="checkbox"> Engineering (explosives)</label>
+      </div>
+      <div class="scroll"><table class="tot" id="totalTable"></table></div>
+      <p class="meta"><b>Sheet</b> = gear only, editable · <b>Total</b> = + race, buffs, consumables, oil, racials · stone per build</p>
+      <details class="cmore"><summary>More about these numbers</summary>
+      <p class="meta"><b>Sheet (gear)</b> = your character sheet with gear only (editable). <b>Total</b> = race base + gear + raid buffs +
+        consumables + weapon oil + passive racials (read-only; the per-build Spellstone / Firestone is not included).</p>
+      <p class="meta">Talents differ per build and are shown in each build's details.
+        Timed effects (potions, Power Infusion, Blood Fury, Berserking, Eureka) are applied in the fight when used.
+        Default gear: Realistic Pre-BiS — every build in its own pre-raid list (the gear builder shows the list of the build under "Value for").
+        Max Pre-BiS — every build in its own list of the strongest Phase 1 pieces and enchants (no raid items), whatever the reputation, cost or effort. Custom starts naked.</p></details>
+    </div>
+
+    <div class="card sidecard">
+      <div class="tabrow">
+        <div class="tabs" role="tablist" aria-label="Buffs, consumables and fight">
+          <button type="button" role="tab" id="tab_buffs" aria-controls="pane_buffs" aria-selected="true">Buffs &amp; debuffs <span class="cnt" id="cnt_stats"></span><span class="chd" data-chd="buffs" hidden></span></button>
+          <button type="button" role="tab" id="tab_cons" aria-controls="pane_cons" aria-selected="false">Consumables <span class="cnt" id="cnt_cons"></span><span class="chd" data-chd="cons" hidden></span></button>
+          <button type="button" role="tab" id="tab_fight" aria-controls="pane_fight" aria-selected="false">Fight &amp; pets<span class="chd" data-chd="fight" hidden></span></button>
+          <button type="button" role="tab" id="tab_gear" aria-controls="pane_gear" aria-selected="false">Gear<span class="chd" data-chd="gear" hidden></span></button>
+        </div>
+      </div>
+
+      <div class="pane" role="tabpanel" id="pane_buffs" aria-labelledby="tab_buffs" data-reveal="ctab:tab_buffs">
+        <div class="ptools"><span class="meta">click a tile: on / off</span><span class="grow"></span>
+          <span class="cundow" hidden><button type="button" class="link cundo" data-cundo="buffs" title="Back to what the last run used">Undo</button><span class="new">new</span></span>
+          <label class="sw2 cworth" title="What each one adds for the selected row, valued with its stat weights"><input type="checkbox" data-cworth checked> DPS worth<span class="new">new</span></label></div>
+        <fieldset><legend>Raid buffs <span class="meta" data-lgcount="buffs"></span></legend>
+          <div id="buffBoxes" class="checks"></div>
+        </fieldset>
+        <fieldset><legend><span id="armorNote" class="hashelp">Boss debuffs</span> <span class="meta" data-lgcount="debuffs"></span></legend>
+          <div id="debuffBoxes" class="checks"></div>
+        </fieldset>
+      </div>
+
+      <div class="pane" role="tabpanel" id="pane_cons" aria-labelledby="tab_cons" data-reveal="ctab:tab_cons" hidden>
+        <div class="ptools"><span class="meta">one per group · click a slot to choose</span><span class="grow"></span>
+          <span class="cundow" hidden><button type="button" class="link cundo" data-cundo="cons" title="Back to what the last run used">Undo</button><span class="new">new</span></span>
+          <label class="sw2 cworth" title="What each one adds for the selected row, valued with its stat weights"><input type="checkbox" data-cworth checked> DPS worth<span class="new">new</span></label></div>
+        <p class="meta">One per group: click a slot to choose (hover for what it does). The weapon stone and a weapon oil stack. Explosives need Engineering (Stats panel).
+          Mana potions and runes are used when at least their amount is missing; the Spellblasting potion follows "Pop cooldowns" (Fight &amp; pets).</p>
+        <div id="consBoxes" class="cslots"></div>
+      </div>
+
+      <div class="pane" role="tabpanel" id="pane_fight" aria-labelledby="tab_fight" data-reveal="ctab:tab_fight" hidden>
+        <div class="ptools"><span class="meta">for every build in the ranking</span><span class="grow"></span>
+          <span class="cundow" hidden><button type="button" class="link cundo" data-cundo="fight" title="Back to what the last run used">Undo</button><span class="new">new</span></span></div>
+        <div class="fcols">
+        <fieldset><legend>Fight</legend>
+          <label class="f" for="duration">Duration (s)<input id="duration" type="number" min="10" step="10"></label>
+          <label class="f" for="iterations">Fights per combo<input id="iterations" type="number" min="10" step="100"></label>
+          <label class="f" for="executePct">Execute below (% HP)<input id="executePct" type="number" min="0" max="100"></label>
+          <label class="f" for="precast" style="grid-template-columns: minmax(0, 96px) minmax(56px, 114px)" title="A precast is a spell you start before the pull so that its cast finishes as the fight timer starts. It lands at second 0, its cast time costs no fight time, its mana is already spent and its cooldown starts at second 0. Only spells with a cast bar can be precast. A build that cannot precast the chosen spell (Incinerate without the talent, Corruption made instant by talents) starts the fight as usual. Your cooldowns are not used for it.">Precast<select id="precast"></select></label>
+        </fieldset>
+        <fieldset><legend title="Your health is simulated: Life Tap costs 424 health, Hellfire burns you every second, a Demonic Rune costs 800 and a Goblin Sapper hurts you too. Drain Life, Siphon Life, Death Coil and Touch of the Grave give health back (their damage × the leech factor below). Items with health per 5 seconds, and a Troll's Regeneration (a fifth of it), keep regenerating in combat every 2.02 s. Without enough health a Life Tap has to wait. Damage from the boss is not simulated.">Healing you receive</legend>
+          <label class="f" for="healAmount" title="Health you are healed for each time. 0 = nobody heals you.">Healed for (health)<input id="healAmount" type="number" min="0" step="100"></label>
+          <label class="f" for="healEvery" title="Seconds between two heals; the first one comes after this many seconds.">… every (s)<input id="healEvery" type="number" min="0" step="1"></label>
+          <label class="f" for="leechFactor" title="Drain Life, Siphon Life, Death Coil and Touch of the Grave heal you for their damage times this factor, which the target sets: 1.0 on a level 60 creature in combat logs, about 0.73 on a level 61, mostly 0.5 to 1.0. A level 63 boss is not measured: 1 (the full heal) by default.">Leech heals (× damage)<input id="leechFactor" type="number" min="0" max="2" step="0.05"></label>
+        </fieldset>
+        <fieldset><legend>Encounter</legend>
+          <label class="f" for="encPreset">Preset<select id="encPreset">
+            <option value="">— choose —</option>
+            <option value="default">Standard: 2 min, 1 target</option>
+            <option value="short">Short: 90 s</option>
+            <option value="long">Long: 5 min</option>
+            <option value="move">Movement: 3 s every 20 s</option>
+            <option value="heavyMove">Heavy movement: 5 s every 15 s</option>
+            <option value="twoTargets">Two targets (Bane of Havoc)</option>
+            <option value="twoDots">Two targets, multi-DoT</option>
+            <option value="threeDots">Three targets, multi-DoT</option>
+            <option value="latency">High latency: 150 ms</option>
+            <option value="hits">Taking damage: a hit every 2 s</option>
+          </select></label>
+          <label class="f" for="latencyMs" title="Reaction delay after each of your casts / GCDs">Latency (ms)<input id="latencyMs" type="number" min="0" step="10"></label>
+          <label class="f" for="channelEndDelayMs" title="Reaction delay after a channel (Wrack, Drain Life, Hellfire, Rain of Fire) that runs to its end: you cannot queue the next spell during a channel, so it starts this long after the channel ends. Not after a channel you cut short with the next cast. Default 150: in Warcraft Logs of Forever Warlocks the next cast after a full Wrack started about 155 ms after it ended. A Wrack cast again on itself (Wrack DS) comes this long after its tick.">Channel end delay (ms)<input id="channelEndDelayMs" type="number" min="0" step="10"></label>
+          <label class="c" for="o_clipReact" title="On: cutting a channel (Wrack, Drain Life, Hellfire, Rain of Fire) short for a higher-priority spell waits the channel end delay (+ latency) after the tick that made it due, like a natural channel end: the channel keeps running until then (a tick that lands in that time still counts), then the next spell starts. Off: the channel is cut exactly on the tick (as before round 291). In Warcraft Logs of Forever Warlocks no channel was cut right on a tick: the cuts came 400 to 890 ms after the last tick."><input id="o_clipReact" type="checkbox"> Reaction before cutting a channel short</label>
+          <label class="f" for="travelMs" title="How long projectiles (Shadow Bolt, Soul Fire, Incinerate, Death Coil, the Imp's Firebolt) fly before they hit. 0 = standing right in front of the boss.">Travel time (ms)<input id="travelMs" type="number" min="0" step="50"></label>
+          <label class="f" for="moveEvery" title="Every N seconds you have to move (0 = never)">Move every (s)<input id="moveEvery" type="number" min="0" step="5"></label>
+          <label class="f" for="moveDuration" title="Seconds of movement each time; only instants can be cast">… for (s)<input id="moveDuration" type="number" min="0" step="1"></label>
+          <label class="f" for="hitEvery" title="You take a direct hit every N seconds (0 = never; the first hit comes at a random moment). A hit while casting pushes the cast back 1.0 s, then 0.8 / 0.6 / 0.4 / 0.2 s for later hits on the same cast (0.2 s from then on), never further back than its start. A hit while channeling cuts 25% of the channel's full duration. Intensity (Destruction spells), Fel Concentration (Drain Life, Drain Soul, Wrack) and Concentration Aura give a chance to ignore it.">Take a hit every (s)<input id="hitEvery" type="number" min="0" step="0.5"></label>
+          <label class="c" for="o_ltMove" title="While you move only instants can be cast. On: when no instant from the priority can be cast (while moving, or in the short wait before a movement phase when no cast would finish in time), Life Tap (instant) instead of waiting, whenever it restores mana. Those taps then do not have to interrupt your casting later."><input id="o_ltMove" type="checkbox"> Life Tap while moving</label>
+          <label class="f" for="targets" title="Extra targets: builds with Bane of Havoc put it on target 2 (15% of the damage you deal to the other targets is copied to it). With Multi-DoT on, your DoTs are also kept on the extra targets. No AoE spells are simulated.">Targets<select id="targets"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+          <label class="c" for="o_multiDot" title="Keep Corruption, Siphon Life, Bane of Agony and Immolate on the extra targets too (inserted right above Life Tap when needed, or right before the filler if the list has none, in every priority list that does not place it itself). Your Curse of the Elements is put on each extra target first (if Keep Curse of the Elements up is on). The Havoc target cannot also take Bane of Agony. Each extra target has its own Improved Shadow Bolt (only from Shadow Bolt crits on it). Extra targets live the whole fight."><input id="o_multiDot" type="checkbox"> Multi-DoT the extra targets</label>
+          <label class="f" for="bossType" title="What the boss is. Only trinket and item effects depend on it: Mark of the Champion and Rune of the Dawn (Undead / Demons), Royal Seal of Eldre'Thalas (Demons), Cannonball Runner (×2 against Undead), Draconic Infused Emblem (×2 against Dragonkin), Bolt's Charged Eyeball (×3 against Dinosaurs), Cursed Murloc Eye (×4 against Murlocs), Smokey's Lighter and Thunderbrew's Boot Flask (×2 against Plants), Kindling Stave (×3 against Plants). A kind such as Satyr also counts as its creature type (Demon).">Boss type<select id="bossType"></select></label>
+          <label class="f" for="zone" title="Where the fight is. Only trinket effects depend on it: Forest / Grassland (Jewel of the Guard Captain, Cleansed Vilebranch Icon, Rune of Perfection, Enriched Seal, Darkspear Voodoo Seal, Golden Banana), Marsh / Swamp (Briarwood Reed), Mountainous (Second Wind), Snowy (Frozen Heart of the Mountain, Everlook Delivery Bot). The other zones are named by trinkets with no effect on your damage.">Zone<select id="zone"></select></label>
+        </fieldset>
+        <fieldset><legend>Options</legend>
+          <label class="c" for="o_coe"><input id="o_coe" type="checkbox"> Keep Curse of the Elements up</label>
+          <label class="c" for="o_pet"><input id="o_pet" type="checkbox"> Simulate pets</label>
+          <label class="c" for="o_bookRanks" title="Off: the highest trainer ranks (Shadow Bolt R9, Immolate R7, Corruption R6). On: the ranks taught by the AQ20 books that drop in Ruins of Ahn'Qiraj (Shadow Bolt R10, Immolate R8, Corruption R7)."><input id="o_bookRanks" type="checkbox"> AQ20 book ranks (Shadow Bolt R10, Immolate R8, Corruption R7)</label>
+          <label class="c" for="o_dotEnd" title="Near the end of the fight a DoT recast often cannot finish before the boss dies. On: the sim adds up the damage the recast would still do (the ticks that land in time, plus Immolate's hit and what the DoT enables: Incinerate's bonus, a Conflagrate, Nightfall procs, Soul Siphon) and recasts only if that beats the filler in the same time. Off: the simple rule (recast while at least 2 ticks fit; Bane of Agony with 12 s left)."><input id="o_dotEnd" type="checkbox"> Skip DoT recasts that no longer pay off before the boss dies</label>
+        </fieldset>
+        </div>
+        <details class="adv" id="advFight">
+          <summary>Advanced <span class="meta">— boss armor and resistances, run settings, pet scaling</span> <span class="ctag" id="advChanged" hidden title="At least one of these settings is not at its default">changed</span></summary>
+        <div class="fcols">
+        <fieldset><legend title="The boss itself, before your raid's debuffs (those are in the Buffs &amp; debuffs tab).">Boss armor &amp; resistances</legend>
+          <label class="f" for="bossArmor">Boss armor (before debuffs)<input id="bossArmor" type="number" min="0" step="100"></label>
+          <label class="f" for="resShadow" title="Resistance left after Curse of the Elements (−75) and Spell Pierce is rolled as partial resists in 10% steps (never more than 75%) on every hit, a tenth of that on DoT, Drain Life and Rain of Fire ticks; binary spells (Immolate, Incinerate, …) are fully resisted instead. Average share at level 60 = resistance / (resistance + 499). Spell Pierce beyond the resistance adds bonus damage to direct hits once its share is 1% or more (6 Spell Pierce at level 60).">Boss Shadow resistance<input id="resShadow" type="number" min="0" step="5"></label>
+          <label class="f" for="resFire" title="As Shadow resistance, for Fire spells.">Boss Fire resistance<input id="resFire" type="number" min="0" step="5"></label>
+          <label class="c" for="o_levelRes" title="A boss 3 levels above you has +24 resistance to all schools (8 per level): about 4.6% of your hits is resisted on average — until Curse of the Elements is on the boss, which takes it to 0."><input id="o_levelRes" type="checkbox"> Level resistance (+24, removed by Curse of the Elements)</label>
+        </fieldset>
+        <fieldset><legend>Run</legend>
+          <label class="f" for="durVarMode" title="Each fight lasts the duration ± up to this much (uniform), so results don't hinge on one exact fight length. Pick a percentage of the duration or an exact number of seconds: only one of them is used.">Length variation<select id="durVarMode"><option value="pct">± % of the duration</option><option value="sec">± seconds</option></select></label>
+          <label class="f" for="durVar" title="Each fight lasts the duration ± up to this % (uniform). Used when Length variation is set to ± %.">Variation ± %<input id="durVar" type="number" min="0" max="50" step="5"></label>
+          <label class="f" for="durVarSec" title="Each fight lasts the duration ± up to this many seconds (uniform). Used when Length variation is set to ± seconds.">Variation ± seconds<input id="durVarSec" type="number" min="0" max="600" step="1"></label>
+          <label class="f" for="weightIterations">Fights per stat weight<input id="weightIterations" type="number" min="10" step="100"></label>
+          <label class="f" for="weightPrecision" title="0 = each stat weight from one run of the fights above. A number = keep adding runs of them (new fights each time, up to 10) until every chosen weight is known to ± this much spell power (95%). The details then show the ± of each weight.">Stat weight precision ± SP<input id="weightPrecision" type="number" min="0" step="0.1"></label>
+          <div class="f wsel" title="Which stat weights a Sim! computes. Spell power is always on: the others are shown as spell power. Each one is one more run per build.">Stat weights for <span id="wStats"></span></div>
+          <label class="f" for="seed" title="Same seed = the same fights = reproducible results.">Random seed<input id="seed" type="number"></label>
+          <label class="f" for="showPct" title="Rows more than this % behind the best DPS are hidden (still simulated); applies at once, no rerun. 0 = show all (default). Pinned builds (the pin left of the rank) always stay shown.">Show builds within % of best<input id="showPct" type="number" min="0" max="100" step="1"></label>
+        </fieldset>
+        <fieldset><legend title="Measured in Forever: 10 of your spell power = 1 pet spell power, 6 = 1 pet attack power (the Imp's tooltip: attack power 17% of your spell damage). Demonic Knowledge adds its bonus to the pet directly. Succubus base melee 73.5 DPS is a Season of Discovery value; she crits with your spell crit and hits with your hit, and against the boss 40% of her swings are glancing blows (65% damage) and her crit is 4.8% lower.">Pet scaling (10% SP / 1 AP per 6 SP — measured in Forever)</legend>
+          <label class="f" for="p_spPct">Pet spells: % of your SP<input id="p_spPct" type="number" min="0" step="1"></label>
+          <label class="f" for="p_succAp">Succubus melee: AP per 1 SP<input id="p_succAp" type="number" min="0" step="0.01"></label>
+          <label class="f" for="p_succBase">Succubus melee: base DPS<input id="p_succBase" type="number" min="0" step="5"></label>
+        </fieldset>
+        </div>
+        </details>
+        <details class="adv" id="cheatBox">
+          <summary>Cheat mode <span class="meta">— spells that always hit or always crit, to try streaks of luck</span> <span class="ctag" id="cheatOn" hidden>on</span></summary>
+          <p class="meta">A ticked spell never misses (100% hit) or always crits (100% crit); your demon's attacks too (its melee: no miss, no dodge; every swing that is not a glancing blow crits). Everything else is rolled as usual. These are not real numbers: while cheat mode is on, the results say so.</p>
+          <div class="cheatlist" id="cheatList"></div>
+          <div class="btnrow"><button type="button" id="cheatClear" class="resetbtn">Untick all</button></div>
+        </details>
+        <div class="cdbox">
+          <div class="cdhead">
+            <label class="c" for="o_actives" title="When to pop your short cooldowns for the first time: the racial cooldown (Blood Fury, Berserking, Eureka!), the Major Spellblasting Potion and Power Infusion. After that each one is used again whenever it is ready. 'Bane of Doom explodes' = right before the cast the first Bane of Doom explosion falls into. A cooldown for which waiting would cost more than a quarter of a use before the expected end of the fight (the fight length setting) is used earlier instead, right before the first filler cast, once your opening DoTs are up. Example: at 180 s a 2-minute cooldown used at 60 s would be ready again only when the boss dies, so it is used at about 6 s and again at about 126 s; at 120 or 240 s nothing is lost and it waits. Fights where it cannot explode pop at the pull; builds that never cast Bane of Doom pop once their opening DoTs are up (right before the first filler cast), Blood Fury and Power Infusion only when an Amplify Curse Bane of Agony has 17 s or less left (its strongest ticks), Berserking on the pull. Execute = boss below 35% health. Custom timeline = you place every use yourself — also mana potions, runes and explosives; whatever you do not place is used automatically as usual. Every cooldown has a row; its checkbox is the same switch as in the Buffs & debuffs / Consumables tab, and a switched-off row is greyed. The racial row shows one race at a time (Orc, Troll, Gnome buttons) with its real timers; '=' keeps one set of times for all three races. Eureka! (Gnome) is popped right before a long cast (Shadow Bolt, Searing Pain, Incinerate, Soul Fire, a channel), so it does not start on a DoT; with 'Bane of Doom explodes', and when it has no placed use on a custom timeline, it does not wait for the explosion but is used before a filler cast, the first time once your opening DoTs are up.">Pop cooldowns (potion, racial, Power Infusion)
+              <select id="o_actives">
+                <option value="pull">on the pull</option>
+                <option value="doom">when the first Bane of Doom explodes (earlier if waiting would cost a use)</option>
+                <option value="execute">in the execute phase (boss below 35%)</option>
+                <option value="custom">custom timeline</option>
+              </select></label>
+            <button type="button" id="cdClear" class="resetbtn" hidden title="Remove every placed use: everything is automatic again">Clear timeline</button>
+          </div>
+          <div id="cdTl" class="cdtl" hidden></div>
+        </div>
+      </div>
+      <div class="ctreset"><button type="button" id="resetSide" class="resetbtn" title="Reset raid buffs, boss debuffs, boss armor, consumables, fight settings, pet scaling and options to the defaults. Your stats (the Stats card above) are not touched.">Reset to defaults</button></div>
+    </div>
+  </section>
+    <div class="pane" role="tabpanel" id="pane_gear" aria-labelledby="tab_gear" data-reveal="ctab:tab_gear" hidden>
+  <div class="gearanchor" id="gearTop">
+<!-- partial: 55-gear.html -->
+<!-- 55-gear.html (P6): the gear builder card #gear in layout M's Gear tab look (app/new/gear.js, app/new/gear.css). It lives
+     in #pane_gear > #gearTop (50-column.html). Every id, title, option and data-* of index.html's #gear is here unchanged and
+     app.js's #gear listeners stay; #gbNext (What should I get next?) moved to 45-dock-extra.html (P4).
+     New here (no ids): the top row .gbtools (Realistic Pre-BiS / Max Pre-BiS / Custom: data-gmode buttons that click
+     #quickbar's data-qgear buttons; the tab's Undo link), span.gbmode (the gear mode in words), and the link to the dock's
+     Upgrades tab (data-gbnext). #gbMid (the gear sums) sits under the slot editor, as in M (on index.html it is inside
+     .gbdoll, between the two slot columns). -->
+  <section class="card gearcard" id="gear" aria-labelledby="gearTitle">
+    <div class="gbtools">
+      <span class="seg gbmodes" role="group" aria-label="Gear"><button type="button" data-gmode="prebis" aria-pressed="false">Realistic Pre-BiS</button><button type="button" data-gmode="maxbis" aria-pressed="false">Max Pre-BiS</button><button type="button" data-gmode="custom" aria-pressed="false">Custom</button></span>
+      <span class="grow"></span>
+      <span class="gbundo"></span>
+    </div>
+    <div class="cardhead gbhead">
+      <h2 id="gearTitle">Gear builder</h2>
+      <button type="button" id="gbFold" class="resetbtn gbfold" aria-expanded="true" aria-controls="gear">Hide</button>
+      <label class="switch" for="gbOn" title="On: your stats in the Stats panel are a naked character plus the items and enchants here, and what you type there is added on top. Off: the Stats panel keeps its numbers and works as before."><input id="gbOn" type="checkbox"> Use this gear for my stats</label>
+      <label class="c" for="gbValFor" title="Each item's worth in spell power is worked out from this build's stat weights (the SP / Hit / Crit / Haste / Int columns of the results). Builds get stat weights with a Sim!">Value for <select id="gbValFor"></select></label>
+      <button type="button" id="gbClear" class="resetbtn gbclear" data-label="Take everything off" data-armed="Click again to empty every slot">Take everything off</button>
+    </div>
+    <p class="meta gbintro"><span class="gbmode"></span>Click a slot to put an item and its enchant in. <span id="gbDbInfo">The items come from the Wowhead Forever database</span>, best first for the build chosen under "Value for". Each slot that takes an enchant lists every enchant for it under the items. Something that is not listed yet: type it in yourself, or load a gear code made by the in-game addon. Your items are kept in this browser.</p>
+    <div class="btnrow gbcode">
+      <button type="button" data-armopen aria-haspopup="dialog" title="Your own character from its official armory page: gear, enchants, talents, race">Import from the armory</button>
+      <input id="gbCode" type="text" spellcheck="false" placeholder="WFG1:… gear code from the in-game addon, or an armory link" aria-label="Gear code or armory link">
+      <button type="button" id="gbCodeLoad" class="primary" title="Puts the items and enchants of a gear code into every slot (replacing what is there) and switches the gear builder on">Load gear code</button>
+      <button type="button" id="gbCodeMake" title="A gear code of what you wear here, copied to the clipboard">Make gear code</button>
+    </div>
+    <div class="btnrow gbsets">
+      <select id="gbSetSel" aria-label="Your saved gear sets"></select>
+      <button type="button" id="gbSetLoad" title="Puts the chosen set's items and enchants in every slot (replacing what is there) and switches the gear builder on">Load set</button>
+      <button type="button" id="gbSetDel" class="resetbtn" data-label="Delete set" data-armed="Click again to delete it">Delete set</button>
+      <input id="gbSetName" type="text" maxlength="40" placeholder="Name for what you wear now" aria-label="Name of the new gear set">
+      <button type="button" id="gbSetSave" title="Saves what you wear here (items and enchants) under this name, in this browser">Save as set</button>
+    </div>
+    <p class="meta" id="gbMsg" role="status"></p>
+    <div class="gbdoll">
+      <div class="gbcol" id="gbLeft"></div>
+      <div class="gbcol" id="gbRight"></div>
+      <div id="gbWeap"></div>
+    </div>
+    <div class="gbedit" id="gbEdit" hidden></div>
+    <div id="gbMid"></div>
+    <div class="gbtrk" id="gbTrinkets"></div>
+    <details class="gbopt" id="gbOpt"><summary>Best combination: try your favourites and bag items in every slot</summary><div id="gbOptBody"></div></details>
+    <p class="gbnextl"><button type="button" class="link" data-gbnext>What should I get next? The best upgrades for your gear ›</button></p>
+  </section>
+<!-- /partial: 55-gear.html -->
+  </div>
+    </div>
+    </div>
+<!-- partial: 60-editor.html -->
+<!-- 60-editor.html (P7): the build editor #editor, the column's "Build editor" view (data-reveal view:build; core
+     keeps #editor.open === (view is build)). Stays a <details> (its summary is hidden: the view tabs open and close it);
+     every editor control stays inside #editor (app.js editorClick). Layout M: numbered sections #bs-1 Race, #bs-2 Build,
+     #bs-3 Talents, #bs-4 Rotation & spell ranks, #bs-8 Sim your build (NEWUI.focusStep scrolls to them), under a sticky
+     quick-estimate line. The boxes with a class but no id (.edest, .edrace, .edstart, .eddiff, .edsum, .ptslot) are filled
+     or used by app/new/editor.js; data-edx / data-edstep buttons are editor.js's (app.js does not read them). -->
+  <details class="card toolcard" id="editor" data-reveal="view:build">
+    <summary>Build editor — make your own builds</summary>
+    <div class="edest best" aria-live="polite"></div>
+
+    <section class="bsec" id="bs-1" aria-label="Step 1: race">
+      <div class="bsh"><i>1</i><b>Race</b><span class="meta">your race: the Stats table uses it, and the ranking can too</span></div>
+      <div class="edrace"></div>
+    </section>
+
+    <section class="bsec" id="bs-2" aria-label="Step 2: build">
+      <div class="bsh"><i>2</i><b>Build</b><span class="meta">start, name, pet, weapon stone, codes</span><span class="ytag edchg" hidden title="Changed from the build it started from">changed</span></div>
+      <div class="frow edfrom">
+        <label class="c" for="edFrom">Start from <select id="edFrom"></select></label>
+        <button type="button" id="edLoadFrom">Load</button>
+      </div>
+      <div class="fl">
+        <label class="c" for="edName"><span class="lb">Name</span><input id="edName" type="text" maxlength="40" placeholder="My build"></label>
+        <label class="c" for="edPet"><span class="lb">Pet out</span><select id="edPet"></select></label>
+        <label class="c" for="edSac"><span class="lb">Sacrificed (Demonic Sacrifice)</span><select id="edSac"></select></label>
+        <label class="c" for="edOil" title="The build's Spellstone or Firestone (used while the Consumables tab's weapon stone is on auto; picking Major Spellstone or Major Firestone there gives every build that one). A weapon oil from the Consumables tab stacks with it."><span class="lb">Weapon stone</span><select id="edOil"></select></label>
+      </div>
+      <p class="note edstart"></p>
+      <div class="edcodes">
+        <h3>Codes <span class="meta">a build code (WFB1:…) or a Wowhead talent link</span></h3>
+        <input id="edCode" type="text" placeholder="WFB1:… or a Wowhead talent link" aria-label="Build code or Wowhead talent link">
+        <div class="btnrow">
+          <button type="button" id="edLoadCode" title="A build code (WFB1:…) loads the whole build; a Wowhead Forever talent link sets the talents of the build you are editing">Load build code</button>
+          <button type="button" id="edCopy">Copy build code</button>
+          <button type="button" id="edWowhead" title="A link to this build's talents in the Wowhead Forever talent calculator, copied to the clipboard">Wowhead talent link</button>
+        </div>
+      </div>
+      <p class="meta" id="edMsg" role="status"></p>
+      <div class="edyours">
+        <h3>Your builds <span class="meta">kept in this browser · in the ranking as yours</span></h3>
+        <ol id="edList" class="batchlist"></ol>
+        <div class="btnrow"><button type="button" id="edNew">New build</button><span class="meta">Edit opens a build of yours here; Remove takes it off the ranking.</span></div>
+      </div>
+    </section>
+
+    <section class="bsec" id="bs-3" aria-label="Step 3: talents">
+      <div class="bsh"><i>3</i><b>Talents</b><span class="meta">click +1 · Shift-click or right-click −1</span><span class="ytag edchg" hidden title="Changed from the build it started from">changed</span></div>
+      <div class="frow edptsrow">
+        <span class="meta" id="edPts"></span>
+        <span class="grow"></span>
+        <button type="button" id="edResetAll" class="resetbtn" title="Remove every talent point in all three trees (pet, weapon and priority stay)">Reset all talents</button>
+        <button type="button" id="edPoints" title="Simulates this build once more for every talent it has points in, with one point fewer there, on the same fights: what the last point of each talent is worth">Value of each point</button>
+      </div>
+      <div id="edTrees" class="trees"></div>
+      <p class="meta simkey">Click a talent to add a point; Shift+click or right-click removes one. Hover for the tooltip.
+        Marks:<span class="nw"><span class="sim none">✕</span>not simulated</span><span class="nw"><span class="sim part">½</span>partly simulated</span><span class="nw"><span class="sim cond">if</span>only with a setting or action</span></p>
+      <div class="btnrow"><button type="button" class="xs" data-proxy="edWowhead" title="A link to this build's talents in the Wowhead Forever talent calculator, copied to the clipboard">Wowhead talent link</button><button type="button" class="xs" data-edx="code" title="Paste a Wowhead talent link into the code box of step 2 and press Load build code">Load a Wowhead link</button></div>
+      <div class="eddiff"></div>
+      <div class="ptslot"><div id="edPtsOut" role="status"></div></div>
+    </section>
+
+    <section class="bsec" id="bs-4" aria-label="Step 4: rotation and spell ranks">
+      <div class="bsh"><i>4</i><b>Rotation &amp; spell ranks</b><span class="meta">top = checked first</span><span class="ytag edchg" hidden title="Changed from the build it started from">changed</span></div>
+      <!-- Round 172 (user): the priority twice — as a simple list and as APL lines. Both show the same list. -->
+      <details class="edcol" id="edSimpleBox" open><summary>Simple <span class="meta">— the priority list, top = checked first</span></summary>
+        <ol id="edRot" class="edrot"></ol>
+        <div class="btnrow edadd"><select id="edAddAct" aria-label="Action to add"></select><button type="button" id="edAdd">Add to the priority</button></div>
+      </details>
+      <!-- Round 317 (user): the rank each spell of the priority is cast at, and the Shadow Bolt rank under Shadow Trance -->
+      <details class="edcol edranks" id="edRanksBox" open><summary>Spell ranks <span class="meta">— Highest = the highest rank from the trainer</span></summary>
+        <div id="edRanks"></div>
+        <p class="note">Lower ranks cost less mana. AQ20 book ranks: <button type="button" class="link" data-edx="books" title="Show the AQ20 book ranks option (Fight &amp; pets)">Fight &amp; pets › Options</button>.</p>
+      </details>
+      <div class="edchecks"><h3>Checks</h3><ul id="edErrs" class="ederrs"></ul></div>
+      <!-- Advanced (APL), as in M: the APL list and its line editor, then Export / Import APL, the timeline switch and the
+           fight timeline. editor.js opens the box when a build with a timeline comes in, and tags its summary while one is on. -->
+      <details class="edcol edrules" id="edRulesBox"><summary>Advanced (APL) <span class="meta">— the same priority as conditions</span><span class="ytag edtltag" hidden title="This build has a fight timeline: it is at the end of this box">timeline</span></summary>
+        <p class="meta">Each line casts its spell when its conditions hold — the first line that can is cast. A simple action shows here as the lines that check exactly what it checks; edit a line and it stays that action as long as it still matches one (your numbers and extra conditions are kept), otherwise it becomes an APL line of your own. A new APL line that matches a simple action is added as that action.</p>
+        <div class="dtabs apltabs" role="tablist" aria-label="Advanced (APL)"><button type="button" role="tab" data-apltab="list" aria-selected="true">Priority list</button><button type="button" role="tab" data-apltab="groups" aria-selected="false">Action groups</button><button type="button" role="tab" data-apltab="vars" aria-selected="false">Variables</button></div>
+        <ol id="edApl" class="edapl"></ol>
+        <div id="edRules"></div>
+        <div class="btnrow aplio">
+          <button type="button" id="edAplOut" title="The rotation of the build in the editor as APL text for another Forever sim's rotation import (or as JSON)">Export APL</button>
+          <button type="button" id="edAplIn" title="Paste another Forever sim's APL text (or JSON) to replace the rotation of the build in the editor">Import APL</button>
+          <label class="c tlon" for="edTlOn" title="Script the fight yourself: drag spells onto a timeline at the exact moment you want them cast. The priority above still runs: it fills every gap, recasts what misses and takes over when the timeline ends."><input id="edTlOn" type="checkbox"> Super advanced: fight timeline</label>
+        </div>
+        <p class="meta aplhelp">APL: the rotation text another Forever sim uses — paste the export into that sim's rotation import, or paste its export here. Cooldowns, racials and potions are settings here, not rotation lines.</p>
+        <div id="edTl" class="tlbox" hidden>
+          <div class="btnrow">
+            <span class="meta">Spells (drag onto the timeline, or click to add at the end):</span>
+            <span class="grow"></span>
+            <button type="button" id="edTlFill" title="Put the casts the priority makes in fight #1 (Human, current settings) on the timeline as a starting point">Fill from the priority</button>
+            <button type="button" id="edTlClear">Clear</button>
+            <button type="button" data-tlzoom="0.5" aria-label="Zoom out">−</button><button type="button" data-tlzoom="2" aria-label="Zoom in">+</button>
+          </div>
+          <div id="edTlPal" class="tlpals"></div>
+          <div class="tlscroll"><div id="edTlLane" class="tllane" tabindex="-1"></div></div>
+          <div id="edTlSel" class="btnrow tlsel"></div>
+          <p class="meta" id="edTlInfo"></p>
+          <p class="meta tlkeys">Click a block to pick it: ◀ ▶ move it by one global cooldown, type its exact second, or press <kbd>Delete</kbd> to take it out.</p>
+        </div>
+      </details>
+    </section>
+
+    <section class="bsec" id="bs-8" aria-label="Sim your build">
+      <div class="bsh"><i>▸</i><b>Sim your build</b><span class="meta">your build joins the ranking</span></div>
+      <div class="edsum"></div>
+      <div class="btnrow edsimrow">
+        <button type="button" class="primary" id="edSimMine" title="Adds the build in the editor to the ranking (or updates your build there), then presses Sim!">Sim! (add mine)</button>
+        <button type="button" id="edSave">Add to the sheet</button>
+        <button type="button" id="edSaveNew" hidden title="Adds the build in the editor as a new build, with its own name; the build you opened stays as it is">Add to the sheet</button>
+        <button type="button" id="edQuick" title="Simulate only this build: 300 fights per race with the current settings, next to the sheet's best build on the same fights">Quick sim this build</button>
+      </div>
+      <div class="btnrow">
+        <button type="button" class="xs" data-proxy="edCopy">Copy build code</button>
+        <button type="button" class="xs" data-proxy="edAplOut" title="The rotation of the build in the editor as APL text for another Forever sim's rotation import (or as JSON)">Export APL</button>
+        <button type="button" class="xs" data-proxy="edPoints" title="Simulates this build once more for every talent it has points in, with one point fewer there, on the same fights: what the last point of each talent is worth">Value of each point</button>
+      </div>
+      <p class="note">After the sim your build is a row of the ranking marked <span class="ytag">yours</span>, simmed with the same settings as the built-in builds.</p>
+      <div class="ptslot"></div>
+      <div id="edQuickOut" role="status"></div>
+    </section>
+  </details>
+<!-- /partial: 60-editor.html -->
+<!-- partial: 75-tools.html -->
+<!-- 75-tools.html (P8): Codes & batch, the column's "io" view (data-reveal view:io; core keeps #tools.open ===
+     (view is io)). Stays a <details> (its summary is hidden: the view tab names it). index.html's #tools verbatim (codes,
+     batch compare with Add this run and per-setup Load / Remove, #batchOut), plus M's "Results" row: proxies of the
+     toolbar's Copy results (#copyResBtn) and Share link (#shareBtn), and the armory bookmark. M's short notes under the
+     titles; index.html's longer explanations stay, folded ("More about codes", "How batch compare works"). Look:
+     app/new/charts.css. -->
+  <details class="card toolcard" id="tools" data-reveal="view:io">
+    <summary>Input / output settings and builds · batch compare</summary>
+    <button type="button" class="link toolback">‹ Back to your character</button>
+    <div class="toolgrid">
+      <div class="toolpart">
+        <h2>Settings and build codes</h2>
+        <textarea id="codeBox" rows="3" spellcheck="false" aria-label="Settings or build code" placeholder="WFS1:… or WFB1:… or an armory link"></textarea>
+        <div class="btnrow">
+          <button type="button" id="codeMake">Make settings code</button>
+          <button type="button" id="codeMakeBuild">Make build code</button>
+          <select id="ioBuild" aria-label="Build to make a code for"></select>
+        </div>
+        <div class="btnrow">
+          <button type="button" id="codeCopy">Copy</button>
+          <button type="button" id="codeLoad" class="primary">Load code</button>
+          <button type="button" data-armopen aria-haspopup="dialog">Import from the armory</button>
+        </div>
+        <p class="meta" id="codeMsg" role="status"></p>
+        <p class="meta toolnote">WFS1 = stats, fight, buffs, consumables, pets · WFB1 = one build · WFG1 = gear from the in-game addon.</p>
+        <details class="toolmore">
+          <summary>More about codes</summary>
+          <p class="meta">A code is a line of text you can keep or send to someone. A <b>settings code</b> (starts with WFS1:) holds your stats, fight,
+            buffs, debuffs, consumables, professions and pet settings. A <b>build code</b> (WFB1:) holds one build: talents, pet, weapon stone and
+            priority. Make a code here, or paste one and press Load — settings are applied, a build opens in the build editor. A <b>gear code</b> (WFG1:) from the in-game addon goes into the gear builder. A link to your character on <b>the official armory</b> brings in the whole character.</p>
+        </details>
+      </div>
+      <div class="toolpart">
+        <h2>Batch compare <span class="meta">several settings, one table</span></h2>
+        <div class="btnrow">
+          <input id="batchName" type="text" placeholder="Setup name" aria-label="Setup name" maxlength="40">
+          <button type="button" id="batchAdd">Add current settings</button>
+          <button type="button" id="addRunBtn" title="Save the run you see in the table (its settings and results) as a frozen entry, to compare later runs against it">Add this run</button>
+          <button type="button" id="batchRun" class="primary">Sim batch</button>
+        </div>
+        <ol id="batchList" class="batchlist"></ol>
+        <p class="meta" id="batchStatus" role="status"></p>
+        <details class="toolmore">
+          <summary>How batch compare works</summary>
+          <p class="meta">Save several setups (e.g. pre-raid vs raid-buffed), then run them all: every build × race per setup, best race per build. "Add this run" keeps the results in the table as they are.</p>
+        </details>
+      </div>
+    </div>
+    <div class="scroll"><table id="batchOut" class="batchout"></table></div>
+    <div class="toolpart toolres">
+      <h2>Results</h2>
+      <div class="btnrow">
+        <button type="button" data-proxy="copyResBtn" data-toolnote title="Copies the results table as text that reads well in a chat (Discord), with a link that opens these settings">Copy results as text</button>
+        <button type="button" data-proxy="shareBtn" data-toolnote title="Copies a link that opens the sim with these settings loaded">Copy link</button>
+        <button type="button" data-armopen data-armmark aria-haspopup="dialog" title="A bookmark that brings your character in from its armory page with one click">One click next time: a bookmark</button>
+      </div>
+    </div>
+  </details>
+<!-- /partial: 75-tools.html -->
+    </div>
+    <div class="cfoot" id="cfoot"></div>
+  </aside>
+  <nav class="crail" id="crail" aria-label="Your character and the fight (folded)"></nav>
+<!-- /partial: 50-column.html -->
+  </div>
+</div>
+<!-- partial: 70-charts.html -->
+<!-- 70-charts.html (P8): the Charts section at the page bottom, full width (M round 12): a bar with the five chart kinds as
+     tabs, "C jumps here" and Fold; under it index.html's #charts (DPS by a stat, DPS by fight length, Build Scaling, what
+     each buff is worth: the tabs set #chKind) and #lenSheet (Racials by fight length, data-reveal chart:racial). Both stay
+     <details> (app.js: #charts toggle -> chOptions); their summaries are hidden (the tabs say what is shown). Contracts:
+     #chartArea data-reveal unfold:charts (revealer in app/new/charts.js); every id of index.html's #charts / #lenSheet stays
+     inside them; #chOut is the chart box (app.js draws into it at its width), #chSide / #chLeg / #chTables are charts.js's. -->
+<section class="charts" id="chartArea" data-reveal="unfold:charts" aria-label="Charts of all builds">
+  <div class="chbar">
+    <h2>Charts <span class="sub">· all builds</span></h2>
+    <div class="chtabs" role="tablist" aria-label="Chart kinds">
+      <button type="button" role="tab" data-ckind="stat" aria-selected="false" aria-controls="chBody" title="How a build's damage grows as one stat on your gear goes up">DPS by a stat</button>
+      <button type="button" role="tab" data-ckind="len" aria-selected="false" aria-controls="chBody" title="Which build is ahead in short and in long fights">DPS by fight length</button>
+      <button type="button" role="tab" data-ckind="scale" aria-selected="true" aria-controls="chBody" title="DPS by gear level: every build from no gear stats to the top level">Build Scaling</button>
+      <button type="button" role="tab" data-ckind="buffs" aria-selected="false" aria-controls="chBody" title="For one build: what you lose without each raid buff and debuff you have on, and what you gain with each one you have off">What each raid buff and debuff is worth</button>
+      <button type="button" role="tab" data-ckind="racial" aria-selected="false" aria-controls="chBody" title="Every build and race at 60, 120, 180, 240 and 300 s">Racials by fight length</button>
+    </div>
+    <span class="meta chkey"><kbd>C</kbd> jumps here</span>
+    <button type="button" class="ghost xs" id="chFold" aria-expanded="true" aria-controls="chBody" title="Fold the charts away, or open them again (kept in this browser)">Fold ▴</button>
+  </div>
+  <div class="chbody" id="chBody" role="tabpanel">
+  <details class="card toolcard" id="charts">
+    <summary>Charts — DPS by a stat · DPS by fight length · Build Scaling · what each buff is worth</summary>
+    <div class="chartbar">
+      <label class="c chkindlbl" for="chKind">Chart <select id="chKind">
+        <option value="stat">DPS by a stat</option>
+        <option value="len">DPS by fight length</option>
+        <option value="scale" selected>Build Scaling (DPS by gear level)</option>
+        <option value="buffs">What each raid buff and debuff is worth</option>
+      </select></label>
+      <label class="c" for="chStat" id="chStatLbl">Stat <select id="chStat"></select></label>
+      <label class="c" for="chBuild">Builds <select id="chBuild"></select></label>
+      <button type="button" id="chRun" class="primary xs" title="Simulates the chosen builds again at every point of the chart, with your current settings">Draw chart</button>
+      <span class="meta" id="chMsg" role="status"></span>
+    </div>
+    <div class="chartbar" id="chScaleBar" hidden>
+      <span class="meta" title="What the highest gear level has; level 0 has none of it, the levels between go up in even steps">Top level:</span>
+      <label class="c" for="scSp">Spell power <input id="scSp" type="number" min="0" step="50"></label>
+      <label class="c" for="scHit">Hit % <input id="scHit" type="number" min="0" step="1"></label>
+      <label class="c" for="scCrit" title="Spell crit on the character sheet">Crit % <input id="scCrit" type="number" min="0" step="1"></label>
+      <label class="c" for="scHaste">Haste % <input id="scHaste" type="number" min="0" step="1"></label>
+      <label class="c" for="scPierce">Spell Pierce <input id="scPierce" type="number" min="0" step="5"></label>
+      <label class="c" for="scIntSpi" title="Off: Intellect, Spirit and Stamina stay as they are on your sheet at every level (Stamina matters for Life Tap health and the Undead racial)"><input type="checkbox" id="scIntSpi"> Intellect, Spirit and Stamina grow too</label>
+      <label class="c" for="scInt">Int <input id="scInt" type="number" min="0" step="10"></label>
+      <label class="c" for="scSpi">Spirit <input id="scSpi" type="number" min="0" step="10"></label>
+      <label class="c" for="scSta">Stamina <input id="scSta" type="number" min="0" step="10"></label>
+      <label class="c" for="scRace">Race <select id="scRace"><option value="listed">as each build is listed</option><option value="best">the best race at each level (slower)</option></select></label>
+      <button type="button" id="scDef" title="2000 spell power, 17% hit, 30% crit, 20% haste, no Spell Pierce; Intellect 600, Spirit 200 and Stamina 640, growing too">Default top level</button>
+    </div>
+    <div class="chleg" id="chLeg" hidden></div>
+    <div class="chgrid" id="chGrid">
+      <div id="chOut"><p class="meta chcap">Pick a chart and press Draw chart. <b>DPS by a stat</b> shows how a build's damage grows as one stat on your gear goes up, with everything else as you have set it — for example where more hit stops helping. <b>DPS by fight length</b> shows which build is ahead in short and in long fights. <b>What each raid buff and debuff is worth</b> measures, for one build, what you lose without each one you have on and what you would gain with each one you have off.</p></div>
+      <div class="box chside" id="chSide" aria-live="off" hidden></div>
+    </div>
+    <div class="chtables" id="chTables"></div>
+  </details>
+  <details class="card toolcard" id="lenSheet" data-reveal="chart:racial">
+    <summary>Racials by fight length <span class="meta">— every build and race at 60, 120, 180, 240 and 300 s</span></summary>
+    <div class="btnrow"><label class="c" for="lenTargets" title="2 and 3 targets: your DoTs on every target (multi-DoT), Bane of Havoc as usual for the builds that have it">Targets <select id="lenTargets"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label><label class="c" for="lenCmp">% against <select id="lenCmp"><option value="best">the best race at that length</option><option value="base">no race (what the race adds)</option><option value="180">the same race at 180 s</option></select></label><button type="button" id="lenRun" class="primary xs" title="Simulates every build and race at the five fight lengths with the settings you have now (1,000 fights each, your fight length's ± % per fight)">Redo with my settings</button></div>
+    <p class="meta" id="lenMsg"></p>
+    <div class="scroll"><table id="lenTable" class="lentable"></table></div>
+  </details>
+  </div>
+</section>
+<!-- /partial: 70-charts.html -->
+<!-- partial: 80-dialogs.html -->
+<!-- 80-dialogs.html (P8): the welcome tour (#tourSpot, #tourCard; M's steps and look: app/new/charts.js setTour /
+     tourShow override, app/new/charts.css), the APL dialog (#aplDlg) and the armory import dialog (#armDlg), index.html's
+     markup verbatim (app.js fills and drives them by id). -->
+  <div class="tourspot" id="tourSpot" hidden></div>
+  <div class="tourcard" id="tourCard" role="dialog" aria-modal="false" aria-labelledby="tourTitle" hidden>
+    <div class="tourhead"><b id="tourTitle"></b><span class="meta" id="tourStep"></span></div>
+    <p id="tourText"></p>
+    <div class="btnrow"><button type="button" id="tourSkip" class="resetbtn">Skip tour</button><span class="tourgap"></span>
+      <button type="button" id="tourBack">Back</button><button type="button" id="tourNext" class="primary">Next</button></div>
+  </div>
+  <dialog id="aplDlg" class="layoutdlg apldlg" aria-labelledby="aplTitle"><div class="lyin">
+    <div class="cardhead"><h2 id="aplTitle">APL</h2><button type="button" id="aplClose" class="resetbtn">Close</button></div>
+    <p class="meta" id="aplHelp"></p>
+    <div class="btnrow" id="aplFmtRow"><span class="seg" role="group" aria-label="Format"><button type="button" data-aplfmt="text" aria-pressed="true">APL text</button><button type="button" data-aplfmt="json" aria-pressed="false">JSON</button></span></div>
+    <textarea id="aplText" rows="12" spellcheck="false" aria-label="APL rotation text"></textarea>
+    <div class="btnrow"><button type="button" id="aplCopy" class="primary">Copy</button><button type="button" id="aplDo" class="primary">Import</button><span class="meta" id="aplMsg" role="status"></span></div>
+    <div class="aplwarn" id="aplWarn"></div>
+  </div></dialog>
+  <dialog id="armDlg" class="layoutdlg armdlg" aria-labelledby="armTitle"><div class="lyin">
+    <div class="cardhead"><h2 id="armTitle">Import from the armory</h2><button type="button" id="armClose" class="resetbtn">Close</button></div>
+    <div id="armOut" aria-live="polite" hidden></div>
+    <p class="meta">Takes your gear, enchants, talents and race from your character's page on the official armory. Your character stays in this browser.</p>
+    <div class="btnrow armlink">
+      <input id="armLink" type="text" spellcheck="false" autocomplete="off" placeholder="Link to your character on the official armory" aria-label="Link to your character on the official armory">
+      <button type="button" id="armGo" class="primary" hidden>Import</button>
+      <a id="armOpen" class="armbtn" target="_blank" rel="noopener noreferrer" aria-disabled="true">Open the armory page</a>
+    </div>
+    <p class="meta" id="armMsg" role="status"></p>
+    <ol class="armsteps">
+      <li>Open your character on the official armory.</li>
+      <li>There press <kbd>Ctrl</kbd>+<kbd>U</kbd>: the page source opens in a new tab. Press <kbd>Ctrl</kbd>+<kbd>A</kbd>, then <kbd>Ctrl</kbd>+<kbd>C</kbd>.</li>
+      <li>Come back and paste it here (<kbd>Ctrl</kbd>+<kbd>V</kbd>). It is imported right away.</li>
+    </ol>
+    <textarea id="armText" rows="3" spellcheck="false" autocomplete="off" aria-label="Page source of your armory page" placeholder="Paste the page source here"></textarea>
+    <p class="meta">A phone cannot show the page source: import on a computer and send yourself a share link.</p>
+    <details class="armmarkbox"><summary>One click next time: a bookmark</summary>
+      <p class="meta">Drag this link to your bookmarks bar, then click the bookmark on your armory page: the sim opens with your character.</p>
+      <p><a id="armMark" class="armbtn" draggable="true">Import to Xn's sim</a></p>
+    </details>
+  </div></dialog>
+<!-- /partial: 80-dialogs.html -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<!-- Compat stubs (plan 1.7): ids app.js needs that have no place in the new layout: the classic Layout button and its
+     dialog (M's Layout popup replaces them) and the presets' hidden value holder. Nothing else may live in here. -->
+<div id="compatStubs" hidden>
+      <button type="button" id="layoutBtn" class="themebtn" title="Arrange the boxes of the page the way you like (kept in this browser)"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M1 2h6v5H1zM9 2h6v12H9zM1 9h6v5H1z"/></svg>Layout</button>
+      <select id="presetSel" hidden aria-hidden="true"></select>
+  <dialog id="layoutDlg" class="layoutdlg" aria-labelledby="layoutTitle"><div class="lyin">
+    <div class="cardhead"><h2 id="layoutTitle">Page layout</h2><button type="button" id="layoutClose" class="primary">Done</button></div>
+    <p class="meta">Drag the boxes where you want them, or use the arrows — the page behind changes at once. Wide screens (2350 px and more) show two columns; narrower windows show one list. Kept in this browser.</p>
+    <div class="lygrid">
+      <section><h3>Wide screens · left</h3><ol class="lylist" id="ly_left" data-ly="left"></ol></section>
+      <section><h3>Wide screens · right</h3><ol class="lylist" id="ly_right" data-ly="right"></ol></section>
+      <section><h3>Narrower windows · top to bottom</h3><ol class="lylist" id="ly_stack" data-ly="stack"></ol></section>
+    </div>
+    <div class="btnrow"><button type="button" id="layoutReset" class="resetbtn">Back to the default layout</button><span class="meta" id="layoutNow"></span></div>
+  </div></dialog>
+</div>
+
+<script src="app/layout-switch.js"></script>
+<script src="data/consumables.js"></script>
+<script src="data/config.js"></script>
+<script src="data/talents.js"></script>
+<script src="data/spells.js"></script>
+<script src="data/races.js"></script>
+<script src="data/builds.js"></script>
+<script src="data/trinkets.js"></script>
+<script src="data/pre-bis-gear.js"></script>
+<script src="data/icons.js"></script>
+<script src="data/tooltips.js"></script>
+<script src="engine/stats.js"></script>
+<script src="engine/spelltable.js"></script>
+<script src="engine/rng.js"></script>
+<script src="engine/resist.js"></script>
+<script src="engine/rotation.js"></script>
+<script src="engine/sim.js"></script>
+<script src="engine/settings-code.js"></script>
+<script src="engine/explain.js"></script>
+<script src="engine/custom-builds.js"></script>
+<script src="engine/apl-io.js"></script>
+<script src="app/sim-pool.js"></script>
+<script src="data/default-results.js"></script>
+<script src="data/length-table.js"></script>
+<script src="data/default-scaling.js"></script>
+<script src="data/items.js"></script>
+<script src="data/item-db.js"></script>
+<script src="data/item-phases.js"></script>
+<script src="data/enchant-phases.js"></script>
+<script src="data/pre-raid-bis.js"></script>
+<script src="data/con-tips.js"></script>
+<script src="app/armory.js"></script>
+<script src="app/gear-builder.js"></script>
+<script src="app/next-gear.js"></script>
+<script src="app/new/core.js"></script>
+<script src="app/new/header.js"></script>
+<script src="app/new/ranking.js"></script>
+<script src="app/new/dock.js"></script>
+<script src="app/new/dock-extra.js"></script>
+<script src="app/new/column.js"></script>
+<script src="app/new/gear.js"></script>
+<script src="app/new/editor.js"></script>
+<script src="app/new/charts.js"></script>
+<script src="app/app.js"></script>
+<script src="app/new/boot.js"></script>
+</body>
+</html>

@@ -3,6 +3,19 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v241
+- **A new layout to try:** the page has a redesigned layout. Press **Try the new layout** at the top to open it, and **Classic layout** to come back. Your settings come along both ways, and your browser remembers which one you picked. The classic layout stays the default for now.
+- **What the new layout adds:**
+  - The ranking shows each build's talent split, race icons and its top spells. Click a row to see its analytics right below; pin up to 4 builds to compare them side by side.
+  - The analytics of the selected build are in one place with tabs: Overview, Damage (with the maths of every spell), Talents & rotation, Timeline & log, Mana & health, Stat weights (as a chart), Upgrades and Compare.
+  - Your character and the fight are in one column, with steps 1–7 at the top. Buff and consumable tiles show what each one is worth in DPS, and every tab shows what you changed since your last Sim!, with Undo.
+  - Under every DPS number: the change since the run before (▲ / ▼). The switch to hide it is in the "changes" popup next to Sim!.
+  - The charts have their own section at the bottom. Keys: press **?** to see them.
+- **Same sim, same numbers:** both layouts use the same engine and give identical results; settings codes and share links work on both.
+- **Both layouts:** the "DoTs on the target" chart now shows your filler (Shadow Bolt, Incinerate, Searing Pain, Wrack) as its own row: every cast at its time and length, the share of the fight spent casting it and the number of casts.
+- The Discord button is now called **Xn's Discord**.
+- The default results are the same as in v240.
+
 ## v240
 - **Sandworm Skin Gloves** are in the game: the gear builder's Phase 1 list now offers them.
 - **Realistic Pre-BiS:** Shadow Demo, Fire Demo, Incinerate Pandemic and Incinerate DS now wear Sandworm Skin Gloves instead of Hands of Power (about +1 DPS). Wrack DS keeps Felcloth Gloves. The Max Pre-BiS lists are unchanged.

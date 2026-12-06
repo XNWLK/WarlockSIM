@@ -1,0 +1,343 @@
+/* editor.css: P7 build editor (#editor as numbered sections: race, build, talents, rotation and spell ranks, sim your build).
+   Layout M's build view: a sticky estimate line, white sections with a filled accent number, the talent trees with 24 px
+   cells and their arrows, the priority as a numbered list with grips, the APL list, the fight timeline. Every rule is
+   under #editor (classic's .tree / .tgrid / .chead / .dtabs / .quick are shared with other areas). Tokens only: both themes. */
+
+#editor [hidden] { display: none !important; }
+#editor.card { display: block; background: none; border: 0; border-radius: 0; padding: 0; min-width: 0; }
+#editor > summary { display: none; }
+#editor.card > * + * { margin-top: 7px; }
+#editor h3 { margin: 0 0 3px; }
+#editor .note { margin: 0; }
+
+/* ---------- the estimate line: sticky at the top of the column while the sections scroll under it ---------- */
+#editor.card > .edest { position: sticky; top: -6px; z-index: 4; margin: -6px -7px 0; display: grid; grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 10px; align-items: center; padding: 5px 10px; background: var(--ground); border-bottom: 1px solid var(--line); }
+#editor .edest .v { font: 600 var(--fs-xxl)/1 var(--f-num); color: var(--accent); white-space: nowrap; }
+#editor .edest .v small { font-size: var(--fs-s); color: var(--muted); font-weight: 400; }
+#editor .edest .s { font-size: var(--fs-s); color: var(--muted); line-height: 1.35; min-width: 0; }
+#editor .edest .s b { font-family: var(--f-num); color: var(--ink); }
+#editor .edest .s b.nm { font-family: var(--f-text); }
+#editor .edest .s button.link { font-size: var(--fs-s); }
+
+/* ---------- sections ---------- */
+#editor .bsec { background: var(--surface); border: 1px solid var(--line); border-radius: 3px; padding: 5px 7px 7px; display: grid; gap: 7px;
+  min-width: 0; scroll-margin-top: 40px; }   /* room for the sticky estimate line */
+#editor .bsec > * { min-width: 0; }
+#editor .bsh { display: flex; align-items: center; gap: 6px; min-width: 0; }
+#editor .bsh i { width: 17px; height: 17px; border-radius: 50%; font: 700 var(--fs-s)/1 var(--f-num); font-style: normal; display: grid; place-items: center;
+  flex: none; background: var(--accent); color: var(--surface); border: 1.5px solid var(--accent); }
+#editor .bsh b { font-size: var(--fs-l); font-weight: 700; white-space: nowrap; }
+#editor .bsh .meta { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; font-size: var(--fs-s); }
+#editor .bsec.cur { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+#editor .ytag { display: inline-block; font: 600 var(--fs-xs)/13px var(--f-text); text-transform: uppercase; letter-spacing: .06em; color: var(--accent);
+  border: 1px solid var(--accent); border-radius: 2px; padding: 0 4px; margin: 0 5px 0 0; vertical-align: 1px; white-space: nowrap; }
+#editor .bsh .ytag { margin: 0; flex: none; }
+#editor h3 + .meta, #editor .bsec h3 { flex-wrap: wrap; }
+
+/* rows of fields: label left, control right (M .fl); a free row of controls (M .frow) */
+#editor .frow { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: var(--fs-m); }
+#editor .frow .grow { flex: 1 1 auto; }
+#editor .frow label.c { gap: 6px; font-size: var(--fs-m); min-width: 0; }
+#editor .frow select { max-width: 100%; min-width: 0; }
+#editor .edfrom label.c { flex: 1 1 auto; }
+#editor .edfrom select { flex: 1 1 auto; width: 0; }
+#editor .fl { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 3px 8px; font-size: var(--fs-m); }
+#editor .fl > label.c { display: contents; }
+#editor .fl > label > :last-child { justify-self: end; max-width: 100%; }
+#editor .fl .lb { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink); }
+#editor .fl input[type=text] { width: 180px; }
+#editor .fl select { width: auto; max-width: 180px; }   /* M: only the Name field is 180 px, the selects as wide as their words */
+
+/* M's compact buttons: .xs (11 px, 0 6px) for the rows of the sections, .sm (1px 7px) for the step-8 row. index.html's ids keep
+   their markup (no class added); classic's touch rule (min-height 38 px) still gives phones their tap size. */
+#editor .edfrom button, #editor .edcodes .btnrow button, #editor .edyours .btnrow > button, #editor .edadd button, #editor .aplio button,
+#editor .tlbox > .btnrow button, #editor .tlsel button, #editor #edRules .btnrow > button {
+  font-size: var(--fs-s); padding: 0 6px; line-height: 16px; }
+#editor .edsimrow button { padding: 1px 7px; font-size: var(--fs-m); }
+#editor .edcodes input[type=text] { width: 100%; }
+#editor .edcodes .btnrow { margin-top: 4px; }
+#editor #edMsg { margin: 0; font-size: var(--fs-m); }
+#editor #edMsg:empty { display: none; }
+#editor .edyours .btnrow { margin-top: 4px; }
+#editor .edyours .btnrow .meta { font-size: var(--fs-s); }
+
+/* ---------- 1 race ---------- */
+#editor .racelist { display: grid; border: 1px solid var(--line); border-radius: 3px; }
+#editor .racelist label { display: grid; grid-template-columns: 14px 18px minmax(50px, auto) 50px 44px minmax(0, 1fr); align-items: center; gap: 6px; padding: 3px 7px;
+  border-bottom: 1px solid var(--line); cursor: pointer; font-size: var(--fs-m); }
+#editor .racelist label:last-child { border-bottom: 0; }
+#editor .racelist label:hover { background: var(--sunk); }
+#editor .racelist label.on { background: var(--accent-soft); }
+#editor .racelist .ico { width: 16px; height: 16px; border-radius: 2px; }
+#editor .racelist .noico { display: inline-grid; place-items: center; font: 600 var(--fs-xs) var(--f-num); color: var(--muted); border: 1px solid var(--line); }
+#editor .racelist .r { font-weight: 600; white-space: nowrap; }
+#editor .racelist .rd { font-family: var(--f-num); text-align: right; }
+#editor .racelist .rv { font: var(--fs-s) var(--f-num); text-align: right; color: var(--muted); white-space: nowrap; }
+#editor .racelist .rn { color: var(--muted); font-size: var(--fs-s); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#editor .edrace { display: grid; gap: 7px; min-width: 0; }   /* the list, "Rank the builds for X too" (M's field row, .fl), the note */
+#editor .edrankfor input[type=checkbox] { margin: 0; }
+#editor .edrace .fl { grid-template-columns: minmax(0, 1fr) auto; }   /* also on phones: the words get the room, not the tick box */
+#editor .edrace .fl .lb { white-space: normal; }
+
+/* ---------- the split, the talent changes ---------- */
+#editor .tsplit { font: 600 var(--fs-m) var(--f-num); letter-spacing: -.02em; white-space: nowrap; }
+#editor .tsplit .ta { color: rgb(var(--tr-affliction)); }
+#editor .tsplit .td { color: rgb(var(--tr-demonology)); }
+#editor .tsplit .tx { color: rgb(var(--tr-destruction)); }
+#editor .tsplit .sl { color: var(--muted); font-weight: 400; }
+#editor #edPts { color: var(--ink); font-size: var(--fs-m); }
+#editor .edptsrow button { font-size: var(--fs-s); padding: 0 6px; line-height: 16px; font-weight: 600; color: var(--ink); }
+#editor #edPts .edtot { color: var(--muted); }
+#editor .diff { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 1px 10px; font-size: var(--fs-m); border: 1px solid var(--line);
+  border-radius: 3px; padding: 3px 7px; align-items: center; }
+#editor .diff .ico { width: 14px; height: 14px; border-radius: 2px; vertical-align: -3px; margin-right: 5px; }
+
+/* ---------- 3 the talent trees (app.js markup: .tree.t-x > .thead + .tgrid of .tarrow and .tcell) ---------- */
+#editor .trees { --tc: 24px; display: grid; grid-template-columns: repeat(3, max-content); justify-content: space-evenly; gap: 8px 6px; }
+#editor .tree { background: none; border: 0; border-radius: 0; padding: 0; min-width: 0; }
+#editor .tree[class*="t-"] { background: none; }
+#editor .thead { display: flex; align-items: center; gap: 4px; margin: 0 0 4px; padding-bottom: 1px; border-bottom: 2px solid rgb(var(--tr));
+  min-width: calc(4 * var(--tc) + 9px); font-size: var(--fs-s); }
+#editor .thead > .ico { display: none; }
+#editor .thead b { font-weight: 700; font-size: var(--fs-s); white-space: nowrap; min-width: 0; text-transform: uppercase; letter-spacing: .07em;
+  color: color-mix(in srgb, var(--ink) 45%, var(--muted)); }   /* M's h3 look, as the other heads of the column */
+#editor .tree[class*="t-"] .thead b { color: color-mix(in srgb, var(--ink) 45%, var(--muted)); }
+#editor .thead .meta { margin-left: auto; font: 700 var(--fs-s) var(--f-num); color: rgb(var(--tr)); }
+#editor #edTrees .thead .treereset { flex: none; margin: 0; font-size: 0; font-weight: 400; padding: 0 3px; line-height: 14px; border-color: transparent;
+  background: none; color: var(--muted); }
+#editor #edTrees .thead .treereset::before { content: '↺'; font-size: var(--fs-m); }
+#editor #edTrees .thead .treereset:hover:not(:disabled) { border-color: var(--line2); color: var(--bad); }
+#editor #edTrees .thead .treereset:disabled { visibility: hidden; }
+#editor .tgrid { grid-template-columns: repeat(4, var(--tc)); grid-template-rows: repeat(7, var(--tc)); gap: 3px; }
+#editor .tcell { position: relative; width: var(--tc); height: var(--tc); border: 1px solid var(--line); border-radius: 2px; background: var(--sunk); cursor: pointer; }
+#editor .tcell .ico { display: block; width: 100%; height: 100%; border: 0; border-radius: 1px; cursor: pointer; }
+#editor .tcell.off .ico { filter: grayscale(1); opacity: .38; }
+#editor .tcell.part { border-color: rgb(var(--tr)); }
+#editor .tcell.max { border-color: rgb(var(--tr)); box-shadow: 0 0 0 1px rgb(var(--tr)); }
+#editor .tcell .ico, #editor .tcell.max .ico, #editor .tcell.part .ico { border: 0; }
+#editor .tcell .rk { position: absolute; right: -4px; bottom: -4px; z-index: 1; font: 600 9px/10px var(--f-num); padding: 0 2px; border-radius: 2px;
+  background: var(--ink); color: var(--surface); box-shadow: none; pointer-events: none; white-space: nowrap; }
+#editor .tcell .rk b { font-weight: 600; }
+#editor .tcell .rk i { font-style: normal; display: none; }
+#editor .tcell:hover .rk i { display: inline; }
+#editor .tcell.off .rk { display: none; }
+#editor .tcell.off:hover .rk { display: block; background: var(--sunk); color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
+#editor .tcell:hover { border-color: var(--accent); }
+/* the simulated marks: M's filled tags (✕ not simulated, ½ partly, if only with a setting or action) */
+#editor .tcell .sim, #editor .simkey .sim, #editor .pttab .sim { min-width: 11px; height: 11px; padding: 0 1px; border: 0; border-radius: 2px;
+  font: 700 9px/11px var(--f-num); text-align: center; color: #fff; background: var(--bad); }
+#editor .tcell .sim { position: absolute; left: -4px; top: -5px; z-index: 2; pointer-events: none; }
+#editor .tcell .sim.part, #editor .simkey .sim.part, #editor .pttab .sim.part { background: #C98A1B; color: #fff; }
+#editor .tcell .sim.cond, #editor .simkey .sim.cond, #editor .pttab .sim.cond { background: var(--c-haste); color: #fff; }
+#editor .tcell .sim.none, #editor .simkey .sim.none, #editor .pttab .sim.none { background: var(--bad); color: #fff; }
+#editor .simkey { font-size: var(--fs-s); line-height: 1.5; margin: 0; }
+#editor .simkey .nw { white-space: nowrap; }   /* each mark stays next to its words */
+#editor .simkey .sim, #editor .pttab .sim { position: static; display: inline-block; margin: 0 3px 0 7px; vertical-align: 1px; }
+/* the arrows from a talent to the one that needs it (app.js talentArrows), sized for --tc cells */
+#editor .tarrow.down::before { left: calc(var(--tc) / 2 - 1px); width: 2px; top: var(--tc); bottom: calc(var(--tc) + 4px); }
+#editor .tarrow.down::after { left: calc(var(--tc) / 2 - 5px); bottom: var(--tc); }
+#editor .tarrow.right::before { top: calc(var(--tc) / 2 - 1px); height: 2px; left: var(--tc); right: calc(var(--tc) + 4px); }
+#editor .tarrow.right::after { top: calc(var(--tc) / 2 - 5px); right: var(--tc); }
+#editor .tarrow.left::before { top: calc(var(--tc) / 2 - 1px); height: 2px; left: calc(var(--tc) + 4px); right: var(--tc); }
+#editor .tarrow.left::after { top: calc(var(--tc) / 2 - 5px); left: var(--tc); }
+#editor .tarrow.bend.right::before { right: calc(var(--tc) / 2 - 1px); }
+#editor .tarrow.bend.left::before { left: calc(var(--tc) / 2 - 1px); }
+#editor .tarrow.bend.down::before { top: calc(var(--tc) / 2 - 1px); }
+
+/* ---------- 4 the priority (app.js #edRot): M's numbered list with grips and small ↑ ↓ ✕ ---------- */
+#editor .edcol { border: 0; border-radius: 0; padding: 0; background: none; margin: 0; min-width: 0; }
+#editor .edcol > summary { font-size: var(--fs-s); text-transform: uppercase; letter-spacing: .07em; font-weight: 700; cursor: pointer;
+  color: color-mix(in srgb, var(--ink) 45%, var(--muted)); }
+#editor .edcol > summary .meta { text-transform: none; letter-spacing: 0; font-weight: 400; font-size: var(--fs-s); }
+#editor .edcol[open] > summary { margin-bottom: 4px; }
+#editor .edrot { list-style: none; counter-reset: edrot; margin: 0; padding: 0; display: grid; gap: 0; border: 1px solid var(--line); border-radius: 3px; font-size: var(--fs-m); }
+#editor .edrot > li { display: flex; align-items: center; gap: 5px; padding: 1px 4px; min-height: 22px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
+#editor .edrot > li:last-child { border-bottom: 0; }
+#editor .edrot > li[data-drag] { counter-increment: edrot; }
+#editor .edrot > li[data-drag]::before { content: counter(edrot); order: 0; flex: none; width: 16px; text-align: right; font: 400 var(--fs-s) var(--f-num); color: var(--muted); }
+#editor .edrot > li .grip { order: -1; flex: none; width: 10px; text-align: center; cursor: grab; }
+#editor .edrot > li > .ico { width: 16px; height: 16px; flex: none; }
+#editor .edrot > li .lbl { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; line-height: 1.3; }
+#editor .edrot > li > button { flex: none; padding: 0 4px; font-size: var(--fs-xs); line-height: 14px; border-color: transparent; background: none; color: var(--muted); font-weight: 400; }
+#editor .edrot > li > button:hover:not(:disabled) { border-color: var(--line2); color: var(--ink); }
+/* M's ▲ ▼ in place of app.js's ↑ ↓ (the button's words for screen readers stay its aria-label) */
+#editor .edrot > li > button[data-edup], #editor .edrot > li > button[data-eddown] { font-size: 0; }
+#editor .edrot > li > button[data-edup]::before { content: '▲'; font-size: var(--fs-xs); }
+#editor .edrot > li > button[data-eddown]::before { content: '▼'; font-size: var(--fs-xs); }
+#editor .edrot > li[data-drag]:not(:has(> .ico)) .lbl { margin-left: 21px; }   /* a row without an icon lines up with the others */
+#editor .edrot > li.meta { background: var(--ground); color: var(--muted); font-size: var(--fs-s); padding-left: 35px; }
+#editor .edrot > li.meta .ico { width: 14px; height: 14px; }
+#editor .edrot .ctag { margin-left: 4px; }
+#editor .edrot .resetbtn { padding: 0 5px; font-size: var(--fs-xs); line-height: 14px; }
+#editor .edrot .pnum { height: 18px; width: 52px; padding: 0 4px; margin: 0 2px; }
+#editor .edrot > li[draggable=true] { cursor: grab; border-top: 0; }
+#editor .edrot > li.dragging, #editor .edapl > li.dragging { opacity: .45; }
+#editor .edrot > li.dropabove, #editor .edapl > li.dropabove { box-shadow: inset 0 2px 0 var(--accent); }
+#editor .edrot > li.dropbelow, #editor .edapl > li.dropbelow { box-shadow: inset 0 -2px 0 var(--accent); }
+#editor .grip { color: var(--muted); font-size: var(--fs-m); line-height: 1; user-select: none; cursor: grab; }
+#editor .edadd { margin-top: 4px; flex-wrap: nowrap; }
+#editor .edadd select { flex: 1 1 auto; width: 0; }
+
+/* spell ranks: two pairs a row when there is room */
+#editor .edranks { container-type: inline-size; }
+#editor .rankkv { gap: 3px 12px; align-items: center; }
+#editor .rankkv > span:nth-child(odd) { color: var(--ink); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#editor .rankkv .ico { width: 14px; height: 14px; border-radius: 2px; vertical-align: -3px; margin-right: 3px; }
+#editor .rankkv select { width: 150px; max-width: 100%; }
+@container (min-width: 540px) { #editor .rankkv { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto; } }
+#editor .edranks .note { margin-top: 4px; font-size: var(--fs-s); }
+
+/* checks (app.js #edErrs): ✓ when legal, ! for each problem */
+#editor .edchecks h3 { margin-bottom: 2px; }
+#editor .ederrs { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; font-size: var(--fs-m); color: var(--bad); }
+#editor .ederrs li::before { content: '! '; color: var(--c-crit); font-weight: 700; }
+#editor .ederrs li.ok { color: var(--ink); margin: 0; }
+#editor .ederrs li.ok::before { content: '✓ '; color: var(--good); }
+
+/* Advanced (APL): M's .adv box, the tab row, the list of entries with grips, the line editor */
+#editor .edrules { border-top: 1px solid var(--line); padding-top: 5px; font-size: var(--fs-m); }
+#editor .edrules > summary { text-transform: none; letter-spacing: 0; font-size: var(--fs-m); font-weight: 600; color: var(--muted); }
+#editor .edrules[open] > summary { color: var(--ink); margin-bottom: 5px; }
+#editor .edrules > p.meta { margin: 0 0 5px; font-size: var(--fs-s); }
+#editor .apltabs { display: flex; flex-wrap: wrap; gap: 0; margin: 0 0 5px; border-bottom: 1px solid var(--line); }
+#editor .apltabs button { border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; color: var(--muted); font-weight: 400;
+  padding: 3px 9px 2px; margin-bottom: -1px; }
+#editor .apltabs button[aria-selected=true] { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+#editor .edapl { list-style: none; margin: 0 0 5px; padding: 0; display: grid; gap: 0; border: 1px solid var(--line); border-radius: 3px; font-size: var(--fs-m); }
+#editor .edapl > li { display: flex; align-items: flex-start; gap: 5px; padding: 2px 4px; border-bottom: 1px solid var(--line); border-radius: 0; background: var(--surface); }
+#editor .edapl > li:last-child { border-bottom: 0; }
+#editor .edapl > li.meta { background: var(--ground); color: var(--muted); }
+#editor .edapl > li[draggable=true] { cursor: grab; }
+#editor .edapl .grip { flex: none; width: 10px; line-height: 20px; text-align: center; }
+#editor .edapl .aplnum { width: 16px; font: 600 var(--fs-s)/20px var(--f-num); }
+#editor .edapl .aplline { line-height: 20px; overflow-wrap: anywhere; }
+#editor .edapl .aplline .ico { width: 16px; height: 16px; vertical-align: -3px; }
+#editor .edapl .aplbtns { padding-top: 1px; gap: 1px; }
+#editor .edapl .aplbtns button { padding: 0 5px; font-size: var(--fs-xs); line-height: 16px; border-color: transparent; background: none; color: var(--muted); font-weight: 400; }
+#editor .edapl .aplbtns button:hover:not(:disabled) { border-color: var(--line2); color: var(--ink); }
+#editor .edapl .resetbtn { padding: 0 5px; font-size: var(--fs-xs); line-height: 14px; }
+#editor .aplgrp { padding-left: 10px; border-left: 2px solid var(--line); }
+#editor .ruleform { border: 1px solid var(--line2); border-radius: 4px; padding: 6px 8px; margin: 5px 0; display: grid; gap: 5px; background: var(--ground); }
+#editor .ruleform h4 { margin: 2px 0 0; font-size: var(--fs-m); font-weight: 600; }
+#editor .ruleform .btnrow { flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+#editor .ruleform p.meta { margin: 0; font-size: var(--fs-s); }
+#editor .ruleform select, #editor .ruleform input[type=text], #editor .ruleform input[type=number] { max-width: 100%; font-size: var(--fs-m); padding: 1px 4px; }
+#editor .cgrp { border-left: 2px solid var(--accent); padding-left: 7px; display: grid; gap: 3px; margin: 1px 0; }
+#editor .chead, #editor .cleaf { display: flex; flex-wrap: wrap; gap: 3px 5px; align-items: center; position: static; padding: 0; margin: 0; border: 0;
+  background: none; min-height: 0; height: auto; font: inherit; color: inherit; }
+#editor .cval { width: 90px; }
+#editor .cbtn { padding: 0 6px; font-size: var(--fs-s); line-height: 18px; }
+#editor .cneg { display: inline-flex; align-items: center; gap: 3px; font-size: var(--fs-s); color: var(--muted); }
+#editor .rulelist { margin: 3px 0 6px; padding-left: 18px; font-size: var(--fs-m); }
+#editor .rulelist li { margin: 2px 0; }
+#editor .aplio { padding-top: 5px; margin-top: 5px; border-top: 1px solid var(--line); align-items: center; }
+#editor .aplio .tlon { margin: 0 0 0 auto; font-weight: 600; font-size: var(--fs-m); }
+#editor .aplhelp { font-size: var(--fs-s); margin: 3px 0 0; }
+#editor .edrules > .tlbox { margin-top: 6px; }
+#editor .edrules > summary .edtltag { margin-left: 6px; }
+
+/* the fight timeline (app.js #edTl) */
+#editor .tlbox { border: 1px solid var(--line); border-radius: 4px; padding: 6px 8px; background: var(--ground); display: grid; gap: 5px; }
+#editor .tlbox .btnrow { flex-wrap: wrap; align-items: center; gap: 4px; }
+#editor .tlbox .btnrow .grow { flex: 1 1 auto; }
+#editor .tlbox p.meta { margin: 0; font-size: var(--fs-s); }
+#editor .tlpals { gap: 3px; }
+#editor .tlpal .ico { width: 24px; height: 24px; }
+#editor .tlscroll { border-color: var(--line); }
+#editor .tlscroll:focus-within { border-color: var(--accent); }
+#editor #edTlLane:focus { outline: none; }
+#editor .tlsel { font-size: var(--fs-m); }
+#editor .tlsel button { padding: 0 6px; line-height: 18px; }
+
+/* ---------- your builds (app.js #edList): rows like M's table, the open one tinted, held ones amber ---------- */
+#editor #edList { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border: 1px solid var(--line); border-radius: 3px; font-size: var(--fs-m); }
+#editor #edList > li { display: flex; align-items: center; gap: 6px; padding: 2px 6px; border-bottom: 1px solid var(--line); min-width: 0; }
+#editor #edList > li:last-child { border-bottom: 0; }
+#editor #edList > li > b { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#editor #edList > li.on { background: var(--accent-soft); }
+#editor #edList > li.draft { background: var(--ground); }
+#editor #edList > li.draft .ytag { margin: 0; }
+#editor #edList > li.held { flex-wrap: wrap; background: color-mix(in srgb, #C98A1B 9%, transparent); }
+#editor #edList > li.held > .meta { display: block; flex: 1 1 100%; order: 1; font-size: var(--fs-s); }
+#editor #edList > li.held > button { order: 2; }
+#editor #edList > li.meta { display: block; margin: 0 !important; color: var(--muted); }   /* app.js gives it margin-left: -20px inline */
+#editor #edList .edv { min-width: 46px; text-align: right; font-family: var(--f-num); }
+#editor #edList .edv.meta { font-size: var(--fs-s); }
+#editor #edList button { margin: 0; padding: 0 6px; font-size: var(--fs-s); line-height: 16px; font-weight: 400; }
+#editor #edList button[data-edremove], #editor #edList button[data-edheldremove] { border-color: transparent; background: none; color: var(--muted); }
+#editor #edList button[data-edremove]:hover, #editor #edList button[data-edheldremove]:hover { border-color: var(--line2); color: var(--bad); }
+
+/* ---------- 8 sim your build ---------- */
+#editor .edsum table.edsteps { width: 100%; table-layout: fixed; }
+#editor .edsum table.edsteps td { overflow: hidden; text-overflow: ellipsis; }
+#editor .edsum table.edsteps td:first-child { width: 31%; }
+#editor .edsum table.edsteps td:last-child { width: 36%; }
+#editor .edsum .kv { margin-top: 5px; }
+#editor .edsum .kv .est { color: var(--accent); font-weight: 600; }
+
+/* the quick sim (app.js #edQuickOut) and the value of each point (#edPtsOut), M's quiet look */
+#editor #edQuickOut .qempty { margin: 0; font-size: var(--fs-m); max-width: none; }
+#editor .quick, #editor .ptbox { display: grid; gap: 6px; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 6px 0 0; background: none; font-size: var(--fs-m); }
+#editor .quick.old > :not(.qold), #editor .ptbox.old > :not(.qold) { opacity: .5; }
+#editor .qold { margin: 0; color: var(--c-crit); font-size: var(--fs-m); font-weight: 600; }
+/* the head as M's two quiet lines: name · DPS · race / ± vs the sheet's best (app.js: .qdps, then .qsub with .qname, the race, the vs) */
+#editor .qhead { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: baseline; gap: 1px 6px; padding: 0; border: 0; border-radius: 0;
+  background: none; }
+#editor .qhead .qsub { display: contents; }
+#editor .qhead .qname { grid-row: 1; grid-column: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#editor .qhead .qdps { grid-row: 1; grid-column: 2; gap: 4px; }
+#editor .qhead .qdps b { font: 600 var(--fs-m) var(--f-num); color: var(--accent); letter-spacing: 0; }
+#editor .qhead .qdps span { font-size: var(--fs-s); text-transform: none; letter-spacing: 0; font-weight: 400; }
+#editor .qhead .qsub > span:nth-child(2) { grid-row: 1; grid-column: 3; white-space: nowrap; font-size: var(--fs-s); }
+#editor .qhead .qsub > span:nth-child(n+3) { grid-column: 1 / -1; justify-self: end; text-align: right; font-size: var(--fs-s); }
+#editor .qhead .qsub .ico { width: 14px; height: 14px; vertical-align: -3px; }
+#editor .qvs { font: 600 var(--fs-m) var(--f-num); }
+#editor .quick h3, #editor .ptbox h3 { margin: 0 0 3px; }
+/* the races: every one a bordered button, name and DPS, the difference under them (M) */
+#editor .qraces { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 3px; max-width: none; }
+#editor .qrace { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; grid-template-rows: auto auto; align-items: center; column-gap: 5px;
+  text-align: left; padding: 3px 6px; font-weight: 400; width: 100%; border-color: var(--line2); background: var(--surface); }
+#editor .qrace:hover { border-color: var(--accent); }
+#editor .qrace[aria-pressed=true] { border-color: var(--accent); background: var(--accent-soft); }
+#editor .qrace > .ico, #editor .qrace > :first-child { grid-row: 1 / 3; width: 18px; height: 18px; align-self: center; }
+#editor .qrace .n { text-align: right; font-family: var(--f-num); }
+#editor .qrace .n b { font-size: var(--fs-m); }
+#editor .qrace .d { grid-column: 2 / 4; text-align: right; font: var(--fs-xs) var(--f-num); }
+#editor .qdmg { gap: 2px 8px; font-size: var(--fs-m); }
+#editor .qdmg .ico { width: 16px; height: 16px; }
+#editor .quick .qfoot, #editor .ptbox > .meta { margin: 0; font-size: var(--fs-s); }
+#editor .pttab td { padding: 2px 5px; }
+#editor .ptbar { height: 7px; border-radius: 1px; }
+#editor .ptbar i { border-radius: 1px; background: var(--good); }
+#editor .ptbar i.neg { background: var(--bad); }
+#editor .ptslot:empty { display: none; }
+#editor #edPtsOut:empty { display: none; }
+#editor .ptbox .scroll { overflow-x: auto; }
+
+/* one column (the character column under the dock, the page scrolls): the estimate line stays where it is, as in M */
+@media (max-width: 1100px) { #editor.card > .edest { position: static; } }
+
+/* phones (classic's round 298 rule, with room for the grip and the number): the text on the first line, ↑ ↓ ✕ under it */
+@media (max-width: 640px) {
+  #editor .edrot { padding: 0; }
+  #editor .edrot > li .lbl { flex-basis: calc(100% - 70px); }   /* a row without an icon: the same, its 21 px margin stands in for the icon */
+  #editor .edapl .apllines { flex-basis: calc(100% - 46px); }
+}
+
+/* ---------- small screens: the rows wrap, nothing runs off the side ---------- */
+@media (max-width: 520px) {
+  #editor .fl { grid-template-columns: minmax(0, 1fr) minmax(0, 60%); }
+  #editor .fl input[type=text], #editor .fl select { width: 100%; }
+  #editor .racelist label { grid-template-columns: 14px 18px minmax(0, 1fr) 46px 40px; }
+  #editor .racelist .rn { grid-column: 3 / -1; }
+  /* the three trees stay side by side (M): a tree head that does not fit wraps, the ↺ (tap-sized on touch) under the name */
+  #editor .trees { grid-template-columns: repeat(3, max-content); justify-content: space-between; gap: 8px 4px; }
+  #editor .thead { flex-wrap: wrap; min-width: 0; width: calc(4 * var(--tc) + 9px); letter-spacing: 0; }
+  #editor .thead b { letter-spacing: .03em; }
+  #editor .thead .meta { margin-left: 0; }
+  #editor #edTrees .thead .treereset { margin-left: auto; }
+  #editor .aplio .tlon { margin-left: 0; }
+  #editor .edsum table.edsteps td:last-child { display: none; }
+  #editor .edsum table.edsteps td:first-child { width: 40%; }
+}

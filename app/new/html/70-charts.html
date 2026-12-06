@@ -1,0 +1,63 @@
+<!-- 70-charts.html (P8): the Charts section at the page bottom, full width (M round 12): a bar with the five chart kinds as
+     tabs, "C jumps here" and Fold; under it index.html's #charts (DPS by a stat, DPS by fight length, Build Scaling, what
+     each buff is worth: the tabs set #chKind) and #lenSheet (Racials by fight length, data-reveal chart:racial). Both stay
+     <details> (app.js: #charts toggle -> chOptions); their summaries are hidden (the tabs say what is shown). Contracts:
+     #chartArea data-reveal unfold:charts (revealer in app/new/charts.js); every id of index.html's #charts / #lenSheet stays
+     inside them; #chOut is the chart box (app.js draws into it at its width), #chSide / #chLeg / #chTables are charts.js's. -->
+<section class="charts" id="chartArea" data-reveal="unfold:charts" aria-label="Charts of all builds">
+  <div class="chbar">
+    <h2>Charts <span class="sub">· all builds</span></h2>
+    <div class="chtabs" role="tablist" aria-label="Chart kinds">
+      <button type="button" role="tab" data-ckind="stat" aria-selected="false" aria-controls="chBody" title="How a build's damage grows as one stat on your gear goes up">DPS by a stat</button>
+      <button type="button" role="tab" data-ckind="len" aria-selected="false" aria-controls="chBody" title="Which build is ahead in short and in long fights">DPS by fight length</button>
+      <button type="button" role="tab" data-ckind="scale" aria-selected="true" aria-controls="chBody" title="DPS by gear level: every build from no gear stats to the top level">Build Scaling</button>
+      <button type="button" role="tab" data-ckind="buffs" aria-selected="false" aria-controls="chBody" title="For one build: what you lose without each raid buff and debuff you have on, and what you gain with each one you have off">What each raid buff and debuff is worth</button>
+      <button type="button" role="tab" data-ckind="racial" aria-selected="false" aria-controls="chBody" title="Every build and race at 60, 120, 180, 240 and 300 s">Racials by fight length</button>
+    </div>
+    <span class="meta chkey"><kbd>C</kbd> jumps here</span>
+    <button type="button" class="ghost xs" id="chFold" aria-expanded="true" aria-controls="chBody" title="Fold the charts away, or open them again (kept in this browser)">Fold ▴</button>
+  </div>
+  <div class="chbody" id="chBody" role="tabpanel">
+  <details class="card toolcard" id="charts">
+    <summary>Charts — DPS by a stat · DPS by fight length · Build Scaling · what each buff is worth</summary>
+    <div class="chartbar">
+      <label class="c chkindlbl" for="chKind">Chart <select id="chKind">
+        <option value="stat">DPS by a stat</option>
+        <option value="len">DPS by fight length</option>
+        <option value="scale" selected>Build Scaling (DPS by gear level)</option>
+        <option value="buffs">What each raid buff and debuff is worth</option>
+      </select></label>
+      <label class="c" for="chStat" id="chStatLbl">Stat <select id="chStat"></select></label>
+      <label class="c" for="chBuild">Builds <select id="chBuild"></select></label>
+      <button type="button" id="chRun" class="primary xs" title="Simulates the chosen builds again at every point of the chart, with your current settings">Draw chart</button>
+      <span class="meta" id="chMsg" role="status"></span>
+    </div>
+    <div class="chartbar" id="chScaleBar" hidden>
+      <span class="meta" title="What the highest gear level has; level 0 has none of it, the levels between go up in even steps">Top level:</span>
+      <label class="c" for="scSp">Spell power <input id="scSp" type="number" min="0" step="50"></label>
+      <label class="c" for="scHit">Hit % <input id="scHit" type="number" min="0" step="1"></label>
+      <label class="c" for="scCrit" title="Spell crit on the character sheet">Crit % <input id="scCrit" type="number" min="0" step="1"></label>
+      <label class="c" for="scHaste">Haste % <input id="scHaste" type="number" min="0" step="1"></label>
+      <label class="c" for="scPierce">Spell Pierce <input id="scPierce" type="number" min="0" step="5"></label>
+      <label class="c" for="scIntSpi" title="Off: Intellect, Spirit and Stamina stay as they are on your sheet at every level (Stamina matters for Life Tap health and the Undead racial)"><input type="checkbox" id="scIntSpi"> Intellect, Spirit and Stamina grow too</label>
+      <label class="c" for="scInt">Int <input id="scInt" type="number" min="0" step="10"></label>
+      <label class="c" for="scSpi">Spirit <input id="scSpi" type="number" min="0" step="10"></label>
+      <label class="c" for="scSta">Stamina <input id="scSta" type="number" min="0" step="10"></label>
+      <label class="c" for="scRace">Race <select id="scRace"><option value="listed">as each build is listed</option><option value="best">the best race at each level (slower)</option></select></label>
+      <button type="button" id="scDef" title="2000 spell power, 17% hit, 30% crit, 20% haste, no Spell Pierce; Intellect 600, Spirit 200 and Stamina 640, growing too">Default top level</button>
+    </div>
+    <div class="chleg" id="chLeg" hidden></div>
+    <div class="chgrid" id="chGrid">
+      <div id="chOut"><p class="meta chcap">Pick a chart and press Draw chart. <b>DPS by a stat</b> shows how a build's damage grows as one stat on your gear goes up, with everything else as you have set it — for example where more hit stops helping. <b>DPS by fight length</b> shows which build is ahead in short and in long fights. <b>What each raid buff and debuff is worth</b> measures, for one build, what you lose without each one you have on and what you would gain with each one you have off.</p></div>
+      <div class="box chside" id="chSide" aria-live="off" hidden></div>
+    </div>
+    <div class="chtables" id="chTables"></div>
+  </details>
+  <details class="card toolcard" id="lenSheet" data-reveal="chart:racial">
+    <summary>Racials by fight length <span class="meta">— every build and race at 60, 120, 180, 240 and 300 s</span></summary>
+    <div class="btnrow"><label class="c" for="lenTargets" title="2 and 3 targets: your DoTs on every target (multi-DoT), Bane of Havoc as usual for the builds that have it">Targets <select id="lenTargets"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label><label class="c" for="lenCmp">% against <select id="lenCmp"><option value="best">the best race at that length</option><option value="base">no race (what the race adds)</option><option value="180">the same race at 180 s</option></select></label><button type="button" id="lenRun" class="primary xs" title="Simulates every build and race at the five fight lengths with the settings you have now (1,000 fights each, your fight length's ± % per fight)">Redo with my settings</button></div>
+    <p class="meta" id="lenMsg"></p>
+    <div class="scroll"><table id="lenTable" class="lentable"></table></div>
+  </details>
+  </div>
+</section>

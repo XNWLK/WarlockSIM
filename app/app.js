@@ -8,6 +8,90 @@
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var fmt = function (x, d) { return (x == null || !isFinite(x)) ? '–' : x.toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); };
 
+  // ---------- round 322: the bridge to the new layout (new.html, app/new/*.js) ----------
+  // WL.APP (both pages): read access to this page's state (getters) and its functions. Each function calls the name's
+  // current binding, so the new layout's wrappers apply. On new.html (WL.NEWUI, made by app/new/core.js) the names at the
+  // end of this block are re-bound to WL.NEWUI.wrap wrappers: every caller in this file and every listener added later
+  // goes through them; then the new layout's modules start (their init). shareBase is wrapped on both pages: a link made
+  // on new.html or classic.html opens the site's front page (index.html: unchanged). detailRaw: see detail().
+  var detailRaw = false;
+  shareBase = (function (f) { return function () { return f().replace(/\/(?:new|classic)\.html$/, '/'); }; })(shareBase);
+  WL.APP = (function () {
+    var A = {
+      get results() { return results; }, get weights() { return weights; }, get cfg() { return cfg; }, get runCfg() { return runCfg; },
+      get running() { return running; }, get dirty() { return dirty; }, get open() { return open; }, get raceOpen() { return raceOpen; },
+      get pins() { return pins; }, get myRace() { return myRace; }, get allRaces() { return allRaces; }, get refRun() { return refRun; },
+      get prevRun() { return prevRun; }, get simProg() { return simProg; }, get ed() { return ed; }, get quickRunning() { return quickRunning; },
+      get chart() { return chart; }, get setups() { return setups; }, get STATS() { return STATS; }, get WSTAT_NAMES() { return WSTAT_NAMES; },
+      get quick() { return quick; }, get quickSel() { return quickSel; }, get ptVals() { return ptVals; }, get heldCustoms() { return heldCustoms; },   // the build editor's quick sim (hook P7-1)
+      get CH_STATS() { return CH_STATS; }, get CH_MAX() { return CH_MAX; }, get CH_LEN() { return CH_LEN; },   // the Charts section's stats, its "every build" count, its fight lengths (hooks P4-1, P4-6)
+      stop: function () { if (stopCur) stopCur(); },                  // what Stop does while a run is on
+      detailParts: function (r) { detailRaw = true; try { return detail(r); } finally { detailRaw = false; } },   // { T: tab bodies, head }
+      select: function (key) { Object.keys(open).forEach(function (k) { delete open[k]; }); if (key) open[key] = true; render(); },
+      applySnapshot: function (s) { var u = WL.applySettings(cfg, typeof s === 'string' ? JSON.parse(s) : s); initSettings(); renderTotals(); markDirty(); return u; },
+      setTour: function (list) { TOUR = list; },                      // from a module's ready() (TOUR is set further down)
+      setChart: function (c) { chart = c; },                          // new.html's Charts tabs give app.js back the open tab's chart (hook P8-1)
+      petName: function (k) { return PET_NAMES[k] || k; },             // 'succubus' → 'Succubus', as the classic details say it (hook P3-3)
+      snapshot: function () { return JSON.stringify(WL.settingsSnapshot(cfg)); },
+      isShipped: function () {                                        // the built-in rows shown are data/default-results.js's
+        var D = WL.DEFAULT_RESULTS, mine = results.filter(function (r) { return !r.build.custom; });
+        return !!D && mine.length === D.results.length && JSON.stringify(snapNoCut(runCfg)) === D.settings &&
+          mine.every(function (r, i) { return r.build.key === D.keys[i] && r.race === D.results[i].race && r.dps === D.results[i].dps; });
+      },
+    };
+    var F = {                                                         // each name's current binding: A[name](...) calls it
+      render: function () { return render; }, renderStatbar: function () { return renderStatbar; }, renderSimStatus: function () { return renderSimStatus; },
+      renderRefBar: function () { return renderRefBar; }, renderTotals: function () { return renderTotals; }, renderGear: function () { return renderGear; },
+      renderEditor: function () { return renderEditor; }, renderCompare: function () { return renderCompare; },
+      renderCompareOptions: function () { return renderCompareOptions; }, renderChart: function () { return renderChart; }, chOptions: function () { return chOptions; },
+      renderLen: function () { return renderLen; }, renderQuickOut: function () { return renderQuickOut; }, initSettings: function () { return initSettings; },
+      readSettings: function () { return readSettings; }, markDirty: function () { return markDirty; }, showStale: function () { return showStale; },
+      run: function () { return run; }, best: function () { return best; }, bestRow: function () { return bestRow; }, mainRow: function () { return mainRow; },
+      baseRow: function () { return baseRow; }, rowsForView: function () { return rowsForView; }, hiddenBuilds: function () { return hiddenBuilds; },
+      otherRaces: function () { return otherRaces; }, racesShown: function () { return racesShown; }, isBase: function () { return isBase; },
+      id: function () { return id; }, split: function () { return split; }, buildName: function () { return buildName; }, icon: function () { return icon; },
+      prioDamage: function () { return prioDamage; }, weightCells: function () { return weightCells; }, refTag: function () { return refTag; },
+      moveTag: function () { return moveTag; }, rankMoves: function () { return rankMoves; }, raceCell: function () { return raceCell; },
+      racePct: function () { return racePct; }, runByRace: function () { return runByRace; }, cmpBuilds: function () { return cmpBuilds; },
+      detail: function () { return detail; }, treesHtml: function () { return treesHtml; }, talentArrows: function () { return talentArrows; },
+      weightsBlock: function () { return weightsBlock; }, histBlock: function () { return histBlock; }, uptimeBlock: function () { return uptimeBlock; },
+      manaBlock: function () { return manaBlock; }, timelineBlock: function () { return timelineBlock; }, dotChartBlock: function () { return dotChartBlock; },
+      dotEndBlock: function () { return dotEndBlock; }, gearTabHtml: function () { return gearTabHtml; }, mathHtml: function () { return mathHtml; },
+      spellName: function () { return spellName; }, iconKeyOf: function () { return iconKeyOf; }, colorOf: function () { return colorOf; },
+      schoolColor: function () { return schoolColor; }, spellTipByKey: function () { return spellTipByKey; }, fmt: function () { return fmt; },
+      esc: function () { return esc; }, shareUrl: function () { return shareUrl; }, shareLink: function () { return shareLink; }, copyText: function () { return copyText; },
+      copyResults: function () { return copyResults; }, resultsText: function () { return resultsText; }, editFromResults: function () { return editFromResults; },
+      compareFrom: function () { return compareFrom; }, savePins: function () { return savePins; }, saveRef: function () { return saveRef; },
+      quickSim: function () { return quickSim; }, tabCounts: function () { return tabCounts; }, renderConsSlots: function () { return renderConsSlots; },
+      renderCheat: function () { return renderCheat; }, renderCdTl: function () { return renderCdTl; }, renderSetupBar: function () { return renderSetupBar; },
+      renderPresets: function () { return renderPresets; }, edStart: function () { return edStart; }, renderRuleEd: function () { return renderRuleEd; },
+      renderTimeline: function () { return renderTimeline; }, renderPts: function () { return renderPts; }, renderGearEdit: function () { return renderGearEdit; },
+      renderTrinketUse: function () { return renderTrinketUse; }, renderGbOpt: function () { return renderGbOpt; }, renderNext: function () { return renderNext; },
+      renderBuffChart: function () { return renderBuffChart; }, renderSetups: function () { return renderSetups; }, renderBatch: function () { return renderBatch; },
+      tourShow: function () { return tourShow; }, shareBase: function () { return shareBase; },
+      quickFromSheet: function () { return quickFromSheet; }, buildSig: function () { return buildSig; },   // hook P7-1
+      gbSave: function () { return gbSave; },                         // the gear builder's items into 'wfs.gearBuilder' (hook P6-6)
+      shownRotation: function () { return shownRotation; }, actLabel: function () { return actLabel; }, auraName: function () { return auraName; }, auraKeys: function () { return auraKeys; },   // hook P4-7
+    };
+    Object.keys(F).forEach(function (k) { A[k] = function () { return F[k]().apply(null, arguments); }; });
+    return A;
+  })();
+  if (WL.NEWUI) (function (N) {                                       // new.html only: the hook points, then the modules' init
+    render = N.wrap('render', render); renderStatbar = N.wrap('renderStatbar', renderStatbar); renderSimStatus = N.wrap('renderSimStatus', renderSimStatus);
+    showStale = N.wrap('showStale', showStale); initSettings = N.wrap('initSettings', initSettings); renderTotals = N.wrap('renderTotals', renderTotals);
+    tabCounts = N.wrap('tabCounts', tabCounts); renderConsSlots = N.wrap('renderConsSlots', renderConsSlots); renderCheat = N.wrap('renderCheat', renderCheat);
+    renderCdTl = N.wrap('renderCdTl', renderCdTl); renderSetupBar = N.wrap('renderSetupBar', renderSetupBar); renderRefBar = N.wrap('renderRefBar', renderRefBar);
+    renderPresets = N.wrap('renderPresets', renderPresets); edStart = N.wrap('edStart', edStart); renderEditor = N.wrap('renderEditor', renderEditor);
+    renderRuleEd = N.wrap('renderRuleEd', renderRuleEd); renderTimeline = N.wrap('renderTimeline', renderTimeline); renderQuickOut = N.wrap('renderQuickOut', renderQuickOut);
+    renderPts = N.wrap('renderPts', renderPts); renderGear = N.wrap('renderGear', renderGear); renderGearEdit = N.wrap('renderGearEdit', renderGearEdit);
+    renderTrinketUse = N.wrap('renderTrinketUse', renderTrinketUse); renderGbOpt = N.wrap('renderGbOpt', renderGbOpt); renderNext = N.wrap('renderNext', renderNext);
+    renderCompareOptions = N.wrap('renderCompareOptions', renderCompareOptions); renderCompare = N.wrap('renderCompare', renderCompare); chOptions = N.wrap('chOptions', chOptions);
+    renderChart = N.wrap('renderChart', renderChart); renderBuffChart = N.wrap('renderBuffChart', renderBuffChart); renderLen = N.wrap('renderLen', renderLen);
+    renderSetups = N.wrap('renderSetups', renderSetups); renderBatch = N.wrap('renderBatch', renderBatch); lyApply = N.wrap('lyApply', lyApply);
+    tourShow = N.wrap('tourShow', tourShow); shareBase = N.wrap('shareBase', shareBase);
+    N._init(WL.APP);
+  })(WL.NEWUI);
+
   // One colour per damage source (shadow = violets, fire = warm, pet = greens). Used by the split bar, spell table and log.
   var COLORS = {
     shadowBolt: '#7B4FD6', corruption: '#4B3AA6', baneOfAgony: '#A27BEA', baneOfDoom: '#35286F', siphonLife: '#C4A6F5',
@@ -1720,6 +1804,7 @@
       tile('Casts per minute', fmt(apm, 1), fmt(casts, 0) + ' casts per fight', 'Your casts, Life Taps included (not the pet\'s)') +
       tile('Dmg split', 'You ' + fmt(100 - petPct, 0) + '% · Pet ' + fmt(petPct, 0) + '%', b.pet ? fmt(petDmg / dur, 1) + ' DPS from the ' + (PET_NAMES[b.pet] || 'pet') : 'no pet out',
         'Share of the total damage: yours (spells, DoTs, items, racials) and your pet\'s (its attacks and spells, and Demonic Brand\'s bonus hits)') + '</div>';
+    if (detailRaw) return { T: T, head: h };
     var TABS = [['overview', 'Overview'], ['gear', 'Gear'], ['damage', 'Damage'], ['fight', 'DoTs & timeline'], ['mana', 'Mana & health'], ['stats', 'Stats'], ['build', 'Talents & rotation'], ['log', 'Log']];
     if (!T[dTab]) dTab = 'overview';
     h += '<div class="dtabs" role="tablist" aria-label="Details">' + TABS.map(function (x) {
@@ -2074,7 +2159,8 @@
       if (banes.length) lanes.push({ label: (banes.length > 1 ? 'Bane (Doom / Agony)' : spellName(banes[0].k)) + suffix, icon: banes[0].k,
         aKeys: banes.map(function (p) { return p.aKey; }), parts: banes });
     });
-    if (!lanes.length) return '';
+    var fills = fillerLanes(r, log, D);                                 // round 323: the filler spell(s), one row each
+    if (!lanes.length && !fills.length) return '';
     var axis = '';
     for (var s = 0; s <= D; s += 30) axis += '<span style="left:' + pos(s) + '">' + (s >= 60 ? Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2) : s + 's') + '</span>';
     var rows = lanes.map(function (L) {
@@ -2117,10 +2203,71 @@
         '<span class="n meta">' + applied + '×</span>' +
         '<span class="n' + (early ? '' : ' meta') + '" title="Re-applied while it still had time left: the rest of the old one is lost">' + (early ? early + ' (' + clipped.toFixed(1) + ' s)' : '–') + '</span>';
     }).join('');
+    // Round 323 (user: "can you include the filler in the timelines?"): one row per filler spell, one block per cast of it
+    // (its cast time or its channel, as long as it really ran), in the spell's school colour; marks under it = its hits / ticks.
+    rows += fills.map(function (F) {
+      var avgD = r.avgDuration || D, bs = (r.bySpell || {})[F.k], nm = spellName(F.k);
+      var segs = F.casts.map(function (c) {
+        return '<b class="dfill" style="left:' + pos(c.a) + ';width:max(1.5px, calc(' + (100 * (c.b - c.a) / D).toFixed(3) + '% - 1px));background:' + F.color + (c.instant ? ';opacity:.5' : '') + '" title="' + esc(c.tip) + '"></b>';
+      }).join('');
+      var ticks = F.hits.map(function (e) { return '<s class="' + (e.crit ? 'crit' : '') + '" style="left:' + pos(e.t) + '" title="' + esc(clock(e.t) + ' ' + nm + ' ' + (e.type === 'tick' ? 'tick ' : 'hit ') + fmt(e.dmg) + (e.crit ? ' crit' : '')) + '"></s>'; }).join('');
+      var allPct = bs && avgD > 0 ? 100 * bs.castTime / avgD : null;
+      return '<div class="dlabel">' + icon(iconKeyOf(F.k), nm) + ' ' + esc(nm + ' (filler)') + '</div>' +
+        '<div class="dtrack">' + segs + ticks + '<em style="left:' + pos(exT) + '"></em></div>' +
+        '<span class="n" title="Share of fight #1 spent casting it (an instant counts its global cooldown)">' + fmt(100 * F.busy / D, 1) + '%</span>' +
+        '<span class="n meta" title="' + esc(bs ? 'Average over all ' + fmt(r.iterations) + ' fights: ' + fmt(bs.casts, 1) + ' casts per fight, this share of the fight spent casting it' : 'No average for this spell') + '">' + (allPct != null ? fmt(allPct, 1) + '%' : '–') + '</span>' +
+        '<span class="n meta" title="' + esc('Casts in fight #1' + (bs ? ' (' + fmt(bs.casts, 1) + ' per fight on average)' : '')) + '">' + F.casts.length + '×</span>' +
+        '<span class="n meta" title="A filler is not refreshed: this column is for DoTs">–</span>';
+    }).join('');
     return '<div class="wide"><h2>DoTs on the target · fight #1 (' + fmt(D, 1) + ' s)</h2><div class="dotchart">' +
       '<div class="dhead"></div><div class="daxis">' + axis + '</div><span class="dh">fight #1</span><span class="dh">all fights</span><span class="dh">applied</span><span class="dh">early refresh</span>' +
       rows + '</div><p class="meta">Coloured = DoT up; red = down after it was first applied (faint red at the end: not re-applied because it no longer paid off ' +
-      'before the boss dies); ▲ = applied (orange ▲ = early refresh); tick marks under the bar (tall = crit); dashed line = execute phase (below ' + exPct + '%).</p></div>';
+      'before the boss dies); ▲ = applied (orange ▲ = early refresh); tick marks under the bar (tall = crit); dashed line = execute phase (below ' + exPct + '%).' +
+      (fills.length ? ' Filler rows (the spell you cast when nothing above it is needed): one block per cast, as long as its cast or channel (faded = an instant one); ' +
+        'the marks under it are its hits or ticks (tall = crit). For these rows the two % columns show how much of the fight went into casting it, and "applied" counts its casts.' : '') + '</p></div>';
+  }
+  // Round 323: the build's filler spells (its priority's fillers, a filler with a condition too, in priority order) that it
+  // really cast in fight #1, with every cast of that spell (also those from other entries, e.g. a Shadow Trance bolt) read
+  // from the log as timelineBlock does: a channel lasts until it ends, is clipped or cut by pushback; a cast until it ends
+  // (+ pushback delay); an instant its global cooldown. hits = its hits / ticks on the main target.
+  function fillerLanes(r, log, D) {
+    var b = r.build, seen = {}, keys = [];
+    try {
+      WL.expandGroups(b).forEach(function (a) {
+        var A = WL.actionOf(a, b); if (!A || !(A.filler || A.preFiller)) return;
+        var k = A.rule ? A.rule.spell : a === 'wrackDots' ? 'wrack' : a;
+        if (WL.SPELLS[k] && !seen[k]) { seen[k] = 1; keys.push(k); }
+      });
+    } catch (x) { return []; }
+    var ends = log.filter(function (e) { return e.type === 'clip' || e.type === 'recast' || e.type === 'pushback'; });
+    return keys.map(function (k) {
+      var casts = [], busy = 0;
+      log.forEach(function (e) {
+        if (e.type !== 'cast' || e.spell !== k) return;
+        var instant = !e.channel && !(e.castTime > 1e-9), end = e.t + (e.channel || (e.castTime > 1e-9 ? e.castTime : (e.gcd != null ? e.gcd : 1.5)));
+        // a channel that missed (or was resisted) never starts: only its global cooldown, drawn faded, not counted as casting time
+        var miss = e.channel && log.some(function (x) { return x.type === 'miss' && x.spell === k && Math.abs(x.t - e.t) < 1e-6; });
+        if (miss) {
+          var mz = Math.min(e.t + (e.gcd != null ? e.gcd : 1.5), D);
+          if (mz > e.t) casts.push({ a: e.t, b: mz, instant: true, tip: clock(e.t) + ' ' + spellName(k) + rankText(e) + ' missed: the channel did not start (its global cooldown)', miss: true });
+          return;
+        }
+        ends.forEach(function (x) {
+          if (x.spell !== k || x.t < e.t - 1e-9 || x.t > end + 1e-9) return;
+          if (x.type === 'pushback') { if (x.delay) end += x.delay; else if (x.cut) end -= x.cut; }
+          else if (e.channel && x.t < end) end = x.t;
+        });
+        var a = Math.max(0, e.t), z = Math.min(end, D); if (z <= a) return;
+        casts.push({ a: a, b: z, instant: instant, tip: clock(e.t) + ' ' + spellName(k) + rankText(e) + (e.precast != null ? ' (precast)' : e.channel ? ' (channel, ' + (z - a).toFixed(2) + ' s)' :
+          !instant ? ' (' + (z - a).toFixed(2) + ' s cast)' : ' (instant' + (e.trance ? ', Shadow Trance' : '') + ')'), miss: false });
+      });
+      casts.forEach(function (c, i) {                                   // the log's times are rounded to 1 ms: never into the next cast
+        var nx = casts[i + 1]; if (nx && c.b > nx.a) c.b = Math.max(c.a, nx.a);
+        if (!c.miss) busy += c.b - c.a;
+      });
+      return { k: k, color: schoolColor(k, b), casts: casts, busy: busy,
+        hits: log.filter(function (e) { return (e.type === 'hit' || e.type === 'tick') && e.spell === k && e.dmg != null; }) };
+    }).filter(function (F) { return F.casts.length; });
   }
 
   // ---------- round 44: edit a copy / compare two builds ----------
@@ -3789,8 +3936,10 @@
     if (C.kind === 'buffs') { renderBuffChart(C); return; }
     // drawn at the width it has on the page (340 … 1100 px), so the text keeps its size on a phone; redrawn when the window changes
     var cw = $('chOut').clientWidth || 960, W = Math.max(340, Math.min(1100, cw)), H = (W < 620 ? 300 : 400) + (C.kind === 'scale' ? 46 : 0);   // round 223: room for the five stat lines under each level
+    if (WL.LAYOUT === 'new') W = Math.max(340, Math.min(1500, cw));   // round 322: new.html's full-width Charts section draws up to 1500 px (H stays: W < 620 alike)
     C.w = cw;
     var len = C.kind === 'len', sc = C.kind === 'scale', unit = len ? ' s' : sc ? '' : C.st.unit, S = C.series, direct = S.length <= 4 && W >= 620;
+    if (WL.LAYOUT === 'new' && W >= 620) direct = true;               // round 322: new.html names every line at its right end, however many there are
     var rel = sc && C.rel && S.length > 1, pc = rel ? '%' : '';            // round 188: % of the best build at each level
     if (rel) { var topAt = C.xs.map(function (x, i) { return Math.max.apply(null, C.series.map(function (s) { return s.y[i]; })); });
       S = C.series.map(function (s) { return Object.assign({}, s, { abs: s.y, y: s.y.map(function (v, i) { return 100 * v / topAt[i]; }) }); }); }

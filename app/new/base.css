@@ -1,0 +1,193 @@
+/* app/new/base.css: the base of the new layout (layout M): tokens and both themes, the fonts, base elements, buttons,
+   seg, the tab look, the "new" tag, popovers, kbd, the toast, generic tables, boxes and key / value lists.
+   Loaded right after classic.css (which styles everything app/app.js generates) and before the eight area files.
+   Element rules here replace classic's element rules. Where an M rule would make a part that app.js generates hard to
+   read, it is narrowed instead; those spots are marked "generated parts" below and listed at the end. */
+
+/* ---------- tokens: fonts. IBM Plex Sans for all text and numbers (its digits are tabular), Cinzel 600 for titles
+   (site title, the dock's build name, the tour). Sizes 10 / 11 / 12 / 13 / 15 / 20 + the big DPS (27) times --fz;
+   titles 20 px times --tz (Cinzel runs large). ---------- */
+:root {
+  --sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --display: 'Cinzel', Georgia, serif;                                     /* classic: Spectral */
+  --code: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;   /* real monospace: codes, APL text, formulas */
+  --f-text: var(--sans); --f-num: var(--f-text); --f-title: var(--display);
+  --mono: var(--f-num);   /* classic sets its numbers in var(--mono): on this page they follow M (Plex Sans, tabular digits) */
+  --fz: 1; --tz: .92; --tw: 600; --tls: .02em;
+  --fs-xs: calc(10px * var(--fz)); --fs-s: calc(11px * var(--fz)); --fs-m: calc(12px * var(--fz)); --fs-l: calc(13px * var(--fz));
+  --fs-xl: calc(15px * var(--fz)); --fs-xxl: calc(20px * var(--fz)); --fs-big: calc(27px * var(--fz)); --fs-title: calc(20px * var(--tz));
+}
+
+/* ---------- tokens: colours, light (the default) ---------- */
+:root {
+  --ground: #F6F5F9; --surface: #FFFFFF; --sunk: #EEECF3; --line: #E2DEEA; --line2: #D3CDDF;
+  --ink: #1E1A2B; --muted: #6B6480; --accent: #6A3FB5; --accent-soft: #EEE7FA; --good: #2F7A4B; --bad: #B23A3A; --new: #0F8B8D;
+  /* stat colours: the stat chips and the matching weight columns */
+  --c-sp: #6A3FB5; --c-hit: #0F8B8D; --c-crit: #D2632A; --c-haste: #2C74C9; --c-int: #B83C82; --c-pierce: #4D8A2E; --c-fight: #6B6480;
+  /* chart series (A-D pins use s1-s4) */
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --s6: #008300; --s7: #4a3aa7; --s8: #e34948;
+  /* damage by school */
+  --sch-shadow: #7B4FD6; --sch-fire: #D44A2E; --sch-phys: #8A8F98; --sch-item: #C9A227;
+  /* item quality on the page background (the game's own colours stay inside the dark tooltips) */
+  --q2: #1a9e00; --q3: #0062c4; --q4: #8a2bd0; --q5: #d46b00;
+  /* talent tree tints (r, g, b) */
+  --tr-affliction: 76, 160, 90; --tr-demonology: 150, 92, 214; --tr-destruction: 226, 106, 42;
+  /* layout sizes: the dock's height, the character column's width (normal / while editing a build) */
+  --dockH: 440px; --cw: 480px; --cwe: 620px;
+}
+@media (min-width: 1600px) { :root { --cw: 540px; --cwe: 680px; } }
+@media (min-width: 1880px) { :root { --cw: 580px; --cwe: 720px; } }
+
+/* ---------- tokens: colours, dark. Two ways in, as on the classic page (same attribute and values as its theme button,
+   app/new/theme.js): data-theme="dark" on <html> (Dark picked), or Auto (no data-theme, or one the viewer stamps)
+   with a dark system setting. data-theme="light" keeps the light set whatever the system says. ---------- */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ground: #15121D; --surface: #1D1928; --sunk: #242033; --line: #312B40; --line2: #3E3651;
+  --ink: #ECE8F5; --muted: #A39CB8; --accent: #B393F0; --accent-soft: #2B2340; --good: #6CC592; --bad: #EE7B7B; --new: #4CC7C9;
+  --c-sp: #B393F0; --c-hit: #4CC7C9; --c-crit: #F29360; --c-haste: #6FA8F0; --c-int: #EA7DBB; --c-pierce: #8CCB64; --c-fight: #A39CB8;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #008300; --s7: #9085e9; --s8: #e66767;
+  --sch-shadow: #9B76F2; --sch-fire: #EE6447;
+  --q2: #1eff00; --q3: #3c9bff; --q4: #b366ff; --q5: #ff8000;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --ground: #15121D; --surface: #1D1928; --sunk: #242033; --line: #312B40; --line2: #3E3651;
+    --ink: #ECE8F5; --muted: #A39CB8; --accent: #B393F0; --accent-soft: #2B2340; --good: #6CC592; --bad: #EE7B7B; --new: #4CC7C9;
+    --c-sp: #B393F0; --c-hit: #4CC7C9; --c-crit: #F29360; --c-haste: #6FA8F0; --c-int: #EA7DBB; --c-pierce: #8CCB64; --c-fight: #A39CB8;
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #008300; --s7: #9085e9; --s8: #e66767;
+    --sch-shadow: #9B76F2; --sch-fire: #EE6447;
+    --q2: #1eff00; --q3: #3c9bff; --q4: #b366ff; --q5: #ff8000;
+  }
+}
+
+/* ---------- base elements ---------- */
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scrollbar-gutter: auto; }   /* the page fills the window: no empty scrollbar strip */
+body { margin: 0; background: var(--ground); color: var(--ink); font: var(--fs-l)/1.35 var(--f-text); font-variant-numeric: tabular-nums; }
+button, select, input, textarea, optgroup { font-family: inherit; color: inherit; }
+h1 { font: var(--tw) var(--fs-title)/1.1 var(--f-title); letter-spacing: var(--tls); margin: 0; white-space: nowrap; }
+/* h2 keeps classic's bottom margin (0 0 8 px): the titles of the generated cards rely on it; set margin: 0 in bars and heads */
+h2 { font-size: var(--fs-m); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; }
+h3 { font-size: var(--fs-s); text-transform: uppercase; letter-spacing: .07em; color: color-mix(in srgb, var(--ink) 45%, var(--muted));
+     margin: 0 0 4px; font-weight: 700; display: flex; align-items: baseline; gap: 8px; }
+h3 .meta { text-transform: none; letter-spacing: 0; font-weight: 400; font-size: var(--fs-s); }
+.n { font-family: var(--f-num); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.meta { color: var(--muted); font-size: var(--fs-m); }
+.lbl { font-size: var(--fs-s); color: var(--muted); }
+.note { font-size: var(--fs-m); color: var(--muted); margin: 0; line-height: 1.4; }
+.grow { flex: 1 1 auto; }
+.q2 { color: var(--q2); } .q3 { color: var(--q3); } .q4 { color: var(--q4); } .q5 { color: var(--q5); }
+.q-uncommon { color: var(--q2); } .q-rare { color: var(--q3); } .q-epic { color: var(--q4); }
+.d-good { color: var(--good); } .d-bad { color: var(--bad); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+input:focus-visible, button:focus-visible, summary:focus-visible, tr:focus-visible { outline-offset: 1px; }
+
+/* ---------- buttons: plain (12 px, 4 px corners, one line), .primary, .ghost, .sm, .xs, .link ---------- */
+button { font: 600 var(--fs-m)/16px var(--f-text); border: 1px solid var(--line2); background: var(--surface); color: var(--ink);
+         border-radius: 4px; padding: 3px 9px; cursor: pointer; white-space: nowrap; }
+:where(button):hover { border-color: var(--accent); }   /* low weight: tab rows and other borderless buttons keep their own border */
+button:disabled { opacity: .5; cursor: default; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+button.ghost { border-color: transparent; background: none; color: var(--muted); font-weight: 400; padding: 2px 6px; }
+button.ghost:hover { color: var(--ink); border-color: var(--line2); }
+button.sm { padding: 1px 7px; font-size: var(--fs-m); }
+button.xs { font-size: var(--fs-s); padding: 0 6px; line-height: 16px; }
+button.link { border: 0; background: none; padding: 0; color: var(--accent); font-weight: 600; font-size: inherit; }
+.btnrow { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+
+/* ---------- form fields ---------- */
+select, input[type=text], input[type=number], textarea { font-size: var(--fs-m); background: var(--sunk); border: 1px solid var(--line2); border-radius: 3px;
+  padding: 2px 5px; min-width: 0; max-width: 100%; height: 22px; }
+textarea { height: auto; font: var(--fs-s)/1.45 var(--code); width: 100%; resize: vertical; }
+input[type=number] { width: 64px; font-family: var(--f-num); font-size: var(--fs-m); text-align: right; }
+/* no weight: classic's own tick boxes (the .switch toggles, hidden tile boxes, touch sizes) keep their sizes */
+:where(input[type=checkbox], input[type=radio]) { accent-color: var(--accent); margin: 0; width: 13px; height: 13px; vertical-align: -2px; }
+
+/* ---------- seg: a row of joined toggle buttons (aria-pressed) ---------- */
+.seg { display: inline-flex; border: 1px solid var(--line2); border-radius: 3px; overflow: hidden; vertical-align: middle; flex: none; }
+.seg button { border: 0; border-radius: 0; font-weight: 400; padding: 2px 8px; background: var(--surface); }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed=true] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.seg button[disabled] { opacity: .5; cursor: default; }
+
+/* ---------- the tab look: a row of tab buttons (aria-selected) with the accent underline. Class .ntabs, never .tabs (that
+   one is only the settings tab row, which app.js drives); a count in .cnt, a step number in .sn, a changed mark in .dot.
+   Each area sets its own padding / size. ---------- */
+.ntabs { display: flex; align-items: stretch; min-width: 0; border-bottom: 1px solid var(--line); }
+.ntabs button { border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; margin-bottom: -1px; padding: 5px 9px 4px;
+                font-weight: 600; color: color-mix(in srgb, var(--ink) 35%, var(--muted)); }
+.ntabs button:hover:not([disabled]) { color: var(--ink); }
+.ntabs button[aria-selected=true], .ntabs button[aria-selected=true]:hover { color: var(--accent); border-bottom-color: var(--accent); font-weight: 700; }
+.ntabs button[disabled] { opacity: .4; cursor: default; }
+.ntabs .cnt { font: 600 var(--fs-xs) var(--f-num); color: var(--accent); margin-left: 3px; }
+.ntabs .sn { font: 600 var(--fs-xs) var(--f-num); color: var(--muted); margin-left: 3px; }
+.ntabs .dot { color: var(--accent); }
+
+/* ---------- small marks: the "new" tag, keys, pin letters A-D ---------- */
+.new { display: inline-block; font: 600 var(--fs-xs)/12px var(--f-text); letter-spacing: .02em; text-transform: uppercase; color: var(--new);
+       border: 1px solid var(--new); border-radius: 2px; padding: 0 2px; margin-left: 4px; vertical-align: 1px; }
+kbd { font: 600 var(--fs-xs)/14px var(--f-text); border: 1px solid var(--line2); border-bottom-width: 2px; border-radius: 2px; padding: 0 4px;
+      background: var(--sunk); color: var(--ink); }
+.tg { display: inline-block; font: 600 var(--fs-xs)/14px var(--f-text); color: var(--surface); padding: 0 4px; border-radius: 2px; }
+.tA { background: var(--s1); } .tB { background: var(--s2); } .tC { background: var(--s3); } .tD { background: var(--s4); }
+
+/* ---------- popovers: .pop (absolute: put it in a positioned box) with a head .ph (title b, close button .x), a foot
+   .foot, and .menu lists (.pi rows, .ps the save row). One open at a time (core: NEWUI.pop). ---------- */
+.pop { position: absolute; z-index: 60; background: var(--surface); border: 1px solid var(--accent); border-radius: 3px; padding: 7px 9px;
+       font-size: var(--fs-m); display: grid; gap: 6px; min-width: 300px; }
+.pop[hidden] { display: none; }
+.pop .ph { display: flex; align-items: baseline; gap: 6px; }
+.pop .ph b { font-size: var(--fs-m); }
+.pop .ph .x { margin-left: auto; }
+.pop .foot { display: flex; gap: 6px; align-items: center; border-top: 1px solid var(--line); padding-top: 6px; flex-wrap: wrap; }
+.menu { display: grid; gap: 0; margin: -3px -5px; }
+.menu .pi { display: flex; align-items: center; gap: 6px; padding: 2px 5px; border-radius: 2px; }
+.menu .pi:hover { background: var(--sunk); }
+.menu .pi span { flex: 1; cursor: pointer; }
+.menu .ps { display: flex; gap: 4px; border-top: 1px solid var(--line); padding: 4px 5px 0; margin-top: 3px; }
+.menu .ps input { flex: 1; }
+@media (max-width: 760px) {   /* phones: every popover is a sheet under the Sim bar */
+  .pop { position: fixed !important; left: 8px !important; right: 8px !important; top: 60px !important; min-width: 0; max-height: 75vh; overflow: auto; }
+}
+
+/* ---------- toast: one line at the bottom, shown by adding .on (core: NEWUI.toast) ---------- */
+.toast { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 90; max-width: calc(100vw - 24px); padding: 5px 12px;
+         border-radius: 3px; background: var(--ink); color: var(--surface); font-size: var(--fs-m); opacity: 0; transition: opacity .15s; pointer-events: none; }
+.toast.on { opacity: 1; }
+
+/* ---------- flash: core's NEWUI.flash (focusStep, reveal with flash) adds .hl for 1.6 s; an accent outline that fades ---------- */
+.hl { animation: hl 1.6s ease-out; }
+@keyframes hl { 0%, 35% { outline: 2px solid var(--accent); outline-offset: -1px; } 100% { outline: 2px solid transparent; outline-offset: -1px; } }
+
+/* ---------- tables. The element rules are M's numbers but rows may wrap and heads stay transparent (generated parts).
+   table.dt = M's compact table (one line per row, opaque heads for sticky use, .hl row); table.t = a pick list (.pick, .on). ---------- */
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th { text-align: left; font-weight: 600; font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .06em; color: var(--muted);
+     padding: 4px 6px 3px; border-bottom: 1px solid var(--line); white-space: nowrap; vertical-align: bottom; }
+td { padding: 2px 6px; border-bottom: 1px solid var(--line); }
+table.dt, table.t { font-size: var(--fs-m); }
+table.dt td, table.dt th, table.t td { padding: 2px 5px; }
+table.dt td, table.t td { white-space: nowrap; }
+table.dt th, table.t th { background: var(--surface); }
+table.dt tr:last-child td { border-bottom: 0; }
+table.dt th.n, table.dt td.n { text-align: right; }
+table.dt tr.hl td { background: var(--accent-soft); }
+table.dt tr.hl td:first-child { box-shadow: inset 2px 0 0 var(--accent); }
+table.t tr.pick { cursor: pointer; }
+table.t tr.pick:hover td { background: var(--sunk); }
+table.t tr.on td { background: var(--accent-soft); }
+
+/* ---------- boxes and key / value lists ---------- */
+.box { background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 6px 9px 7px; min-width: 0; }
+.stack { display: grid; gap: 7px; }
+.kv { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 12px; font-size: var(--fs-m); }
+.kv > span:nth-child(odd) { color: var(--muted); }
+.kv > span:nth-child(even) { text-align: right; min-width: 0; }
+.kv .m { font-family: var(--f-num); }
+
+/* ---------- generated parts: M rules above that would hurt what app.js generates, put back the classic way ---------- */
+.edrot .lbl { font-size: inherit; color: inherit; }   /* the build editor's priority lines name the spell in a .lbl */
+.cslotmenu button { white-space: normal; }            /* the consumable picker: the effect line wraps inside the 340 px menu */

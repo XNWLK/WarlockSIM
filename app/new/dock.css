@@ -1,0 +1,342 @@
+/* dock.css (P3): the dock, the analytics of the selected row (#dock; markup app/new/html/40-dock.html, filled by
+   app/new/dock.js). Layout M: the frame M 239-256, round 6 / 7 headers and the scoreboard C (711-807), the narrow dock
+   (887-893), the title font (983), round 13's handle (984-992), the damage table and the maths (1220-1236), the talent
+   arrows for small cells (650-672), the 1100 / 760 px blocks (689-703, 781-784) for the dock's own selectors only.
+   Shared ground (P0.md 3.10): this file owns the .work rows when the dock is sized or folded and #dock's own rules; the
+   .work grid and `.work.cleft .dock` are column.css's (P5), `.rank` is ranking.css's (P2). Everything else is scoped
+   under .dock, so the classic page parts app.js draws elsewhere (the editor's trees, #compare's KPIs) keep their look. */
+
+/* ---------- the frame: under the ranking, its own rows (handle, title + tabs, body) ---------- */
+.dock { grid-column: 1; grid-row: 2; min-height: 0; min-width: 0; overflow: hidden; display: grid;
+        grid-template-rows: auto auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); background: var(--surface);
+        container: dock / inline-size; }
+.work.sized, .work.folded { grid-template-rows: minmax(0, 1fr) auto; }
+.work.sized .dock { height: var(--dockH); }
+.work.folded .dock { height: auto; }
+.dock.collapsed .dockbody { display: none; }
+
+/* the drag handle (round 13): a 10 px separator, a hairline with a three-dot grip; accent on hover / drag / focus */
+.dock > .handle { height: 10px; position: relative; z-index: 5; cursor: ns-resize; touch-action: none; }
+.dock > .handle::before { content: ''; position: absolute; left: 0; right: 0; top: 4px; height: 2px; background: var(--line); }
+.dock > .handle::after { content: ''; position: absolute; left: 50%; top: 2px; width: 26px; height: 6px; margin-left: -13px; border-radius: 3px;
+        background: radial-gradient(circle, var(--muted) 1.3px, transparent 1.8px) 2px 0 / 8px 6px repeat-x var(--surface); box-shadow: 0 0 0 3px var(--surface); }
+.dock > .handle:hover::before, .dock > .handle.drag::before { background: var(--line2); }
+.dock > .handle:hover::after, .dock > .handle.drag::after, .dock > .handle:focus-visible::after {
+        background: radial-gradient(circle, var(--accent) 1.4px, transparent 1.9px) 2px 0 / 8px 6px repeat-x var(--surface); }
+.dock > .handle:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+body.dkdrag { cursor: ns-resize; user-select: none; }
+body.dkdrag iframe { pointer-events: none; }
+
+/* ---------- the title row: race icon, build name (title font), race, DPS ±, the build's facts; the actions ---------- */
+.dockbar { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; background: var(--surface); border-bottom: 1px solid var(--line2); }
+.dtitle { display: flex; align-items: center; gap: 8px; padding: 7px 8px 3px 10px; min-width: 0; }
+.dockbar .who { display: flex; align-items: center; gap: 7px; flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; font-size: var(--fs-l); }
+.dockbar .who > .meta { white-space: normal; }
+.dockbar .who .ico { width: 20px; height: 20px; flex: none; }
+.dockbar .who .norace { width: 20px; flex: none; }
+/* the name keeps its width: the facts give way first (flex-shrink 1e9), then the "settings changed" tag (1e5); the
+   name (1) is cut only when both are gone. Shrinking is shared in proportion to factor × width, so the factors are far
+   apart (the next item loses well under a pixel's 64th: no stray "…"); all are 1 or more (a sum under 1 would leave part
+   of the overflow unshrunk). */
+.dockbar .who .bname { font-family: var(--f-title); font-size: var(--fs-title); font-weight: var(--tw); letter-spacing: var(--tls); line-height: 1.15;
+        color: var(--ink); min-width: 0; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; }
+.dockbar .who .dkold { flex: 0 100000 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 600 var(--fs-xs)/14px var(--f-text); color: var(--c-crit);
+        border: 1px solid color-mix(in srgb, var(--c-crit) 60%, transparent); border-radius: 2px; padding: 0 4px; cursor: help; }
+.dockbar .who .dkyours { flex: none; font: 600 var(--fs-xs)/14px var(--f-text); text-transform: uppercase; letter-spacing: .05em; color: var(--accent);
+        border: 1px solid var(--accent); border-radius: 2px; padding: 0 3px; }
+.dockbar .who .rn { font-size: var(--fs-m); color: var(--muted); flex: none; }
+.dockbar .who .dps { font: 700 var(--fs-xl) var(--f-num); color: var(--accent); flex: none; }
+.dockbar .who .pm { font: var(--fs-s) var(--f-num); color: var(--muted); margin-left: -3px; flex: none; }
+.dockbar .who .facts { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-m); color: var(--muted); margin-left: 6px; padding-left: 10px;
+        border-left: 1px solid var(--line); min-width: 0; overflow: hidden; text-overflow: ellipsis; flex: 0 1000000000 auto; }
+.dockbar .who .facts .ico { width: 16px; height: 16px; }
+.dockbar .who .facts .pets { display: inline-flex; gap: 3px; }
+.dockbar .who .facts .m { font-family: var(--f-num); color: var(--ink); }
+.dockbar .who .facts .dot { opacity: .5; }
+/* a tab's own title row (P4's Compare: [A] name vs [B] name, or [A][B][C] n builds), as M */
+.dockbar .who .dkhead { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.dockbar .who .dkhead b { font-weight: 600; color: var(--ink); min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.dockbar .who .dkhead .tg { flex: none; font-family: var(--f-num); }
+.dockbar .acts { margin-left: auto; display: flex; align-items: center; gap: 4px; flex: none; }
+.dockbar .acts #dkVs[aria-pressed=true] { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+.dockbar .dkmore { position: relative; display: inline-flex; }
+.dockbar .dkmore > .pop { top: calc(100% + 3px); right: 0; min-width: 230px; }
+.dockbar .dkmore .menu .pi { border: 0; background: none; font-weight: 400; text-align: left; width: 100%; }
+.dockbar .dkmore .menu .pi:disabled { opacity: .5; }
+
+/* ---------- the tab bar (role=tab buttons from NEWUI.dockTabs()): M round 6 / 7, Compare at the far right ---------- */
+.dktabs { display: flex; align-items: stretch; gap: 2px; padding: 0 6px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.dktabs::-webkit-scrollbar { display: none; }
+.dktabs button { display: inline-flex; align-items: center; gap: 5px; flex: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none;
+        margin-bottom: -1px; padding: 5px 9px; min-height: 30px; font: 600 var(--fs-l)/18px var(--f-text); color: color-mix(in srgb, var(--ink) 35%, var(--muted)); }
+.dktabs button svg { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; opacity: .8; }
+.dktabs button:hover:not([disabled]) { color: var(--ink); }
+.dktabs button[aria-selected=true], .dktabs button[aria-selected=true]:hover { color: var(--accent); border-bottom-color: var(--accent); font-weight: 700; }
+.dktabs button[aria-selected=true] svg { opacity: 1; }
+.dktabs button[disabled] { opacity: .4; cursor: default; }
+.dktabs button[data-dkt=compare] { margin-left: auto; }
+.dktabs .cnt { font: 600 var(--fs-xs) var(--f-num); color: var(--accent); margin-left: 3px; }
+.dktabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* ---------- the body: one host per tab on the ground colour; boxes with bold headers and a coloured mark ---------- */
+.dockbody { overflow: auto; min-height: 0; min-width: 0; padding: 7px 10px 10px; background: var(--ground); overscroll-behavior: contain; }
+.dockbody > [hidden] { display: none !important; }
+/* owner (round 323): a thin frame around the dock body, so it reads as its own box that scrolls by itself (wide windows;
+   at 1100 px and below the dock is a plain section without its own scroll, see the end of this file) */
+@media (min-width: 1101px) {
+  .dockbody { border: 1px solid var(--line2); border-radius: 6px; margin: 4px 6px 6px; box-shadow: inset 0 1px 3px color-mix(in srgb, #000 18%, transparent); }
+}
+.dkhost { min-width: 0; }
+.dock.old .dkhost { opacity: .6; transition: opacity .2s; }       /* results from before a settings change (index.html: #results.old) */
+.dkempty { color: var(--muted); font-size: var(--fs-m); padding: 14px 4px; }
+.dock .stack { display: grid; gap: 7px; min-width: 0; align-content: start; }
+.dockbody .box { padding-top: 7px; min-width: 0; }
+.dockbody .box > h3 { position: relative; display: flex; align-items: baseline; flex-wrap: wrap; gap: 3px 8px; font: 700 var(--fs-m)/1.3 var(--f-text);
+        text-transform: uppercase; letter-spacing: .08em; color: var(--ink); padding: 0 9px 5px 9px; margin: 0 -9px 6px; border-bottom: 1px solid var(--line); }
+.dockbody .box > h3::before { content: ''; position: absolute; left: 0; top: -1px; width: 3px; height: 14px; background: var(--hc, var(--accent)); border-radius: 0 1px 1px 0; }
+.dockbody .box > h3 .meta { color: var(--muted); font-size: var(--fs-s); text-transform: none; letter-spacing: 0; font-weight: 400; }
+.dockbody .box > h3 button { text-transform: none; letter-spacing: 0; }
+.dock .box > .note { margin-top: 5px; font-size: var(--fs-s); }
+.dock .stack > .note { font-size: var(--fs-s); }
+.dock .scroll { overflow-x: auto; min-width: 0; }
+
+/* the grids: Overview 2 columns (4 in a wide dock, 1 in a narrow one), Damage / Mana 1.5 : 1, Talents 1 : 1 */
+.dock .ovw { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; align-items: start; }
+.dock .ovw > .gearbox { grid-column: 1 / -1; }
+.dock .g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; align-items: start; }
+.dock .g21 { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 7px; align-items: start; }
+.dock .g2.one, .dock .g21.one { grid-template-columns: minmax(0, 1fr); }
+@container dock (min-width: 1100px) {
+  .dock .ovw { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, .95fr); }
+}
+@container dock (max-width: 700px) { .dock .g2, .dock .g21 { grid-template-columns: minmax(0, 1fr); } }
+@container dock (max-width: 560px) { .dock .ovw { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- Overview: the scoreboard (style C), the stats used, the short lists ---------- */
+.dock .kC { background: var(--surface); border: 1px solid var(--line); border-radius: 4px; }
+.dock .kC .kl { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 700; white-space: nowrap; }
+.dock .kC .l1 { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; padding: 6px 10px; border-top: 2px solid var(--accent); border-radius: 4px 4px 0 0; }
+.dock .kC .l1 .ico { width: 24px; height: 24px; }
+.dock .kC .l1 .norace { width: 24px; font-size: var(--fs-xl); }
+.dock .kC .l1 .big { font: 700 var(--fs-big)/1 var(--f-num); color: var(--accent); white-space: nowrap; }
+.dock .kC .l1 .big small { font-size: var(--fs-m); color: var(--muted); font-weight: 400; margin-left: 4px; }
+.dock .kC .l1 .rt { margin-left: auto; font-size: var(--fs-s); color: var(--muted); white-space: nowrap; }
+.dock .kC .l1 .rt b { font-family: var(--f-num); color: var(--ink); font-weight: 400; }
+.dock .dchip { display: inline-flex; align-items: baseline; gap: 5px; font: 600 var(--fs-m)/18px var(--f-text); padding: 0 7px; border-radius: 4px; border: 1px solid var(--line2); white-space: nowrap; }
+.dock .dchip span { font: 400 var(--fs-s) var(--f-text); color: var(--muted); }
+.dock .dchip.good { color: var(--good); border-color: color-mix(in srgb, var(--good) 55%, transparent); background: color-mix(in srgb, var(--good) 10%, transparent); }
+.dock .dchip.bad { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 55%, transparent); background: color-mix(in srgb, var(--bad) 10%, transparent); }
+.dock .kC .l2 { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1.4fr) minmax(0, 1.3fr) auto auto; border-top: 1px solid var(--line); }
+.dock .kC .l2 > div { padding: 4px 10px 6px; border-left: 1px solid var(--line); min-width: 0; display: grid; gap: 3px; align-content: start; }
+.dock .kC .l2 > div:first-child { border-left: 0; }
+.dock .kC .l2 .row { display: flex; align-items: center; gap: 7px; font: var(--fs-s) var(--f-num); color: var(--muted); min-width: 0; }
+.dock .kC .l2 .row .ink { color: var(--ink); }
+.dock .kC .l2 .row .exn { color: var(--bad); }
+.dock .kC .l2 .row .rbar, .dock .kC .l2 .row .xbar, .dock .kC .l2 .row .kbar { flex: 1 1 auto; }
+.dock .kC .kv2 { font: 700 var(--fs-xl) var(--f-num); white-space: nowrap; color: var(--ink); }
+.dock .kC .leg { display: flex; flex-wrap: wrap; gap: 0 10px; font-size: var(--fs-xs); color: var(--muted); }
+.dock .kC .leg i { display: inline-block; width: 2px; height: 8px; margin-right: 3px; vertical-align: -1px; }
+.dock .kC .leg .lmd { background: var(--ink); } .dock .kC .leg .lmn { background: var(--c-crit); }
+.dock .kC .leg .lsd { width: 8px; background: color-mix(in srgb, var(--accent) 45%, transparent); }
+.dock .kbar { display: flex; gap: 1px; height: 6px; border-radius: 1px; overflow: hidden; background: var(--sunk); min-width: 50px; }
+.dock .kbar i { display: block; height: 100%; }
+.dock .rbar { position: relative; display: block; height: 6px; background: var(--sunk); border-radius: 1px; min-width: 60px; }
+.dock .rbar .band { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 1px; }
+.dock .rbar .md { position: absolute; top: -2px; bottom: -2px; width: 1px; background: var(--ink); }
+.dock .rbar .mn { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--c-crit); }
+.dock .xbar { display: flex; height: 6px; gap: 1px; border-radius: 1px; overflow: hidden; min-width: 50px; }
+.dock .xbar i { display: block; height: 100%; }
+.dock .xbar .pre { background: color-mix(in srgb, var(--c-hit) 70%, transparent); } .dock .xbar .exe { background: var(--bad); }
+@container dock (max-width: 600px) {   /* only really narrow docks (phones); the editing column at 1400 px keeps one row */
+  .dock .kC .l2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dock .kC .l2 > div { border-left: 0; border-bottom: 1px solid var(--line); }
+  .dock .kC .l2 > div:nth-child(even) { border-left: 1px solid var(--line); }
+  .dock .kC .l1 .rt { margin-left: 0; white-space: normal; }
+}
+
+/* the stats used: chips with the stat colours (a click: the Stat weights tab) */
+.dock .uchips { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.dock .uchips .ulbl { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 700; margin-right: 2px; }
+.dock .uchip { display: inline-flex; align-items: baseline; gap: 4px; padding: 0 6px; border-radius: 4px; background: var(--surface); border: 1px solid var(--line);
+        border-left: 3px solid var(--c, var(--muted)); font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); line-height: 18px; white-space: nowrap; }
+.dock .uchip b { font: 700 var(--fs-m) var(--f-num); color: var(--c, var(--ink)); text-transform: none; letter-spacing: 0; }
+.dock .uchip.go { cursor: pointer; }
+.dock .uchip.go:hover { border-color: var(--c); }
+.dock .uchips > .meta { font-size: var(--fs-s); margin-left: 4px; }
+
+/* "Where each stat comes from" (the classic Stats tab), folded */
+.dock details.dkfold > summary { cursor: pointer; font: 700 var(--fs-m)/1.3 var(--f-text); text-transform: uppercase; letter-spacing: .08em; color: var(--ink); }
+.dock details.dkfold > summary .meta { text-transform: none; letter-spacing: 0; font-weight: 400; font-size: var(--fs-s); margin-left: 4px; }
+.dock details.dkfold[open] > summary { margin-bottom: 6px; padding-bottom: 5px; border-bottom: 1px solid var(--line); }
+.dock .stattab td { white-space: normal; }
+
+/* the short lists: damage by spell, uptimes */
+.dock table.dkspells td, .dock table.dkup td { white-space: nowrap; }
+.dock table.dkspells td.nm, .dock table.dkup td.nm { max-width: 0; width: 46%; overflow: hidden; text-overflow: ellipsis; }
+.dock table.dkspells td.bar, .dock table.dkup td.bar { width: 38%; }
+.dock table.dkspells .ico, .dock table.dkup .ico { width: 16px; height: 16px; vertical-align: -3px; margin-right: 3px; }
+.dock .dkbar { display: block; height: 7px; background: var(--sunk); border-radius: 1px; overflow: hidden; min-width: 30px; }
+.dock .dkbar i { display: block; height: 100%; }
+.dock table.dkup .ubar { display: block; height: 7px; border-radius: 1px; background: var(--sunk); overflow: hidden; min-width: 30px; }
+.dock table.dkup td.nm { width: 60%; }                             /* the names keep their room; the bar gives way */
+.dock table.dkup td.bar { width: 26%; }
+/* Priority (M's list): the action's name in ink, its condition muted and smaller (.cnd), one line each */
+.dock ol.ovprio { list-style-position: inside; padding-left: 0; display: grid; gap: 1px; }
+.dock ol.ovprio li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dock ol.ovprio li::marker { color: var(--muted); font: 400 var(--fs-s) var(--f-num); }
+.dock ol.ovprio .ico { width: 16px; height: 16px; vertical-align: -3px; }
+.dock ol.ovprio .pn { color: var(--ink); }
+.dock ol.ovprio .cnd { color: var(--muted); font-size: var(--fs-s); margin-left: 4px; }
+.dock ol.ovprio .cnd .meta { font-size: inherit; }
+.dock .dotendbox td:first-child { white-space: nowrap; }
+.dock .histbox svg.hist, .dock .manabox svg { width: 100%; max-width: 100%; height: auto; display: block; }
+/* Gear (M's list): two columns of slot · item name (quality colour) · enchant; the classic tiles' icon and source go
+   (the source and the enchant's stats are in the item's tooltip) */
+.dock .gearbox .dgcols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; align-items: start; }
+.dock .gearbox .gbcol { gap: 0; }
+.dock .gearbox .gbslot { display: grid; grid-template-columns: 74px minmax(0, 1fr) auto; align-items: baseline; gap: 0 8px; padding: 1px 3px; border: 0; border-radius: 2px;
+        background: none; min-height: 0; font-weight: 400; }
+.dock .gearbox .gbslot[data-gitem]:hover, .dock .gearbox .gbslot[data-gitem]:focus-visible { background: var(--sunk); }
+.dock .gearbox .gbslot[data-gitem]:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.dock .gearbox .gbslot > .gbico, .dock .gearbox .gbslot > :not(.gbtxt) { display: none; }
+.dock .gearbox .gbtxt { display: contents; }
+.dock .gearbox .gbsn { font-size: var(--fs-xs); letter-spacing: .05em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dock .gearbox .gbsn .dgfrom { display: none; }
+.dock .gearbox .gbin { font-size: var(--fs-m); line-height: 18px; }
+.dock .gearbox .gben { font-size: var(--fs-xs); color: var(--muted); max-width: 150px; }
+.dock .gearbox .dgsums { margin: 6px 0 2px; font-size: var(--fs-s); gap: 2px 12px; }
+.dock .gearbox > p.meta { margin: 2px 0 0; font-size: var(--fs-s); }
+.dock .gearbox .gbsets { font-size: var(--fs-s); }
+@container dock (max-width: 560px) {   /* one column; the enchant under the item's name */
+  .dock .gearbox .dgcols { grid-template-columns: minmax(0, 1fr); }
+  .dock .gearbox .gbslot { grid-template-columns: 64px minmax(0, 1fr); }
+  .dock .gearbox .gben { grid-column: 2; max-width: none; }
+}
+.dock .kv .split { margin-right: 6px; font-family: var(--f-num); color: var(--muted); }
+
+/* ---------- Damage: the school bar, the spell table with the maths, the highlighted spell ---------- */
+.dock .dkschool { display: flex; gap: 1px; height: 16px; border-radius: 3px; overflow: hidden; background: var(--sunk); }
+.dock .dkschool > span { display: block; min-width: 0; overflow: hidden; white-space: nowrap; font: 600 var(--fs-xs)/16px var(--f-text); color: #fff; text-align: center; }
+.dock table.dmgt th { white-space: nowrap; font-size: var(--fs-xs); }
+.dock table.dmgt td { white-space: nowrap; }
+.dock table.dmgt td.dmgcell { min-width: 130px; }
+.dock table.dmgt .dmgbar { width: 80px; height: 7px; border-radius: 1px; margin-right: 5px; }
+.dock table.dmgt .dmgbar i { border-radius: 1px; }
+.dock table.dmgt .ico { width: 16px; height: 16px; vertical-align: -3px; }
+.dock table.dmgt td > .sw { display: none; }                        /* M: the icon only (the bar has the school colour) */
+.dock table.dmgt td.dmgcell .n { color: var(--muted); }
+/* the maths toggle as M's triangle (▸, turns down when open) */
+.dock table.dmgt .mchev { width: 0; height: 0; margin-left: 5px; border: 4px solid transparent; border-left-color: var(--muted); border-right-width: 0;
+        transform: none; vertical-align: 0; transition: transform .12s; transform-origin: 2px 4px; }
+.dock table.dmgt tr.mrow.open .mchev { transform: rotate(90deg); border-color: transparent; border-left-color: var(--accent); }
+.dock tr.mrow:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.dock tr.mathrow > td { white-space: normal; }
+.dock tr.mathrow td * { white-space: normal; }
+.dock ol.math .mc { font-family: var(--code); }
+.dock table.dmgt tr.hl > td { background: var(--accent-soft); }
+.dock table.dmgt tr.hl > td:first-child { box-shadow: inset 2px 0 0 var(--accent); }
+.dock .hlnote { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: var(--fs-m); color: var(--muted); background: var(--accent-soft);
+        border-radius: 3px; padding: 2px 4px 2px 6px; margin: 0 0 5px; }
+.dock .hlnote b { color: var(--ink); font-weight: 600; }
+.dock .hlnote .ico { width: 16px; height: 16px; }
+.dock .hlnote button { margin-left: auto; }
+
+/* ---------- Talents & rotation: the trees in M's look (no boxes, the tree's colour under its name), 26 px cells ---------- */
+.dock .treebox .trees { display: flex; flex-wrap: wrap; justify-content: space-around; gap: 10px 18px; margin-bottom: 4px; }
+.dock .treebox .tree, .dock .treebox .tree[class*="t-"] { background: none; border: 0; padding: 0; border-radius: 0; }
+.dock .treebox .thead { display: flex; align-items: baseline; gap: 6px; margin-bottom: 7px; padding-bottom: 2px; border-bottom: 2px solid rgb(var(--tr, 150, 140, 170));
+        font-size: var(--fs-m); text-transform: uppercase; letter-spacing: .07em; }
+.dock .treebox .thead .ico { display: none; }
+.dock .treebox .thead b, .dock .treebox .tree[class*="t-"] .thead b { font-weight: 700; color: var(--ink); }   /* M: the name in ink, the count in the tree's colour */
+.dock .treebox .thead .meta { margin-left: auto; font: 700 var(--fs-m) var(--f-num); color: rgb(var(--tr, 150, 140, 170)); }
+.dock .treebox .tgrid { grid-template-columns: repeat(4, 26px); grid-template-rows: repeat(7, 26px); gap: 5px 7px; }
+.dock .treebox .tcell .ico { width: 26px; height: 26px; border-width: 1px; }
+.dock .treebox .tcell.max .ico { box-shadow: inset 0 0 0 1px var(--c-crit); }
+/* M's rank badge: the points only (dock.js), a small dark tag in the corner */
+.dock .treebox .tcell .rk { right: -3px; bottom: -4px; z-index: 1; font: 600 var(--fs-xs)/10px var(--f-num); padding: 0 2px; border-radius: 2px; }
+.dock .treebox .tcell.off .rk { display: none; }   /* as M: only the talents with points show their rank (0 / N: the tooltip) */
+/* M's marks: small filled squares in the corner (✕ not simulated, ½ partly, if only with a setting) */
+.dock .treebox .tcell .sim, .dock .treebox .simkey .sim { min-width: 11px; height: 11px; padding: 0 1px; border: 0; border-radius: 2px; font: 700 9px/11px var(--f-num);
+        text-align: center; color: #fff; }
+.dock .treebox .tcell .sim { left: -4px; top: -5px; z-index: 2; }
+.dock .treebox .sim.none { background: var(--bad); color: #fff; }
+.dock .treebox .sim.part { background: #C98A1B; color: #fff; }
+.dock .treebox .sim.cond { background: var(--c-haste); color: #fff; }
+.dock .treebox .simkey .sim { margin: 0 2px 0 6px; vertical-align: 1px; }
+.dock .treebox .tarrow.down::before { left: 12px; top: 26px; bottom: 30px; }
+.dock .treebox .tarrow.down::after { left: 8px; bottom: 26px; }
+.dock .treebox .tarrow.right::before { top: 12px; left: 26px; right: 30px; }
+.dock .treebox .tarrow.right::after { top: 8px; right: 26px; }
+.dock .treebox .tarrow.left::before { top: 12px; left: 30px; right: 26px; }
+.dock .treebox .tarrow.left::after { top: 8px; left: 26px; }
+.dock .treebox .tarrow.bend.right::before { right: 12px; }
+.dock .treebox .tarrow.bend.left::before { left: 12px; }
+.dock .treebox .tarrow.bend.down::before { top: 12px; }
+@container dock (max-width: 760px) {   /* phones: M's 24 px cells, the three trees side by side */
+  .dock .treebox .trees { flex-wrap: nowrap; justify-content: space-between; gap: 6px; }
+  .dock .treebox .tgrid { grid-template-columns: repeat(4, 24px); grid-template-rows: repeat(7, 24px); gap: 3px; }
+  .dock .treebox .tcell .ico { width: 24px; height: 24px; }
+  .dock .treebox .thead { font-size: var(--fs-s); letter-spacing: .04em; gap: 4px; }
+  .dock .treebox .thead .meta { font-size: var(--fs-s); }
+  .dock .treebox .tarrow.down::before { left: 11px; top: 24px; bottom: 28px; }
+  .dock .treebox .tarrow.down::after { left: 7px; bottom: 24px; }
+  .dock .treebox .tarrow.right::before { top: 11px; left: 24px; right: 28px; }
+  .dock .treebox .tarrow.right::after { top: 7px; right: 24px; }
+  .dock .treebox .tarrow.left::before { top: 11px; left: 28px; right: 24px; }
+  .dock .treebox .tarrow.left::after { top: 7px; left: 24px; }
+  .dock .treebox .tarrow.bend.right::before { right: 11px; }
+  .dock .treebox .tarrow.bend.left::before { left: 11px; }
+  .dock .treebox .tarrow.bend.down::before { top: 11px; }
+}
+.dock .treebox .simkey { font-size: var(--fs-s); }
+.dock .treebox .simkey .sim:first-child { margin-left: 0; }
+.dock .rotbox ol.prio { font-size: var(--fs-m); }
+.dock .rotbox .aplhelp, .dock .rotbox p.meta { font-size: var(--fs-s); }
+.dock .rankkv { grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; align-items: center; }
+.dock .rankkv > span:nth-child(odd) { color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dock .rankkv .ico { width: 16px; height: 16px; vertical-align: -3px; margin-right: 3px; }
+.dock .rankkv select { width: auto; max-width: 150px; }               /* the spell's name keeps its room */
+@container dock (min-width: 1100px) { .dock .rankkv { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto; column-gap: 12px; } }
+.dock .aboutbox details.bd > summary { font-weight: 600; font-size: var(--fs-m); }
+.dock .aboutbox details.bd .notes { margin-top: 6px; }
+
+/* ---------- Timeline & log ---------- */
+.dock .logbox .log { max-height: 380px; }
+.dock .tlbox .tlopts { margin-top: 0; }
+.dock .dotchart { column-gap: 14px; }
+.dock .daxis span:last-child { transform: translateX(-100%); }   /* the fight's end label stays over its track */
+@container dock (max-width: 600px) { .dock .dkdots .dotchart { min-width: 540px; } }   /* phones: the chart keeps a readable time axis and scrolls */
+.dock .manabox svg { max-height: 280px; }
+
+/* ---------- a narrow dock (the column dragged wide, phones): no tab icons, no facts (M 887-893) ---------- */
+@container dock (max-width: 900px) {
+  .dktabs button { padding-left: 7px; padding-right: 7px; gap: 0; }
+  .dktabs button svg { display: none; }
+  .dockbar .who .facts { display: none; }
+}
+@container dock (max-width: 600px) { .dockbar .who .dkold { display: none; } }   /* phones: no room for it; the dimmed body and the Sim bar say it */
+/* the editing column (dock about 630 px at 1280): short labels keep the eight tabs on one line ("Compare n/4" in sight);
+   should they still not fit, the row wraps (never a hidden sideways scroller) */
+@container dock (max-width: 760px) {
+  .dktabs .lb[data-sh]::before { content: attr(data-sh); }   /* "Talents" for "Talents & rotation" (the text stays the full label) */
+  .dktabs .lb[data-sh] > span { display: none; }
+  .dktabs { flex-wrap: wrap; overflow: visible; }
+}
+
+/* ---------- narrow windows: the dock is a plain section under the ranking (no own height, no handle, no inner scroll) ---------- */
+@media (max-width: 1100px) {
+  .dock { height: auto !important; overflow: visible; }
+  .dock > .handle { display: none; }
+  .dockbody { overflow: visible; }
+  .dockbar .dkmore #dkReset { display: none; }
+}
+@media (max-width: 760px) {
+  .dktabs { flex-wrap: wrap; overflow: visible; row-gap: 0; }   /* phones: every tab in sight (two or three lines), no hidden scroller */
+  .dktabs button[data-dkt=compare] { margin-left: 0; }
+  .dtitle { flex-wrap: wrap; row-gap: 4px; padding-left: 6px; padding-right: 6px; }
+  .dockbar .who { flex-basis: 100%; }
+  /* one line of buttons down to 360 px windows; narrower: they wrap, the page stays as wide as the window */
+  .dockbar .acts { margin-left: 0; flex-wrap: wrap; flex: 1 1 100%; min-width: 0; gap: 2px; }
+  .dockbar .acts button { padding-left: 5px; padding-right: 5px; }
+  .dockbody { padding: 6px 6px 8px; }
+}

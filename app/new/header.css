@@ -1,0 +1,185 @@
+/* header.css (P1): the page frame (.app), the header, the Sim bar, the Builds toolbar, the step strip, the keys sheet and the
+   since-pop of new.html, in layout M's look (layout-m.html 80-163, 456-472, 786-816, the 1180 / 1100 / 760 px blocks).
+   base.css has M's tokens, buttons, seg, popovers (.pop / .ph / .foot), kbd, .new and the toast; classic.css styles what
+   app.js writes into #simStatus / #statbar / #refBar, overridden here. Never a colour or font name where a token exists. */
+
+/* ---------- the page frame: fills the window (header, Sim bar, Builds card, the work area); the charts come below it ---------- */
+.app { height: 100vh; display: grid; grid-template-rows: auto auto auto minmax(0, 1fr); gap: 6px; padding: 6px 12px 8px; min-width: 0; }
+.app > * { min-width: 0; }
+/* a box scrolled into view is not hidden under the sticky Sim bar (header.js keeps --simH = the bar's height) */
+html { scroll-padding-top: calc(var(--simH, 36px) + 8px); }
+
+/* ---------- header: logo, the title (Cinzel, base.css), the small buttons; the link row under it ---------- */
+header { display: grid; gap: 1px; position: relative; min-width: 0; }
+.hrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px; min-width: 0; }
+header .logo { width: 26px; height: 26px; border-radius: 5px; display: block; flex: none; }
+header h1 { margin: 0 5px 0 1px; line-height: 1.15; }
+.hbtn { display: inline-flex; align-items: center; gap: 4px; padding: 0 8px 0 6px; font: 600 var(--fs-s)/18px var(--f-text); color: var(--muted);
+        border: 1px solid var(--line2); border-radius: 4px; background: var(--surface); text-decoration: none; cursor: pointer; white-space: nowrap; }
+.hbtn svg { width: 12px; height: 12px; fill: currentColor; flex: none; }
+.hbtn:hover { color: var(--ink); border-color: var(--accent); }
+.hbtn[aria-expanded=true] { color: var(--accent); border-color: var(--accent); }
+.hbtn[hidden] { display: none; }
+/* the stream and the two Discords keep their brand colours in both themes (white on the brand colour) */
+.hbtn.tw { background: #772ce8; border-color: #772ce8; color: #fff; }
+.hbtn.dc { background: #4f5bd5; border-color: #4f5bd5; color: #fff; }
+.hbtn.tw:hover, .hbtn.tw:focus-visible { background: #6420c9; color: #fff; }
+.hbtn.dc:hover, .hbtn.dc:focus-visible { background: #3f49b8; color: #fff; }
+header .links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 9px; padding-left: 34px; font-size: var(--fs-m); color: var(--muted); min-width: 0; }
+header .links a { color: var(--accent); text-decoration: none; font-weight: 600; }
+header .links a:hover, header .links a:focus-visible { text-decoration: underline; }
+header .links .sep { opacity: .45; }
+header .links .lt { color: var(--muted); }
+
+/* ---------- the Sim bar: Sim! / Stop, the status, the selected row's chips; sticky at the top ---------- */
+.simbar { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 4px;
+          padding: 4px 8px; position: sticky; top: 0; z-index: 40; min-width: 0; }
+.simbar #runBtn { flex: none; min-width: 78px; padding: 4px 22px; font: 700 var(--fs-l)/18px var(--f-text); letter-spacing: .02em;
+                  box-shadow: 0 1px 0 color-mix(in srgb, var(--accent) 45%, transparent); }
+.simbar #runBtn:hover { filter: brightness(1.08); }
+.simbar #runBtn.stop { background: var(--bad); border-color: var(--bad); box-shadow: none; }
+.simbar .simstatus { flex: 1 1 380px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-width: 0; font-size: var(--fs-m); color: var(--muted);
+                     white-space: normal; overflow: visible; position: relative; }
+.simbar .simstatus > * { flex: none; }
+.simbar .simstatus > .last, .simbar .simstatus > .fight { flex: 0 1 auto; min-width: 0; }
+.simstatus b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.simstatus .st { font-weight: 600; color: var(--ink); }
+.simstatus .st.ok { color: var(--good); }
+.simstatus .st.warn { color: var(--c-crit); }
+.simstatus .last b { font: 700 var(--fs-l) var(--f-num); color: var(--ink); }
+.simstatus .last .meta { font-size: inherit; }
+.simstatus .since { font: 600 var(--fs-m)/17px var(--f-text); border: 1px solid var(--line2); border-radius: 4px; background: var(--sunk); color: var(--ink); padding: 0 6px; }
+.simstatus .since[aria-expanded=true] { border-color: var(--accent); color: var(--accent); }
+.simstatus .simprog { display: block; flex: 0 1 160px; min-width: 60px; height: 4px; border-radius: 2px; background: var(--sunk); overflow: hidden; }
+.simstatus .simprog i { display: block; height: 100%; border-radius: 2px; background: var(--accent); transition: width .2s; }
+.simbar #statbar { display: flex; flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 4px; margin-left: auto; min-width: 0;
+                   background: none; border: 0; padding: 0; border-radius: 0; }
+#statbar .for { font-size: var(--fs-s); color: var(--muted); margin-right: 2px; white-space: nowrap; }
+#statbar .chip { display: inline-flex; align-items: baseline; gap: 4px; padding: 1px 7px; border-radius: 4px; background: var(--sunk); border-left: 3px solid var(--c, var(--muted)); }
+#statbar .chip b { font: 700 var(--fs-l) var(--f-num); color: var(--c, var(--ink)); font-variant-numeric: tabular-nums; }
+#statbar .chip span { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.simbar #simToTop { flex: none; }
+.simstatus .tsl { white-space: nowrap; }
+/* the since-pop: under the Sim bar */
+#sincePop { top: calc(100% + 6px); left: 0; max-width: min(560px, calc(100vw - 24px)); }
+#sincePop label.c { display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-m); }
+/* "Show ▲▼ in the table" off (the since-pop's box): the table's rank moves and their note go (header.js sets .nomv) */
+.app.nomv #results .mv, .app.nomv #moveNote { display: none; }
+.chg { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 12px; font-size: var(--fs-m); }
+.chg > span:nth-child(odd) { color: var(--muted); }
+.chg .ar { color: var(--muted); margin: 0 4px; }
+.chg.chg2 { border-top: 1px solid var(--line); padding-top: 5px; }
+.chg .n { text-align: left; }
+.chg .mv.up { color: var(--good); } .chg .mv.down { color: var(--bad); }
+
+/* ---------- the Builds card: the toolbar, the share box, the stale line, the step strip ---------- */
+section.card.topcard { display: block; padding: 0; gap: 0; background: var(--surface); border: 1px solid var(--line); border-bottom: 0; border-radius: 4px 4px 0 0;
+                       min-width: 0; position: relative; }
+.tbar { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 10px; padding: 5px 8px; border-bottom: 1px solid var(--line); min-width: 0; }
+.tbar h2 { margin: 0; color: var(--ink); font-size: var(--fs-l); font-weight: 700; letter-spacing: .06em; }
+.tbar .nqbar { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px 10px; min-width: 0; }
+.tbar .grp { display: inline-flex; align-items: center; gap: 5px; }
+.tbar label.c { display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-m); white-space: nowrap; max-width: 100%; }
+.tbar label.c select { min-width: 0; }
+.tbar .tools { margin-left: auto; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px; position: relative; min-width: 0; }
+.tbar .tools > button[aria-expanded=true] { color: var(--accent); border-color: var(--accent); }   /* not the keys sheet's ✕ */
+.tbar .refbar { display: inline-flex; align-items: center; gap: 4px; margin: 0; }
+.tbar .refbar .meta { font-size: var(--fs-s); white-space: nowrap; }
+/* the quick setup's message is read out (role=status) and shown as a toast (header.js), so the toolbar does not jump */
+.tbar .qmsg { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+#keysPop { top: calc(100% + 3px); right: 0; min-width: 260px; }
+.keys { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 10px; align-items: baseline; font-size: var(--fs-m); }
+.keys > span:nth-child(odd) { white-space: nowrap; }
+/* the share message box (app.js shows it): floats right under the toolbar (top: auto = where it would stand), so the page does not jump */
+.topcard > .shareout { position: absolute; z-index: 55; top: auto; right: 8px; width: min(560px, calc(100% - 16px)); margin: 2px 0 0; display: grid; gap: 6px;
+                       padding: 6px 8px; border: 1px solid var(--accent); border-radius: 4px; background: var(--surface); box-shadow: 0 6px 18px rgb(0 0 0 / .18); }
+.topcard > .shareout[hidden] { display: none; }
+.shareout .cardhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.shareout #shareMsg { font-size: var(--fs-m); color: var(--ink); min-width: 0; }
+.shareout textarea { max-height: 40vh; background: var(--sunk); }
+/* builds not simmed yet / without stat weights: one compact line */
+.topcard > .stale { margin: 0; padding: 3px 8px; gap: 3px 10px; border: 0; border-bottom: 1px solid var(--line); border-left: 3px solid var(--c-crit); border-radius: 0;
+                    background: color-mix(in srgb, var(--c-crit) 7%, var(--surface)); font-size: var(--fs-m); justify-content: flex-start; }
+.topcard > .stale[hidden] { display: none; }
+.stale #staleMsg { flex: 1 1 300px; min-width: 0; }
+.stale #staleRun { flex: none; }
+
+/* the step strip: Start from / the armory, then steps 1-7 and Sim */
+.strip { display: flex; align-items: stretch; background: var(--ground); min-width: 0; border-bottom: 1px solid var(--line); }
+.strip .from { display: flex; align-items: center; gap: 5px; padding: 4px 8px; border-right: 1px solid var(--line); font-size: var(--fs-m); white-space: nowrap; flex: none; }
+.strip .from .lbl { font-size: var(--fs-m); }
+.strip .from select { max-width: 180px; }
+.strip .from .arm { display: inline-flex; align-items: center; gap: 5px; }   /* "or" stays with its button when the line wraps */
+.strip .from #nFromUndo[hidden] { display: none; }
+/* the steps share the row; when it is short they give way (values end in "…", the full value is in the step's title) */
+.nsteps { display: flex; list-style: none; margin: 0; padding: 0; min-width: 0; flex: 1 1 auto; }
+.nsteps li { display: flex; flex: 1 1 auto; min-width: 0; }
+.nsteps button { width: 100%; min-width: 0; border: 0; border-right: 1px solid var(--line); border-radius: 0; background: none; padding: 3px 9px 3px 7px; display: grid;
+                 grid-template-columns: auto minmax(0, 1fr); column-gap: 5px; align-items: baseline; text-align: left; font-weight: 400; color: var(--ink); }
+.nsteps button i { grid-row: span 2; align-self: center; display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%;
+                   border: 1.5px solid var(--accent); background: none; color: var(--accent); font: 700 var(--fs-s)/1 var(--f-num); font-style: normal; }
+.nsteps button .sl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); line-height: 1.2; }
+.nsteps button b { font-size: var(--fs-m); font-weight: 600; white-space: nowrap; min-width: 0; max-width: 170px; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; }
+.nsteps button:hover { background: var(--surface); }
+.nsteps button[aria-current=step] { background: var(--surface); box-shadow: inset 0 -2px 0 var(--accent); }
+.nsteps button.seen i, .nsteps button[aria-current=step] i { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.nsteps button b .w { white-space: nowrap; }
+.nsteps button.chg b::after { content: ' •'; color: var(--accent); }
+.nsteps .div { flex: none; width: 3px; background: var(--line2); align-self: stretch; }
+.nsteps .simstep { flex: none; }
+.nsteps .simstep button { padding: 3px 12px; border-right: 0; }
+.nsteps .simstep b { color: var(--accent); }
+
+/* ---------- narrower windows ---------- */
+@media (max-width: 1499px) {   /* laptops: the chips name the row (build · race), the gear stays in the label's title; M's one-line Sim bar */
+  #statbar .gw { display: none; }
+}
+@media (max-width: 1180px) {   /* Start from on its own line, the steps get the whole next one */
+  .simbar #statbar { margin-left: 0; justify-content: flex-start; }
+  .simstatus .tsl { display: none; }
+  .strip { flex-wrap: wrap; }
+  .strip .from { flex: 1 1 100%; border-right: 0; border-bottom: 1px solid var(--line); }
+  .strip .from select { max-width: 260px; }
+  .nsteps { flex-basis: 100%; }
+}
+@media (max-width: 1100px) {   /* one column: the page scrolls, the Sim bar stays on top */
+  .app { display: block; height: auto; padding: 6px 8px 20px; }
+  .app > * + * { margin-top: 6px; }
+}
+@media (max-width: 760px) {    /* phones */
+  header .links { padding-left: 0; gap: 1px 14px; }
+  header .links .sep { display: none; }   /* the links wrap: a dot at a line's end reads as a stray mark */
+  .simbar { gap: 4px 8px; padding: 4px 6px; }
+  .simbar .simstatus { flex-basis: 100%; order: 3; }
+  .simbar #statbar { order: 4; flex: 1 1 100%; justify-content: flex-start; }   /* the chips wrap (M) */
+  .simbar #simToTop { margin-left: auto; }
+  /* the toolbar: the quick setup's groups and the tools join the toolbar's own lines (Builds + Gear on one, Show all races
+     + the first tools on one); popovers are sheets here (base.css), so the tools need no box of their own */
+  .tbar { gap: 5px 7px; }
+  .tbar .nqbar, .tbar .tools { display: contents; }
+  .tbar .seg button { padding-inline: 7px; }
+  .tbar .refbar { gap: 2px; }
+  .topcard > .shareout { position: static; width: auto; margin: 0 6px 6px; box-shadow: none; }
+  .strip .from { min-width: 0; flex-wrap: wrap; row-gap: 4px; }
+  .strip .from select { flex: 1 1 150px; min-width: 0; max-width: none; }
+  /* the steps: four to a line, every one in sight; the number and the step's name on top, its value under them */
+  .nsteps { flex-wrap: wrap; }
+  .nsteps li, .nsteps .simstep { flex: 1 1 80px; }
+  .nsteps .div { display: none; }
+  .nsteps button, .nsteps .simstep button { border-bottom: 1px solid var(--line); padding: 3px 5px; column-gap: 4px; align-items: center; align-content: start; }
+  .nsteps button i { grid-row: auto; width: 15px; height: 15px; }
+  .nsteps button b { grid-column: 1 / -1; white-space: normal; overflow-wrap: normal; max-width: none;
+                     display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+}
+@media (max-width: 700px) {    /* phones, as on index.html: the Sim bar keeps the button and the run on one short line */
+  .simbar #statbar, .simbar #simToTop, .simstatus .fight { display: none; }
+  .simbar .simstatus { flex: 1 1 0; order: 0; }
+}
+@media (max-width: 640px), (pointer: coarse) {   /* touch: bigger targets than M's (classic.css gives every button 38 px), kept compact */
+  .hbtn { min-height: 30px; padding: 0 9px 0 7px; }
+  header .links a { padding-block: 3px; }        /* classic: 8 px, three tall link lines */
+}
+@media (max-width: 760px) and (pointer: coarse), (max-width: 640px) {   /* phones: the toolbar's and the strip's controls */
+  .tbar button, .tbar select, .tbar label.c, .strip select, .strip .from button { min-height: 32px; }
+  .tbar .tools > button, .tbar .refbar button { padding-inline: 7px; }
+}

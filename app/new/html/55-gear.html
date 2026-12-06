@@ -1,0 +1,46 @@
+<!-- 55-gear.html (P6): the gear builder card #gear in layout M's Gear tab look (app/new/gear.js, app/new/gear.css). It lives
+     in #pane_gear > #gearTop (50-column.html). Every id, title, option and data-* of index.html's #gear is here unchanged and
+     app.js's #gear listeners stay; #gbNext (What should I get next?) moved to 45-dock-extra.html (P4).
+     New here (no ids): the top row .gbtools (Realistic Pre-BiS / Max Pre-BiS / Custom: data-gmode buttons that click
+     #quickbar's data-qgear buttons; the tab's Undo link), span.gbmode (the gear mode in words), and the link to the dock's
+     Upgrades tab (data-gbnext). #gbMid (the gear sums) sits under the slot editor, as in M (on index.html it is inside
+     .gbdoll, between the two slot columns). -->
+  <section class="card gearcard" id="gear" aria-labelledby="gearTitle">
+    <div class="gbtools">
+      <span class="seg gbmodes" role="group" aria-label="Gear"><button type="button" data-gmode="prebis" aria-pressed="false">Realistic Pre-BiS</button><button type="button" data-gmode="maxbis" aria-pressed="false">Max Pre-BiS</button><button type="button" data-gmode="custom" aria-pressed="false">Custom</button></span>
+      <span class="grow"></span>
+      <span class="gbundo"></span>
+    </div>
+    <div class="cardhead gbhead">
+      <h2 id="gearTitle">Gear builder</h2>
+      <button type="button" id="gbFold" class="resetbtn gbfold" aria-expanded="true" aria-controls="gear">Hide</button>
+      <label class="switch" for="gbOn" title="On: your stats in the Stats panel are a naked character plus the items and enchants here, and what you type there is added on top. Off: the Stats panel keeps its numbers and works as before."><input id="gbOn" type="checkbox"> Use this gear for my stats</label>
+      <label class="c" for="gbValFor" title="Each item's worth in spell power is worked out from this build's stat weights (the SP / Hit / Crit / Haste / Int columns of the results). Builds get stat weights with a Sim!">Value for <select id="gbValFor"></select></label>
+      <button type="button" id="gbClear" class="resetbtn gbclear" data-label="Take everything off" data-armed="Click again to empty every slot">Take everything off</button>
+    </div>
+    <p class="meta gbintro"><span class="gbmode"></span>Click a slot to put an item and its enchant in. <span id="gbDbInfo">The items come from the Wowhead Forever database</span>, best first for the build chosen under "Value for". Each slot that takes an enchant lists every enchant for it under the items. Something that is not listed yet: type it in yourself, or load a gear code made by the in-game addon. Your items are kept in this browser.</p>
+    <div class="btnrow gbcode">
+      <button type="button" data-armopen aria-haspopup="dialog" title="Your own character from its official armory page: gear, enchants, talents, race">Import from the armory</button>
+      <input id="gbCode" type="text" spellcheck="false" placeholder="WFG1:… gear code from the in-game addon, or an armory link" aria-label="Gear code or armory link">
+      <button type="button" id="gbCodeLoad" class="primary" title="Puts the items and enchants of a gear code into every slot (replacing what is there) and switches the gear builder on">Load gear code</button>
+      <button type="button" id="gbCodeMake" title="A gear code of what you wear here, copied to the clipboard">Make gear code</button>
+    </div>
+    <div class="btnrow gbsets">
+      <select id="gbSetSel" aria-label="Your saved gear sets"></select>
+      <button type="button" id="gbSetLoad" title="Puts the chosen set's items and enchants in every slot (replacing what is there) and switches the gear builder on">Load set</button>
+      <button type="button" id="gbSetDel" class="resetbtn" data-label="Delete set" data-armed="Click again to delete it">Delete set</button>
+      <input id="gbSetName" type="text" maxlength="40" placeholder="Name for what you wear now" aria-label="Name of the new gear set">
+      <button type="button" id="gbSetSave" title="Saves what you wear here (items and enchants) under this name, in this browser">Save as set</button>
+    </div>
+    <p class="meta" id="gbMsg" role="status"></p>
+    <div class="gbdoll">
+      <div class="gbcol" id="gbLeft"></div>
+      <div class="gbcol" id="gbRight"></div>
+      <div id="gbWeap"></div>
+    </div>
+    <div class="gbedit" id="gbEdit" hidden></div>
+    <div id="gbMid"></div>
+    <div class="gbtrk" id="gbTrinkets"></div>
+    <details class="gbopt" id="gbOpt"><summary>Best combination: try your favourites and bag items in every slot</summary><div id="gbOptBody"></div></details>
+    <p class="gbnextl"><button type="button" class="link" data-gbnext>What should I get next? The best upgrades for your gear ›</button></p>
+  </section>

@@ -1,0 +1,40 @@
+<!-- 80-dialogs.html (P8): the welcome tour (#tourSpot, #tourCard; M's steps and look: app/new/charts.js setTour /
+     tourShow override, app/new/charts.css), the APL dialog (#aplDlg) and the armory import dialog (#armDlg), index.html's
+     markup verbatim (app.js fills and drives them by id). -->
+  <div class="tourspot" id="tourSpot" hidden></div>
+  <div class="tourcard" id="tourCard" role="dialog" aria-modal="false" aria-labelledby="tourTitle" hidden>
+    <div class="tourhead"><b id="tourTitle"></b><span class="meta" id="tourStep"></span></div>
+    <p id="tourText"></p>
+    <div class="btnrow"><button type="button" id="tourSkip" class="resetbtn">Skip tour</button><span class="tourgap"></span>
+      <button type="button" id="tourBack">Back</button><button type="button" id="tourNext" class="primary">Next</button></div>
+  </div>
+  <dialog id="aplDlg" class="layoutdlg apldlg" aria-labelledby="aplTitle"><div class="lyin">
+    <div class="cardhead"><h2 id="aplTitle">APL</h2><button type="button" id="aplClose" class="resetbtn">Close</button></div>
+    <p class="meta" id="aplHelp"></p>
+    <div class="btnrow" id="aplFmtRow"><span class="seg" role="group" aria-label="Format"><button type="button" data-aplfmt="text" aria-pressed="true">APL text</button><button type="button" data-aplfmt="json" aria-pressed="false">JSON</button></span></div>
+    <textarea id="aplText" rows="12" spellcheck="false" aria-label="APL rotation text"></textarea>
+    <div class="btnrow"><button type="button" id="aplCopy" class="primary">Copy</button><button type="button" id="aplDo" class="primary">Import</button><span class="meta" id="aplMsg" role="status"></span></div>
+    <div class="aplwarn" id="aplWarn"></div>
+  </div></dialog>
+  <dialog id="armDlg" class="layoutdlg armdlg" aria-labelledby="armTitle"><div class="lyin">
+    <div class="cardhead"><h2 id="armTitle">Import from the armory</h2><button type="button" id="armClose" class="resetbtn">Close</button></div>
+    <div id="armOut" aria-live="polite" hidden></div>
+    <p class="meta">Takes your gear, enchants, talents and race from your character's page on the official armory. Your character stays in this browser.</p>
+    <div class="btnrow armlink">
+      <input id="armLink" type="text" spellcheck="false" autocomplete="off" placeholder="Link to your character on the official armory" aria-label="Link to your character on the official armory">
+      <button type="button" id="armGo" class="primary" hidden>Import</button>
+      <a id="armOpen" class="armbtn" target="_blank" rel="noopener noreferrer" aria-disabled="true">Open the armory page</a>
+    </div>
+    <p class="meta" id="armMsg" role="status"></p>
+    <ol class="armsteps">
+      <li>Open your character on the official armory.</li>
+      <li>There press <kbd>Ctrl</kbd>+<kbd>U</kbd>: the page source opens in a new tab. Press <kbd>Ctrl</kbd>+<kbd>A</kbd>, then <kbd>Ctrl</kbd>+<kbd>C</kbd>.</li>
+      <li>Come back and paste it here (<kbd>Ctrl</kbd>+<kbd>V</kbd>). It is imported right away.</li>
+    </ol>
+    <textarea id="armText" rows="3" spellcheck="false" autocomplete="off" aria-label="Page source of your armory page" placeholder="Paste the page source here"></textarea>
+    <p class="meta">A phone cannot show the page source: import on a computer and send yourself a share link.</p>
+    <details class="armmarkbox"><summary>One click next time: a bookmark</summary>
+      <p class="meta">Drag this link to your bookmarks bar, then click the bookmark on your armory page: the sim opens with your character.</p>
+      <p><a id="armMark" class="armbtn" draggable="true">Import to Xn's sim</a></p>
+    </details>
+  </div></dialog>

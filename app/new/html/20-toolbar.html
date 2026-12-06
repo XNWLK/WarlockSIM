@@ -1,0 +1,53 @@
+<!-- 20-toolbar.html (P1): the Sim bar (#simBar) and the Builds card on top of the work area (M's look):
+     - Sim bar: Sim! / Stop (#runBtn), the status (#simStatus: Up to date / Settings changed, the since-pop button, the last run,
+       the progress while a run is on), the stat chips of the selected row (#statbar), Builds up (#simToTop), the since-pop
+       (#sincePop). header.js overrides renderSimStatus / renderStatbar (app.js's own work runs first, then M's look).
+     - Builds toolbar (.tbar): the Quick setup (#quickbar keeps every data-qgear / data-qside button and #quickMsg; the message
+       also shows as a toast), Rank for (#myRace), Show all races (#allRaces), then the tools: the reference run (#refBar,
+       app.js fills it), Share link, Copy results, Codes & batch (the column's Codes & batch view), Keys (#keysPop).
+     - #shareOut: the share message box (app.js shows it), floating under the tools. #stale: one compact line.
+     - The step strip (#strip > .from, ol#stepStrip): Start from (copies #edFrom's list and loads with #edLoadFrom; #nFromUndo
+       puts a changed draft back after a load), Import from the armory (data-armopen), steps 1-7 + Sim with live values; a click
+       = NEWUI.focusStep(n). header.js fills it.
+     Contract: NO element with id "steps" (app.js hides #steps after the first Sim!): the strip is ol#stepStrip. -->
+  <div class="simbar" id="simBar" role="region" aria-label="Simulate">
+    <button class="primary simgo" id="runBtn" type="button" aria-keyshortcuts="S">Sim!</button>
+    <div class="simstatus" id="simStatus" aria-live="polite"></div>
+    <div class="statbar" id="statbar" aria-label="Stats of the selected row, as it was simmed"></div>
+    <button type="button" class="ghost xs" id="simToTop" title="Back to the build list">Builds ↑</button>
+    <div class="pop" id="sincePop" hidden></div>
+  </div>
+  <section class="card topcard" aria-labelledby="buildsTitle">
+    <div class="tbar">
+      <h2 id="buildsTitle">Builds</h2>
+      <div class="nqbar" id="quickbar" aria-label="Quick setup">
+        <span class="grp"><span class="lbl">Gear</span>
+          <span class="seg" role="group" aria-label="Gear preset"><button type="button" data-qgear="prebis" aria-pressed="false">Realistic Pre-BiS</button><button type="button" data-qgear="maxbis" aria-pressed="false">Max Pre-BiS</button><button type="button" data-qgear="custom" aria-pressed="false">Custom</button></span></span>
+        <span class="grp"><span class="lbl">Buffs &amp; consumables</span>
+          <span class="seg" role="group" aria-label="Buffs and consumables preset"><button type="button" data-qside="default" aria-pressed="false">Default</button><button type="button" data-qside="max" aria-pressed="false">Max</button></span></span>
+        <span class="meta qmsg" id="quickMsg" role="status"></span>
+      </div>
+      <label class="c" for="myRace" title="Rank the builds for the race you play. Each build's best race: every build is listed with whichever race does the most damage with it."><span class="lbl">Rank for</span> <select id="myRace"></select></label>
+      <label class="c" for="allRaces" title="Open every build's other races and its no-race baseline under its row. The pill next to each race still opens or closes one build."><input id="allRaces" type="checkbox"> Show all races</label>
+      <span class="tools">
+        <span class="refbar" id="refBar"></span>
+        <button type="button" id="shareBtn" class="ghost sm" title="Copies a link that opens the sim with these settings loaded">Share link</button>
+        <button type="button" id="copyResBtn" class="ghost sm" title="Copies the results table as text that reads well in a chat (Discord), with a link that opens these settings">Copy results</button>
+        <button type="button" id="nIoBtn" class="ghost sm" aria-expanded="false" title="Settings codes, build codes and the batch compare (in the column)">Codes &amp; batch ▾</button>
+        <button type="button" id="nKeysBtn" class="ghost sm" data-pop="keys" aria-expanded="false" aria-keyshortcuts="?" title="Keyboard shortcuts (key ?)"><kbd>?</kbd> Keys<span class="new" id="nKeysNew">new</span></button>
+        <div class="pop" id="keysPop" hidden></div>
+      </span>
+    </div>
+    <div class="shareout" id="shareOut" hidden>
+      <div class="cardhead"><span class="meta" id="shareMsg" role="status"></span><button type="button" id="shareClose" class="ghost sm">Close</button></div>
+      <textarea id="shareText" rows="2" readonly spellcheck="false" aria-label="Text to share" hidden></textarea>
+    </div>
+    <div class="stale" id="stale" role="status" hidden>
+      <span id="staleMsg"><b>Settings changed since this run.</b> The results below are from the previous settings.</span>
+      <button type="button" id="staleRun" class="primary sm">Sim!</button>
+    </div>
+    <div class="strip" id="strip">
+      <div class="from"><label class="lbl" for="nFrom">Start from</label><select id="nFrom" title="Start your build in the editor from this build (a pick loads it at once and opens the build editor; with the keyboard: choose, then Enter)"></select><button type="button" class="ghost sm" id="nFromUndo" hidden title="Puts back the build you were editing before this one was loaded">Undo</button><span class="arm"><span class="lbl">or</span><button type="button" class="sm" data-armopen aria-haspopup="dialog" title="Your own character from its official armory page: gear, enchants, talents, race">Import from the armory</button></span></div>
+      <ol class="nsteps" id="stepStrip" aria-label="Steps"></ol>
+    </div>
+  </section>

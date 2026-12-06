@@ -1,0 +1,198 @@
+<!-- 50-column.html (P5): the character column #char and its rail. #char[data-view] = char | build | io (core.js
+     switches it; view containers carry data-reveal="view:..."). Contracts: the Stats card and the Buffs, Consumables, Fight & pets
+     panes inside #settings; #pane_gear (> #gearTop > #gear) OUTSIDE #settings, right after it; class "tabs" only on the settings tab
+     row. Includes 55-gear.html, 60-editor.html, 75-tools.html.
+     Layout M (P5): head = title, Presets (app.js's menu; "Restore all defaults" sits at its foot, as in M), the message line, the
+     fold button; the view tabs; the body; the footer #cfoot and the rail #crail are filled by app/new/column.js. Added marks (no
+     ids): .chd[data-chd] = "changed since the last run" dots, .cundo[data-cundo] = Undo per tab (the Gear tab's Undo is P6's,
+     inside #gear), [data-cworth] = DPS worth on the tiles, [data-lgcount] = "N of M" in the list heads. #resetSide sits at the
+     foot of its card (.ctreset). -->
+  <aside class="char" id="char" data-view="char" data-reveal="unfold:char" aria-labelledby="charTitle">
+    <div class="cgrip" id="cGrip" title="Drag to make the column wider or narrower · double-click: the default width" aria-hidden="true"></div>
+    <div class="chead">
+    <h2 class="parth" id="charTitle">Your character and the fight</h2>
+    <div class="presetbar" id="presetBar" aria-label="Saved setups">
+      <button type="button" class="pdrop" id="presetMore" aria-haspopup="true" aria-expanded="false" title="Load, save or delete a whole setup">Presets ▾</button>
+      <div class="pmenu" id="presetMenu" role="menu" aria-label="Presets" hidden><div id="presetList"></div>
+        <div class="pmsave"><input id="presetName" type="text" placeholder="Name for your current settings" aria-label="Name for a new preset" maxlength="40"><button type="button" id="presetSave" class="primary" title="Save everything you have set — stats, buffs, debuffs, consumables, fight and pet settings — under this name. Kept in this browser.">Save</button></div>
+        <div class="pmreset"><button type="button" id="resetAll" class="resetbtn" data-label="Restore all defaults" data-armed="Click again: every setting back to the default" title="Stats, buffs, debuffs, consumables, fight and pet settings, cheat mode — all back to the defaults (your builds, presets and layout stay)">Restore all defaults</button></div>
+        <p class="meta pmfoot">Your presets are kept in this browser.</p></div>
+      <span class="meta" id="presetMsg" role="status"></span>
+    </div>
+    <button type="button" class="ghost xs" id="cFoldBtn" aria-pressed="false" aria-keyshortcuts="F" title="Fold this column to a slim rail (F)">»<span class="new">new</span></button>
+    </div>
+    <div class="cvrow">
+    <div class="cviews" id="cviews" role="tablist" aria-label="Your character, the build editor, codes and batch">
+      <button type="button" role="tab" data-view="char" aria-selected="true">Character &amp; fight<span class="sn" aria-hidden="true">5–7</span></button>
+      <button type="button" role="tab" data-view="build" aria-selected="false">Build editor<span class="sn" aria-hidden="true">1–4</span><span class="dot" data-cdraft hidden title="Your draft has changes"> •</span></button>
+      <button type="button" role="tab" data-view="io" aria-selected="false">Codes &amp; batch</button>
+    </div>
+    <label class="widetog" title="While you edit a build the column is 140 px wider (620 px at 1400, 680 at 1600, 720 at 1920) and goes back for Character &amp; fight. A width you dragged yourself gets the same 140 px more here."><input type="checkbox" data-cwide checked> Wide while editing<span class="new">new</span></label>
+    </div>
+    <div class="cbody" id="cbody">
+    <div class="cview" id="cvChar" data-reveal="view:char">
+  <section class="setup" id="settings" aria-label="Stats and fight settings">
+    <div class="card statcard">
+      <div class="cardhead">
+        <h2>Stats</h2> <span class="gbbadge" id="gbNote" hidden title="Gear builder on: each Sheet (gear) value is a naked character plus your items in the gear builder; what you type here is added on top.">Sheet = gear builder</span>
+        <span class="chd" data-chd="stats" hidden></span><span class="grow"></span>
+        <span class="cundow" hidden><button type="button" class="link cundo" data-cundo="stats" title="Back to what the last run used">Undo</button><span class="new">new</span></span>
+        <button type="button" id="resetStats" class="resetbtn" title="Reset gear values, race, the crit option and Engineering to the defaults. Buffs, consumables and fight settings (the tabs below) are not touched.">Reset to defaults</button>
+      </div>
+      <div class="totbar">
+        <label class="c" for="t_race">Race <select id="t_race"></select></label>
+        <label class="c" for="o_critAll"><input id="o_critAll" type="checkbox"> Sheet crit % already includes talents, racials &amp; oil</label>
+        <label class="c" for="o_eng" title="Engineering unlocks the explosives in the Consumables tab. No other profession has a DPS effect for a Warlock in Forever."><input id="o_eng" type="checkbox"> Engineering (explosives)</label>
+      </div>
+      <div class="scroll"><table class="tot" id="totalTable"></table></div>
+      <p class="meta"><b>Sheet</b> = gear only, editable · <b>Total</b> = + race, buffs, consumables, oil, racials · stone per build</p>
+      <details class="cmore"><summary>More about these numbers</summary>
+      <p class="meta"><b>Sheet (gear)</b> = your character sheet with gear only (editable). <b>Total</b> = race base + gear + raid buffs +
+        consumables + weapon oil + passive racials (read-only; the per-build Spellstone / Firestone is not included).</p>
+      <p class="meta">Talents differ per build and are shown in each build's details.
+        Timed effects (potions, Power Infusion, Blood Fury, Berserking, Eureka) are applied in the fight when used.
+        Default gear: Realistic Pre-BiS — every build in its own pre-raid list (the gear builder shows the list of the build under "Value for").
+        Max Pre-BiS — every build in its own list of the strongest Phase 1 pieces and enchants (no raid items), whatever the reputation, cost or effort. Custom starts naked.</p></details>
+    </div>
+
+    <div class="card sidecard">
+      <div class="tabrow">
+        <div class="tabs" role="tablist" aria-label="Buffs, consumables and fight">
+          <button type="button" role="tab" id="tab_buffs" aria-controls="pane_buffs" aria-selected="true">Buffs &amp; debuffs <span class="cnt" id="cnt_stats"></span><span class="chd" data-chd="buffs" hidden></span></button>
+          <button type="button" role="tab" id="tab_cons" aria-controls="pane_cons" aria-selected="false">Consumables <span class="cnt" id="cnt_cons"></span><span class="chd" data-chd="cons" hidden></span></button>
+          <button type="button" role="tab" id="tab_fight" aria-controls="pane_fight" aria-selected="false">Fight &amp; pets<span class="chd" data-chd="fight" hidden></span></button>
+          <button type="button" role="tab" id="tab_gear" aria-controls="pane_gear" aria-selected="false">Gear<span class="chd" data-chd="gear" hidden></span></button>
+        </div>
+      </div>
+
+      <div class="pane" role="tabpanel" id="pane_buffs" aria-labelledby="tab_buffs" data-reveal="ctab:tab_buffs">
+        <div class="ptools"><span class="meta">click a tile: on / off</span><span class="grow"></span>
+          <span class="cundow" hidden><button type="button" class="link cundo" data-cundo="buffs" title="Back to what the last run used">Undo</button><span class="new">new</span></span>
+          <label class="sw2 cworth" title="What each one adds for the selected row, valued with its stat weights"><input type="checkbox" data-cworth checked> DPS worth<span class="new">new</span></label></div>
+        <fieldset><legend>Raid buffs <span class="meta" data-lgcount="buffs"></span></legend>
+          <div id="buffBoxes" class="checks"></div>
+        </fieldset>
+        <fieldset><legend><span id="armorNote" class="hashelp">Boss debuffs</span> <span class="meta" data-lgcount="debuffs"></span></legend>
+          <div id="debuffBoxes" class="checks"></div>
+        </fieldset>
+      </div>
+
+      <div class="pane" role="tabpanel" id="pane_cons" aria-labelledby="tab_cons" data-reveal="ctab:tab_cons" hidden>
+        <div class="ptools"><span class="meta">one per group · click a slot to choose</span><span class="grow"></span>
+          <span class="cundow" hidden><button type="button" class="link cundo" data-cundo="cons" title="Back to what the last run used">Undo</button><span class="new">new</span></span>
+          <label class="sw2 cworth" title="What each one adds for the selected row, valued with its stat weights"><input type="checkbox" data-cworth checked> DPS worth<span class="new">new</span></label></div>
+        <p class="meta">One per group: click a slot to choose (hover for what it does). The weapon stone and a weapon oil stack. Explosives need Engineering (Stats panel).
+          Mana potions and runes are used when at least their amount is missing; the Spellblasting potion follows "Pop cooldowns" (Fight &amp; pets).</p>
+        <div id="consBoxes" class="cslots"></div>
+      </div>
+
+      <div class="pane" role="tabpanel" id="pane_fight" aria-labelledby="tab_fight" data-reveal="ctab:tab_fight" hidden>
+        <div class="ptools"><span class="meta">for every build in the ranking</span><span class="grow"></span>
+          <span class="cundow" hidden><button type="button" class="link cundo" data-cundo="fight" title="Back to what the last run used">Undo</button><span class="new">new</span></span></div>
+        <div class="fcols">
+        <fieldset><legend>Fight</legend>
+          <label class="f" for="duration">Duration (s)<input id="duration" type="number" min="10" step="10"></label>
+          <label class="f" for="iterations">Fights per combo<input id="iterations" type="number" min="10" step="100"></label>
+          <label class="f" for="executePct">Execute below (% HP)<input id="executePct" type="number" min="0" max="100"></label>
+          <label class="f" for="precast" style="grid-template-columns: minmax(0, 96px) minmax(56px, 114px)" title="A precast is a spell you start before the pull so that its cast finishes as the fight timer starts. It lands at second 0, its cast time costs no fight time, its mana is already spent and its cooldown starts at second 0. Only spells with a cast bar can be precast. A build that cannot precast the chosen spell (Incinerate without the talent, Corruption made instant by talents) starts the fight as usual. Your cooldowns are not used for it.">Precast<select id="precast"></select></label>
+        </fieldset>
+        <fieldset><legend title="Your health is simulated: Life Tap costs 424 health, Hellfire burns you every second, a Demonic Rune costs 800 and a Goblin Sapper hurts you too. Drain Life, Siphon Life, Death Coil and Touch of the Grave give health back (their damage × the leech factor below). Items with health per 5 seconds, and a Troll's Regeneration (a fifth of it), keep regenerating in combat every 2.02 s. Without enough health a Life Tap has to wait. Damage from the boss is not simulated.">Healing you receive</legend>
+          <label class="f" for="healAmount" title="Health you are healed for each time. 0 = nobody heals you.">Healed for (health)<input id="healAmount" type="number" min="0" step="100"></label>
+          <label class="f" for="healEvery" title="Seconds between two heals; the first one comes after this many seconds.">… every (s)<input id="healEvery" type="number" min="0" step="1"></label>
+          <label class="f" for="leechFactor" title="Drain Life, Siphon Life, Death Coil and Touch of the Grave heal you for their damage times this factor, which the target sets: 1.0 on a level 60 creature in combat logs, about 0.73 on a level 61, mostly 0.5 to 1.0. A level 63 boss is not measured: 1 (the full heal) by default.">Leech heals (× damage)<input id="leechFactor" type="number" min="0" max="2" step="0.05"></label>
+        </fieldset>
+        <fieldset><legend>Encounter</legend>
+          <label class="f" for="encPreset">Preset<select id="encPreset">
+            <option value="">— choose —</option>
+            <option value="default">Standard: 2 min, 1 target</option>
+            <option value="short">Short: 90 s</option>
+            <option value="long">Long: 5 min</option>
+            <option value="move">Movement: 3 s every 20 s</option>
+            <option value="heavyMove">Heavy movement: 5 s every 15 s</option>
+            <option value="twoTargets">Two targets (Bane of Havoc)</option>
+            <option value="twoDots">Two targets, multi-DoT</option>
+            <option value="threeDots">Three targets, multi-DoT</option>
+            <option value="latency">High latency: 150 ms</option>
+            <option value="hits">Taking damage: a hit every 2 s</option>
+          </select></label>
+          <label class="f" for="latencyMs" title="Reaction delay after each of your casts / GCDs">Latency (ms)<input id="latencyMs" type="number" min="0" step="10"></label>
+          <label class="f" for="channelEndDelayMs" title="Reaction delay after a channel (Wrack, Drain Life, Hellfire, Rain of Fire) that runs to its end: you cannot queue the next spell during a channel, so it starts this long after the channel ends. Not after a channel you cut short with the next cast. Default 150: in Warcraft Logs of Forever Warlocks the next cast after a full Wrack started about 155 ms after it ended. A Wrack cast again on itself (Wrack DS) comes this long after its tick.">Channel end delay (ms)<input id="channelEndDelayMs" type="number" min="0" step="10"></label>
+          <label class="c" for="o_clipReact" title="On: cutting a channel (Wrack, Drain Life, Hellfire, Rain of Fire) short for a higher-priority spell waits the channel end delay (+ latency) after the tick that made it due, like a natural channel end: the channel keeps running until then (a tick that lands in that time still counts), then the next spell starts. Off: the channel is cut exactly on the tick (as before round 291). In Warcraft Logs of Forever Warlocks no channel was cut right on a tick: the cuts came 400 to 890 ms after the last tick."><input id="o_clipReact" type="checkbox"> Reaction before cutting a channel short</label>
+          <label class="f" for="travelMs" title="How long projectiles (Shadow Bolt, Soul Fire, Incinerate, Death Coil, the Imp's Firebolt) fly before they hit. 0 = standing right in front of the boss.">Travel time (ms)<input id="travelMs" type="number" min="0" step="50"></label>
+          <label class="f" for="moveEvery" title="Every N seconds you have to move (0 = never)">Move every (s)<input id="moveEvery" type="number" min="0" step="5"></label>
+          <label class="f" for="moveDuration" title="Seconds of movement each time; only instants can be cast">… for (s)<input id="moveDuration" type="number" min="0" step="1"></label>
+          <label class="f" for="hitEvery" title="You take a direct hit every N seconds (0 = never; the first hit comes at a random moment). A hit while casting pushes the cast back 1.0 s, then 0.8 / 0.6 / 0.4 / 0.2 s for later hits on the same cast (0.2 s from then on), never further back than its start. A hit while channeling cuts 25% of the channel's full duration. Intensity (Destruction spells), Fel Concentration (Drain Life, Drain Soul, Wrack) and Concentration Aura give a chance to ignore it.">Take a hit every (s)<input id="hitEvery" type="number" min="0" step="0.5"></label>
+          <label class="c" for="o_ltMove" title="While you move only instants can be cast. On: when no instant from the priority can be cast (while moving, or in the short wait before a movement phase when no cast would finish in time), Life Tap (instant) instead of waiting, whenever it restores mana. Those taps then do not have to interrupt your casting later."><input id="o_ltMove" type="checkbox"> Life Tap while moving</label>
+          <label class="f" for="targets" title="Extra targets: builds with Bane of Havoc put it on target 2 (15% of the damage you deal to the other targets is copied to it). With Multi-DoT on, your DoTs are also kept on the extra targets. No AoE spells are simulated.">Targets<select id="targets"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+          <label class="c" for="o_multiDot" title="Keep Corruption, Siphon Life, Bane of Agony and Immolate on the extra targets too (inserted right above Life Tap when needed, or right before the filler if the list has none, in every priority list that does not place it itself). Your Curse of the Elements is put on each extra target first (if Keep Curse of the Elements up is on). The Havoc target cannot also take Bane of Agony. Each extra target has its own Improved Shadow Bolt (only from Shadow Bolt crits on it). Extra targets live the whole fight."><input id="o_multiDot" type="checkbox"> Multi-DoT the extra targets</label>
+          <label class="f" for="bossType" title="What the boss is. Only trinket and item effects depend on it: Mark of the Champion and Rune of the Dawn (Undead / Demons), Royal Seal of Eldre'Thalas (Demons), Cannonball Runner (×2 against Undead), Draconic Infused Emblem (×2 against Dragonkin), Bolt's Charged Eyeball (×3 against Dinosaurs), Cursed Murloc Eye (×4 against Murlocs), Smokey's Lighter and Thunderbrew's Boot Flask (×2 against Plants), Kindling Stave (×3 against Plants). A kind such as Satyr also counts as its creature type (Demon).">Boss type<select id="bossType"></select></label>
+          <label class="f" for="zone" title="Where the fight is. Only trinket effects depend on it: Forest / Grassland (Jewel of the Guard Captain, Cleansed Vilebranch Icon, Rune of Perfection, Enriched Seal, Darkspear Voodoo Seal, Golden Banana), Marsh / Swamp (Briarwood Reed), Mountainous (Second Wind), Snowy (Frozen Heart of the Mountain, Everlook Delivery Bot). The other zones are named by trinkets with no effect on your damage.">Zone<select id="zone"></select></label>
+        </fieldset>
+        <fieldset><legend>Options</legend>
+          <label class="c" for="o_coe"><input id="o_coe" type="checkbox"> Keep Curse of the Elements up</label>
+          <label class="c" for="o_pet"><input id="o_pet" type="checkbox"> Simulate pets</label>
+          <label class="c" for="o_bookRanks" title="Off: the highest trainer ranks (Shadow Bolt R9, Immolate R7, Corruption R6). On: the ranks taught by the AQ20 books that drop in Ruins of Ahn'Qiraj (Shadow Bolt R10, Immolate R8, Corruption R7)."><input id="o_bookRanks" type="checkbox"> AQ20 book ranks (Shadow Bolt R10, Immolate R8, Corruption R7)</label>
+          <label class="c" for="o_dotEnd" title="Near the end of the fight a DoT recast often cannot finish before the boss dies. On: the sim adds up the damage the recast would still do (the ticks that land in time, plus Immolate's hit and what the DoT enables: Incinerate's bonus, a Conflagrate, Nightfall procs, Soul Siphon) and recasts only if that beats the filler in the same time. Off: the simple rule (recast while at least 2 ticks fit; Bane of Agony with 12 s left)."><input id="o_dotEnd" type="checkbox"> Skip DoT recasts that no longer pay off before the boss dies</label>
+        </fieldset>
+        </div>
+        <details class="adv" id="advFight">
+          <summary>Advanced <span class="meta">— boss armor and resistances, run settings, pet scaling</span> <span class="ctag" id="advChanged" hidden title="At least one of these settings is not at its default">changed</span></summary>
+        <div class="fcols">
+        <fieldset><legend title="The boss itself, before your raid's debuffs (those are in the Buffs &amp; debuffs tab).">Boss armor &amp; resistances</legend>
+          <label class="f" for="bossArmor">Boss armor (before debuffs)<input id="bossArmor" type="number" min="0" step="100"></label>
+          <label class="f" for="resShadow" title="Resistance left after Curse of the Elements (−75) and Spell Pierce is rolled as partial resists in 10% steps (never more than 75%) on every hit, a tenth of that on DoT, Drain Life and Rain of Fire ticks; binary spells (Immolate, Incinerate, …) are fully resisted instead. Average share at level 60 = resistance / (resistance + 499). Spell Pierce beyond the resistance adds bonus damage to direct hits once its share is 1% or more (6 Spell Pierce at level 60).">Boss Shadow resistance<input id="resShadow" type="number" min="0" step="5"></label>
+          <label class="f" for="resFire" title="As Shadow resistance, for Fire spells.">Boss Fire resistance<input id="resFire" type="number" min="0" step="5"></label>
+          <label class="c" for="o_levelRes" title="A boss 3 levels above you has +24 resistance to all schools (8 per level): about 4.6% of your hits is resisted on average — until Curse of the Elements is on the boss, which takes it to 0."><input id="o_levelRes" type="checkbox"> Level resistance (+24, removed by Curse of the Elements)</label>
+        </fieldset>
+        <fieldset><legend>Run</legend>
+          <label class="f" for="durVarMode" title="Each fight lasts the duration ± up to this much (uniform), so results don't hinge on one exact fight length. Pick a percentage of the duration or an exact number of seconds: only one of them is used.">Length variation<select id="durVarMode"><option value="pct">± % of the duration</option><option value="sec">± seconds</option></select></label>
+          <label class="f" for="durVar" title="Each fight lasts the duration ± up to this % (uniform). Used when Length variation is set to ± %.">Variation ± %<input id="durVar" type="number" min="0" max="50" step="5"></label>
+          <label class="f" for="durVarSec" title="Each fight lasts the duration ± up to this many seconds (uniform). Used when Length variation is set to ± seconds.">Variation ± seconds<input id="durVarSec" type="number" min="0" max="600" step="1"></label>
+          <label class="f" for="weightIterations">Fights per stat weight<input id="weightIterations" type="number" min="10" step="100"></label>
+          <label class="f" for="weightPrecision" title="0 = each stat weight from one run of the fights above. A number = keep adding runs of them (new fights each time, up to 10) until every chosen weight is known to ± this much spell power (95%). The details then show the ± of each weight.">Stat weight precision ± SP<input id="weightPrecision" type="number" min="0" step="0.1"></label>
+          <div class="f wsel" title="Which stat weights a Sim! computes. Spell power is always on: the others are shown as spell power. Each one is one more run per build.">Stat weights for <span id="wStats"></span></div>
+          <label class="f" for="seed" title="Same seed = the same fights = reproducible results.">Random seed<input id="seed" type="number"></label>
+          <label class="f" for="showPct" title="Rows more than this % behind the best DPS are hidden (still simulated); applies at once, no rerun. 0 = show all (default). Pinned builds (the pin left of the rank) always stay shown.">Show builds within % of best<input id="showPct" type="number" min="0" max="100" step="1"></label>
+        </fieldset>
+        <fieldset><legend title="Measured in Forever: 10 of your spell power = 1 pet spell power, 6 = 1 pet attack power (the Imp's tooltip: attack power 17% of your spell damage). Demonic Knowledge adds its bonus to the pet directly. Succubus base melee 73.5 DPS is a Season of Discovery value; she crits with your spell crit and hits with your hit, and against the boss 40% of her swings are glancing blows (65% damage) and her crit is 4.8% lower.">Pet scaling (10% SP / 1 AP per 6 SP — measured in Forever)</legend>
+          <label class="f" for="p_spPct">Pet spells: % of your SP<input id="p_spPct" type="number" min="0" step="1"></label>
+          <label class="f" for="p_succAp">Succubus melee: AP per 1 SP<input id="p_succAp" type="number" min="0" step="0.01"></label>
+          <label class="f" for="p_succBase">Succubus melee: base DPS<input id="p_succBase" type="number" min="0" step="5"></label>
+        </fieldset>
+        </div>
+        </details>
+        <details class="adv" id="cheatBox">
+          <summary>Cheat mode <span class="meta">— spells that always hit or always crit, to try streaks of luck</span> <span class="ctag" id="cheatOn" hidden>on</span></summary>
+          <p class="meta">A ticked spell never misses (100% hit) or always crits (100% crit); your demon's attacks too (its melee: no miss, no dodge; every swing that is not a glancing blow crits). Everything else is rolled as usual. These are not real numbers: while cheat mode is on, the results say so.</p>
+          <div class="cheatlist" id="cheatList"></div>
+          <div class="btnrow"><button type="button" id="cheatClear" class="resetbtn">Untick all</button></div>
+        </details>
+        <div class="cdbox">
+          <div class="cdhead">
+            <label class="c" for="o_actives" title="When to pop your short cooldowns for the first time: the racial cooldown (Blood Fury, Berserking, Eureka!), the Major Spellblasting Potion and Power Infusion. After that each one is used again whenever it is ready. 'Bane of Doom explodes' = right before the cast the first Bane of Doom explosion falls into. A cooldown for which waiting would cost more than a quarter of a use before the expected end of the fight (the fight length setting) is used earlier instead, right before the first filler cast, once your opening DoTs are up. Example: at 180 s a 2-minute cooldown used at 60 s would be ready again only when the boss dies, so it is used at about 6 s and again at about 126 s; at 120 or 240 s nothing is lost and it waits. Fights where it cannot explode pop at the pull; builds that never cast Bane of Doom pop once their opening DoTs are up (right before the first filler cast), Blood Fury and Power Infusion only when an Amplify Curse Bane of Agony has 17 s or less left (its strongest ticks), Berserking on the pull. Execute = boss below 35% health. Custom timeline = you place every use yourself — also mana potions, runes and explosives; whatever you do not place is used automatically as usual. Every cooldown has a row; its checkbox is the same switch as in the Buffs & debuffs / Consumables tab, and a switched-off row is greyed. The racial row shows one race at a time (Orc, Troll, Gnome buttons) with its real timers; '=' keeps one set of times for all three races. Eureka! (Gnome) is popped right before a long cast (Shadow Bolt, Searing Pain, Incinerate, Soul Fire, a channel), so it does not start on a DoT; with 'Bane of Doom explodes', and when it has no placed use on a custom timeline, it does not wait for the explosion but is used before a filler cast, the first time once your opening DoTs are up.">Pop cooldowns (potion, racial, Power Infusion)
+              <select id="o_actives">
+                <option value="pull">on the pull</option>
+                <option value="doom">when the first Bane of Doom explodes (earlier if waiting would cost a use)</option>
+                <option value="execute">in the execute phase (boss below 35%)</option>
+                <option value="custom">custom timeline</option>
+              </select></label>
+            <button type="button" id="cdClear" class="resetbtn" hidden title="Remove every placed use: everything is automatic again">Clear timeline</button>
+          </div>
+          <div id="cdTl" class="cdtl" hidden></div>
+        </div>
+      </div>
+      <div class="ctreset"><button type="button" id="resetSide" class="resetbtn" title="Reset raid buffs, boss debuffs, boss armor, consumables, fight settings, pet scaling and options to the defaults. Your stats (the Stats card above) are not touched.">Reset to defaults</button></div>
+    </div>
+  </section>
+    <div class="pane" role="tabpanel" id="pane_gear" aria-labelledby="tab_gear" data-reveal="ctab:tab_gear" hidden>
+  <div class="gearanchor" id="gearTop">
+<!--#include 55-gear.html-->
+  </div>
+    </div>
+    </div>
+<!--#include 60-editor.html-->
+<!--#include 75-tools.html-->
+    </div>
+    <div class="cfoot" id="cfoot"></div>
+  </aside>
+  <nav class="crail" id="crail" aria-label="Your character and the fight (folded)"></nav>

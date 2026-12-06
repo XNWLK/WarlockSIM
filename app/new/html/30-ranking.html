@@ -1,0 +1,40 @@
+<!-- 30-ranking.html (P2): the ranking, layout M's rows (talent split, name, race, tags, pins A-D, pets, races, vs #1,
+     spells). app/new/ranking.js draws the head and the rows (NEWUI.provide('ranking')), the legend's first part and the
+     compare tray; the look is app/new/ranking.css. Contracts: table#results keeps its id, a thead and a tbody; rows are
+     tr.row[data-id="buildKey|race"] with button[data-pin] / button[data-races] / button[data-editcopy] (app.js handles
+     those clicks); app.js's showStale toggles #results.old. #runMeta and #moveNote are app.js's: it writes / shows them.
+     The head below is the one-race head (Show all races off); ranking.js redraws it, keeping these help texts. -->
+  <section class="rank" id="buildPanel" aria-labelledby="buildsTitle">
+    <div class="tbox"><table id="results" class="rk"><thead><tr>
+      <th class="pin" title="Pin a row: it stays shown whatever the cut-off. The first four pins (A to D) can be compared (P)"></th>
+      <th class="no">#</th>
+      <th class="bh" title="The race the build is listed with: its best race, or your race if you picked one in Rank for (above the table). The +4 races pill shows the other races and the no-race baseline; Show all races opens them for every build.">Build</th>
+      <th class="pc">Pets</th>
+      <th class="race on dh">DPS<span class="fac">± error</span></th>
+      <th class="vs">vs #1</th>
+      <th class="vs vnr" title="What the race adds: DPS change vs the same build with no race (Human base stats, no racials).">vs no race</th>
+      <th class="sp" title="Your damaging spells, largest share of the damage first, with their share of the total damage (bar length relative to the build's biggest source); Bane of Doom and Bane of Agony share one split icon (one Bane per target). Pet, Demonic Brand, Touch of the Grave and explosives after the divider. Spells under 1% of the damage are left out here (the details list them all). Curses, Life Tap and racial cooldowns are in the details' full priority list.">Spells &amp; damage</th>
+    </tr></thead><tbody></tbody></table></div>
+    <div class="tnote">
+      <span class="rkleg"></span>
+      <span class="rkleg2"><span><span class="sw sch-shadow"></span>Shadow</span><span><span class="sw sch-fire"></span>Fire</span><span><span class="sw sch-phys"></span>Pet melee</span><span><span class="sw sch-item"></span>Items</span></span>
+      <span>click a spell icon: its numbers below<span class="new">new</span></span>
+      <span class="meta" id="moveNote" hidden><span class="mv up">▲</span> <span class="mv down">▼</span> places gained / lost since the previous run (hover for the DPS change)</span>
+      <span class="grow"></span>
+      <span class="rkhelp">Click a row: its analytics below · pin rows to compare · <kbd>?</kbd> keys · <button type="button" class="link" data-rk="notes" aria-expanded="false">Notes</button></span>
+      <div class="meta" id="runMeta">Starting…</div>
+      <div class="foot" hidden>
+        <p>Click a row for talents, stats, the DoT chart, per-spell numbers, race comparison and the full rotation log: they open in the analytics under the table. The "+4 races" pill next to the race
+          (or Show all races above the table) shows the build's other races. Stat weights: DPS per 1 spell power; hit / crit / haste / Int shown as the spell power they are worth,
+          computed on each build's best race with common random numbers (hit/haste carry some noise). Data: Wowhead Forever (beta 1.60.1).</p>
+        <p>The stat weights are in the Stat weights tab under the table (hover a name for its unit):
+          <span class="wname" style="--c:var(--c-sp)" title="DPS per 1 spell power">SP</span> ·
+          <span class="wname" style="--c:var(--c-hit)" title="1% hit is worth this much spell power (hit weight ÷ SP weight)">Hit</span> ·
+          <span class="wname" style="--c:var(--c-crit)" title="1% crit is worth this much spell power">Crit</span> ·
+          <span class="wname" style="--c:var(--c-haste)" title="1% haste is worth this much spell power">Haste</span> ·
+          <span class="wname" style="--c:var(--c-int)" title="1 Intellect is worth this much spell power (mana + 60 Int = 1% crit)">Int</span> ·
+          <span class="wname" style="--c:var(--c-pierce)" title="1 Spell Pierce is worth this much spell power (lowers the target's resistance)">Pierce</span>.</p>
+      </div>
+    </div>
+    <div class="tray" hidden></div>
+  </section>

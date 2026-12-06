@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Xn's Forever Warlock Sim</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/png" sizes="64x64" href="art/logo-64.png">
+<link rel="apple-touch-icon" href="art/logo-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=Cinzel:wght@600&display=swap">
+<!-- 00-shell.html (P0): the page frame of new.html (layout M). tools/build-new-html.js replaces every include directive
+     with that partial. Regions: #app > header, #simBar, .topcard, #work (#buildPanel, #dock, #char, #crail); then
+     #chartArea, the dialogs, #toast and the compat stubs. Scripts: index.html's list (same files, same order) with
+     app/new/core.js and the eight area modules right before app/app.js, and app/new/boot.js after it. -->
+<script src="app/new/theme.js"></script>
+<link rel="stylesheet" href="app/new/classic.css">
+<link rel="stylesheet" href="app/new/base.css">
+<link rel="stylesheet" href="app/new/header.css">
+<link rel="stylesheet" href="app/new/ranking.css">
+<link rel="stylesheet" href="app/new/dock.css">
+<link rel="stylesheet" href="app/new/dock-extra.css">
+<link rel="stylesheet" href="app/new/column.css">
+<link rel="stylesheet" href="app/new/gear.css">
+<link rel="stylesheet" href="app/new/editor.css">
+<link rel="stylesheet" href="app/new/charts.css">
+</head>
+<body>
+<div class="app" id="app">
+<!--#include 10-header.html-->
+<!--#include 20-toolbar.html-->
+  <div class="work" id="work">
+<!--#include 30-ranking.html-->
+<!--#include 40-dock.html-->
+<!--#include 50-column.html-->
+  </div>
+</div>
+<!--#include 70-charts.html-->
+<!--#include 80-dialogs.html-->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<!-- Compat stubs (plan 1.7): ids app.js needs that have no place in the new layout: the classic Layout button and its
+     dialog (M's Layout popup replaces them) and the presets' hidden value holder. Nothing else may live in here. -->
+<div id="compatStubs" hidden>
+      <button type="button" id="layoutBtn" class="themebtn" title="Arrange the boxes of the page the way you like (kept in this browser)"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M1 2h6v5H1zM9 2h6v12H9zM1 9h6v5H1z"/></svg>Layout</button>
+      <select id="presetSel" hidden aria-hidden="true"></select>
+  <dialog id="layoutDlg" class="layoutdlg" aria-labelledby="layoutTitle"><div class="lyin">
+    <div class="cardhead"><h2 id="layoutTitle">Page layout</h2><button type="button" id="layoutClose" class="primary">Done</button></div>
+    <p class="meta">Drag the boxes where you want them, or use the arrows — the page behind changes at once. Wide screens (2350 px and more) show two columns; narrower windows show one list. Kept in this browser.</p>
+    <div class="lygrid">
+      <section><h3>Wide screens · left</h3><ol class="lylist" id="ly_left" data-ly="left"></ol></section>
+      <section><h3>Wide screens · right</h3><ol class="lylist" id="ly_right" data-ly="right"></ol></section>
+      <section><h3>Narrower windows · top to bottom</h3><ol class="lylist" id="ly_stack" data-ly="stack"></ol></section>
+    </div>
+    <div class="btnrow"><button type="button" id="layoutReset" class="resetbtn">Back to the default layout</button><span class="meta" id="layoutNow"></span></div>
+  </div></dialog>
+</div>
+
+<script src="app/layout-switch.js"></script>
+<script src="data/consumables.js"></script>
+<script src="data/config.js"></script>
+<script src="data/talents.js"></script>
+<script src="data/spells.js"></script>
+<script src="data/races.js"></script>
+<script src="data/builds.js"></script>
+<script src="data/trinkets.js"></script>
+<script src="data/pre-bis-gear.js"></script>
+<script src="data/icons.js"></script>
+<script src="data/tooltips.js"></script>
+<script src="engine/stats.js"></script>
+<script src="engine/spelltable.js"></script>
+<script src="engine/rng.js"></script>
+<script src="engine/resist.js"></script>
+<script src="engine/rotation.js"></script>
+<script src="engine/sim.js"></script>
+<script src="engine/settings-code.js"></script>
+<script src="engine/explain.js"></script>
+<script src="engine/custom-builds.js"></script>
+<script src="engine/apl-io.js"></script>
+<script src="app/sim-pool.js"></script>
+<script src="data/default-results.js"></script>
+<script src="data/length-table.js"></script>
+<script src="data/default-scaling.js"></script>
+<script src="data/items.js"></script>
+<script src="data/item-db.js"></script>
+<script src="data/item-phases.js"></script>
+<script src="data/enchant-phases.js"></script>
+<script src="data/pre-raid-bis.js"></script>
+<script src="data/con-tips.js"></script>
+<script src="app/armory.js"></script>
+<script src="app/gear-builder.js"></script>
+<script src="app/next-gear.js"></script>
+<script src="app/new/core.js"></script>
+<script src="app/new/header.js"></script>
+<script src="app/new/ranking.js"></script>
+<script src="app/new/dock.js"></script>
+<script src="app/new/dock-extra.js"></script>
+<script src="app/new/column.js"></script>
+<script src="app/new/gear.js"></script>
+<script src="app/new/editor.js"></script>
+<script src="app/new/charts.js"></script>
+<script src="app/app.js"></script>
+<script src="app/new/boot.js"></script>
+</body>
+</html>

@@ -1,0 +1,202 @@
+/* gear.css: P6 Gear tab — the gear builder #gear (app/app.js renders its parts) in layout M's look: M 1155-1219 (gear
+   builder), 599 (.ptools), 636 (.sw2), 377-379 (details.adv), renamed to the real classes / ids. Everything is scoped to
+   #gear (classic.css styles the same classes for index.html; ids win over its classes and its media blocks). #gear is a
+   size container ('gear'): the slot grid and the editor's columns follow the width of the column, not of the window.
+   Rules outside #gear: the item quality colours of app.js's inline styles, made theme-aware (end of the file). The settings
+   tab row stays on top while the Gear tab scrolls by column.css's rules (P5). */
+
+/* ---------- the card: frameless inside the Gear pane (the pane is the card), M's 7 px rhythm ---------- */
+#gear.card { container: gear / inline-size; display: grid; gap: 7px; padding: 0; border: 0; border-radius: 0; background: none;
+  box-shadow: none; overflow: visible; font-size: var(--fs-m); min-width: 0; }
+#gear > * { min-width: 0; }
+#gear > .meta { margin: 0; max-width: none; }
+#gear p { margin: 0; }
+
+/* ---------- top row: the gear mode (proxies of the Builds toolbar's Gear buttons) and the tab's Undo (M .ptools) ---------- */
+#gear .gbtools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: var(--fs-m); }
+#gear .gbmodes button { font-size: var(--fs-m); padding: 2px 8px; line-height: 16px; }
+#gear .gbundo { display: inline-flex; align-items: baseline; gap: 3px; white-space: nowrap; }
+#gear .gbundo:empty { display: none; }   /* the Gear tab's only Undo (P5 dropped its own row in #pane_gear) */
+
+/* ---------- head row: Use this gear for my stats, Value for, Take everything off, Hide (M: a tick box, no title) ---------- */
+#gear .gbhead { justify-content: flex-start; align-items: center; gap: 3px 10px; font-size: var(--fs-m); }
+#gearTitle { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* the tab says "Gear"; kept for #gear's aria-labelledby */
+#gear .gbhead .switch { order: 1; gap: 6px; font-size: var(--fs-m); font-weight: 400; }
+#gear .gbhead label.c { order: 2; display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-m); min-width: 0; max-width: 100%; }
+#gear .gbhead label.c select { min-width: 0; max-width: 220px; flex: 1 1 auto; }
+#gear .gbhead .gbclear { order: 3; margin-left: auto; }
+#gear .gbhead .gbfold { order: 4; }
+#gear .switch input { -webkit-appearance: checkbox; appearance: auto; position: static; width: 13px; height: 13px; margin: 0; border-radius: 0;
+  background: none; transition: none; flex: none; }
+#gear .switch input::after { content: none; display: none; }
+
+/* ---------- buttons inside the card: M's small ones (xs); .resetbtn = M's ghost (two-click: red when armed) ---------- */
+#gear .gbhead button, #gear .gbcode button, #gear .gbsets button, #gbEdit button, #gbOptBody button, #gbTrinkets button {
+  font-size: var(--fs-s); padding: 0 6px; line-height: 16px; }
+#gear .gblist button.gbhit, #gear .gblist .gbstar, #gear .gblist .gbcmpb { font-size: inherit; line-height: 16px; }
+#gear .resetbtn { border-color: transparent; background: none; color: var(--muted); font-weight: 400; }
+#gear .resetbtn:hover { color: var(--ink); border-color: var(--line2); }
+#gear .resetbtn.armed, #gear .resetbtn.armed:hover { color: var(--bad); border-color: var(--bad); }
+#gbOptBody .resetbtn { border-color: var(--line2); background: var(--surface); color: var(--ink); font-weight: 600; }   /* Wear this: a real button */
+#gear.folded .gbfold { border-color: var(--accent); background: var(--accent); color: var(--surface); font-weight: 600; }   /* folded: Show stands out */
+
+/* ---------- folded (Hide): the head and the mode row stay (classic's fold rules again, with this file's weight) ---------- */
+#gear.folded > :not(.cardhead):not(.gbtools) { display: none; }
+#gear.folded .gbhead > :not(h2):not(.switch):not(.gbfold) { display: none; }
+
+/* ---------- intro line, gear code row, sets row, message ---------- */
+#gear .gbintro { font-size: var(--fs-m); line-height: 1.4; color: var(--muted); }
+#gear .gbmode { color: var(--ink); }
+#gear .gbcode, #gear .gbsets { gap: 4px; margin: 0; flex-wrap: wrap; }
+#gear .gbcode input[type=text] { flex: 1 1 160px; min-width: 0; width: auto; }
+#gear .gbsets select { flex: 1 1 150px; min-width: 0; max-width: 230px; }
+#gear .gbsets input[type=text] { flex: 1 1 120px; min-width: 0; width: auto; }
+#gbMsg { margin: 0; padding: 4px 8px; border-radius: 3px; background: var(--accent-soft); color: var(--ink); font-size: var(--fs-m); line-height: 1.4; }
+#gbMsg:empty { display: none; }
+
+/* ---------- the slots: two columns (left / right), the weapons in a row of three under them ---------- */
+#gear .gbdoll { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: none; gap: 3px 6px; }
+#gbLeft, #gbRight { grid-area: auto; min-width: 0; }
+#gear .gbcol { display: grid; gap: 3px; align-content: start; }
+#gbWeap { grid-area: auto; grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px 6px; justify-content: stretch; }
+#gear .gbslot { display: flex; flex-direction: row; align-items: center; gap: 6px; width: 100%; min-width: 0; min-height: 36px; padding: 2px 5px 2px 2px;
+  text-align: left; border: 1px solid var(--line); border-radius: 3px; background: var(--surface); color: var(--ink); font-weight: 400;
+  white-space: normal; cursor: pointer; opacity: 1; }
+#gear .gbslot:hover { border-color: var(--line2); background: var(--sunk); }
+#gear .gbslot.sel, #gear .gbslot.sel:hover { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+#gear .gbslot.ch { border-left: 3px solid var(--new); padding-left: 0; }
+#gbRight .gbslot { flex-direction: row; text-align: left; }   /* classic mirrors the right column; M does not */
+#gbWeap .gbslot { width: auto; }
+#gear .gbico { flex: none; display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 3px; background-color: var(--sunk);
+  border: 1px solid var(--line2); color: var(--muted); font: 600 var(--fs-s) var(--f-num); background-repeat: no-repeat; }
+/* app.js draws a slot's icon sprite for 34 px (its inline background-size / -position): drawn at 34, zoomed to M's 30 */
+#gear .gbslot .gbico.img { width: 34px; height: 34px; zoom: .88235; }
+#gear .gbslot.full .gbico:not(.img) { border: 1px solid var(--line2); background-color: var(--accent-soft); color: var(--accent); }
+#gear .gbico.img, #gear .gbslot.full .gbico.img { border: 1px solid #0008; box-shadow: inset 0 0 0 1px #fff2; background-color: #181818; }
+#gear .gbtxt { display: grid; min-width: 0; line-height: 1.2; }
+#gear .gbsn { font-size: var(--fs-xs); color: var(--muted); text-transform: uppercase; letter-spacing: .05em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#gear .gbval { margin-left: 2px; text-transform: none; letter-spacing: 0; color: var(--good); font-family: var(--f-num); font-weight: 400; }
+#gear .gbin { font-size: var(--fs-m); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#gear .gbslot:not(.full) .gbin { color: var(--muted); font-style: normal; font-weight: 400; }
+#gear .gbslot.blocked .gbin { font-style: italic; }
+#gear .gben { font-size: var(--fs-s); color: var(--good); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#gear .gbchl { display: flex; align-items: center; gap: 5px; font-size: var(--fs-s); margin-top: -3px; }
+#gear .gbchl[hidden] { display: none; }
+#gear .gbchl i { display: inline-block; width: 3px; height: 12px; background: var(--new); border-radius: 1px; }
+
+/* ---------- the slot editor (#gbEdit): find an item (filters, ★, ⇄, warnings), type your own item / enchant ---------- */
+#gbEdit { display: grid; gap: 6px; padding: 6px 8px; border: 1px solid var(--accent); border-radius: 4px; background: var(--surface); }
+#gbEdit[hidden] { display: none; }
+#gbEdit > .cardhead { display: flex; align-items: center; justify-content: flex-start; gap: 6px; flex-wrap: nowrap; }
+#gbEdit > .cardhead h3 { margin: 0; flex: 1 1 auto; min-width: 0; display: block; overflow-wrap: anywhere; font-size: var(--fs-s); }   /* M: the tab's small capitals */
+#gbEdit .gbedname.gbq0 { color: var(--muted); }
+#gbEdit h4 { margin: 0 0 3px; font-size: var(--fs-s); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 700; }
+#gbEdit .meta { margin: 4px 0; font-size: var(--fs-m); line-height: 1.4; }
+#gear .gbedcols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+@container gear (min-width: 600px) { #gear .gbedcols { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } }
+#gear .gbfind, #gear .gbown { min-width: 0; }
+#gear .gbfind > input { width: 100%; }
+#gear .gbown .btnrow input[type=text] { flex: 1 1 160px; width: auto; min-width: 0; }
+#gear .gbown .btnrow label.c { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-s); min-width: 0; }
+#gear .gbown .btnrow label.c select { min-width: 0; max-width: 100%; }
+#gear .gbfilt { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 5px; margin: 4px 0; font-size: var(--fs-s); }
+#gear .gbfilt select { max-width: 130px; font-size: var(--fs-s); }
+#gear .gbfilt input[type=number] { width: 46px; }
+#gear .gbfilt label.c, #gear .trk label.c, #gear .gboc { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; font-size: inherit; }
+#gear .gbhitsum { margin: 2px 0; font-size: var(--fs-s); }
+#gear .gblist { display: block; list-style: none; margin: 0; padding: 0; max-height: 300px; overflow-y: auto; border: 1px solid var(--line); border-radius: 3px; background: var(--surface); }
+#gear .gblist > li.meta { padding: 4px 6px; }
+#gear .gblist .gbhitli { display: flex; align-items: stretch; gap: 0; border-bottom: 1px solid var(--line); }
+#gear .gblist .gbhitli:last-child { border-bottom: 0; }
+#gear .gblist .gbhit { flex: 1 1 auto; min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 6px; row-gap: 0;
+  align-items: center; width: auto; padding: 3px 5px; text-align: left; border: 0; border-radius: 0; background: none; font-weight: 400; white-space: normal; }
+#gear .gblist .gbhit:hover { background: var(--sunk); }
+#gear .gbhit .gbico { grid-row: 1 / 3; width: 26px; height: 26px; }
+#gear .gbhit .gbico.img { width: 28px; height: 28px; zoom: .92857; }   /* app.js's 28 px sprite, zoomed to M's 26 */
+#gear .gbhn { font-size: var(--fs-m); font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#gear .gbhm { grid-column: 2 / 4; font-size: var(--fs-xs); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#gear .gbhv { grid-column: 3; grid-row: 1; font: 600 var(--fs-s) var(--f-num); color: var(--good); white-space: nowrap; text-align: right; }
+#gear .gbwarn { color: #C98A1B; }
+#gear .gblist .gbstar, #gear .gblist .gbcmpb { flex: none; width: 24px; height: auto; padding: 0; border: 0; border-left: 1px solid var(--line); border-radius: 0;
+  background: none; color: var(--muted); font-size: 13px; text-align: center; }
+#gear .gblist .gbstar { color: var(--line2); }   /* M: an empty star is faint, only the gold ones stand out */
+#gear .gblist .gbstar.on { color: #E0A82E; }
+#gear .gblist .gbstar:hover, #gear .gblist .gbcmpb:hover { background: var(--sunk); color: var(--ink); }
+#gear .gblist .gbstar.on:hover { color: #E0A82E; }
+#gear .gbfields { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; margin: 4px 0; }
+#gear label.f.gbf { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: var(--fs-s); color: var(--muted); min-width: 0; }
+#gear label.f.gbf input { width: 54px; flex: none; }
+#gear .gbench { border-top: 1px solid var(--line); padding-top: 4px; }
+#gear .gbench > summary { cursor: pointer; font-size: var(--fs-m); font-weight: 600; color: var(--ink); }
+#gear .gbench[open] > summary { margin-bottom: 4px; }
+#gear .gbvalline { color: var(--accent); }
+#gbCmp { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
+#gbCmp:empty { display: none; }
+#gbCmp h4 { text-transform: none; letter-spacing: 0; font-size: var(--fs-m); color: var(--ink); }
+
+/* ---------- tables: gear sums, compare, Best combination (M's compact table) ---------- */
+#gear .scroll { overflow-x: auto; }
+#gear table.gbtab, #gear table.gbcmpt, #gear table.gbotab { font-size: var(--fs-m); }
+#gear table.gbtab th, #gear table.gbtab td, #gear table.gbcmpt th, #gear table.gbcmpt td { padding: 2px 5px; white-space: nowrap; font-size: var(--fs-m); }
+#gear table.gbtab th, #gear table.gbcmpt th { font-size: var(--fs-xs); background: var(--surface); }
+#gear table.gbtab tr:last-child td, #gear table.gbcmpt tr:last-child td { border-bottom: 0; }
+#gear table.gbtab td.gbsum { font-weight: 600; color: var(--ink); }
+#gear table.gbcmpt td:nth-child(2) { font-size: var(--fs-s); }
+#gbMid { grid-area: auto; justify-self: stretch; width: auto; max-width: none; min-width: 0; overflow-x: auto; }
+#gbMid > h3.gbsumh { margin: 0 0 3px; }
+#gbMid .meta { margin: 4px 0 0; font-size: var(--fs-m); line-height: 1.4; }
+#gbMid .gbtot { color: var(--ink); }
+#gear .gbisets { display: grid; gap: 4px; margin-top: 4px; font-size: var(--fs-m); }
+#gear .gbiset ul { margin: 1px 0 0; padding-left: 16px; font-size: var(--fs-m); }
+#gear .gbsetfx { color: var(--muted); font-size: var(--fs-s); font-style: normal; }
+
+/* ---------- trinkets and enchants in the fight (#gbTrinkets) ---------- */
+#gbTrinkets { display: grid; gap: 0; font-size: var(--fs-m); }
+#gbTrinkets:empty { display: none; }
+#gbTrinkets > h3 { margin: 0 0 3px; font-size: var(--fs-s); color: color-mix(in srgb, var(--ink) 45%, var(--muted)); }
+#gear .gbtrk .trk { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; align-items: center; padding: 3px 0; border-top: 1px solid var(--line); font-size: var(--fs-m); }
+#gear .gbtrk .trk > b { grid-column: 1; font-weight: 600; }
+#gear .gbtrk .trk > b[data-gslot] { cursor: pointer; }   /* a worn trinket's name: its slot (gear.js) */
+#gear .gbtrk .trk > span { grid-column: 1; color: var(--muted); font-size: var(--fs-s); }
+#gear .gbtrk .trk > b + span.meta { grid-column: 2; grid-row: 1; justify-self: end; }
+#gear .gbtrk .trk > label { grid-column: 2; grid-row: 1 / 3; }
+#gear .gbtrk .trk > label select { max-width: 190px; min-width: 0; }
+#gbTrinkets > p.meta { margin: 4px 0 0; font-size: var(--fs-m); line-height: 1.4; }
+
+/* ---------- Best combination (#gbOpt, M's details.adv) and the link to the Upgrades tab ---------- */
+#gear .gbopt { margin: 0; padding-top: 5px; border-top: 1px solid var(--line); font-size: var(--fs-m); }
+#gear .gbopt > summary { cursor: pointer; font-size: var(--fs-m); font-weight: 600; color: var(--muted); }
+#gear .gbopt[open] > summary { color: var(--ink); margin-bottom: 5px; }
+#gbOptBody { display: grid; gap: 5px; min-width: 0; }
+#gbOptBody .meta { margin: 0; font-size: var(--fs-m); line-height: 1.4; }
+#gear table.gbotab td { padding: 2px 5px; vertical-align: top; font-size: var(--fs-m); }
+#gear table.gbotab td:first-child { white-space: nowrap; font-weight: 600; color: var(--ink); }
+#gear .gboc { margin-right: 8px; font-size: var(--fs-s); }
+#gear .gbnextl { font-size: var(--fs-m); }
+#gear .gbnextl button.link { white-space: normal; text-align: left; font-size: var(--fs-m); }
+
+/* ---------- narrow columns (phones; a column dragged narrow): the slots stay two columns and the weapons three, as in M
+   (long names end in "…"); the tables get tighter ---------- */
+@container gear (max-width: 440px) {
+  #gear .gbhead .gbfold { order: 2; margin-left: auto; }   /* Hide next to the tick box; Value for and Take everything off on the next line */
+  #gear .gbhead label.c { order: 3; }
+  #gear .gbhead .gbclear { order: 4; }
+  #gear table.gbtab th, #gear table.gbtab td { padding-inline: 3px; }
+  #gear table.gbtab td:first-child { white-space: normal; }
+}
+/* touch screens and phone-narrow windows (classic.css makes the selects 16 px there): the tick box of "Use this gear for my
+   stats" finger-sized, as classic's other tick boxes; a trinket's "Use" menu on its own line, full width, so its choice reads whole */
+@media (max-width: 640px), (pointer: coarse) {
+  #gear .switch input { width: 20px; height: 20px; }
+  #gear .gbtrk .trk > label { grid-column: 1 / -1; grid-row: auto; display: flex; margin-top: 2px; }
+  #gear .gbtrk .trk > label select { flex: 1 1 auto; max-width: none; }
+}
+
+/* ---------- item quality colours: app.js writes the game's colours inline (GB_QUALITY: #1eff00 …), made for a dark
+   background. On this page they follow the theme (base.css --q2 .. --q5), as in M. Item names in the gear builder, the
+   Upgrades list (#gbNext) and a build's Gear tab (.dgear). The tooltips keep the game's colours (their own classes). ---------- */
+:is(#gear, #gbNext, .dgear) [style*="color:#9d9d9d"] { color: var(--muted) !important; }
+:is(#gear, #gbNext, .dgear) [style*="color:#1eff00"] { color: var(--q2) !important; }
+:is(#gear, #gbNext, .dgear) [style*="color:#0070dd"] { color: var(--q3) !important; }
+:is(#gear, #gbNext, .dgear) [style*="color:#a335ee"] { color: var(--q4) !important; }
+:is(#gear, #gbNext, .dgear) [style*="color:#ff8000"] { color: var(--q5) !important; }

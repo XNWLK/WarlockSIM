@@ -1,0 +1,123 @@
+<!-- 60-editor.html (P7): the build editor #editor, the column's "Build editor" view (data-reveal view:build; core
+     keeps #editor.open === (view is build)). Stays a <details> (its summary is hidden: the view tabs open and close it);
+     every editor control stays inside #editor (app.js editorClick). Layout M: numbered sections #bs-1 Race, #bs-2 Build,
+     #bs-3 Talents, #bs-4 Rotation & spell ranks, #bs-8 Sim your build (NEWUI.focusStep scrolls to them), under a sticky
+     quick-estimate line. The boxes with a class but no id (.edest, .edrace, .edstart, .eddiff, .edsum, .ptslot) are filled
+     or used by app/new/editor.js; data-edx / data-edstep buttons are editor.js's (app.js does not read them). -->
+  <details class="card toolcard" id="editor" data-reveal="view:build">
+    <summary>Build editor — make your own builds</summary>
+    <div class="edest best" aria-live="polite"></div>
+
+    <section class="bsec" id="bs-1" aria-label="Step 1: race">
+      <div class="bsh"><i>1</i><b>Race</b><span class="meta">your race: the Stats table uses it, and the ranking can too</span></div>
+      <div class="edrace"></div>
+    </section>
+
+    <section class="bsec" id="bs-2" aria-label="Step 2: build">
+      <div class="bsh"><i>2</i><b>Build</b><span class="meta">start, name, pet, weapon stone, codes</span><span class="ytag edchg" hidden title="Changed from the build it started from">changed</span></div>
+      <div class="frow edfrom">
+        <label class="c" for="edFrom">Start from <select id="edFrom"></select></label>
+        <button type="button" id="edLoadFrom">Load</button>
+      </div>
+      <div class="fl">
+        <label class="c" for="edName"><span class="lb">Name</span><input id="edName" type="text" maxlength="40" placeholder="My build"></label>
+        <label class="c" for="edPet"><span class="lb">Pet out</span><select id="edPet"></select></label>
+        <label class="c" for="edSac"><span class="lb">Sacrificed (Demonic Sacrifice)</span><select id="edSac"></select></label>
+        <label class="c" for="edOil" title="The build's Spellstone or Firestone (used while the Consumables tab's weapon stone is on auto; picking Major Spellstone or Major Firestone there gives every build that one). A weapon oil from the Consumables tab stacks with it."><span class="lb">Weapon stone</span><select id="edOil"></select></label>
+      </div>
+      <p class="note edstart"></p>
+      <div class="edcodes">
+        <h3>Codes <span class="meta">a build code (WFB1:…) or a Wowhead talent link</span></h3>
+        <input id="edCode" type="text" placeholder="WFB1:… or a Wowhead talent link" aria-label="Build code or Wowhead talent link">
+        <div class="btnrow">
+          <button type="button" id="edLoadCode" title="A build code (WFB1:…) loads the whole build; a Wowhead Forever talent link sets the talents of the build you are editing">Load build code</button>
+          <button type="button" id="edCopy">Copy build code</button>
+          <button type="button" id="edWowhead" title="A link to this build's talents in the Wowhead Forever talent calculator, copied to the clipboard">Wowhead talent link</button>
+        </div>
+      </div>
+      <p class="meta" id="edMsg" role="status"></p>
+      <div class="edyours">
+        <h3>Your builds <span class="meta">kept in this browser · in the ranking as yours</span></h3>
+        <ol id="edList" class="batchlist"></ol>
+        <div class="btnrow"><button type="button" id="edNew">New build</button><span class="meta">Edit opens a build of yours here; Remove takes it off the ranking.</span></div>
+      </div>
+    </section>
+
+    <section class="bsec" id="bs-3" aria-label="Step 3: talents">
+      <div class="bsh"><i>3</i><b>Talents</b><span class="meta">click +1 · Shift-click or right-click −1</span><span class="ytag edchg" hidden title="Changed from the build it started from">changed</span></div>
+      <div class="frow edptsrow">
+        <span class="meta" id="edPts"></span>
+        <span class="grow"></span>
+        <button type="button" id="edResetAll" class="resetbtn" title="Remove every talent point in all three trees (pet, weapon and priority stay)">Reset all talents</button>
+        <button type="button" id="edPoints" title="Simulates this build once more for every talent it has points in, with one point fewer there, on the same fights: what the last point of each talent is worth">Value of each point</button>
+      </div>
+      <div id="edTrees" class="trees"></div>
+      <p class="meta simkey">Click a talent to add a point; Shift+click or right-click removes one. Hover for the tooltip.
+        Marks:<span class="nw"><span class="sim none">✕</span>not simulated</span><span class="nw"><span class="sim part">½</span>partly simulated</span><span class="nw"><span class="sim cond">if</span>only with a setting or action</span></p>
+      <div class="btnrow"><button type="button" class="xs" data-proxy="edWowhead" title="A link to this build's talents in the Wowhead Forever talent calculator, copied to the clipboard">Wowhead talent link</button><button type="button" class="xs" data-edx="code" title="Paste a Wowhead talent link into the code box of step 2 and press Load build code">Load a Wowhead link</button></div>
+      <div class="eddiff"></div>
+      <div class="ptslot"><div id="edPtsOut" role="status"></div></div>
+    </section>
+
+    <section class="bsec" id="bs-4" aria-label="Step 4: rotation and spell ranks">
+      <div class="bsh"><i>4</i><b>Rotation &amp; spell ranks</b><span class="meta">top = checked first</span><span class="ytag edchg" hidden title="Changed from the build it started from">changed</span></div>
+      <!-- Round 172 (user): the priority twice — as a simple list and as APL lines. Both show the same list. -->
+      <details class="edcol" id="edSimpleBox" open><summary>Simple <span class="meta">— the priority list, top = checked first</span></summary>
+        <ol id="edRot" class="edrot"></ol>
+        <div class="btnrow edadd"><select id="edAddAct" aria-label="Action to add"></select><button type="button" id="edAdd">Add to the priority</button></div>
+      </details>
+      <!-- Round 317 (user): the rank each spell of the priority is cast at, and the Shadow Bolt rank under Shadow Trance -->
+      <details class="edcol edranks" id="edRanksBox" open><summary>Spell ranks <span class="meta">— Highest = the highest rank from the trainer</span></summary>
+        <div id="edRanks"></div>
+        <p class="note">Lower ranks cost less mana. AQ20 book ranks: <button type="button" class="link" data-edx="books" title="Show the AQ20 book ranks option (Fight &amp; pets)">Fight &amp; pets › Options</button>.</p>
+      </details>
+      <div class="edchecks"><h3>Checks</h3><ul id="edErrs" class="ederrs"></ul></div>
+      <!-- Advanced (APL), as in M: the APL list and its line editor, then Export / Import APL, the timeline switch and the
+           fight timeline. editor.js opens the box when a build with a timeline comes in, and tags its summary while one is on. -->
+      <details class="edcol edrules" id="edRulesBox"><summary>Advanced (APL) <span class="meta">— the same priority as conditions</span><span class="ytag edtltag" hidden title="This build has a fight timeline: it is at the end of this box">timeline</span></summary>
+        <p class="meta">Each line casts its spell when its conditions hold — the first line that can is cast. A simple action shows here as the lines that check exactly what it checks; edit a line and it stays that action as long as it still matches one (your numbers and extra conditions are kept), otherwise it becomes an APL line of your own. A new APL line that matches a simple action is added as that action.</p>
+        <div class="dtabs apltabs" role="tablist" aria-label="Advanced (APL)"><button type="button" role="tab" data-apltab="list" aria-selected="true">Priority list</button><button type="button" role="tab" data-apltab="groups" aria-selected="false">Action groups</button><button type="button" role="tab" data-apltab="vars" aria-selected="false">Variables</button></div>
+        <ol id="edApl" class="edapl"></ol>
+        <div id="edRules"></div>
+        <div class="btnrow aplio">
+          <button type="button" id="edAplOut" title="The rotation of the build in the editor as APL text for another Forever sim's rotation import (or as JSON)">Export APL</button>
+          <button type="button" id="edAplIn" title="Paste another Forever sim's APL text (or JSON) to replace the rotation of the build in the editor">Import APL</button>
+          <label class="c tlon" for="edTlOn" title="Script the fight yourself: drag spells onto a timeline at the exact moment you want them cast. The priority above still runs: it fills every gap, recasts what misses and takes over when the timeline ends."><input id="edTlOn" type="checkbox"> Super advanced: fight timeline</label>
+        </div>
+        <p class="meta aplhelp">APL: the rotation text another Forever sim uses — paste the export into that sim's rotation import, or paste its export here. Cooldowns, racials and potions are settings here, not rotation lines.</p>
+        <div id="edTl" class="tlbox" hidden>
+          <div class="btnrow">
+            <span class="meta">Spells (drag onto the timeline, or click to add at the end):</span>
+            <span class="grow"></span>
+            <button type="button" id="edTlFill" title="Put the casts the priority makes in fight #1 (Human, current settings) on the timeline as a starting point">Fill from the priority</button>
+            <button type="button" id="edTlClear">Clear</button>
+            <button type="button" data-tlzoom="0.5" aria-label="Zoom out">−</button><button type="button" data-tlzoom="2" aria-label="Zoom in">+</button>
+          </div>
+          <div id="edTlPal" class="tlpals"></div>
+          <div class="tlscroll"><div id="edTlLane" class="tllane" tabindex="-1"></div></div>
+          <div id="edTlSel" class="btnrow tlsel"></div>
+          <p class="meta" id="edTlInfo"></p>
+          <p class="meta tlkeys">Click a block to pick it: ◀ ▶ move it by one global cooldown, type its exact second, or press <kbd>Delete</kbd> to take it out.</p>
+        </div>
+      </details>
+    </section>
+
+    <section class="bsec" id="bs-8" aria-label="Sim your build">
+      <div class="bsh"><i>▸</i><b>Sim your build</b><span class="meta">your build joins the ranking</span></div>
+      <div class="edsum"></div>
+      <div class="btnrow edsimrow">
+        <button type="button" class="primary" id="edSimMine" title="Adds the build in the editor to the ranking (or updates your build there), then presses Sim!">Sim! (add mine)</button>
+        <button type="button" id="edSave">Add to the sheet</button>
+        <button type="button" id="edSaveNew" hidden title="Adds the build in the editor as a new build, with its own name; the build you opened stays as it is">Add to the sheet</button>
+        <button type="button" id="edQuick" title="Simulate only this build: 300 fights per race with the current settings, next to the sheet's best build on the same fights">Quick sim this build</button>
+      </div>
+      <div class="btnrow">
+        <button type="button" class="xs" data-proxy="edCopy">Copy build code</button>
+        <button type="button" class="xs" data-proxy="edAplOut" title="The rotation of the build in the editor as APL text for another Forever sim's rotation import (or as JSON)">Export APL</button>
+        <button type="button" class="xs" data-proxy="edPoints" title="Simulates this build once more for every talent it has points in, with one point fewer there, on the same fights: what the last point of each talent is worth">Value of each point</button>
+      </div>
+      <p class="note">After the sim your build is a row of the ranking marked <span class="ytag">yours</span>, simmed with the same settings as the built-in builds.</p>
+      <div class="ptslot"></div>
+      <div id="edQuickOut" role="status"></div>
+    </section>
+  </details>
