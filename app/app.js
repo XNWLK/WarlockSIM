@@ -3175,6 +3175,8 @@
   // once per talent with one point fewer there (WL.buildWithoutPoint: a talent that is gone takes its priority actions,
   // timeline spells and sacrifice with it), all on the same fights, with one race: the best race of its quick sim or its
   // sheet row, else the race you rank for, else Undead.
+  // Round 325b (user: "can we instead change the table to how much dps the talent adds vs not having it at all"): once per
+  // talent WITHOUT IT AT ALL (WL.buildWithoutTalent), so a row is the whole talent's worth; "Needed for" counts the whole talent.
   var ptVals = null;
   function ptRace() {
     var q = quick && quick.sig === buildSig(ed.b) ? quick : quickFromSheet();
@@ -3189,8 +3191,8 @@
     var order = WL.TALENTS.map(function (t) { return t.key; });
     var rows = Object.keys(ed.b.talents).filter(function (k) { return ed.b.talents[k] > 0; })
       .sort(function (a, z) { return order.indexOf(a) - order.indexOf(z); }).map(function (k) {
-        var w = WL.buildWithoutPoint(ed.b, k);
-        return { key: k, pts: ed.b.talents[k], notes: w.notes, need: WL.pointNeededFor(ed.b, k), b: makeCustom(w.build, 'pt_' + k), dps: null };
+        var w = WL.buildWithoutTalent(ed.b, k);
+        return { key: k, pts: ed.b.talents[k], notes: w.notes, need: WL.pointNeededFor(ed.b, k, true), b: makeCustom(w.build, 'pt_' + k), dps: null };
       });
     var base = { dps: null }, jobs = [{ kind: 'weight', build: makeCustom(ed.b, 'pt_base'), race: race, cfg: c, n: n, stat: null, base: true }], done = 0, t0 = performance.now();
     rows.forEach(function (r, i) { jobs.push({ kind: 'weight', build: r.b, race: race, cfg: c, n: n, stat: null, i: i }); });
@@ -3214,7 +3216,8 @@
     // Round 325 (user: "some talents have value even though they dont contribute to dps … can we change that to a better
     // presentation"): two groups, the points that add damage and those with (almost) none of their own (under 0.05% of the
     // build's DPS either way), and a "Needed for" column: the deeper talents of the build that need the point (WL.pointNeededFor),
-    // whose value is not in the point's own number.
+    // whose value is not in the point's own number. Round 325b: every row is the whole talent (all its points gone), with
+    // a "Per point" column (the talent's worth / its points).
     var nil = 0.0005 * P.base, val = function (r) { return P.base - r.dps; };
     var rows = P.rows.slice().sort(function (a, z) { return val(z) - val(a); }), max = Math.max.apply(null, rows.map(function (r) { return Math.abs(val(r)); }).concat([1e-9]));
     var dmg = rows.filter(function (r) { return Math.abs(val(r)) >= nil; }), none = rows.filter(function (r) { return Math.abs(val(r)) < nil; });
@@ -3222,7 +3225,7 @@
       var need = r.need || [];
       if (!need.length) return '<td class="ptneed"></td>';
       var t = WL.TALENT_BY_KEY[need[0]], all = need.map(function (k) { return WL.TALENT_BY_KEY[k].name; });
-      return '<td class="ptneed" title="' + esc('Without this point the build could not have: ' + all.join(', ') + '. Their value is not in this point\'s number.') + '">' +
+      return '<td class="ptneed" title="' + esc('Without this talent the build could not have: ' + all.join(', ') + '. Their worth is in their own rows, not in this one.') + '">' +
         icon('talent_' + t.key, t.name, '', talentTip(t, ed.b.talents[t.key] || 1)) + ' ' + esc(t.name) + (need.length > 1 ? ' <span class="meta">+' + (need.length - 1) + '</span>' : '') + '</td>';
     }
     function row(r) {
@@ -3230,19 +3233,22 @@
       var note = r.notes.length ? 'Without it: ' + r.notes.join('; ') + '.' : '';
       return '<tr class="' + (z ? 'ptnil' : '') + '"' + (note ? ' title="' + esc(note) + '"' : '') + '><td class="ptname">' + icon('talent_' + t.key, t.name, '', talentTip(t, r.pts)) + ' ' + esc(t.name) + simMark(t) + (note ? ' <span class="meta">*</span>' : '') + '</td>' +
         '<td class="n">' + r.pts + '/' + t.ranks + '</td><td><span class="ptbar"><i class="' + (v < 0 ? 'neg' : '') + '" style="width:' + (100 * Math.abs(v) / max).toFixed(1) + '%"></i></span></td>' +
-        '<td class="n" style="color:var(' + (z ? '--muted' : v >= 0 ? '--good' : '--bad') + ')">' + (v >= 0 ? '+' : '') + fmt(v, 1) + '</td><td class="n"' + (z ? ' style="color:var(--muted)"' : '') + '>' + (pct >= 0 ? '+' : '') + pct.toFixed(2) + '%</td>' + needCell(r) + '</tr>';
+        '<td class="n" style="color:var(' + (z ? '--muted' : v >= 0 ? '--good' : '--bad') + ')">' + (v >= 0 ? '+' : '') + fmt(v, 1) + '</td><td class="n"' + (z ? ' style="color:var(--muted)"' : '') + '>' + (pct >= 0 ? '+' : '') + pct.toFixed(2) + '%</td>' +
+        '<td class="n" style="color:var(--muted)">' + (r.pts > 1 && !z ? (v >= 0 ? '+' : '') + fmt(v / r.pts, 1) : '') + '</td>' + needCell(r) + '</tr>';
     }
     box.innerHTML = '<div class="ptbox' + (old ? ' old' : '') + '">' + (old ? '<p class="qold">The build changed since this was measured — measure again.</p>' : '') +
-      '<h3>What each talent point is worth <span class="meta">— ' + esc(P.name) + ', ' + esc(WL.RACES[P.race].name) + ', ' + fmt(P.base, 1) + ' DPS</span></h3>' +
-      '<div class="scroll"><table class="pttab"><thead><tr><th>Talent</th><th class="n">Points</th><th>The last point</th><th class="n">DPS</th><th class="n">%</th>' +
-      '<th title="The deeper talents of this build that need this point: it is there to reach them (the row rule, 5 points per row, or a talent that needs it first)">Needed for</th></tr></thead><tbody>' +
+      '<h3>What each talent is worth <span class="meta">— ' + esc(P.name) + ', ' + esc(WL.RACES[P.race].name) + ', ' + fmt(P.base, 1) + ' DPS</span></h3>' +
+      '<div class="scroll"><table class="pttab"><thead><tr><th>Talent</th><th class="n">Points</th><th>The whole talent</th><th class="n">DPS</th><th class="n">%</th>' +
+      '<th class="n" title="The talent\'s DPS shared out over its points (an average: the points of a talent are not always worth the same)">Per point</th>' +
+      '<th title="The deeper talents of this build that need this talent: it is there to reach them (the row rule, 5 points per row, or a talent that needs it first)">Needed for</th></tr></thead><tbody>' +
       dmg.map(row).join('') +
-      (none.length ? '<tr class="ptgrp"><td colspan="6">No damage of their own' + (dmg.length ? '' : ' (every point)') + ': there for the talents they lead to, or for survival and utility</td></tr>' + none.map(row).join('') : '') +
+      (none.length ? '<tr class="ptgrp"><td colspan="7">No damage of their own' + (dmg.length ? '' : ' (every talent)') + ': there for the talents they lead to, or for survival and utility</td></tr>' + none.map(row).join('') : '') +
       '</tbody></table></div>' +
-      '<p class="meta">The DPS the build loses with one point fewer in that talent (its last point), ' + fmt(P.n) + ' fights each, the same fights for all' +
-      (P.changed ? ', with settings changed since the last Sim!' : '') + ' (' + P.secs + ' s). Only the point itself is measured: the deeper talents it leads to stay in, so ' +
+      '<p class="meta">The DPS the build gets from each talent: the build as it is against the same build without any point in that talent, ' + fmt(P.n) + ' fights each, the same fights for all' +
+      (P.changed ? ', with settings changed since the last Sim!' : '') + ' (' + P.secs + ' s). Only the talent itself is measured: the deeper talents it leads to stay in, so ' +
       '<b>Needed for</b> shows them, and their worth is in their own rows. A talent marked * also takes out what only it allows (hover for what). ' +
-      'Differences of a few tenths of a percent can be noise. A minus means the build does better without that point.</p></div>';
+      'Talents can add up to a bit more or less than the build\'s DPS together, as some of them help each other. ' +
+      'Differences of a few tenths of a percent can be noise. A minus means the build does better without that talent.</p></div>';
   }
   function renderQuickOut(msg) {
     var box = $('edQuickOut');

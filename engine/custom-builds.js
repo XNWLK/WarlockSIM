@@ -354,10 +354,11 @@ WL.ACTION_TALENTS = {
 // Round 325: the talents of build b that need this point of `key` to be legal: with one point fewer there, they lose their
 // row (5 points per row above them in the tree) or their prerequisite. Deepest first. The value of reaching them is not
 // in the point's own number (buildWithoutPoint keeps them); the table shows them as "Needed for".
-WL.pointNeededFor = function (b, key) {
+// Round 325b: all = true asks the same for the whole talent (every point of it gone, as WL.buildWithoutTalent).
+WL.pointNeededFor = function (b, key, all) {
   var t0 = b.talents || {}, tal = WL.TALENT_BY_KEY[key], out = [];
   if (!tal || !t0[key]) return out;
-  var t1 = JSON.parse(JSON.stringify(t0)); t1[key]--;
+  var t1 = JSON.parse(JSON.stringify(t0)); t1[key] = all ? 0 : t1[key] - 1;
   function above(t, x) { var s = 0; Object.keys(t).forEach(function (k) { var y = WL.TALENT_BY_KEY[k]; if (y && y.tree === x.tree && y.row < x.row) s += t[k]; }); return s; }
   Object.keys(t0).forEach(function (k) {
     var x = WL.TALENT_BY_KEY[k];
@@ -398,4 +399,14 @@ WL.buildWithoutPoint = function (b, key) {
   if (!c.rotation.some(function (a) { return WL.ACTIONS[a] && WL.ACTIONS[a].filler; })) { c.rotation.push('shadowBolt'); notes.push('Shadow Bolt added as the filler'); }
   c.params = WL.cleanParams(b.params, c.rotation);
   return { build: c, notes: notes };
+};
+// Round 325b (user: "can we instead change the table to how much dps the talent adds vs not having it at all"): a copy of
+// build b without any point in talent `key`, with the same consequences as WL.buildWithoutPoint's last point (its priority
+// actions, timeline spells, the sacrifice go too). Rows and the 51 points are not rechecked here either.
+WL.buildWithoutTalent = function (b, key) {
+  var t = b.talents || {};
+  if (!t[key] || t[key] === 1) return WL.buildWithoutPoint(b, key);
+  var one = {}; Object.keys(b).forEach(function (k) { one[k] = b[k]; });
+  one.talents = JSON.parse(JSON.stringify(t)); one.talents[key] = 1;
+  return WL.buildWithoutPoint(one, key);
 };

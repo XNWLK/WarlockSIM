@@ -30,10 +30,24 @@
     var ne = WL.pointNeededFor(src, 'demonicEmbrace');
     T.ok(ne[0] === 'demonicSacrifice', 'Demonic Embrace: Demonic Sacrifice first (deepest first)', ne.join(','));
 
+    T.group('round 325b: the whole talent');
+    var wt = WL.buildWithoutTalent(src, 'suppression').build;
+    T.ok(!wt.talents.suppression, 'buildWithoutTalent: no point left in the talent');
+    T.eq(wt.talents.malevolence, src.talents.malevolence, 'the other talents stay');
+    T.eq(wt.gearOf, 'wrack_ds', 'it keeps the gear list too');
+    T.eq(src.talents.suppression, 5, 'the build itself is not changed');
+    var ws = WL.buildWithoutTalent(src, 'siphonLife');
+    T.ok(ws.build.rotation.indexOf('siphonLife') < 0 && ws.notes.length > 0, 'a 1-point talent: as buildWithoutPoint (its priority action goes, with a note)');
+    T.eq(WL.buildWithoutTalent(src, 'noSuchTalent').build.talents.suppression, 5, 'a talent the build does not have: nothing changes');
+    var allEmb = WL.pointNeededFor(src, 'demonicEmbrace', true);
+    T.ok(allEmb.indexOf('demonicSacrifice') >= 0 && allEmb.length >= WL.pointNeededFor(src, 'demonicEmbrace').length, 'Needed for, the whole talent: at least what its last point is needed for', allEmb.join(','));
+
     var app = (function () { try { var x = new XMLHttpRequest(); x.open('GET', '../app/app.js', false); x.send(); return x.status === 200 || x.status === 0 ? x.responseText : ''; } catch (e) { return ''; } })();
     if (!app) { T.ok(true, 'app.js cannot be read here (no XMLHttpRequest): skipped'); return; }
     T.group('round 325: the table');
-    T.ok(app.indexOf('need: WL.pointNeededFor(ed.b, k)') >= 0, 'every row is measured with its "Needed for" list');
+    T.ok(app.indexOf('var w = WL.buildWithoutTalent(ed.b, k);') >= 0, 'round 325b: every row is the build without the whole talent');
+    T.ok(app.indexOf('need: WL.pointNeededFor(ed.b, k, true)') >= 0, 'every row is measured with its "Needed for" list (whole talent)');
     T.ok(app.indexOf('>Needed for</th>') >= 0 && app.indexOf('No damage of their own') >= 0, 'the column and the second group');
+    T.ok(app.indexOf('<th>The whole talent</th>') >= 0 && app.indexOf('>Per point</th>') >= 0, 'round 325b: "The whole talent" and "Per point" columns');
   });
 })();

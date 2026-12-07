@@ -3,6 +3,11 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v244
+- **What each talent is worth:** the build editor's table (button **Value of each talent**) now shows what each whole talent adds: your build against the same build without any point in that talent. Before, it showed only the last point. Wrack DS, for example: Soul Siphon +88.8, Shadow Mastery +83.3, Pandemic +71.1, Improved Corruption +31.9.
+- A new **Per point** column shares the talent's worth out over its points. **Needed for** now counts the whole talent: without Shadow Mastery, for example, the build could not reach Wrack.
+- The default results are the same as in v243.
+
 ## v243
 - **"What each talent point is worth" fixed:** the table measured every talent in the wrong gear, so each row was too high by the same amount (in a copy of Wrack DS about 36 DPS). Talents that do nothing for your damage showed a value, and the real ones were all too high. Now Demonic Aegis in Wrack DS shows 0, Fel Vitality about +1 (it adds mana), and Wrack about 261 instead of 278.
 - **Clearer table:** the talents that add damage come first; below them, under their own heading, the ones with no damage of their own. A new **Needed for** column shows which deeper talents a point is there for: Demonic Embrace, Fel Vitality and Demonic Aegis → Demonic Sacrifice, Siphon Life → Wrack. Their worth is in those talents' own rows.
