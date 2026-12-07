@@ -3,6 +3,12 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v245
+- **The new layout is easier to read** (the classic layout is unchanged): text is a little bigger everywhere, and nothing is smaller than 11 px. Long build names, tags, spell names and the "where it comes from" cells wrap instead of being cut off; where text is still shortened, hover to read all of it. The Demonology purple is lighter in dark mode.
+- **Less crowded:** in the character panel the boxes and dropdowns sit right next to their labels. Long notes show their first sentence and **ⓘ more** to open the rest.
+- **One scroll area less:** the page scrolls as a whole, and the panel at the bottom grows to fit the open tab. Short tabs have no empty space, and long tabs stop at the height of the window. Drag the handle to set your own height (it is remembered); double-click it, or use ⋯ → **Fit to the open tab again**, to go back.
+- The results are the same as in v244.
+
 ## v244
 - **What each talent is worth:** the build editor's table (button **Value of each talent**) now shows what each whole talent adds: your build against the same build without any point in that talent. Before, it showed only the last point. Wrack DS, for example: Soul Siphon +88.8, Shadow Mastery +83.3, Pandemic +71.1, Improved Corruption +31.9.
 - A new **Per point** column shares the talent's worth out over its points. **Needed for** now counts the whole talent: without Shadow Mastery, for example, the build could not reach Wrack.

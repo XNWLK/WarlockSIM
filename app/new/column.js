@@ -609,7 +609,15 @@
     qa('#totalTable td.stat').forEach(function (td) { td.title = td.textContent.trim(); });
   }
   function srcTitles() {
-    qa('#totalTable td.src').forEach(function (td) { var t = td.textContent.trim(); if (td.title !== t) td.title = t; });
+    qa('#totalTable td.src').forEach(function (td) {
+      var t = td.textContent.trim(); if (td.title !== t) td.title = t;
+      // the table's rows (not #totNote): the text in a .srcl box, two lines at most (column.css); app.js writes the cell anew
+      if (td.closest('tbody') && !(td.firstElementChild && td.firstElementChild.classList.contains('srcl') && td.childNodes.length === 1) && t) {
+        var s = document.createElement('span'); s.className = 'srcl';
+        while (td.firstChild) s.appendChild(td.firstChild);
+        td.appendChild(s);
+      }
+    });
   }
   function cheatIcons() {
     if (!api) return;
@@ -669,10 +677,10 @@
         return '<label><input type="radio" name="clyside" value="' + o[0] + '"' + (o[0] === v ? ' checked' : '') + '><span>' + o[1] + '</span></label>';
       }).join('') + '</div>' + lyHtml() +
       (N.has('dockReset') ? '<div class="foot"><button type="button" class="sm" data-clydock' + (dockSized() ? '' : ' disabled') +
-        ' title="The analytics box under the ranking back to its normal height (you can also double-click its drag bar)">Analytics height back to the default</button></div>' : '');
+        ' title="The analytics box under the ranking fits its open tab again (you can also double-click its drag bar)">Analytics height: fit the open tab again</button></div>' : '');
   }
-  // the analytics box (P3's dock) dragged to its own height: #work.sized. Back to normal = P3's provider 'dockReset'.
-  function dockSized() { var w = $('work'); return !!(w && w.classList.contains('sized')); }
+  // the analytics box (P3's dock) dragged to its own height: #work.dkset. Back to fit = P3's provider 'dockReset'.
+  function dockSized() { var w = $('work'); return !!(w && w.classList.contains('dkset')); }
   function dockReset() { N.get('dockReset'); }
   function placeLayoutPop() {
     var el = $('layoutPop'); if (!el || el.hidden) return;
@@ -737,7 +745,7 @@
         if (S.side !== 'right') { S.side = 'right'; emitCol(); }
         applyWork(); renderLayoutPop(); return;
       }
-      if ((x = t.closest('#layoutPop [data-clydock]'))) { if (!x.disabled) { dockReset(); N.toast('Analytics: back to the normal height'); } renderLayoutPop(); return; }
+      if ((x = t.closest('#layoutPop [data-clydock]'))) { if (!x.disabled) { dockReset(); N.toast('Analytics: fit to the open tab again'); } renderLayoutPop(); return; }
       // app.js opens (or closes) these lists in its own click listener; a microtask runs after every listener of this click
       if ((x = t.closest('#consBoxes [data-cslot]'))) { var sb = x; Promise.resolve().then(function () { consMenuShown(sb); }); return; }
       if (t.closest('#presetMore')) { Promise.resolve().then(placePresetMenu); return; }

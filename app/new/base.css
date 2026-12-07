@@ -5,16 +5,17 @@
    read, it is narrowed instead; those spots are marked "generated parts" below and listed at the end. */
 
 /* ---------- tokens: fonts. IBM Plex Sans for all text and numbers (its digits are tabular), Cinzel 600 for titles
-   (site title, the dock's build name, the tour). Sizes 10 / 11 / 12 / 13 / 15 / 20 + the big DPS (27) times --fz;
-   titles 20 px times --tz (Cinzel runs large). ---------- */
+   (site title, the dock's build name, the tour). Sizes 10 / 11 / 12 / 13 / 15 / 20 + the big DPS (27) times --fz
+   (1.08: everything 8 % larger, for readability) with 11 px as the floor: --fs-xs never goes below it and nothing on
+   the page is set smaller (so xs 11 < s 11.9 < m 13 < l 14); titles 20 px times --tz (Cinzel runs large). ---------- */
 :root {
   --sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --display: 'Cinzel', Georgia, serif;                                     /* classic: Spectral */
   --code: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;   /* real monospace: codes, APL text, formulas */
   --f-text: var(--sans); --f-num: var(--f-text); --f-title: var(--display);
   --mono: var(--f-num);   /* classic sets its numbers in var(--mono): on this page they follow M (Plex Sans, tabular digits) */
-  --fz: 1; --tz: .92; --tw: 600; --tls: .02em;
-  --fs-xs: calc(10px * var(--fz)); --fs-s: calc(11px * var(--fz)); --fs-m: calc(12px * var(--fz)); --fs-l: calc(13px * var(--fz));
+  --fz: 1.08; --tz: .92; --tw: 600; --tls: .02em;
+  --fs-xs: max(11px, calc(10px * var(--fz))); --fs-s: calc(11px * var(--fz)); --fs-m: calc(12px * var(--fz)); --fs-l: calc(13px * var(--fz));
   --fs-xl: calc(15px * var(--fz)); --fs-xxl: calc(20px * var(--fz)); --fs-big: calc(27px * var(--fz)); --fs-title: calc(20px * var(--tz));
 }
 
@@ -49,6 +50,7 @@
   --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #008300; --s7: #9085e9; --s8: #e66767;
   --sch-shadow: #9B76F2; --sch-fire: #EE6447;
   --q2: #1eff00; --q3: #3c9bff; --q4: #b366ff; --q5: #ff8000;
+  --tr-demonology: 175, 125, 235;   /* #AF7DEB: 5.7:1 on the surface, 5.1:1 on a tag's tint (the light theme's 150, 92, 214 is 3.9:1 here) */
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -59,6 +61,7 @@
     --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #008300; --s7: #9085e9; --s8: #e66767;
     --sch-shadow: #9B76F2; --sch-fire: #EE6447;
     --q2: #1eff00; --q3: #3c9bff; --q4: #b366ff; --q5: #ff8000;
+    --tr-demonology: 175, 125, 235;   /* #AF7DEB, readable on the dark surface */
   }
 }
 

@@ -2,11 +2,14 @@
 // app/new/html/40-dock.html; look: app/new/dock.css. Round 322, package P3 (plan section 3 "P3 Dock core").
 //
 // What it does
-//  - The frame: the drag handle #dkHandle (height kept in wfs.new.dockH; double-click = the normal height), Fold / Open
-//    (#dkFold, kept in wfs.new.dockFold), the classes .sized / .folded on #work (dock.css has their grid rows).
+//  - The frame: wide windows fit the dock to its open tab (dock.css: as tall as its content, at most the window under
+//    the Sim bar; the page grows and scrolls). The drag handle #dkHandle sets a height of its own instead (kept in
+//    wfs.new.dockH, class .dkset on #work; the page scrolls along so the handle stays under the pointer); double-click
+//    it, Home on it or the ⋯ menu's "Fit to the open tab" go back to fit. Fold / Open (#dkFold, kept in
+//    wfs.new.dockFold) sets .folded on #work (dock.css has its grid rows).
 //  - The title row #dkWho (race, build name, DPS ±, the build's facts) and the action row #dkActs: Share this build
 //    (data-share), Rows vs this one (NEWUI.setRowRef), Edit a copy (data-editcopy), the ⋯ menu (Compare with another
-//    build = data-cmp, Show this row in the table, Back to the normal height). app.js handles data-share / data-editcopy /
+//    build = data-cmp, Show this row in the table, Fit to the open tab). app.js handles data-share / data-editcopy /
 //    data-cmp itself (its document click handler).
 //  - The tab bar #dkTabs from the registry NEWUI.dockTabs() and one host per tab in #dockbody (div.dkhost#dkPane-<tab>,
 //    data-reveal="dock:<tab>"). A direct child of #dockbody with data-reveal="dock:<tab>" (P4's #compare, #gbNext) is
@@ -26,7 +29,7 @@
 //    Returns the new state. NEWUI.get('dockFolded') -> true when folded. A change emits 'dockFolded' (folded).
 //  - NEWUI.get('dockTab')                -> the open tab's name; NEWUI.get('dockTab', name) opens that tab (unfolds).
 //    A switch emits 'dockTab' (name, prev).
-//  - NEWUI.get('dockReset')              -> the dock back to its normal height (P5's Layout popup; = double-click the handle).
+//  - NEWUI.get('dockReset')              -> the dock fits its open tab again (P5's Layout popup; = double-click the handle).
 //  - NEWUI.dockTab(name, { label, icon, order, render(r, host), enabled(), title, count | cnt, head() })
 //    label / title / count may be functions; count() -> a short text after the label (e.g. '2/4'); icon = the inner
 //    markup of a 16 x 16 line icon (stroke = currentColor). render(r, host) of another package's tab is called when its
@@ -240,7 +243,7 @@
     var topD = keys.length ? r.bySpell[keys[0]].dmg : 0;
     return { n: all.length, html: keys.slice(0, n || keys.length).map(function (k) {
       var x = r.bySpell[k];
-      return '<tr data-spell="' + esc(k) + '"' + (hlMatch(k) ? ' class="hl"' : '') + '><td class="nm">' + api.icon(api.iconKeyOf(k), api.spellName(k), '', api.spellTipByKey(k)) + ' ' + esc(api.spellName(k)) + '</td>' +
+      return '<tr data-spell="' + esc(k) + '"' + (hlMatch(k) ? ' class="hl"' : '') + '><td class="nm" title="' + esc(api.spellName(k)) + '">' + api.icon(api.iconKeyOf(k), api.spellName(k), '', api.spellTipByKey(k)) + ' ' + esc(api.spellName(k)) + '</td>' +
         '<td class="bar"><span class="dkbar"><i style="width:' + (topD ? 100 * x.dmg / topD : 0).toFixed(1) + '%;background:' + api.schoolColor(k, b) + '"></i></span></td>' +
         '<td class="n">' + fmt(total ? 100 * x.dmg / total : 0, 1) + '%</td><td class="n">' + fmt(x.dmg / dur, 1) + '</td></tr>';
     }).join('') };
@@ -258,6 +261,7 @@
     out.slice(0, n).forEach(function (o) {
       var tr = document.createElement('tr'), a = document.createElement('td'), b = document.createElement('td'), c = document.createElement('td');
       a.className = 'nm'; while (o.label.firstChild) a.appendChild(o.label.firstChild);
+      a.title = a.textContent.replace(/s+/g, ' ').trim();          // the full name (a long one wraps, dock.css)
       b.className = 'bar'; if (o.bar) b.appendChild(o.bar);
       c.className = 'n'; c.textContent = o.val ? o.val.textContent : '';
       tr.appendChild(a); tr.appendChild(b); tr.appendChild(c); tb.appendChild(tr);
@@ -328,7 +332,7 @@
     var pb = blocks(P.T.build || '').filter(function (b) { return /^Rotation priority/.test(b.title); })[0], ol = pb && pb.el.querySelector('ol.prio');
     if (ol) {
       var pbx = box(null, { title: 'Priority <span class="meta">top = checked first</span>', hc: 'var(--c-crit)' });
-      ol.classList.add('ovprio');                                    // one line each here; the whole text: Talents & rotation
+      ol.classList.add('ovprio');                                    // two lines at most here; the whole text: Talents & rotation
       slice(ol.children).forEach(prioLine);
       pbx.appendChild(ol);
       pbx.appendChild(one('<p class="note">' + link('talents', 'Rotation explained, APL, spell ranks ›') + '</p>'));
@@ -647,25 +651,35 @@
     }
     return v;
   }
-  // The dock's height: at least 120 px, and the ranking above keeps 150 px of #work (and the window 220 px). A stored
-  // height is kept as it was set; only the shown one is clamped (a smaller window, then a bigger one: back to it).
+  // A dragged height: at least 120 px, at most the window under the Sim bar (dock.css caps the fitted dock there too). A
+  // stored height is kept as it was set; only the shown one is clamped (a smaller window, then a bigger one: back to it).
+  // Below the room the window has, the dock still fills it (dock.css: a minimum, the grid row stretches it).
   var H_MIN = 120;
-  function maxH() {
-    var w = $('work'), room = w && w.clientHeight ? w.clientHeight - 150 : Infinity;
-    return Math.max(H_MIN, Math.min(window.innerHeight - 220, room));
-  }
+  function simH() { return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--simH')) || 36; }
+  function maxH() { return Math.max(H_MIN, window.innerHeight - simH() - 12); }
   function setH(px, save) {
-    var w = $('work'), hd = $('dkHandle'); if (!w) return;
+    var w = $('work'), hd = $('dkHandle'), rs = $('dkReset'); if (!w) return;
     if (hd) { hd.setAttribute('aria-valuemin', H_MIN); hd.setAttribute('aria-valuemax', Math.round(maxH())); }
     if (px == null) {
-      w.style.removeProperty('--dockH'); w.classList.remove('sized'); if (save) N.store('dockH', null);
-      if (hd) { hd.removeAttribute('aria-valuenow'); hd.setAttribute('aria-valuetext', 'normal height'); }
+      w.style.removeProperty('--dockH'); w.classList.remove('dkset'); if (save) N.store('dockH', null);
+      if (hd) { hd.removeAttribute('aria-valuenow'); hd.setAttribute('aria-valuetext', 'fits the open tab'); }
+      if (rs) rs.disabled = true;
       return;
     }
     px = Math.round(Math.max(H_MIN, Math.min(maxH(), px)));
-    w.style.setProperty('--dockH', px + 'px'); w.classList.add('sized');
+    w.style.setProperty('--dockH', px + 'px'); w.classList.add('dkset');
     if (hd) { hd.setAttribute('aria-valuenow', px); hd.setAttribute('aria-valuetext', px + ' pixels high'); }
+    if (rs) rs.disabled = false;
     if (save) N.store('dockH', px);
+  }
+  // a new height from the handle (drag, arrow keys): the dock's top stays where it is in the page and its bottom moves, so
+  // the page scrolls by the change: on screen the handle follows the pointer and the dock's bottom stays put (as before
+  // the dock fitted its tab). At the top of the page there is nothing to scroll: then the bottom moves.
+  function resizeTo(px, save) {
+    var d = $('dock'), h0 = d.getBoundingClientRect().height;
+    setH(px, save);
+    var dh = d.getBoundingClientRect().height - h0;
+    if (dh && !narrow()) window.scrollBy(0, dh);
   }
   // the window got smaller or bigger: show the stored height again, clamped to the room there is now (deferred: no layout
   // work inside the resize event)
@@ -683,17 +697,21 @@
     var hd = $('dkHandle'); if (!hd) return;
     hd.addEventListener('pointerdown', function (e) {
       if (e.button !== 0 || narrow()) return;
-      var dock = $('dock'), y0 = e.clientY, h0;
+      var dock = $('dock'), y0 = e.clientY, ys = e.clientY, moved = false;
       if (S.folded) fold(false);
-      h0 = dock.getBoundingClientRect().height;
-      setH(h0);
       try { hd.setPointerCapture(e.pointerId); } catch (x) { /* no capture */ }
       hd.classList.add('drag'); document.body.classList.add('dkdrag');
-      var mv = function (ev) { setH(h0 + (y0 - ev.clientY)); };
+      // step by step from the shown height (a height the window clamps, or a dock that fills the room, has no dead zone);
+      // a click without a move (or the first click of a double-click) keeps the dock fitted
+      var mv = function (ev) {
+        if (!moved && Math.abs(ev.clientY - ys) < 3) return;
+        moved = true;
+        resizeTo(dock.getBoundingClientRect().height + (y0 - ev.clientY)); y0 = ev.clientY;
+      };
       var up = function (ev) {
         hd.removeEventListener('pointermove', mv); hd.removeEventListener('pointerup', up); hd.removeEventListener('pointercancel', up);
         hd.classList.remove('drag'); document.body.classList.remove('dkdrag');
-        setH(h0 + (y0 - (ev.clientY != null ? ev.clientY : y0)), true);
+        if (moved) resizeTo(dock.getBoundingClientRect().height + (y0 - (ev.clientY != null ? ev.clientY : y0)), true);
       };
       hd.addEventListener('pointermove', mv); hd.addEventListener('pointerup', up); hd.addEventListener('pointercancel', up);
       e.preventDefault();
@@ -706,7 +724,7 @@
       if (k === 'Enter' || k === ' ') { fold('toggle'); return; }
       if (k === 'Home') { setH(null, true); return; }
       if (S.folded) fold(false);
-      setH($('dock').getBoundingClientRect().height + (k === 'ArrowUp' ? step : -step), true);
+      resizeTo($('dock').getBoundingClientRect().height + (k === 'ArrowUp' ? step : -step), true);
     });
   }
 
@@ -827,7 +845,7 @@
       N.provide('foldDock', function (v) { return fold(arguments.length ? v : 'toggle'); });   // the D key (P1)
       N.provide('dockFolded', function () { return S.folded; });
       N.provide('dockTab', function (name) { if (arguments.length && name) setTab(String(name)); return S.tab; });
-      N.provide('dockReset', function () { setH(null, true); return true; });   // P5's Layout popup: back to the normal height
+      N.provide('dockReset', function () { setH(null, true); return true; });   // P5's Layout popup: fit the open tab again
       N.popover('dkMore', { el: 'dkMorePop' });
       N.on('pop', onPop);
       N.on('after:showStale', function () { if (S.ready) { markOld(); renderWho(curRow()); } });   // settings changed / a run: mark old results

@@ -1,0 +1,15 @@
+/* app/new/help.css: "help text behind ⓘ" (app/new/help.js; new.html only, linked by help.js itself).
+   A folded note: .hx (the note) > its first sentence, span.hx-more[hidden] (the rest), button.hx-tog ("ⓘ more" / "less").
+   The button's label is CSS content, so the note's text (textContent) stays what its renderer wrote. */
+.hx > .hx-more[hidden] { display: none !important; }
+.hx > button.hx-tog {
+  display: inline; margin: 0 0 0 .35em; padding: 0 .25em; border: 0; border-radius: 3px; background: none; box-shadow: none;
+  color: var(--accent); font: inherit; font-weight: 600; line-height: inherit; letter-spacing: normal; text-transform: none;
+  white-space: nowrap; vertical-align: baseline; min-width: 0; min-height: 0; width: auto; height: auto; cursor: pointer;
+}
+.hx > button.hx-tog::after { content: 'ⓘ more'; }
+.hx > button.hx-tog[aria-expanded="true"]::after { content: 'less'; }
+.hx.hx-cut > button.hx-tog[aria-expanded="false"]::before { content: '…'; margin-right: .3em; color: var(--muted); font-weight: 400; }
+.hx > button.hx-tog:hover { background: var(--accent-soft); text-decoration: none; }
+.hx > button.hx-tog:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+@media (pointer: coarse) { .hx > button.hx-tog { padding: 2px .4em; } }   /* a bigger touch target, same line */

@@ -118,7 +118,7 @@
 #gear .gbhv { grid-column: 3; grid-row: 1; font: 600 var(--fs-s) var(--f-num); color: var(--good); white-space: nowrap; text-align: right; }
 #gear .gbwarn { color: #C98A1B; }
 #gear .gblist .gbstar, #gear .gblist .gbcmpb { flex: none; width: 24px; height: auto; padding: 0; border: 0; border-left: 1px solid var(--line); border-radius: 0;
-  background: none; color: var(--muted); font-size: 13px; text-align: center; }
+  background: none; color: var(--muted); font-size: var(--fs-l); text-align: center; }
 #gear .gblist .gbstar { color: var(--line2); }   /* M: an empty star is faint, only the gold ones stand out */
 #gear .gblist .gbstar.on { color: #E0A82E; }
 #gear .gblist .gbstar:hover, #gear .gblist .gbcmpb:hover { background: var(--sunk); color: var(--ink); }

@@ -10,9 +10,18 @@
 .dock { grid-column: 1; grid-row: 2; min-height: 0; min-width: 0; overflow: hidden; display: grid;
         grid-template-rows: auto auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); background: var(--surface);
         container: dock / inline-size; }
-.work.sized, .work.folded { grid-template-rows: minmax(0, 1fr) auto; }
-.work.sized .dock { height: var(--dockH); }
-.work.folded .dock { height: auto; }
+/* Wide windows (readability round): the page grows with the dock instead of the dock scrolling inside a fixed frame
+   (column.css lets #app grow and keeps the column in view). Fit, the default: the dock is as tall as its open tab (the
+   grid row takes its content height; a short tab still fills the window), never taller than the window under the Sim
+   bar (past that its body scrolls). Dragged (.dkset on #work, wfs.new.dockH): at least the dragged height, its body's
+   content no longer counts; double-click the handle (or the ⋯ menu) to fit again. */
+@media (min-width: 1101px) {
+  .dock { max-height: calc(100vh - var(--simH, 36px) - 12px); }
+  .work.dkset .dock { min-height: var(--dockH); }
+  .work.dkset .dockbody { contain: size; }
+}
+.work.folded { grid-template-rows: minmax(0, 1fr) auto; }
+.work.folded .dock, .work.folded.dkset .dock { height: auto; min-height: 0; }
 .dock.collapsed .dockbody { display: none; }
 
 /* the drag handle (round 13): a 10 px separator, a hairline with a three-dot grip; accent on hover / drag / focus */
@@ -172,7 +181,7 @@ body.dkdrag iframe { pointer-events: none; }
 
 /* the short lists: damage by spell, uptimes */
 .dock table.dkspells td, .dock table.dkup td { white-space: nowrap; }
-.dock table.dkspells td.nm, .dock table.dkup td.nm { max-width: 0; width: 46%; overflow: hidden; text-overflow: ellipsis; }
+.dock table.dkspells td.nm, .dock table.dkup td.nm { max-width: 0; width: 46%; white-space: normal; overflow-wrap: anywhere; line-height: 1.25; }   /* long names wrap (the full name: the title, dock.js) */
 .dock table.dkspells td.bar, .dock table.dkup td.bar { width: 38%; }
 .dock table.dkspells .ico, .dock table.dkup .ico { width: 16px; height: 16px; vertical-align: -3px; margin-right: 3px; }
 .dock .dkbar { display: block; height: 7px; background: var(--sunk); border-radius: 1px; overflow: hidden; min-width: 30px; }
@@ -180,10 +189,13 @@ body.dkdrag iframe { pointer-events: none; }
 .dock table.dkup .ubar { display: block; height: 7px; border-radius: 1px; background: var(--sunk); overflow: hidden; min-width: 30px; }
 .dock table.dkup td.nm { width: 60%; }                             /* the names keep their room; the bar gives way */
 .dock table.dkup td.bar { width: 26%; }
-/* Priority (M's list): the action's name in ink, its condition muted and smaller (.cnd), one line each */
-.dock ol.ovprio { list-style-position: inside; padding-left: 0; display: grid; gap: 1px; }
-.dock ol.ovprio li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.dock ol.ovprio li::marker { color: var(--muted); font: 400 var(--fs-s) var(--f-num); }
+/* Priority (M's list): the action's name in ink, its condition muted and smaller (.cnd); a long line wraps to a second
+   one (at most two, then "…": the whole line is the item's title, dock.js). The clamp needs a box, not a list item: the
+   number is a counter */
+.dock ol.ovprio { list-style: none; padding-left: 0; display: grid; gap: 2px; counter-reset: ovp; }
+.dock ol.ovprio li { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; white-space: normal;
+        overflow-wrap: anywhere; counter-increment: ovp; }
+.dock ol.ovprio li::before { content: counter(ovp) '. '; color: var(--muted); font: 400 var(--fs-s) var(--f-num); }
 .dock ol.ovprio .ico { width: 16px; height: 16px; vertical-align: -3px; }
 .dock ol.ovprio .pn { color: var(--ink); }
 .dock ol.ovprio .cnd { color: var(--muted); font-size: var(--fs-s); margin-left: 4px; }
@@ -253,10 +265,10 @@ body.dkdrag iframe { pointer-events: none; }
 .dock .treebox .tcell .ico { width: 26px; height: 26px; border-width: 1px; }
 .dock .treebox .tcell.max .ico { box-shadow: inset 0 0 0 1px var(--c-crit); }
 /* M's rank badge: the points only (dock.js), a small dark tag in the corner */
-.dock .treebox .tcell .rk { right: -3px; bottom: -4px; z-index: 1; font: 600 var(--fs-xs)/10px var(--f-num); padding: 0 2px; border-radius: 2px; }
+.dock .treebox .tcell .rk { right: -3px; bottom: -4px; z-index: 1; font: 600 var(--fs-xs)/12px var(--f-num); padding: 0 2px; border-radius: 2px; }
 .dock .treebox .tcell.off .rk { display: none; }   /* as M: only the talents with points show their rank (0 / N: the tooltip) */
 /* M's marks: small filled squares in the corner (✕ not simulated, ½ partly, if only with a setting) */
-.dock .treebox .tcell .sim, .dock .treebox .simkey .sim { min-width: 11px; height: 11px; padding: 0 1px; border: 0; border-radius: 2px; font: 700 9px/11px var(--f-num);
+.dock .treebox .tcell .sim, .dock .treebox .simkey .sim { min-width: 13px; height: 13px; padding: 0 1px; border: 0; border-radius: 2px; font: 700 var(--fs-xs)/13px var(--f-num);
         text-align: center; color: #fff; }
 .dock .treebox .tcell .sim { left: -4px; top: -5px; z-index: 2; }
 .dock .treebox .sim.none { background: var(--bad); color: #fff; }

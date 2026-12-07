@@ -37,7 +37,7 @@
 #results.rk td.no .mv.same { display: none; }   /* "same place": nothing shown (as M), its help text is on the # cell */
 
 /* the build: talent split in tree colours, name; race, tags, "+4 races", reference run on a second line */
-#results.rk tr > td.bn { position: relative; padding-right: 6px; max-width: 250px; overflow: hidden; text-overflow: clip; line-height: 1.3; }
+#results.rk tr > td.bn { position: relative; padding-right: 6px; max-width: 270px; overflow: hidden; text-overflow: clip; line-height: 1.3; }
 #results.rk td.bn > div:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #results.rk td.bn b { font-weight: 600; }
 #results.rk tr.yours td.bn b { color: var(--accent); }
@@ -69,7 +69,7 @@
                      border-radius: 999px; padding: 0 5px; background: none; margin-left: 1px; }
 #results.rk .morer[aria-expanded=true] { background: var(--accent-soft); }
 #results.rk .refd { display: inline; margin-left: 4px; font: 600 var(--fs-xs) var(--f-num); white-space: nowrap; }
-#results.rk td.c .u2 .refd { margin-left: 0; line-height: 11px; }   /* under the DPS number: the row keeps its height */
+#results.rk td.c .u2 .refd { margin-left: 0; line-height: 12px; }   /* under the DPS number: the row keeps its height */
 
 /* pets */
 #results.rk th.pc, #results.rk tr > td.pc { padding-left: 3px; padding-right: 3px; }
@@ -86,10 +86,10 @@
 #results.rk th.race .fac { display: block; font-size: var(--fs-xs); letter-spacing: 0; text-transform: none; font-weight: 400; opacity: .8; }
 #results.rk th.race .ico { width: 14px; height: 14px; border-radius: 2px; margin-right: 2px; vertical-align: -3px; }
 #results.rk tr > td.c { text-align: right; font-family: var(--f-num); font-size: var(--fs-m); color: var(--muted); line-height: 1.15; padding-left: 2px; padding-right: 2px; }
-#results.rk td.c .u2 { display: block; font-size: var(--fs-xs); line-height: 11px; font-weight: 400; color: var(--muted); min-height: 11px; }
+#results.rk td.c .u2 { display: block; font-size: var(--fs-xs); line-height: 12px; font-weight: 400; color: var(--muted); min-height: 12px; }
 #results.rk td.c .u2.add { color: var(--good); }
 /* ▲▼ (M): the DPS change since the run before, in the ± error's place (the since-popup's "Show ▲▼ in the table") */
-#results.rk td.c .u2 .dl { font: 400 var(--fs-xs)/11px var(--f-num); white-space: nowrap; }
+#results.rk td.c .u2 .dl { font: 400 var(--fs-xs)/12px var(--f-num); white-space: nowrap; }
 #results.rk td.c .dl.up, .rank .tnote .dlleg .up { color: var(--good); }
 #results.rk td.c .dl.down, .rank .tnote .dlleg .down { color: var(--bad); }
 .rank .tnote .dlleg b { font-weight: 600; }
@@ -218,6 +218,6 @@
 }
 @media (max-width: 760px) {
   #results.rk { min-width: 760px; }
-  #results.rk tr > td.bn, #results.rk.tight tr > td.bn { max-width: 240px; }   /* the table is 760 px wide here anyway: room for the second line */
+  #results.rk tr > td.bn, #results.rk.tight tr > td.bn { max-width: 260px; }   /* the table is 760 px wide here anyway: room for the second line */
   .rank .tray { position: static; }
 }

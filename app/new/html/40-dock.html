@@ -1,11 +1,11 @@
 <!-- 40-dock.html (P3): the dock, the analytics of the selected row (app/new/dock.js fills it; look: app/new/dock.css).
-     #dkHandle: drag to resize (height kept in wfs.new.dockH). #dockbar: the title row (#dkWho: race, build name, DPS, the
+     #dkHandle: drag to resize (height kept in wfs.new.dockH; by default the dock fits its open tab). #dockbar: the title row (#dkWho: race, build name, DPS, the
      build's facts; #dkActs: Share this build, Rows vs this one, Edit a copy, the ⋯ menu, Fold) and the tab bar #dkTabs
      (made from NEWUI.dockTabs()). #dockbody: one host per tab (div.dkhost, made by dock.js, data-reveal="dock:<tab>");
      a direct child of #dockbody with data-reveal="dock:<tab>" (P4's #compare, #gbNext) shows only while that tab is open.
      45-dock-extra.html (P4) is included in its body: never empty #dockbody with innerHTML. -->
   <section class="dock" id="dock" data-reveal="unfold:dock" aria-label="Analytics of the selected row">
-    <div class="handle" id="dkHandle" role="separator" aria-orientation="horizontal" aria-label="Resize the analytics" tabindex="0" title="Drag to make the analytics taller or shorter. Double-click: back to the normal height."></div>
+    <div class="handle" id="dkHandle" role="separator" aria-orientation="horizontal" aria-label="Resize the analytics" tabindex="0" title="Drag to make the analytics taller or shorter (kept in this browser). Double-click: fit the open tab again."></div>
     <div class="dockbar" id="dockbar">
       <div class="dtitle">
         <div class="who" id="dkWho"><span class="meta">The analytics of the row you pick in the table show here.</span></div>
@@ -19,7 +19,7 @@
               <div class="menu" role="menu">
                 <button type="button" class="pi" role="menuitem" id="dkCmp">Compare with another build</button>
                 <button type="button" class="pi" role="menuitem" id="dkFind">Show this row in the table</button>
-                <button type="button" class="pi" role="menuitem" id="dkReset">Back to the normal height</button>
+                <button type="button" class="pi" role="menuitem" id="dkReset" disabled>Fit to the open tab again</button>
               </div>
             </div>
           </span>

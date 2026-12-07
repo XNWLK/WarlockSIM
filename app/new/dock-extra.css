@@ -77,7 +77,7 @@ table.dxw-wall th, table.dxw-wall td { padding-left: 3px; padding-right: 3px; }
 table.dxw-wall td { padding-top: 2px; padding-bottom: 2px; }
 table.dxw-wall td:first-child { max-width: 125px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-left: 4px; }
 table.dxw-wall th.w { text-align: right; color: var(--c); }
-table.dxw-wall th .sub { display: block; font-size: 8.5px; letter-spacing: .02em; text-transform: none; font-weight: 500; white-space: nowrap; }
+table.dxw-wall th .sub { display: block; font-size: var(--fs-xs); letter-spacing: .02em; text-transform: none; font-weight: 500; white-space: nowrap; }
 table.dxw-wall td.wt { font: 400 var(--fs-s) var(--f-num); text-align: right; color: var(--c); }
 table.dxw-wall td.wt.top { font-weight: 700; text-decoration: none; }
 table.dxw-wall tr.pick { cursor: pointer; }
@@ -104,7 +104,7 @@ table.dxw-wall tr.pick:hover td { background: var(--sunk); }
 .dx #gbNextBody .nglist li { gap: 6px; padding: 2px 4px; border-bottom: 1px solid var(--line); border-radius: 0; }
 .dx #gbNextBody .nglist li:last-child { border-bottom: 0; }
 .dx #gbNextBody .ngitem { grid-template-columns: 18px minmax(0, max-content) minmax(0, 1fr) auto; gap: 0 8px; }
-.dx #gbNextBody .ngitem .gbico { width: 18px; height: 18px; grid-row: auto; font-size: 10px; }
+.dx #gbNextBody .ngitem .gbico { width: 18px; height: 18px; grid-row: auto; font-size: var(--fs-xs); }
 .dx #gbNextBody .ngitem .gbhn, .dx #gbNextBody .ngitem .gbhm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
 .dx #gbNextBody .ngitem .gbhn { font-size: var(--fs-m); max-width: 230px; }
 .dx #gbNextBody .ngitem .gbhm { grid-column: 3; font-size: var(--fs-s); }
