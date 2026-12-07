@@ -3,6 +3,11 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v243
+- **"What each talent point is worth" fixed:** the table measured every talent in the wrong gear, so each row was too high by the same amount (in a copy of Wrack DS about 36 DPS). Talents that do nothing for your damage showed a value, and the real ones were all too high. Now Demonic Aegis in Wrack DS shows 0, Fel Vitality about +1 (it adds mana), and Wrack about 261 instead of 278.
+- **Clearer table:** the talents that add damage come first; below them, under their own heading, the ones with no damage of their own. A new **Needed for** column shows which deeper talents a point is there for: Demonic Embrace, Fel Vitality and Demonic Aegis → Demonic Sacrifice, Siphon Life → Wrack. Their worth is in those talents' own rows.
+- The default results are the same as in v242.
+
 ## v242
 - **A little popup for the new layout:** the classic page now points out **Try the new layout** with a small popup under the button. **Try the new layout** opens it with your settings, **No thanks** closes it for good. It shows once per browser, waits for the welcome tour to finish, and never shows if you already picked a layout.
 - Nothing else changed; the results are the same as in v241.

@@ -318,6 +318,10 @@
   .ptbar, .bvbar { display: block; height: 8px; min-width: 60px; border-radius: 4px; background: var(--sunk); overflow: hidden; }
   .ptbar i, .bvbar i { display: block; height: 100%; border-radius: 4px; background: var(--accent); }
   .ptbar i.neg, .bvbar i.neg { background: var(--bad); }
+  /* round 325: talent point worth: the "no damage of their own" group and the "Needed for" column */
+  .pttab tr.ptgrp td { padding: 8px 5px 3px; font-size: 11px; color: var(--muted); border-top: 1px solid var(--line); }
+  .pttab tr.ptnil .ptname { color: var(--muted); }
+  .pttab td.ptneed { white-space: nowrap; font-size: 11.5px; color: var(--muted); }
   .bvlist { display: grid; grid-template-columns: 20px minmax(0, 340px) minmax(60px, 1fr) 90px 62px; gap: 3px 10px; align-items: center; font-size: 12px; max-width: 1000px; }
   .bvlist .ico { width: 18px; height: 18px; }
   .bvname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -3190,7 +3190,7 @@
     var rows = Object.keys(ed.b.talents).filter(function (k) { return ed.b.talents[k] > 0; })
       .sort(function (a, z) { return order.indexOf(a) - order.indexOf(z); }).map(function (k) {
         var w = WL.buildWithoutPoint(ed.b, k);
-        return { key: k, pts: ed.b.talents[k], notes: w.notes, b: makeCustom(w.build, 'pt_' + k), dps: null };
+        return { key: k, pts: ed.b.talents[k], notes: w.notes, need: WL.pointNeededFor(ed.b, k), b: makeCustom(w.build, 'pt_' + k), dps: null };
       });
     var base = { dps: null }, jobs = [{ kind: 'weight', build: makeCustom(ed.b, 'pt_base'), race: race, cfg: c, n: n, stat: null, base: true }], done = 0, t0 = performance.now();
     rows.forEach(function (r, i) { jobs.push({ kind: 'weight', build: r.b, race: race, cfg: c, n: n, stat: null, i: i }); });
@@ -3211,20 +3211,38 @@
     var P = ptVals;
     if (!P) { box.innerHTML = ''; return; }
     var old = P.sig !== buildSig(ed.b);
-    var rows = P.rows.slice().sort(function (a, z) { return (P.base - z.dps) - (P.base - a.dps); }), max = Math.max.apply(null, rows.map(function (r) { return Math.abs(P.base - r.dps); }).concat([1e-9]));
+    // Round 325 (user: "some talents have value even though they dont contribute to dps … can we change that to a better
+    // presentation"): two groups, the points that add damage and those with (almost) none of their own (under 0.05% of the
+    // build's DPS either way), and a "Needed for" column: the deeper talents of the build that need the point (WL.pointNeededFor),
+    // whose value is not in the point's own number.
+    var nil = 0.0005 * P.base, val = function (r) { return P.base - r.dps; };
+    var rows = P.rows.slice().sort(function (a, z) { return val(z) - val(a); }), max = Math.max.apply(null, rows.map(function (r) { return Math.abs(val(r)); }).concat([1e-9]));
+    var dmg = rows.filter(function (r) { return Math.abs(val(r)) >= nil; }), none = rows.filter(function (r) { return Math.abs(val(r)) < nil; });
+    function needCell(r) {
+      var need = r.need || [];
+      if (!need.length) return '<td class="ptneed"></td>';
+      var t = WL.TALENT_BY_KEY[need[0]], all = need.map(function (k) { return WL.TALENT_BY_KEY[k].name; });
+      return '<td class="ptneed" title="' + esc('Without this point the build could not have: ' + all.join(', ') + '. Their value is not in this point\'s number.') + '">' +
+        icon('talent_' + t.key, t.name, '', talentTip(t, ed.b.talents[t.key] || 1)) + ' ' + esc(t.name) + (need.length > 1 ? ' <span class="meta">+' + (need.length - 1) + '</span>' : '') + '</td>';
+    }
+    function row(r) {
+      var t = WL.TALENT_BY_KEY[r.key], v = val(r), pct = P.base ? 100 * v / P.base : 0, z = Math.abs(v) < nil;
+      var note = r.notes.length ? 'Without it: ' + r.notes.join('; ') + '.' : '';
+      return '<tr class="' + (z ? 'ptnil' : '') + '"' + (note ? ' title="' + esc(note) + '"' : '') + '><td class="ptname">' + icon('talent_' + t.key, t.name, '', talentTip(t, r.pts)) + ' ' + esc(t.name) + simMark(t) + (note ? ' <span class="meta">*</span>' : '') + '</td>' +
+        '<td class="n">' + r.pts + '/' + t.ranks + '</td><td><span class="ptbar"><i class="' + (v < 0 ? 'neg' : '') + '" style="width:' + (100 * Math.abs(v) / max).toFixed(1) + '%"></i></span></td>' +
+        '<td class="n" style="color:var(' + (z ? '--muted' : v >= 0 ? '--good' : '--bad') + ')">' + (v >= 0 ? '+' : '') + fmt(v, 1) + '</td><td class="n"' + (z ? ' style="color:var(--muted)"' : '') + '>' + (pct >= 0 ? '+' : '') + pct.toFixed(2) + '%</td>' + needCell(r) + '</tr>';
+    }
     box.innerHTML = '<div class="ptbox' + (old ? ' old' : '') + '">' + (old ? '<p class="qold">The build changed since this was measured — measure again.</p>' : '') +
       '<h3>What each talent point is worth <span class="meta">— ' + esc(P.name) + ', ' + esc(WL.RACES[P.race].name) + ', ' + fmt(P.base, 1) + ' DPS</span></h3>' +
-      '<div class="scroll"><table class="pttab"><thead><tr><th>Talent</th><th class="n">Points</th><th>The last point</th><th class="n">DPS</th><th class="n">%</th></tr></thead><tbody>' +
-      rows.map(function (r) {
-        var t = WL.TALENT_BY_KEY[r.key], v = P.base - r.dps, pct = P.base ? 100 * v / P.base : 0;
-        var note = r.notes.length ? 'Without it: ' + r.notes.join('; ') + '.' : '';
-        return '<tr' + (note ? ' title="' + esc(note) + '"' : '') + '><td class="ptname">' + icon('talent_' + t.key, t.name, '', talentTip(t, r.pts)) + ' ' + esc(t.name) + simMark(t) + (note ? ' <span class="meta">*</span>' : '') + '</td>' +
-          '<td class="n">' + r.pts + '/' + t.ranks + '</td><td><span class="ptbar"><i class="' + (v < 0 ? 'neg' : '') + '" style="width:' + (100 * Math.abs(v) / max).toFixed(1) + '%"></i></span></td>' +
-          '<td class="n" style="color:var(' + (v >= 0 ? '--good' : '--bad') + ')">' + (v >= 0 ? '+' : '') + fmt(v, 1) + '</td><td class="n">' + (pct >= 0 ? '+' : '') + pct.toFixed(2) + '%</td></tr>';
-      }).join('') + '</tbody></table></div>' +
-      '<p class="meta">What the build loses with one point fewer in that talent (the last point it has there), ' + fmt(P.n) + ' fights each, the same fights for all' +
-      (P.changed ? ', with settings changed since the last Sim!' : '') + ' (' + P.secs + ' s). Rows and the 51 points are not checked for this — it only measures the point. ' +
-      'A talent marked * also takes out what only it allows (hover for what). Differences of a few tenths of a percent can be noise. A minus means the build does better without that point.</p></div>';
+      '<div class="scroll"><table class="pttab"><thead><tr><th>Talent</th><th class="n">Points</th><th>The last point</th><th class="n">DPS</th><th class="n">%</th>' +
+      '<th title="The deeper talents of this build that need this point: it is there to reach them (the row rule, 5 points per row, or a talent that needs it first)">Needed for</th></tr></thead><tbody>' +
+      dmg.map(row).join('') +
+      (none.length ? '<tr class="ptgrp"><td colspan="6">No damage of their own' + (dmg.length ? '' : ' (every point)') + ': there for the talents they lead to, or for survival and utility</td></tr>' + none.map(row).join('') : '') +
+      '</tbody></table></div>' +
+      '<p class="meta">The DPS the build loses with one point fewer in that talent (its last point), ' + fmt(P.n) + ' fights each, the same fights for all' +
+      (P.changed ? ', with settings changed since the last Sim!' : '') + ' (' + P.secs + ' s). Only the point itself is measured: the deeper talents it leads to stay in, so ' +
+      '<b>Needed for</b> shows them, and their worth is in their own rows. A talent marked * also takes out what only it allows (hover for what). ' +
+      'Differences of a few tenths of a percent can be noise. A minus means the build does better without that point.</p></div>';
   }
   function renderQuickOut(msg) {
     var box = $('edQuickOut');

@@ -351,6 +351,23 @@ WL.ACTION_TALENTS = {
   isbUpkeep: ['improvedShadowBolt'], shadowburnSnF: ['shadowAndFlame', 'shadowburn'], conflagrateSnF: ['shadowAndFlame', 'conflagrate'],
   swapToImp: ['demonicSacrifice', 'demonicPact', 'felDomination'], swapToSuccubus: ['demonicSacrifice', 'demonicPact', 'felDomination'],
 };
+// Round 325: the talents of build b that need this point of `key` to be legal: with one point fewer there, they lose their
+// row (5 points per row above them in the tree) or their prerequisite. Deepest first. The value of reaching them is not
+// in the point's own number (buildWithoutPoint keeps them); the table shows them as "Needed for".
+WL.pointNeededFor = function (b, key) {
+  var t0 = b.talents || {}, tal = WL.TALENT_BY_KEY[key], out = [];
+  if (!tal || !t0[key]) return out;
+  var t1 = JSON.parse(JSON.stringify(t0)); t1[key]--;
+  function above(t, x) { var s = 0; Object.keys(t).forEach(function (k) { var y = WL.TALENT_BY_KEY[k]; if (y && y.tree === x.tree && y.row < x.row) s += t[k]; }); return s; }
+  Object.keys(t0).forEach(function (k) {
+    var x = WL.TALENT_BY_KEY[k];
+    if (!x || k === key || !t0[k]) return;
+    var rowLost = x.tree === tal.tree && x.row > tal.row && above(t0, x) >= x.row * 5 && above(t1, x) < x.row * 5;
+    var reqLost = x.req === key && (t0[key] || 0) >= x.reqQty && (t1[key] || 0) < x.reqQty;
+    if (rowLost || reqLost) out.push(k);
+  });
+  return out.sort(function (a, z) { return WL.TALENT_BY_KEY[z].row - WL.TALENT_BY_KEY[a].row; });
+};
 // A copy of build b with one point fewer in talent `key`. When the talent is gone completely, whatever only it allowed goes
 // too: its priority actions and timeline spells, the sacrifice (Demonic Sacrifice); a priority left without a filler gets
 // Shadow Bolt at the end. Row and 51-point rules are not rechecked — it measures what the point does, not a legal build.
@@ -359,7 +376,11 @@ WL.buildWithoutPoint = function (b, key) {
   var t = JSON.parse(JSON.stringify(b.talents || {})), notes = [];
   var c = { short: b.short, talents: t, pet: b.pet || null, sacrifice: b.sacrifice || null, oil: b.oil, rotation: (b.rotation || []).slice(),
             timeline: b.timeline ? b.timeline.map(function (e) { return { t: e.t, k: e.k }; }) : undefined, params: b.params,
-            rules: b.rules, groups: b.groups, vars: b.vars, actWhen: b.actWhen, ranks: b.ranks };   // round 172: the APL parts go with it; round 317: the spell ranks
+            rules: b.rules, groups: b.groups, vars: b.vars, actWhen: b.actWhen, ranks: b.ranks,   // round 172: the APL parts go with it; round 317: the spell ranks
+            gearOf: b.gearOf || (b.key && !b.custom ? b.key : undefined) };
+  // Round 325 (user: "some talents have value even though they dont contribute to dps"): the Pre-BiS gear list goes with it
+  // too (round 281's gearOf). Without it every copy wore the common list while the build itself wore its own, so every
+  // row carried the gap between the two lists (Wrack DS: about +35.7 DPS on talents that do nothing for damage).
   if (!t[key]) return { build: c, notes: notes };
   if (--t[key] > 0) return { build: c, notes: notes };
   delete t[key];
