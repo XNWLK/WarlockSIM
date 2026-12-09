@@ -36,21 +36,21 @@ WL.TALENTS = [
   { key: 'wrack',               tree: 'affliction', wid: 105909, name: 'Wrack',                 row: 6, col: 1, ranks: 1, req: 'siphonLife', reqQty: 1, v: {} },
 
   // ---------------- Demonology (Wowhead tree 303 "WarlockSummoning") ----------------
-  { key: 'improvedHealthFunnel',tree: 'demonology', wid: 105905, name: 'Improved Health Funnel',row: 0, col: 0, ranks: 2, v: {} },
+  { key: 'improvedHealthFunnel',tree: 'demonology', wid: 105905, name: 'Improved Health Funnel',row: 0, col: 0, ranks: 2, v: { healPct: [20, 40], costRedPct: [15, 30], threatRedPct: [50, 100] } },   // round 330e: Health Funnel is cast [A142]
   { key: 'improvedImp',         tree: 'demonology', wid: 105908, name: 'Improved Imp',          row: 0, col: 1, ranks: 3, v: { firebolt: [10, 20, 30], fireShield: [10, 20, 30] } },   // fireShield: round 330 [A139]
   { key: 'demonicEmbrace',      tree: 'demonology', wid: 105907, name: 'Demonic Embrace',       row: 0, col: 2, ranks: 5, v: { staPct: [3, 6, 9, 12, 15] } },
   { key: 'unholyPower',         tree: 'demonology', wid: 105906, name: 'Unholy Power',          row: 0, col: 3, ranks: 5, v: { petDmgPct: [2, 4, 6, 8, 10] } },
   { key: 'demonicAegis',        tree: 'demonology', wid: 105902, name: 'Demonic Aegis',         row: 1, col: 0, ranks: 2, v: { effectPct: [15, 30] } },   // round 330: Demon Armor × 1.15 / 1.30 (WL.demonArmorOf) [A141]
-  { key: 'improvedVoidwalker',  tree: 'demonology', wid: 105904, name: 'Improved Voidwalker',   row: 1, col: 1, ranks: 3, v: {} },
-  { key: 'felVitality',         tree: 'demonology', wid: 105903, name: 'Fel Vitality',          row: 1, col: 2, ranks: 3, v: { manaPct: [5, 10, 15] } },
+  { key: 'improvedVoidwalker',  tree: 'demonology', wid: 105904, name: 'Improved Voidwalker',   row: 1, col: 1, ranks: 3, v: { effectPct: [10, 20, 30] } },   // round 330e: Torment / Suffering threat, Consume Shadows heal, Sacrifice shield [A142]
+  { key: 'felVitality',         tree: 'demonology', wid: 105903, name: 'Fel Vitality',          row: 1, col: 2, ranks: 3, v: { manaPct: [5, 10, 15], healthPct: [5, 10, 15] } },   // healthPct: the demon's maximum health (round 330e) [A142]
   { key: 'demonicEnergies',     tree: 'demonology', wid: 105899, name: 'Demonic Energies',      row: 1, col: 3, ranks: 2, v: { healPct: [8, 15], tapPct: [50, 100] } },
-  { key: 'improvedSayaad',      tree: 'demonology', wid: 105901, name: 'Improved Sayaad',       row: 2, col: 0, ranks: 3, v: { lashPct: [10, 20, 30] } },
+  { key: 'improvedSayaad',      tree: 'demonology', wid: 105901, name: 'Improved Sayaad',       row: 2, col: 0, ranks: 3, v: { lashPct: [10, 20, 30], kissPct: [10, 20, 30], durationPct: [10, 20, 30] } },   // kissPct / durationPct: Soothing Kiss; Seduction and Lesser Invisibility (round 330e) [A142]
   { key: 'demonicSacrifice',    tree: 'demonology', wid: 105900, name: 'Demonic Sacrifice',     row: 2, col: 1, ranks: 1, v: { schoolPct: [15] } },
   { key: 'masterSummoner',      tree: 'demonology', wid: 105898, name: 'Master Summoner',       row: 2, col: 2, ranks: 2, v: {} },
   { key: 'decimation',          tree: 'demonology', wid: 105897, name: 'Decimation',            row: 3, col: 0, ranks: 2, v: { sfCdRedPct: [45, 90], dmgPct: [3, 6], sfCastRedPct: [20, 40] } },
   { key: 'felDomination',       tree: 'demonology', wid: 105895, name: 'Fel Domination',        row: 3, col: 2, ranks: 1, req: 'masterSummoner', reqQty: 2, v: {} },
   { key: 'demonicBrand',        tree: 'demonology', wid: 105896, name: 'Demonic Brand',         row: 3, col: 3, ranks: 3, v: { threatRedPct: [17, 33, 50], charges: [2, 4, 6] } },
-  { key: 'improvedFelhunter',   tree: 'demonology', wid: 105894, name: 'Improved Felhunter',    row: 4, col: 0, ranks: 3, v: {} },
+  { key: 'improvedFelhunter',   tree: 'demonology', wid: 105894, name: 'Improved Felhunter',    row: 4, col: 0, ranks: 3, v: { effectPct: [10, 20, 30], spellLockCdRed: [2, 4, 6] } },   // round 330e: Tainted Blood, Devour Magic heal, Paranoia; Spell Lock cooldown [A142]
   { key: 'soulLink',            tree: 'demonology', wid: 105892, name: 'Soul Link',             row: 4, col: 1, ranks: 1, req: 'demonicSacrifice', reqQty: 1, v: { dmgPct: [3], toPetPct: [30] } },   // toPetPct: share of the damage you take that goes to your demon (round 132: Hellfire's damage to yourself)
   { key: 'demonicKnowledge',    tree: 'demonology', wid: 105893, name: 'Demonic Knowledge',     row: 4, col: 2, ranks: 3, v: { levelPct: [33, 67, 100] } },
   { key: 'masterDemonologist',  tree: 'demonology', wid: 105891, name: 'Master Demonologist',   row: 5, col: 2, ranks: 5, v: { schoolPct: [2, 4, 6, 8, 10] } },

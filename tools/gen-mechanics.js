@@ -41,21 +41,21 @@ const TALENT_NOTES = {
   soulSiphon: 'Multiplies the ticks of Drain Life, Drain Soul and Wrack by 1 + this much for each of these on the target: Corruption, Bane of Agony, Siphon Life - up to the maximum. A multiplier of its own.',
   shadowMastery: 'Adds to the direct and the periodic talent group of every Shadow spell of yours. Not applied to Touch of the Grave or to pets.',
   wrack: 'Gives the spell Wrack.',
-  improvedHealthFunnel: 'Not simulated (Health Funnel is never cast).',
+  improvedHealthFunnel: 'Health Funnel (when it is in the priority) heals 20 / 40% more, costs 15 / 30% less health (the start and every second) and causes 50 / 100% less threat; it can then be cast on a demon at full health (round 330e).',
   improvedImp: 'Multiplies the Imp\'s whole Firebolt hit by 1.10 / 1.20 / 1.30, and its Fire Shield\'s damage the same way. The Fire Shield part only counts with "Imp\'s Fire Shield on the tank" on (Fight & pets, off by default; see Pets).',   // round 330 [A139]
   demonicEmbrace: 'Multiplies your Stamina. That only matters for your health and for Touch of the Grave.',
   unholyPower: 'Multiplies everything your demon deals: melee, Firebolt, Lash of Pain, the Demonic Brand hit and the Imp\'s Fire Shield.',
   demonicAegis: 'Multiplies your Demon Armor (Fight & pets, on by default) by 1.15 / 1.30: its 15 health per 5 s become 17.25 / 19.5 (section 10). Its armor and Shadow resistance are only listed (the boss does not hit you); no damage of its own.',   // round 330 [A141]
-  improvedVoidwalker: 'Not simulated.',
-  felVitality: 'Multiplies your maximum mana (times the Gnome\'s Expansive Mind) and your demon\'s maximum mana. Demon health is not simulated.',
-  demonicEnergies: 'When you Life Tap, your demon gains 50 / 100% of the mana you actually gained (after the cap at your maximum mana). The healing part is not simulated.',
-  improvedSayaad: 'Raises Lash of Pain\'s base value by 10 / 20 / 30%; its spell-power part is not raised. The other spells are not simulated.',
+  improvedVoidwalker: 'The Voidwalker\'s Torment and Suffering threat and its Sacrifice shield are 10 / 20 / 30% larger (with those settings on, Your demon; round 330e). Consume Shadows is out of combat only and never cast.',
+  felVitality: 'Multiplies your maximum mana (times the Gnome\'s Expansive Mind), your demon\'s maximum mana and your demon\'s maximum health (round 330e, see Pets: demon health).',
+  demonicEnergies: 'When you Life Tap, your demon gains 50 / 100% of the mana you actually gained (after the cap at your maximum mana). Your demon is healed for 8 / 15% of all damage you deal (not the demon\'s own, not Bane of Havoc\'s copy; round 330e).',
+  improvedSayaad: 'Raises Lash of Pain\'s base value by 10 / 20 / 30%; its spell-power part is not raised. Soothing Kiss lowers 10 / 20 / 30% more threat (with its setting on, Your demon; round 330e). The longer Seduction and Lesser Invisibility count for nothing: neither is cast in a boss fight.',
   demonicSacrifice: 'The demon is sacrificed before the pull. Imp: +15% Shadow damage. Succubus: +15% Fire damage (auras: they multiply). Voidwalker: 2% of your maximum mana every 4 s. Felhunter: 3% of your maximum health every 4 s. Without Demonic Pact it only counts with no demon out.',
   masterSummoner: 'Only used by the mid-fight pet swap: summon 2 / 4 s faster and 20 / 40% cheaper.',
   decimation: 'Soul Fire\'s cooldown is 45 / 90% shorter (60 s becomes 33 s / 6 s). Shadow Bolt and Searing Pain deal 3 / 6% more at any boss health (added to the direct talent group; round 275, from public evidence notes of live-realm combat logs). One that lands while the boss is below 35% health also gives a 10 s buff: the next Soul Fire casts 20 / 40% faster and needs no soul shard.',
   felDomination: 'Only used by the mid-fight pet swap: summon 6 s faster and 50% cheaper, 5 min cooldown.',
   demonicBrand: 'With a demon out, a landed Searing Pain brands the boss for 10 s with 2 / 4 / 6 charges. Each landed attack of your demon spends a charge and adds a bonus hit (see Pets). Searing Pain causes 17 / 33 / 50% less threat.',
-  improvedFelhunter: 'Not simulated.',
+  improvedFelhunter: 'Tainted Blood (attack power taken from a melee attacker) and the Devour Magic heal are 10 / 20 / 30% larger, Spell Lock\'s cooldown is 2 / 4 / 6 s shorter (with those settings on, Your demon; round 330e). Paranoia is passive stealth detection: no effect on a boss.',
   soulLink: 'While a demon is out: you and the demon deal 3% more (an aura: it multiplies), and the damage you do to yourself (Hellfire, Demonic Rune, Goblin Sapper) is 30% lower. Nothing of it after the demon is sacrificed.',
   demonicKnowledge: 'While a demon is out: +20 / 40 / 60 spell power for you, and the same amount on top of the demon\'s own spell power.',
   masterDemonologist: 'Succubus out: more Shadow damage for you and for her. Imp out: more Fire damage for you and for the Imp. An aura: it multiplies. Voidwalker and Felhunter: no damage effect.',
@@ -87,7 +87,11 @@ const VALUE_LABELS = {
   'malevolence.shadowCritPct': ['Shadow crit +', '%'], 'nightfall.procPct': ['chance per tick ', '%'],
   'soulSiphon.perEffectPct': ['per effect +', '%'], 'soulSiphon.maxPct': ['maximum +', '%'], 'shadowMastery.shadowPct': ['Shadow damage +', '%'],
   'improvedImp.firebolt': ['Firebolt +', '%'], 'improvedImp.fireShield': ['Fire Shield +', '%'], 'demonicEmbrace.staPct': ['Stamina +', '%'], 'unholyPower.petDmgPct': ['demon damage +', '%'],
-  'felVitality.manaPct': ['maximum mana +', '%'], 'demonicEnergies.healPct': ['heal (not simulated) ', '%'], 'demonicEnergies.tapPct': ['Life Tap mana to the demon ', '%'],
+  'felVitality.manaPct': ['maximum mana +', '%'], 'demonicEnergies.healPct': ['demon healed for ', '% of your damage'],
+  'felVitality.healthPct': ['demon health +', '%'], 'improvedHealthFunnel.healPct': ['heal +', '%'], 'improvedHealthFunnel.costRedPct': ['health cost −', '%'],
+  'improvedHealthFunnel.threatRedPct': ['threat −', '%'], 'improvedVoidwalker.effectPct': ['Torment / Suffering / Sacrifice +', '%'],
+  'improvedSayaad.kissPct': ['Soothing Kiss +', '%'], 'improvedSayaad.durationPct': ['Seduction / Lesser Invisibility duration +', '%'],
+  'improvedFelhunter.effectPct': ['Tainted Blood / Devour Magic +', '%'], 'improvedFelhunter.spellLockCdRed': ['Spell Lock cooldown −', ' s'], 'demonicEnergies.tapPct': ['Life Tap mana to the demon ', '%'],
   'demonicAegis.effectPct': ['Demon Armor +', '%'],   // round 330 [A141]
   'improvedSayaad.lashPct': ['Lash of Pain base +', '%'], 'demonicSacrifice.schoolPct': ['Shadow / Fire damage +', '%'],
   'decimation.sfCdRedPct': ['Soul Fire cooldown −', '%'], 'decimation.dmgPct': ['Shadow Bolt / Searing Pain damage +', '%'], 'decimation.sfCastRedPct': ['Soul Fire cast −', '%'],
@@ -125,6 +129,7 @@ const SPELL_NOTES = {
   deathCoil: 'Heals you for the damage it deals × the leech factor. Projectile.',
   curseOfElements: 'Has to hit. On the target for 5 minutes: it takes 10% more damage from your spells, your demon\'s spells and your explosives, and its resistance drops by 75 (which removes the level resistance).',
   curseOfExhaustion: 'Talent spell. Has to hit. On the target for 12 s: 30% slower (50% with Amplify Curse, which a landed Curse of Exhaustion takes when a missed Bane of Agony left it up). One curse of yours per target: it replaces your Curse of the Elements and is replaced by it. No damage effect.',
+  healthFunnel: 'Round 330e: a 10 s channel that heals your demon 191 a second for 79 health at the start and 61 a second (Improved Health Funnel: more heal, less cost and threat). Only from the priority (Health Funnel below a demon health %); needs a demon below its maximum health (any health with Improved Health Funnel) and your health for the whole channel. Hits push it back; it stops when the demon is full or dead. No spell power, no crit, no damage.',
   lifeTap: 'Instant, one global cooldown: 430 health become (430 + Spirit) mana, more with Improved Life Tap. It does not restart the 5-second rule.',
 };
 
@@ -154,6 +159,7 @@ const ACTION_NOTES = {
   searingPainExecute: 'The boss is below 35% health.',
   searingPainDecimation: 'Below 35% health, with Decimation and a Soul Fire action in the list: one Searing Pain when Soul Fire comes off cooldown within one Searing Pain cast, the Decimation buff would not be up by then, and the Soul Fire still fits before the end.',
   soulFire: 'The Decimation buff is up and Soul Fire is off cooldown.',
+  healthFunnel: 'Round 330e: Health Funnel when your demon is below the % you set (default 50), it is not full (or Improved Health Funnel), and your health pays the whole channel.',
   lifeTapPet: 'With Demonic Energies and a demon out: the demon has less mana than two of its spells cost, and you are missing at least one full Life Tap of mana.',
   lifeTapNeed: 'At the rate your mana has gone down so far in the fight (what you spent minus all you got back except Life Tap), the rest of the fight needs more mana than you have; and your mana is below the first number (% of maximum) and more than the second number of seconds are left. With plenty of mana coming in it taps less often.',
   lifeTapBelow: 'Your mana is below the first number (% of maximum) and more than the second number of seconds are left. Each build sets its own two numbers.',
@@ -174,6 +180,7 @@ const B = {};
 const SP = WL.SPELLS;
 function ticksOf(s) { return s.tickBase != null ? Math.round(s.duration / s.tickEvery) : 0; }
 function spellDamage(s) {
+  if (s.heal) return 'heals your demon ' + s.healTick + ' every ' + s.tickEvery + ' s (no spell power)';   // round 330e: Health Funnel
   const t = ticksOf(s), tick = s.tickBase + ' + ' + s.tickCoef + ' × SP';
   if (s.kind === 'direct') return s.base + ' + ' + s.coef + ' × SP';
   if (s.kind === 'hybrid') return s.base + ' + ' + s.coef + ' × SP, then ' + t + ' ticks of ' + tick + ', one every ' + s.tickEvery + ' s';
@@ -187,9 +194,9 @@ B.spells = (function () {
     if (!SPELL_NOTES[k]) throw new Error('no note for the spell ' + k);
     return [spellName(s), cap(s.school), cap(s.tree), spellDamage(s),
       s.kind === 'channel' ? 'channel, ' + s.duration + ' s' : s.cast ? s.cast + ' s' : 'instant',
-      s.healthCost ? s.healthCost + ' health' : String(s.cost), s.cd ? s.cd + ' s' : '—', s.range ? s.range + ' yd' : 'self'];
+      s.healthCost ? s.healthCost + ' health' + (s.healthPerTick ? ' + ' + s.healthPerTick + ' a second' : '') : String(s.cost), s.cd ? s.cd + ' s' : '—', s.range ? s.range + ' yd' : 'self'];
   });
-  const fam = t => Object.keys(SP).filter(k => SP[k].tree === t && SP[k].kind !== 'utility').map(k => SP[k].name).join(', ');
+  const fam = t => Object.keys(SP).filter(k => SP[k].tree === t && SP[k].kind !== 'utility' && !SP[k].heal).map(k => SP[k].name).join(', ');
   return table(['Spell', 'School', 'Family', 'Damage', 'Cast', 'Mana', 'Cooldown', 'Range'], rows) +
     '\n\n**Destruction spells** (Ruin, Agonizing Flames, Cataclysm, Intensity): ' + fam('destruction') + '.\n' +
     '**Affliction spells:** ' + fam('affliction') + '.\n\n' +

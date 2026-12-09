@@ -171,6 +171,20 @@ window.WL = window.WL || {};
       }
       return { title: 'Life Tap', steps: steps, notes: notes, values: values };
     }
+    // Round 330e [A142]: Health Funnel heals your demon for your health (engine/sim.js startFunnel / funnelTick).
+    if (bk === 'healthFunnel') {
+      var hf = SPELLS.healthFunnel; if (!hf || !build.pet) return null;
+      var ihH = tv('improvedHealthFunnel', 'healPct'), ihC = tv('improvedHealthFunnel', 'costRedPct'), ihT = tv('improvedHealthFunnel', 'threatRedPct');
+      var hn = Math.round(hf.duration / hf.tickEvery), hTick = hf.healTick * (1 + ihH / 100), cTick = hf.healthPerTick * (1 - ihC / 100), cUp = hf.healthCost * (1 - ihC / 100);
+      step('Heal to your demon each second', hf.healTick + (ihH ? ' × ' + (1 + ihH / 100).toFixed(2) + ' Improved Health Funnel' : ''), f(hTick));
+      step('Your health it costs', hf.healthCost + ' when it starts + ' + hf.healthPerTick + ' each second' + (ihC ? ', × ' + (1 - ihC / 100).toFixed(2) + ' Improved Health Funnel' : ''), f(cUp) + ' + ' + f(cTick) + ' / s');
+      step('A full channel (' + hf.duration + ' s)', hn + ' × ' + f(hTick) + ' healed for ' + f(cUp) + ' + ' + hn + ' × ' + f(cTick) + ' health', f(hTick * hn) + ' healed');
+      values.heal = hTick; values.health = cTick;
+      var demonMax = WL.petMaxHealth(cfg, build.pet, stats, build);
+      if (demonMax > 0) notes.push('Your ' + build.pet + '\'s maximum health: ' + f(demonMax, 0) + '. Without Improved Health Funnel it cannot be cast on a demon at full health.');
+      notes.push('No spell power, no crit. A channel: hits push it back, it stops when your demon is full or dead, or when you could not pay the next second. Threat: half the health healed × ' + hf.threatPct + '%' + (ihT ? ' × ' + (1 - ihT / 100).toFixed(2) + ' Improved Health Funnel' : '') + '.');
+      return { title: hf.name, steps: steps, notes: notes, values: values };
+    }
 
     // ---------- your own spells ----------
     var s = SPELLS[bk], e = table[bk];

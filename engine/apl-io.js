@@ -289,6 +289,7 @@ window.WL = window.WL || {};
         return null;
       }
       case 'mana': return this.leaf(n.op, { currentManaPercent: {} }, n.v, 'pct');
+      case 'petHp': return this.leaf(n.op, { currentHealthPercent: { sourceUnit: petUnit(this.b.pet) } }, n.v, 'pct');   // round 330e: your demon's health [A142]
       case 'shards':
         if ((n.op === '>' && zero) || (n.op === '>=' && +n.v === 1)) { this.warn('"Soul Shards > 0": no APL value for shards there — left to the spell\'s own check (it needs a shard to be cast)'); return TRUE; }
         this.warn('"' + WL.condText(n, this.b) + '": no APL value for Soul Shards there — left out'); return null;
@@ -393,7 +394,7 @@ window.WL = window.WL || {};
     if (vals.length) act.condition = AND(vals);
     // round 317: a Shadow Bolt row that needs Shadow Trance up casts the build's Nightfall rank
     var trance = spell === 'shadowBolt' && (tpl || []).concat(extra || []).some(isTrance);
-    var sp = trance ? this.nfId() : this.id(spell), ch = WL.SPELLS[spell] && WL.SPELLS[spell].kind === 'channel' ? chanClip(above || [], sp, recastTick) : null;
+    var sp = trance ? this.nfId() : this.id(spell), ch = WL.SPELLS[spell] && WL.SPELLS[spell].kind === 'channel' && spell !== 'healthFunnel' ? chanClip(above || [], sp, recastTick) : null;
     if (spell === 'shadowBolt' && !trance && this.nfId().spellId !== sp.spellId && this.b.talents && this.b.talents.nightfall)
       this.note('Shadow Bolt under Shadow Trance (Nightfall) is Rank ' + WL.spellsFor(this.cfg, this.b).shadowBolt.nf.rank + ' here; a Shadow Bolt row without a Shadow Trance condition is exported with the rank of the other casts.');
     if (ch) {
@@ -402,7 +403,8 @@ window.WL = window.WL || {};
       this.note('Channels (' + WL.SPELLS[spell].name + ') are "channel" rows whose interrupt condition is this sim\'s clip: at a tick, with the global cooldown ready, when a row above can be cast.');
       if (recastTick > 0) this.note('Cast again on itself after its tick ' + recastTick + ' (' + WL.SPELLS[spell].name + '): there the channel row recasts once ' + recastTick + ' ticks are channelled; here the recast comes the channel-end delay (Fight & pets) after that tick.');
       if (ch.allowRecast && spell === 'wrack' && this.conf().options && this.conf().options.wrackRecast === 'carry') this.warn('Wrack cast on a running Wrack: there the new one runs its own ticks (here the option "carry" adds the ticks the old one had left)');
-    } else act.castSpell = { spellId: sp };
+    } else if (spell === 'healthFunnel') act.channelSpell = { spellId: sp };   // round 330e: Health Funnel is channelled in full here (no clip) [A142]
+    else act.castSpell = { spellId: sp };
     var item = { action: act };
     if (notes) item.notes = notes;
     return { item: item, k: e.vals.length };
@@ -1057,7 +1059,7 @@ window.WL = window.WL || {};
   }
   function okTarget(u) { return !u || !u.type || u.type === 'Unknown' || u.type === 'CurrentTarget' || (u.type === 'Target' && !u.index); }
   function okSelf(u) { return !u || !u.type || u.type === 'Unknown' || u.type === 'Self' || (u.type === 'Player' && !u.index); }
-  var TIME_Q = { dot: 1, aura: 1, cd: 1, fight: 1, cast: 1 }, PCT_Q = { hp: 1, mana: 1 };
+  var TIME_Q = { dot: 1, aura: 1, cd: 1, fight: 1, cast: 1 }, PCT_Q = { hp: 1, mana: 1, petHp: 1 };
   function rnd(x) { return Math.round(x * 1e9) / 1e9; }
   function leafNode(Q, op, v) {
     switch (Q.kind) {
@@ -1067,6 +1069,7 @@ window.WL = window.WL || {};
       case 'fight': return { t: 'fight', what: Q.what, op: op, v: v };
       case 'hp': return { t: 'fight', what: 'bossHp', op: op, v: v };
       case 'mana': return { t: 'mana', op: op, v: v };
+      case 'petHp': return { t: 'petHp', op: op, v: v };   // round 330e [A142]
       case 'brand': return { t: 'brand', op: op, v: v };
       case 'talent': return { t: 'talent', talent: Q.talent, op: op, v: v };
     }
@@ -1140,7 +1143,8 @@ window.WL = window.WL || {};
       case 'remainingTime': case 'timeUntilTargetDies': return { q: { kind: 'fight', what: 'remaining' } };
       case 'currentTime': return { q: { kind: 'fight', what: 'elapsed' } };
       case 'isExecutePhase': return { c: leafNode({ kind: 'hp' }, '<', this.exec(x.threshold)) };
-      case 'currentHealthPercent': return okSelf(x.sourceUnit) && !(x.sourceUnit && x.sourceUnit.type) ? U('your own health') : okTarget(x.sourceUnit) ? { q: { kind: 'hp' } } : U('the health of another target');
+      case 'currentHealthPercent': if (x.sourceUnit && x.sourceUnit.type === 'Pet') return { q: { kind: 'petHp' } };   // round 330e: your demon's health [A142]
+        return okSelf(x.sourceUnit) && !(x.sourceUnit && x.sourceUnit.type) ? U('your own health') : okTarget(x.sourceUnit) ? { q: { kind: 'hp' } } : U('the health of another target');
       case 'currentManaPercent': return okSelf(x.sourceUnit) ? { q: { kind: 'mana' } } : U('the mana of another unit (a pet)');
       case 'numberTargets':
         this.once('targets', 'number_targets is read as 1: this sim decides on the boss; extra targets are a Fight setting (Targets, Multi-DoT).');

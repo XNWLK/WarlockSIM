@@ -275,16 +275,15 @@
   // every tree (build editor, details, compare) and a line in its tooltip. The full notes are in MECHANICS.md.
   var TALENT_SIM = {
     soulHarvesting: ['cond', 'Only matters when "Add dies under Drain Soul every (s)" is set (Fight & pets): Drain Soul on the dying add, then Soul Harvest for 10 s.'],   // round 330 [A140]
-    improvedHealthFunnel: ['none', 'Not simulated: Health Funnel is never cast.'],
+    improvedHealthFunnel: ['cond', 'Only matters with Health Funnel in the priority (round 330e: more healing, less health cost and threat, castable on a demon at full health).'],
     demonicAegis: ['part', 'Partly simulated: the health regeneration of your Demon Armor × 1.15 / 1.30 counts (Fight & pets → Demon Armor); its armor and Shadow resistance do nothing (the boss does not hit you).'],   // round 330 [A141]
-    improvedVoidwalker: ['none', 'Not simulated.'],
-    improvedFelhunter: ['none', 'Not simulated.'],
+    improvedVoidwalker: ['cond', 'Only matters with the Voidwalker Torment & Suffering or Sacrifice on (Your demon, Fight & pets; round 330e).'],
+    improvedFelhunter: ['cond', 'Only matters with the Felhunter Tainted Blood, Spell Lock or Devour Magic on (Your demon, Fight & pets; round 330e).'],
     grimReach: ['none', 'No effect: the boss is always in range.'],
     destructiveReach: ['none', 'No effect: the boss is always in range.'],
     improvedImp: ['cond', 'The Firebolt bonus always counts; the Fire Shield bonus only with "Imp\'s Fire Shield on the tank" on (Fight & pets).'],   // round 330 [A139]
-    felVitality: ['part', 'Partly simulated: the mana for you and your demon counts, demon health does not.'],
-    demonicEnergies: ['part', 'Partly simulated: the mana for your demon when you Life Tap counts, the healing does not.'],
-    improvedSayaad: ['part', 'Partly simulated: the Lash of Pain bonus counts, the other Succubus spells are not cast.'],
+    // round 330e [A142]: Fel Vitality's health and Demonic Energies' heal count toward the demon's health; both are fully simulated now
+    improvedSayaad: ['part', 'Partly simulated: the Lash of Pain bonus counts; Soothing Kiss with its setting on (Your demon); Seduction and Lesser Invisibility are not cast in a boss fight (round 330e).'],
     felConcentration: ['cond', 'Only matters when "Take a hit every (s)" is set (Fight & pets).'],
     intensity: ['cond', 'Only matters when "Take a hit every (s)" is set (Fight & pets).'],
     masterSummoner: ['cond', 'Only used by a mid-fight pet swap in the priority.'],
@@ -431,6 +430,7 @@
     ['leechFactor', 'fight', 'leechFactor'],   // round 318: what a leech heals, × its damage
     ['tankHitEvery', 'fight', 'tankHitEvery'],   // round 330: the boss's hits on the tank (Fire Shield) [A139]
     ['soulHarvestEvery', 'fight', 'soulHarvestEvery'],   // round 330: an add dies under your Drain Soul every N s (Soul Harvesting) [A140]
+    ['petDmgTaken', 'fight', 'petDmgTaken'], ['petSacrificeBelow', 'fight', 'petSacrificeBelow'], ['petDevourPerMin', 'fight', 'petDevourPerMin'],   // round 330e: your demon [A142]
   ];
   // Encounter presets (W11): fill the fight fields; everything else stays as it is.
   // Round 288 (user: "yes do it as one package."): each also sets the channel-end delay to its default 150 ms, as it sets the latency.
@@ -461,7 +461,9 @@
     ['o_demonArmor', 'fight', 'demonArmor'],   // round 330: your Demon Armor [A141]
     ['o_bookRanks', 'options', 'bookRanks'], ['o_dotEnd', 'options', 'dotEndCheck'],
     ['o_fireShield', 'fight', 'fireShield'],   // round 330: the Imp's Fire Shield on the tank [A139]
-    ['o_eng', 'professions', 'engineering']];
+    ['o_eng', 'professions', 'engineering'],
+    ['o_petResummon', 'fight', 'petResummon'], ['o_petTaunt', 'fight', 'petTaunt'], ['o_petTaintedBlood', 'fight', 'petTaintedBlood'],   // round 330e: your demon [A142]
+    ['o_petSpellLock', 'fight', 'petSpellLock'], ['o_petSoothingKiss', 'fight', 'petSoothingKiss']];
   function initSettings() {
     preBisShow();                       // round 211: Pre-BiS → the gear builder holds the list of the build under "Value for"
     // Buffs that cannot be up together (`excl` tags, none today): a loaded code may have several of them on. Show what the
@@ -843,7 +845,7 @@
   });
   // ---------- cheat mode (round 166, user): spells that always hit / always crit ----------
   function cheatSpells() {
-    var out = Object.keys(WL.SPELLS).filter(function (k) { var s = WL.SPELLS[k]; return k !== 'lifeTap' && k !== 'baneOfHavoc' && s.kind !== 'utility' || k === 'curseOfElements' || k === 'curseOfExhaustion'; })
+    var out = Object.keys(WL.SPELLS).filter(function (k) { var s = WL.SPELLS[k]; return k !== 'lifeTap' && k !== 'baneOfHavoc' && s.kind !== 'utility' && !s.heal || k === 'curseOfElements' || k === 'curseOfExhaustion'; })   // !s.heal: Health Funnel (round 330e)
       .map(function (k) { return { k: k, name: WL.SPELLS[k].name, crit: WL.SPELLS[k].kind !== 'utility' }; });
     return out.concat([{ k: 'pet:firebolt', name: 'Firebolt (Imp)', crit: true }, { k: 'pet:lashOfPain', name: 'Lash of Pain (Succubus)', crit: true }, { k: 'pet:melee', name: 'Succubus melee', crit: true }]);
   }
@@ -2033,11 +2035,26 @@
     return kv('Health spent on Life Tap per fight', fmt(h.tapAvg, 0)) +
       (h.selfAvg > 0.5 ? kv('Health lost to your own spells and items', fmt(h.selfAvg, 0)) : '') +
       kv('Health healed back per fight', fmt(h.healedAvg, 0) + (h.leechAvg > 0.5 ? ' + ' + fmt(h.leechAvg, 0) + ' drained' : '') + (h.sacAvg > 0.5 ? ' + ' + fmt(h.sacAvg, 0) + ' Felhunter' : '') + (h.regenAvg > 0.5 ? ' + ' + fmt(h.regenAvg, 0) + ' regeneration' : '')) +   // round 318: regeneration
+      (h.funnelAvg > 0.5 ? kv('Health spent on Health Funnel per fight', fmt(h.funnelAvg, 0)) : '') +   // round 330e
       kv('Lowest health in any fight', fmt(h.min, 0) + ' / ' + fmt(h.max, 0)) +
       // Round 330 [A141]: your Demon Armor — its health regeneration counts; its armor and Shadow resistance are only listed
       (h.demonArmor ? kv('Demon Armor' + (h.demonArmor.aegis ? ' (Demonic Aegis ' + h.demonArmor.aegis + '/2)' : ''), String(+h.demonArmor.hp5.toFixed(2)) + ' health per 5 s · ' +
         String(+h.demonArmor.armor.toFixed(2)) + ' armor and ' + String(+h.demonArmor.shadowRes.toFixed(2)) + ' Shadow resistance (no effect: the boss does not hit you)') : '') +
-      (h.blockedSecAvg > 0.05 ? '<span style="color:var(--bad)">Waiting for health to Life Tap</span><span class="n" style="color:var(--bad)">' + fmt(h.blockedSecAvg, 1) + ' s per fight</span>' : '');
+      (h.blockedSecAvg > 0.05 ? '<span style="color:var(--bad)">Waiting for health to Life Tap</span><span class="n" style="color:var(--bad)">' + fmt(h.blockedSecAvg, 1) + ' s per fight</span>' : '') +
+      demonHealthRows(r);
+  }
+  // Round 330e [A142]: your demon's health (engine/sim.js, demon health and demon abilities) — per fight, all fights.
+  function demonHealthRows(r) {
+    var p = r.petHealth; if (!p || !(p.max > 0) || !r.build.pet) return '';
+    var heals = [[p.energiesAvg, 'Demonic Energies'], [p.funnelAvg, 'Health Funnel'], [p.devourAvg, 'Devour Magic']].filter(function (x) { return x[0] > 0.5; });
+    return kv('Your demon’s maximum health', fmt(p.max, 0)) +
+      (p.takenAvg + p.linkAvg > 0.5 ? kv('Damage your demon took per fight', fmt(p.takenAvg + p.linkAvg, 0) + (p.linkAvg > 0.5 ? ' (' + fmt(p.linkAvg, 0) + ' Soul Link)' : '')) : '') +
+      (heals.length ? kv('Your demon healed per fight', heals.map(function (x) { return fmt(x[0], 0) + ' ' + x[1]; }).join(' + ')) : '') +
+      kv('Your demon’s lowest health in any fight', fmt(p.min, 0) + ' / ' + fmt(p.max, 0)) +
+      (p.deathsAvg > 0.005 ? '<span style="color:var(--bad)">Demon deaths per fight</span><span class="n" style="color:var(--bad)">' + fmt(p.deathsAvg, 2) + ' <span class="meta">in ' + fmt(p.deathFightsPct, 0) + '% of fights' +
+        (p.firstDeathAvg != null ? ', first at ' + fmt(p.firstDeathAvg, 0) + ' s' : '') + ' · dead ' + fmt(p.deadTimeAvg, 1) + ' s · ' + fmt(p.resummonsAvg, 2) + ' summoned again</span></span>' : '') +
+      (p.sacrificesAvg > 0.005 ? kv('Voidwalker Sacrifices per fight', fmt(p.sacrificesAvg, 2) + ' <span class="meta">absorbed ' + fmt(p.absorbedAvg, 0) + ' · ' + fmt(p.pushShieldedAvg, 1) + ' pushbacks stopped</span>') : '') +
+      kv('Your demon’s threat per second', fmt(p.tpsAvg, 1));
   }
   // W3: mana summary (all fights) + mana over time in fight #1 (you, and the pet if it casts spells).
   function manaBlock(r) {
@@ -2051,11 +2068,13 @@
       return pts.map(function (p, i) { return (i ? 'L' : 'M') + x(p[0]).toFixed(1) + ' ' + y(p[1], max).toFixed(1); }).join(' ');
     }
     var hasPet = log.some(function (e) { return e.petMana != null; });
+    var hasPetHp = !!(r.petHealth && r.petHealth.max > 0) && log.some(function (e) { return e.petHp != null; }), petHpMax = hasPetHp ? r.petHealth.max : 1;   // round 330e
     var petMax = hasPet ? Math.max.apply(null, log.map(function (e) { return e.petMana || 0; })) || 1 : 1;
     var grid = [0, 0.5, 1].map(function (f) { var yy = y(f * maxM, maxM); return '<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + yy.toFixed(1) + '" y2="' + yy.toFixed(1) + '" class="tlgrid"/>' +
       '<text x="' + (padL - 4) + '" y="' + (yy + 3).toFixed(1) + '" text-anchor="end" class="hlab">' + Math.round(100 * f) + '%</text>'; }).join('');
     var svg = '<svg class="hist" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Mana over time in fight 1">' + grid +
       '<path d="' + line('mana', maxM) + '" class="mline"/>' + (hasPet ? '<path d="' + line('petMana', petMax) + '" class="mline pet"/>' : '') +
+      (hasPetHp ? '<path d="' + petHpLine(log, x, y, petHpMax) + '" class="mline" style="stroke:var(--bad)"/>' : '') +   // round 330e: the demon's health
       '<text x="' + padL + '" y="' + (H - 4) + '" class="hlab">0 s</text><text x="' + (W - padR) + '" y="' + (H - 4) + '" text-anchor="end" class="hlab">' + fmt(D, 0) + ' s</text></svg>';
     return '<div><h2>Mana &amp; health</h2><div class="kv">' +
       kv('Life Taps per fight', fmt(r.lifeTaps, 1)) + (r.movingTaps > 0.05 ? kv('… of them while moving', fmt(r.movingTaps, 1)) : '') + kv('Time spent Life Tapping', fmt(m.tapTimePct, 1) + '% of the fight') +
@@ -2071,7 +2090,14 @@
       (r.build.pet ? kv('Fights where the pet ran out of mana', fmt(m.petOomFightsPct, 0) + '%' + (m.petOomFightsPct > 0 ? ' (avg ' + fmt(m.petOomSecAvg, 0) + ' s)' : '')) : '') +
       (m.idleSecAvg > 0.05 ? kv('Idle time per fight (e.g. moving)', fmt(m.idleSecAvg, 1) + ' s') : '') +
       '</div>' + svg + '<p class="meta"><span class="sw" style="background:var(--accent)"></span>your mana (% of max, fight #1)' +
-      (hasPet ? ' · <span class="sw" style="background:var(--c-hit)"></span>pet mana' : '') + '</p></div>';
+      (hasPet ? ' · <span class="sw" style="background:var(--c-hit)"></span>pet mana' : '') +
+      (hasPetHp ? ' · <span class="sw" style="background:var(--bad)"></span>demon health (% of max)' : '') + '</p></div>';
+  }
+  // Round 330e: the demon's health in fight #1 (log e.petHp, written once it was hurt; full before that).
+  function petHpLine(log, x, y, max) {
+    var pts = [[0, max]];
+    log.forEach(function (e) { if (e.petHp != null) pts.push([e.t, e.petHp]); else if (e.type === 'summon') pts.push([e.t, max]); });
+    return pts.map(function (p, i) { return (i ? 'L' : 'M') + x(p[0]).toFixed(1) + ' ' + y(p[1], max).toFixed(1); }).join(' ');
   }
   // W5: timeline of fight #1 — your casts (instants drawn as their GCD), pet hits, and every tracked aura.
   var TL_PX = 8;   // pixels per second
@@ -2706,7 +2732,7 @@
     ['Multi-target', ['multiDot', 'shadowBoltSpread']],
     ['Cooldowns & procs', ['shadowTrance', 'isbUpkeep', 'deathCoil', 'deathCoilFinisher', 'conflagrate', 'conflagrateExpire', 'conflagrateSnF', 'shadowburn', 'shadowburnSnF', 'soulFire', 'searingPainBrand', 'searingPainExecute', 'searingPainDecimation', 'wrackDots']],
     ['Trinkets', ['activateTrinket']],   // round 219
-    ['Pet & mana', ['lifeTapPet', 'lifeTapNeed', 'lifeTapBelow', 'swapToImp', 'swapToSuccubus']],
+    ['Pet & mana', ['lifeTapPet', 'lifeTapNeed', 'lifeTapBelow', 'swapToImp', 'swapToSuccubus', 'healthFunnel']],   // healthFunnel: round 330e
     ['Fillers (the last entry)', ['shadowBolt', 'incinerate', 'searingPain', 'drainLife', 'wrack', 'hellfire', 'rainOfFire']],
   ];
   var ACTION_SHORT = {
@@ -2718,6 +2744,7 @@
     shadowburnSnF: 'Shadowburn for Shadow and Flame', conflagrateSnF: 'Conflagrate for Shadow and Flame', conflagrateExpire: 'Conflagrate when Immolate is about to expire', soulFire: 'Soul Fire during Decimation', searingPainBrand: 'Searing Pain for Demonic Brand',
     searingPainExecute: 'Searing Pain in the execute phase', searingPainDecimation: 'Searing Pain to trigger Decimation', lifeTapPet: 'Life Tap to feed the pet', lifeTapNeed: 'Life Tap when the rest of the fight needs it (you set the cap)', lifeTapBelow: 'Life Tap below a mana % (you set it)', wrackDots: 'Wrack while the DoTs have time left (you set it)',
     swapToImp: 'Pet swap at execute → Imp', swapToSuccubus: 'Pet swap at execute → Succubus',
+    healthFunnel: 'Health Funnel below a demon health % (you set it)',   // round 330e
     activateTrinket: 'Activate trinket (your on-use trinkets)',
     shadowBolt: 'Shadow Bolt (Rank 9)', incinerate: 'Incinerate', searingPain: 'Searing Pain',
     drainLife: 'Drain Life', wrack: 'Wrack', hellfire: 'Hellfire (hits every target)', rainOfFire: 'Rain of Fire (hits every target)',
@@ -2857,7 +2884,7 @@
   // each with neg ("not"). It becomes the engine's form (WL.ruleCond) when saved.
   var ruleEd = null, aplTab = 'list';                     // aplTab: round 177
   var COND_KINDS = [['dot', 'DoT time left (s)'], ['aura', 'Buff / debuff time left (s)'], ['cd', 'Cooldown left (s)'], ['remaining', 'Fight time left (s)'], ['elapsed', 'Fight time gone (s)'],
-    ['bossHp', 'Boss health %'], ['mana', 'Mana %'], ['shards', 'Soul Shards'], ['brand', 'Demonic Brand charges'], ['var', 'A condition of yours'],
+    ['bossHp', 'Boss health %'], ['mana', 'Mana %'], ['shards', 'Soul Shards'], ['brand', 'Demonic Brand charges'], ['petHp', 'Demon health %'], ['var', 'A condition of yours'],
     // round 172: the checks the built-in actions make
     ['refresh', 'DoT needs a recast'], ['paysOff', 'DoT still pays off'], ['minDot', 'Shortest DoT time left (s)'], ['fsr', 'Time since you last spent mana (s)'], ['known', 'You know the spell'], ['talent', 'Talent points'],
     ['pet', 'A demon is out'], ['setting', 'A setting is on'], ['manaNeed', 'The rest of the fight needs more mana'], ['freeMana', 'Free mana is ready'], ['check', 'A built-in check']];
@@ -3148,7 +3175,7 @@
       else if (nl.t === 'check') { delete nl.spell; delete nl.op; delete nl.v; nl.act = 'deathCoilFinisher'; } else if (nl.t === 'pet' || nl.t === 'manaNeed' || nl.t === 'freeMana') { delete nl.spell; delete nl.op; delete nl.v; }
       else if (nl.t === 'minDot') { delete nl.spell; nl.op = '>'; nl.v = '4'; }
       else if (nl.t === 'fsr') { delete nl.spell; nl.op = '>='; nl.v = '5'; }   // round 186
-      else if (nl.t !== 'dot') { delete nl.spell; nl.op = nl.t === 'remaining' ? '>' : '<'; nl.v = nl.t === 'mana' || nl.t === 'bossHp' ? '35' : '10'; }
+      else if (nl.t !== 'dot') { delete nl.spell; nl.op = nl.t === 'remaining' ? '>' : '<'; nl.v = nl.t === 'mana' || nl.t === 'bossHp' || nl.t === 'petHp' ? '35' : '10'; }   // petHp: round 330e
       Object.keys(nl).forEach(function (k) { n[k] = nl[k]; }); }
     else n[f] = e.target.value;
     if (ruleEd.kind === 'rule') { ruleEd.spell = $('ruleSpell').value; ruleEd.name = $('ruleName').value; }

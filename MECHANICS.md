@@ -360,6 +360,7 @@ tooltip says 246 to 274). A spell's "family" decides which talents count it as a
 | Curse of the Elements | Shadow | Affliction | — | instant | 200 | — | 30 yd |
 | Curse of Exhaustion | Shadow | Affliction | — | instant | 110 | — | 30 yd |
 | Life Tap | Shadow | Affliction | — | instant | 424 health | — | self |
+| Health Funnel (Rank 7) | Shadow | Demonology | heals your demon 191 every 1 s (no spell power) | channel, 10 s | 79 health + 61 a second | — | 20 yd |
 
 **Destruction spells** (Ruin, Agonizing Flames, Cataclysm, Intensity): Shadow Bolt, Immolate, Incinerate, Searing Pain, Conflagrate, Shadowburn, Soul Fire, Hellfire, Rain of Fire.
 **Affliction spells:** Corruption, Bane of Agony, Bane of Doom, Siphon Life, Drain Life, Drain Soul, Wrack, Death Coil.
@@ -385,6 +386,7 @@ tooltip says 246 to 274). A spell's "family" decides which talents count it as a
 - **Curse of the Elements.** Has to hit. On the target for 5 minutes: it takes 10% more damage from your spells, your demon's spells and your explosives, and its resistance drops by 75 (which removes the level resistance).
 - **Curse of Exhaustion.** Talent spell. Has to hit. On the target for 12 s: 30% slower (50% with Amplify Curse, which a landed Curse of Exhaustion takes when a missed Bane of Agony left it up). One curse of yours per target: it replaces your Curse of the Elements and is replaced by it. No damage effect.
 - **Life Tap.** Instant, one global cooldown: 430 health become (430 + Spirit) mana, more with Improved Life Tap. It does not restart the 5-second rule.
+- **Health Funnel.** Round 330e: a 10 s channel that heals your demon 191 a second for 79 health at the start and 61 a second (Improved Health Funnel: more heal, less cost and threat). Only from the priority (Health Funnel below a demon health %); needs a demon below its maximum health (any health with Improved Health Funnel) and your health for the whole channel. Hits push it back; it stops when the demon is full or dead. No spell power, no crit, no damage.
 <!-- /gen:spells -->
 
 **Book ranks.** The table uses the highest trainer ranks. With the option "AQ20 book ranks" three spells use the ranks
@@ -402,7 +404,8 @@ taught by the books from Ruins of Ahn'Qiraj:
 running DoT: the new one starts its own ticks. Near the end of the fight a DoT is only recast if what it still adds beats
 the filler in the same time (section 15).
 
-**Not in the sim:** Seed of Corruption, Drain Mana, Health Funnel, and the curses other than Curse of the Elements and Curse of Exhaustion.
+**Not in the sim:** Seed of Corruption, Drain Mana, and the curses other than Curse of the Elements and Curse of Exhaustion.
+Health Funnel is in the sim since round 330e (a priority action; see section 7, Demon health).
 
 ---
 
@@ -439,21 +442,21 @@ Every talent of the three trees. "Talent group" and "aura" are explained in sect
 <!-- gen:talents-demonology -->
 | Talent | Points | Value per point | What it does in the sim |
 |---|---|---|---|
-| Improved Health Funnel | 2 | — | Not simulated (Health Funnel is never cast). |
+| Improved Health Funnel | 2 | heal +20 / 40%; health cost −15 / 30%; threat −50 / 100% | Health Funnel (when it is in the priority) heals 20 / 40% more, costs 15 / 30% less health (the start and every second) and causes 50 / 100% less threat; it can then be cast on a demon at full health (round 330e). |
 | Improved Imp | 3 | Firebolt +10 / 20 / 30%; Fire Shield +10 / 20 / 30% | Multiplies the Imp's whole Firebolt hit by 1.10 / 1.20 / 1.30, and its Fire Shield's damage the same way. The Fire Shield part only counts with "Imp's Fire Shield on the tank" on (Fight & pets, off by default; see Pets). |
 | Demonic Embrace | 5 | Stamina +3 / 6 / 9 / 12 / 15% | Multiplies your Stamina. That only matters for your health and for Touch of the Grave. |
 | Unholy Power | 5 | demon damage +2 / 4 / 6 / 8 / 10% | Multiplies everything your demon deals: melee, Firebolt, Lash of Pain, the Demonic Brand hit and the Imp's Fire Shield. |
 | Demonic Aegis | 2 | Demon Armor +15 / 30% | Multiplies your Demon Armor (Fight & pets, on by default) by 1.15 / 1.30: its 15 health per 5 s become 17.25 / 19.5 (section 10). Its armor and Shadow resistance are only listed (the boss does not hit you); no damage of its own. |
-| Improved Voidwalker | 3 | — | Not simulated. |
-| Fel Vitality | 3 | maximum mana +5 / 10 / 15% | Multiplies your maximum mana (times the Gnome's Expansive Mind) and your demon's maximum mana. Demon health is not simulated. |
-| Demonic Energies | 2 | heal (not simulated) 8 / 15%; Life Tap mana to the demon 50 / 100% | When you Life Tap, your demon gains 50 / 100% of the mana you actually gained (after the cap at your maximum mana). The healing part is not simulated. |
-| Improved Sayaad | 3 | Lash of Pain base +10 / 20 / 30% | Raises Lash of Pain's base value by 10 / 20 / 30%; its spell-power part is not raised. The other spells are not simulated. |
+| Improved Voidwalker | 3 | Torment / Suffering / Sacrifice +10 / 20 / 30% | The Voidwalker's Torment and Suffering threat and its Sacrifice shield are 10 / 20 / 30% larger (with those settings on, Your demon; round 330e). Consume Shadows is out of combat only and never cast. |
+| Fel Vitality | 3 | maximum mana +5 / 10 / 15%; demon health +5 / 10 / 15% | Multiplies your maximum mana (times the Gnome's Expansive Mind), your demon's maximum mana and your demon's maximum health (round 330e, see Pets: demon health). |
+| Demonic Energies | 2 | demon healed for 8 / 15% of your damage; Life Tap mana to the demon 50 / 100% | When you Life Tap, your demon gains 50 / 100% of the mana you actually gained (after the cap at your maximum mana). Your demon is healed for 8 / 15% of all damage you deal (not the demon's own, not Bane of Havoc's copy; round 330e). |
+| Improved Sayaad | 3 | Lash of Pain base +10 / 20 / 30%; Soothing Kiss +10 / 20 / 30%; Seduction / Lesser Invisibility duration +10 / 20 / 30% | Raises Lash of Pain's base value by 10 / 20 / 30%; its spell-power part is not raised. Soothing Kiss lowers 10 / 20 / 30% more threat (with its setting on, Your demon; round 330e). The longer Seduction and Lesser Invisibility count for nothing: neither is cast in a boss fight. |
 | Demonic Sacrifice | 1 | Shadow / Fire damage +15% | The demon is sacrificed before the pull. Imp: +15% Shadow damage. Succubus: +15% Fire damage (auras: they multiply). Voidwalker: 2% of your maximum mana every 4 s. Felhunter: 3% of your maximum health every 4 s. Without Demonic Pact it only counts with no demon out. |
 | Master Summoner | 2 | — | Only used by the mid-fight pet swap: summon 2 / 4 s faster and 20 / 40% cheaper. |
 | Decimation | 2 | Soul Fire cooldown −45 / 90%; Shadow Bolt / Searing Pain damage +3 / 6%; Soul Fire cast −20 / 40% | Soul Fire's cooldown is 45 / 90% shorter (60 s becomes 33 s / 6 s). Shadow Bolt and Searing Pain deal 3 / 6% more at any boss health (added to the direct talent group; round 275, from public evidence notes of live-realm combat logs). One that lands while the boss is below 35% health also gives a 10 s buff: the next Soul Fire casts 20 / 40% faster and needs no soul shard. |
 | Fel Domination | 1 | — | Only used by the mid-fight pet swap: summon 6 s faster and 50% cheaper, 5 min cooldown. |
 | Demonic Brand | 3 | Searing Pain threat −17 / 33 / 50%; charges 2 / 4 / 6 | With a demon out, a landed Searing Pain brands the boss for 10 s with 2 / 4 / 6 charges. Each landed attack of your demon spends a charge and adds a bonus hit (see Pets). Searing Pain causes 17 / 33 / 50% less threat. |
-| Improved Felhunter | 3 | — | Not simulated. |
+| Improved Felhunter | 3 | Tainted Blood / Devour Magic +10 / 20 / 30%; Spell Lock cooldown −2 / 4 / 6 s | Tainted Blood (attack power taken from a melee attacker) and the Devour Magic heal are 10 / 20 / 30% larger, Spell Lock's cooldown is 2 / 4 / 6 s shorter (with those settings on, Your demon; round 330e). Paranoia is passive stealth detection: no effect on a boss. |
 | Soul Link | 1 | damage +3%; damage to yourself −30% | While a demon is out: you and the demon deal 3% more (an aura: it multiplies), and the damage you do to yourself (Hellfire, Demonic Rune, Goblin Sapper) is 30% lower. Nothing of it after the demon is sacrificed. |
 | Demonic Knowledge | 3 | spell power: 33 / 67 / 100% of your level | While a demon is out: +20 / 40 / 60 spell power for you, and the same amount on top of the demon's own spell power. |
 | Master Demonologist | 5 | Shadow / Fire damage +2 / 4 / 6 / 8 / 10% | Succubus out: more Shadow damage for you and for her. Imp out: more Fire damage for you and for the Imp. An aura: it multiplies. Voidwalker and Felhunter: no damage effect. |
@@ -575,7 +578,7 @@ physical damage reduction = armor ÷ (armor + 5,500)
 
 Sunder and Expose do not stack with each other, nor do Faerie Fire and Curse of Recklessness.
 
-**Felhunter and Voidwalker** only swing (their abilities are not simulated); they crit like the Succubus. The Voidwalker's
+**Felhunter and Voidwalker** only swing for damage (their utility spells are under Demon health below); they crit like the Succubus. The Voidwalker's
 weapon is 0.494 × the creature auto-attack damage at 60 plus its own 186 attack power (43.2 a second), and all its melee is
 halved. *Read on one set of level 30 sheets; the Felhunter's melee is assumed.*
 
@@ -603,6 +606,29 @@ on the demon that is out and Fel Domination (both off the global cooldown), then
 takes 10 s − 6 s (Fel Domination) − 2 / 4 s (Master Summoner) and costs 80% (Imp) or 100% (Succubus) of base mana, reduced
 by 50% (Fel Domination) plus 20 / 40% (Master Summoner): with both, an instant Imp for about 110 mana. The new demon has
 full mana and acts at once; all your bonuses switch to the new setup, and running DoTs carry on with the new bonuses.
+
+**Demon health** (round 330e). A demon at level 60 has (base + 2.875 × your Stamina) × (1 + Fel Vitality) health. Bases,
+with the 2026-12-08 patch (+25% base health and health from Stamina): Imp 1,300, Succubus 2,525, Felhunter 2,525,
+Voidwalker 5,057. *From public evidence notes: level-60 sheets fit 2,020 + 2.302 × Stamina (Succubus) and 1,040 + 2.300 ×
+Stamina (Imp) before the patch; the Voidwalker is the Succubus × its level-30 health share (1.400 ÷ 0.699); the Felhunter is
+assumed equal to the Succubus; the sheets are assumed to have no Fel Vitality. [A142]*
+
+- **Damage to the demon:** the setting "Damage taken (/s)" (Your demon, Fight & pets; default 0: it is never hurt), one
+  Physical hit a second (the Voidwalker's Master Demonologist part lowers it), plus Soul Link's 30% share of the damage you
+  do to yourself (Hellfire, Demonic Rune, Goblin Sapper; Magic: the Felhunter's Master Demonologist part lowers it).
+- **Heals:** Demonic Energies (8 / 15% of all damage you deal), Health Funnel (a priority action) and Devour Magic.
+- **Death:** at 0 health its attacks end and Soul Link, Demonic Knowledge and Master Demonologist stop (as at a pet swap).
+  "Summon a dead demon again" (on by default): it is summoned at your next decision with the pet swap's summon (10 s; Fel
+  Domination when ready, Master Summoner), with full health and mana, if the cast ends at least 1 s before the boss dies.
+- **Utility spells** (each with its own setting, off by default), cast as soon as ready and affordable, beside the demon's
+  attacks; they cost its mana and never change its damage: Voidwalker Torment (145 mana, 5 s, 600 threat) and Suffering
+  (600 mana, 2 min, 600 threat), × Improved Voidwalker; Voidwalker Sacrifice below a health % (the Voidwalker dies, you get
+  a 30 s shield of 1,943 × Improved Voidwalker that absorbs your damage taken and stops pushback); Felhunter Tainted Blood
+  (170 mana, kept up), Spell Lock (200 mana, 30 s − 2 / 4 / 6 s Improved Felhunter) and Devour Magic (215 mana, 8 s; heals
+  619 × Improved Felhunter per devoured effect, "FH Devour (effects/min)"); Succubus Soothing Kiss (100 mana, 4 s, −165
+  threat × Improved Sayaad). Tainted Blood and Spell Lock are counted only: a boss's melee and casts are not simulated.
+- **Never cast in a boss fight:** Consume Shadows and Lesser Invisibility (out of combat only), Seduction (humanoids only,
+  damage breaks it), Paranoia (passive stealth detection).
 
 ---
 
@@ -958,6 +984,7 @@ The last entry is a filler that is always possible.
 | Searing Pain in the execute phase only to trigger Decimation (for Soul Fire) | Below 35% health, with Decimation and a Soul Fire action in the list: one Searing Pain when Soul Fire comes off cooldown within one Searing Pain cast, the Decimation buff would not be up by then, and the Soul Fire still fits before the end. |
 | Soul Fire while Decimation buff is up | The Decimation buff is up and Soul Fire is off cooldown. |
 | Life Tap to feed the pet (Demonic Energies) when it is nearly out of mana | With Demonic Energies and a demon out: the demon has less mana than two of its spells cost, and you are missing at least one full Life Tap of mana. |
+| Health Funnel when your demon is below …% health | Round 330e: Health Funnel when your demon is below the % you set (default 50), it is not full (or Improved Health Funnel), and your health pays the whole channel. |
 | Life Tap when mana is below …% and more than … s remain | Your mana is below the first number (% of maximum) and more than the second number of seconds are left. Each build sets its own two numbers. |
 | Life Tap when the rest of the fight needs more mana than you have and no free mana is ready (below …% mana, more than … s left) | At the rate your mana has gone down so far in the fight (what you spent minus all you got back except Life Tap), the rest of the fight needs more mana than you have; and your mana is below the first number (% of maximum) and more than the second number of seconds are left. With plenty of mana coming in it taps less often. |
 | Searing Pain to (re)apply Demonic Brand when it is down or has less than … s left | With Demonic Brand and a demon out: the brand is not on the boss, has no charges left, or has less than the build's number of seconds left (0 = only when it is down; Shadow Demo: 3 s). |
@@ -1201,7 +1228,6 @@ every target, as "Keep DoTs on the extra targets"; Bane of Havoc as usual).
 - Damage the boss does to you, and dying. So your armor and resistances (Demon Armor's included) do nothing.
 - Range and positioning: the boss is always in range.
 - Soul shard limits (they never run out) and potions used before the pull.
-- A demon's health (so the smaller demon health in Forever changes nothing here), and demon abilities other than the
-  ones in section 7.
-- Seed of Corruption, Drain Mana, Health Funnel, and curses other than Curse of the Elements.
+- Damage the boss does to your demon unless you set it (Your demon: Damage taken), and the demon's own armor and resistances.
+- Seed of Corruption, Drain Mana, and curses other than Curse of the Elements.
 - Talents marked "not simulated" in section 6.

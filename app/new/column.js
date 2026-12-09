@@ -211,6 +211,8 @@
     lifeTapWhileMoving: 'o_ltMove', targets: 'targets', multiDot: 'o_multiDot', healAmount: 'healAmount', healEvery: 'healEvery', leechFactor: 'leechFactor', demonArmor: 'o_demonArmor',   // demonArmor: round 330
     fireShield: 'o_fireShield', tankHitEvery: 'tankHitEvery',   // round 330 [A139]
     soulHarvestEvery: 'soulHarvestEvery',   // round 330 [A140]
+    petDmgTaken: 'petDmgTaken', petResummon: 'o_petResummon', petSacrificeBelow: 'petSacrificeBelow', petTaunt: 'o_petTaunt',   // round 330e [A142]
+    petTaintedBlood: 'o_petTaintedBlood', petSpellLock: 'o_petSpellLock', petDevourPerMin: 'petDevourPerMin', petSoothingKiss: 'o_petSoothingKiss',
     bossType: 'bossType', zone: 'zone' };
   var OPT_IDS = { useCurseOfElements: 'o_coe', includePetDamage: 'o_pet', weightPrecision: 'weightPrecision', activesPolicy: 'o_actives', bookRanks: 'o_bookRanks', dotEndCheck: 'o_dotEnd' };
   var OPT_LABEL = { cheat: 'Cheat mode', weightStats: 'Stat weights for', activesTimeline: 'Cooldown timeline', activesRacialSplit: 'Cooldown timeline: one per race',

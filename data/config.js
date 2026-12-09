@@ -49,6 +49,16 @@ WL.DEFAULT_CONFIG = {
     // default: the shield only goes on members of your group, a Warlock is rarely in the tank's group, and a Druid's Thorns
     // on the tank replaces it. 3 s = a 2.0 s boss swing with about a third of the swings dodged, parried or missed.
     fireShield: false, tankHitEvery: 3,
+    // Round 330e (user: "i want all talents to be implemented") [A142]: your demon's health and its utility spells. All off by
+    // default, so nothing changes unless you set them (engine/sim.js "demon health and demon abilities").
+    petDmgTaken: 0,          // your demon takes this much damage a second (Physical; 0 = none). It can die.
+    petResummon: true,       // a dead demon is summoned again (the summon of the mid-fight pet swap: 10 s cast, Fel Domination when ready)
+    petTaunt: false,         // Voidwalker: Torment and Suffering on autocast (threat for the demon)
+    petSacrificeBelow: 0,    // Voidwalker: Sacrifice when its health falls below this % (0 = never): a shield on you, the demon dies
+    petTaintedBlood: false,  // Felhunter: keeps Tainted Blood up
+    petSpellLock: false,     // Felhunter: Spell Lock on cooldown (nothing to interrupt on the boss: counted only)
+    petDevourPerMin: 0,      // Felhunter: magic effects to devour a minute (0 = none on a boss); each one heals it
+    petSoothingKiss: false,  // Succubus: Soothing Kiss on cooldown (lowers her threat; costs her mana)
     // Round 209 (user): what the boss is and where the fight is — only trinket effects depend on them (WL.BOSS_TYPES,
     // WL.ZONE_TYPES in data/trinkets.js; '' = not set). [A113]
     bossType: '', zone: '',
@@ -286,6 +296,29 @@ WL.DEFAULT_CONFIG = {
   // mana. The two mana reductions are assumed to add up (−90% with 2/2 Master Summoner). Base mana = 1373 (A09).
   petSwap: { summonCast: 10, summonCostPctBase: { imp: 80, succubus: 100, felhunter: 80, voidwalker: 80 },
              felDom: { castRed: 6, costRedPct: 50, cd: 300 }, masterSummoner: { castRed: [2, 4], costRedPct: [20, 40] } },
+  // Round 330e [A142]: a demon's maximum health at level 60 = (base + perOwnerSta × your Stamina) × (1 + Fel Vitality). Public
+  // evidence notes (live realm, build 1.60.1.71139, 2026-11-29 … 12-01; maximum health against the owner's Stamina, exact fits):
+  // Sayaad 2020 + 2.302 × Stamina, Imp 1040 + 2.300 × Stamina (read as without Fel Vitality — ASSUMED). The Voidwalker has 1.400
+  // and the Sayaad 0.699 of a creature's health (level 30 sheets) → Voidwalker 2020 × 1.400 / 0.699 = 4046; the Felhunter was
+  // never measured — ASSUMED the Sayaad's. Patch of 2026-12-08: base health and health scaling of every pet +25% (user) →
+  // base × 1.25, 2.30 × 1.25 = 2.875 a point of Stamina.
+  petHealth: { perOwnerSta: 2.875, base: { imp: 1300, succubus: 2525, voidwalker: 5057, felhunter: 2525 } },
+  // Round 330e [A142]: the demons' utility spells at level 60 (Wowhead Forever spell pages and tooltips, 2026-12-09). cost = the
+  // demon's mana, cd = seconds. Improved Voidwalker raises threat / heal / absorb, Improved Felhunter the Tainted Blood value and
+  // the Devour Magic heal and cuts Spell Lock's cooldown, Improved Sayaad raises Soothing Kiss and the two durations.
+  petAbilities: {
+    torment:        { id: 11775, name: 'Torment',            pet: 'voidwalker', cost: 145, cd: 5,   threat: 600 },            // "Taunts the creature"; effect Threat 600
+    suffering:      { id: 17752, name: 'Suffering',          pet: 'voidwalker', cost: 600, cd: 120, threat: 600, radius: 10 }, // Rank 4: taunts all enemies within 10 yd; Threat 600
+    consumeShadows: { id: 17854, name: 'Consume Shadows',    pet: 'voidwalker', cost: 480, heal: 1969, duration: 10, outOfCombat: true },   // "Cannot be used while in combat"
+    sacrifice:      { id: 19443, name: 'Sacrifice',          pet: 'voidwalker', absorb: 1943, duration: 30 },                  // shield on you; "spellcasting will not be interrupted by damage" while it holds
+    taintedBlood:   { id: 19660, name: 'Tainted Blood',      pet: 'felhunter',  cost: 170, duration: 60, apLoss: 40, stacks: 5, apDuration: 10 },
+    devourMagic:    { id: 19736, name: 'Devour Magic',       pet: 'felhunter',  cost: 215, cd: 8, heal: 619 },                 // heals only "if an effect is devoured"
+    spellLock:      { id: 19647, name: 'Spell Lock',         pet: 'felhunter',  cost: 200, cd: 30, silence: 3, lockout: 8 },   // Rank 2
+    paranoia:       { id: 19480, name: 'Paranoia',           pet: 'felhunter',  passive: true, levels: 6 },                    // stealth detection only
+    soothingKiss:   { id: 11785, name: 'Soothing Kiss',      pet: 'succubus',   cost: 100, cd: 4, threat: -165 },              // Rank 4; effect Threat −165
+    seduction:      { id: 6358,  name: 'Seduction',          pet: 'succubus',   duration: 15, humanoidOnly: true },            // humanoids only, breaks on damage
+    lesserInvisibility: { id: 7870, name: 'Lesser Invisibility', pet: 'succubus', duration: 300, outOfCombat: true },
+  },
   // Pets are simulated as their own actors [A26]. Spells from Wowhead Forever; melee/mana are informed assumptions.
   pets: {
     // Mana regen (round 244, the user's pick "Imp regen from your Int"; a public combat-log study, level 30 pet panes and

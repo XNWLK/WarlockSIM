@@ -91,6 +91,13 @@ WL.SPELLS = {
                   cast: 0, cost: 110, range: 30, duration: 12, slowPct: 30, curse: true, talent: 'curseOfExhaustion' },
   lifeTap:      { id: 11689,   name: 'Life Tap',       school: 'shadow', tree: 'affliction',  kind: 'utility',
                   cast: 0, cost: 0, range: 0, manaBase: 424, healthCost: 424, lvl: { base: 420, per: 1, from: 56, to: 66 } },   // round 233: 424 at level 60 (client data; the tooltip text says 430); round 119: "Converts 430 health into …"                                  // [A12] mana = (430 + Spirit) * (1 + ImpLT)
+  // Round 330e (user: "i want all talents to be implemented") [A142]: Health Funnel Rank 7 (Wowhead Forever spell 11695 and its
+  // tooltip, 2026-12-09: "Requires level 60"; channelled 10 sec; "Gives 191 health to the caster's pet every second for 10 sec as
+  // long as the caster channels"; cost "79 Health, plus 61 per sec"; GCD 1.5 s; 20 yd; "Generates reduced threat"). heal: a heal,
+  // never damage — engine/sim.js casts it in its own block (startFunnel), not through startCast. healthCost = paid when the channel
+  // starts, healthPerTick = paid at every tick; threatPct = the share of normal healing threat it makes (ASSUMED 50%).
+  healthFunnel: { id: 11695,   name: 'Health Funnel',  school: 'shadow', tree: 'demonology',  kind: 'channel', heal: true, rank: 7,
+                  cast: 0, cost: 0, range: 20, tickEvery: 1, duration: 10, healTick: 191, healthCost: 79, healthPerTick: 61, threatPct: 50 },
 };
 
 // AQ20 book ranks (round 42, user): taught only by Grimoire items that drop in Ruins of Ahn'Qiraj (Wowhead Forever:

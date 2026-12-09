@@ -212,7 +212,7 @@ window.WL = window.WL || {};
     var res = { bySpell: {}, lifeTaps: 0, manaFromTaps: 0, manaFromSpirit: 0, fsrOutTime: 0, manaFromSac: 0, threat: 0,
       // health (round 119): lowest point, health paid for Life Tap / lost to your own spells and items, health gained from the
       // healing setting / leeching spells / the Felhunter sacrifice, seconds a Life Tap had to wait for health
-      health: { min: stats.maxHealth, tap: 0, self: 0, healed: 0, leech: 0, sac: 0, blocked: 0, regen: 0 }, minMana: stats.maxMana, total: 0, oom: 0, clipped: 0, idle: 0, pushbacks: 0, pushbackTime: 0, pushResisted: 0, vulnHits: {}, petOomTime: 0, exDmg: 0 };
+      health: { min: stats.maxHealth, tap: 0, self: 0, healed: 0, leech: 0, sac: 0, blocked: 0, regen: 0, funnel: 0 }, minMana: stats.maxMana, total: 0, oom: 0, clipped: 0, idle: 0, pushbacks: 0, pushbackTime: 0, pushResisted: 0, vulnHits: {}, petOomTime: 0, exDmg: 0 };
 
     function row(key) {
       return res.bySpell[key] || (res.bySpell[key] = { casts: 0, landed: 0, misses: 0, crits: 0, hits: 0, ticks: 0, tickCrits: 0, dmg: 0, castTime: 0, glances: 0, threat: 0 });
@@ -268,6 +268,7 @@ window.WL = window.WL || {};
       if (!logOn) return;
       var e = { t: +S.t.toFixed(3), type: type, spell: spell, mana: Math.round(S.mana) };
       if (P && P.c.spell) { petRegen(); e.petMana = Math.round(P.mana); }       // mana graph (W3)
+      if (P && P.hurt) e.petHp = Math.round(P.hp);                              // round 330e: the demon's health once it was hurt [A142]
       if (extra) for (var k in extra) e[k] = extra[k];
       log.push(e);
     }
@@ -483,12 +484,15 @@ window.WL = window.WL || {};
     var RGN = P0.hpRegen, rgnN = 0;
     function regenTo(t) { var n = Math.floor((Math.min(t, dur) + EPS) / RGN.tick) - rgnN; if (n > 0) { rgnN += n; gainHealth(n * RGN.amt, 'regen'); } }
     function gainHealth(amt, src) { var before = S.health; S.health = Math.min(stats.maxHealth, S.health + amt); res.health[src] += S.health - before; }
-    function loseHealth(amt, src) { S.health -= amt; res.health[src] += amt; if (S.health < res.health.min) res.health.min = S.health; }
+    function loseHealth(amt, src) {
+      if (SHIELD && src === 'self') amt = shieldAbsorb(amt);                   // round 330e: the Voidwalker's Sacrifice shield [A142]
+      S.health -= amt; res.health[src] += amt; if (S.health < res.health.min) res.health.min = S.health;
+    }
     function canTap() { return S.health > TAP_HP; }
     // Round 132 (user): Molten Skin and Soul Link reduce the damage you take from your own Hellfire. Molten Skin: "Reduces
     // all damage taken by 2 / 4 / 6 / 8 / 10%". Soul Link: "30% of all damage taken by the caster is taken by your … Demon
     // instead" — only while a demon is out (stats.petActive: not after Demonic Sacrifice, and a pet swap changes it). The two
-    // multiply (user-confirmed). The demon's share is not tracked: pets have no health here.
+    // multiply (user-confirmed). Round 330e: the demon takes its share (petLink, demon health) [A142].
     // Round 133 (user): the Demonic Rune and the Goblin Sapper are reduced the same way; Life Tap is not (a cost). [A90]
     function selfTakenMult() { return (1 - tv('moltenSkin', 'dmgTakenPct') / 100) * (stats.petActive ? 1 - tv('soulLink', 'toPetPct') / 100 : 1); }
     function selfTick(key) { var s = SPELLS[key]; return s.selfDamage ? Math.round((s.tickBase + s.tickCoef * spNow(table[key])) * selfTakenMult()) : 0; }
@@ -681,7 +685,7 @@ window.WL = window.WL || {};
         if (c.healthCost) {                                                   // Demonic Rune: 800 health (round 119), less with Molten Skin / Soul Link (round 133)
           var hc = Math.round(c.healthCost * selfTakenMult());
           if (S.health <= hc) continue;
-          loseHealth(hc, 'self');
+          loseHealth(hc, 'self'); petLink(hc);                               // round 330e: Soul Link's share to the demon [A142]
         }
         if (amt > miss) amt = miss;
         S.cds[manaCds[mi]] = S.t + c.cd; S.mana += amt;
@@ -701,7 +705,7 @@ window.WL = window.WL || {};
         if (x.selfMax) {                                                      // Sapper: its average damage to you (round 119), less with Molten Skin / Soul Link (round 133)
           var sm = selfTakenMult();
           if (S.health <= x.selfMax * sm) continue;                           // you must survive its biggest hit
-          loseHealth(Math.round((x.selfMin + x.selfMax) / 2 * sm), 'self');
+          loseHealth(Math.round((x.selfMin + x.selfMax) / 2 * sm), 'self'); petLink(Math.round((x.selfMin + x.selfMax) / 2 * sm));   // round 330e [A142]
         }
         S.cds['cd:' + x.cdGroup] = S.t + x.cd; slotUsed(xslot);
         var xg = x.noGcd ? 0 : cb.minGcd;                                    // round 330: the Sapper is off the GCD (user)
@@ -1148,7 +1152,8 @@ window.WL = window.WL || {};
         var th = (amount + copied) * ki.threat;
         r.threat += th; res.threat += th;
         if (ki.leech) gainHealth(amount * ki.leech * LEECH_F, 'leech');   // round 318: × the target's factor (Touch of the Grave too) [A83][A138]
-      }
+        if (PEN > 0 && P !== null && P.hp < P.maxHp) petHeal(amount * PEN, 'energies');   // round 330e: Demonic Energies heals the demon [A142]
+      } else ph.threat += amount;                                                   // round 330e: the demon's own threat [A142]
     }
 
     // ---------- scheduling ----------
@@ -1215,6 +1220,7 @@ window.WL = window.WL || {};
     function takeHit() {
       var c = S.channel, k = c ? c.key : (S.cast && S.t < S.cast.end - EPS ? S.cast.key : null);
       if (!k) return;
+      if (SHIELD && shieldUp()) { ph.pushShielded++; L('pushResist', k, { shield: true }); return; }   // round 330e: Sacrifice's shield holds [A142]
       var pr = pushResistPct(k);
       if (pr > 0 && R.push() * 100 < pr) { res.pushResisted++; L('pushResist', k, { pct: pr }); return; }
       var lost;
@@ -1460,7 +1466,7 @@ window.WL = window.WL || {};
         if (CC_STUN) ccStun(ti, ccStunTick(key));                        // round 330: Pyroclasm, on each target the tick damages [A144]
       }
       if (REV && !rvc && first === false) revRoll(false);                // round 253: one roll per tick, only if its first landing did not crit [A106]
-      if (s.selfDamage) loseHealth(selfTick(key), 'self');     // Hellfire: the tick's base damage to yourself, no damage talents, no crit (round 119); less with Molten Skin / Soul Link (round 132)
+      if (s.selfDamage) { loseHealth(selfTick(key), 'self'); petLink(selfTick(key)); }     // Hellfire: the tick's base damage to yourself, no damage talents, no crit (round 119); less with Molten Skin / Soul Link (round 132); round 330e: Soul Link's share to the demon [A142]
     }
 
     // Improved Shadow Bolt (A20): every Shadow Bolt crit applies the debuff. Rounds 54–122 rolled a second spell-hit check
@@ -1955,7 +1961,194 @@ window.WL = window.WL || {};
       P = makePet(to);
       if (P && P.c.spell) H.push(evGen(S.t, 2, 'petAct', P.gen));
       if (P && P.c.melee) H.push(evGen(S.t, 0, 'petSwing', P.gen));
+      petBack();                                                                   // round 330e: full health, its utility spells [A142]
       L('summon', 'pet_' + to);
+    }
+
+    // ---------- demon health and demon abilities (round 330e, user: "i want all talents to be implemented") [A142] ----------
+    // Health: a demon starts with WL.petMaxHealth ((base + perOwnerSta × your Stamina) × (1 + Fel Vitality)). It loses health
+    // to fight.petDmgTaken a second (Physical: one hit a second from 1 s; Master Demonologist's Voidwalker part lowers it) and to
+    // Soul Link's share of the damage you take (your Hellfire, Demonic Rune and Goblin Sapper, before Molten Skin; Magic: the
+    // Felhunter's Master Demonologist part lowers it). Demonic Energies heals it for 8 / 15% of all damage you deal (not the
+    // demon's own, not Bane of Havoc's copy), Health Funnel and Devour Magic heal it too. At 0 health it dies: its attacks end
+    // and the build is rebuilt without a demon (Soul Link, Demonic Knowledge, Master Demonologist end — as at a pet swap's
+    // sacrifice). fight.petResummon: it is summoned again at your next decision — the summon of the mid-fight pet swap (10 s
+    // cast, − 6 s and half the mana with Fel Domination when it is ready, − Master Summoner), only if that cast ends at least 1 s
+    // before the boss dies (a summon is not pushed back). A summoned demon comes with full health and mana.
+    // Utility spells on autocast (each off unless its setting is on): Voidwalker Torment / Suffering (threat for the demon),
+    // Sacrifice below fight.petSacrificeBelow % health (a shield on you; the Voidwalker dies), Felhunter Tainted Blood / Spell
+    // Lock (counted, no effect on a boss) and Devour Magic (fight.petDevourPerMin effects to devour), Succubus Soothing Kiss
+    // (lowers her threat). Each costs the demon's mana when the game's spell does; none changes the demon's damage. They are cast
+    // as soon as they are ready and the demon has the mana, besides its attacks (no demon global cooldown). Never cast in the
+    // fight: Consume Shadows and Lesser Invisibility (out of combat only), Seduction (humanoids only, damage breaks it), Paranoia
+    // (passive stealth detection).
+    var PH = cfg.petHealth || null, PA = cfg.petAbilities || {}, FT = cfg.fight;
+    var PDT = PH && FT.petDmgTaken > 0 ? +FT.petDmgTaken : 0;
+    var RESUMMON = FT.petResummon !== false && !!PS && !!WL.WARLOCK_BASE_60;
+    var PEN = tv('demonicEnergies', 'healPct') / 100;                              // Demonic Energies' heal share
+    var SAC_BELOW = FT.petSacrificeBelow > 0 ? Math.min(100, +FT.petSacrificeBelow) : 0;
+    var DEVOUR = FT.petDevourPerMin > 0 ? 60 / FT.petDevourPerMin : 0;             // seconds between two effects to devour
+    var IVW = 1 + tv('improvedVoidwalker', 'effectPct') / 100, IFH = 1 + tv('improvedFelhunter', 'effectPct') / 100, IKISS = 1 + tv('improvedSayaad', 'kissPct') / 100;
+    var HFN = SPELLS.healthFunnel || null, IHF = { heal: 1 + tv('improvedHealthFunnel', 'healPct') / 100, cost: 1 - tv('improvedHealthFunnel', 'costRedPct') / 100,
+      threat: 1 - tv('improvedHealthFunnel', 'threatRedPct') / 100, any: tv('improvedHealthFunnel') > 0 };
+    var PDOWN = null, PDEAD_AT = null, SHIELD = null, devourDue = 0;
+    var ph = res.petHealth = { max: 0, min: Infinity, end: 0, taken: 0, link: 0, energies: 0, funnel: 0, devour: 0, deaths: 0, sacrifices: 0, firstDeath: null,
+      resummons: 0, deadTime: 0, absorbed: 0, pushShielded: 0, threat: 0 };
+    var UT = { imp: [], succubus: [], felhunter: [], voidwalker: [] };
+    if (FT.petTaunt && PA.torment) UT.voidwalker.push({ k: 'torment', a: PA.torment });
+    if (FT.petTaunt && PA.suffering) UT.voidwalker.push({ k: 'suffering', a: PA.suffering });
+    if (FT.petTaintedBlood && PA.taintedBlood) UT.felhunter.push({ k: 'taintedBlood', a: PA.taintedBlood, cd: PA.taintedBlood.duration });   // kept up: cast again when it runs out
+    if (DEVOUR && PA.devourMagic) UT.felhunter.push({ k: 'devourMagic', a: PA.devourMagic, need: function () { return devourDue > 0; } });
+    if (FT.petSpellLock && PA.spellLock) UT.felhunter.push({ k: 'spellLock', a: PA.spellLock, cd: Math.max(0, PA.spellLock.cd - tv('improvedFelhunter', 'spellLockCdRed')) });
+    if (FT.petSoothingKiss && PA.soothingKiss) UT.succubus.push({ k: 'soothingKiss', a: PA.soothingKiss });
+    // Exposed to rotation conditions: the demon's health in % of its maximum (0 without a demon).
+    S.petHpPct = function () { return P && P.maxHp > 0 ? 100 * P.hp / P.maxHp : 0; };
+    function petHpInit(p) { p.maxHp = WL.petMaxHealth(cfg, p.key, stats, build); p.hp = p.maxHp; p.hurt = false; p.ucd = {}; p.utok = 0; if (!ph.max) ph.max = p.maxHp; }
+    function petStart() {                                                         // before the first event
+      if (P) petHpInit(P);
+      if (PDT) H.push(ev0(1, 0, 'petHurt'));
+      if (DEVOUR) H.push(ev0(DEVOUR, 0, 'petMagic'));
+      petUtilAt(0);
+    }
+    function petBack() {                                                          // a demon was summoned (pet swap or resummon)
+      if (PDEAD_AT !== null) { ph.deadTime += S.t - PDEAD_AT; PDEAD_AT = null; }
+      if (P) { petHpInit(P); petUtilAt(S.t); }
+    }
+    function petHurt(amt, src) {                                                  // src: 'taken' (fight setting) | 'link' (Soul Link)
+      if (!P || !(P.maxHp > 0) || !(amt > 0)) return;
+      P.hp -= amt; ph[src] += amt; P.hurt = true;
+      if (P.hp < ph.min) ph.min = Math.max(0, P.hp);
+      if (P.hp <= 0) { petDie(false); return; }
+      if (SAC_BELOW && P.key === 'voidwalker' && PA.sacrifice && P.hp < P.maxHp * SAC_BELOW / 100) petSacrifice();
+    }
+    function petHeal(amt, src) {
+      if (!P || !(P.hp < P.maxHp) || !(amt > 0)) return 0;
+      var b = P.hp; P.hp = Math.min(P.maxHp, P.hp + amt); ph[src] += P.hp - b;
+      return P.hp - b;
+    }
+    // Soul Link: "30% of all damage taken by the caster is taken by your … Demon instead" — `taken` is what you took after
+    // Molten Skin and Soul Link (selfTakenMult); the demon takes the raw damage × 30%.
+    function petLink(taken) {
+      if (!P || !stats.petActive || !(tv('soulLink') > 0) || !(taken > 0)) return;
+      var amt = taken / selfTakenMult() * tv('soulLink', 'toPetPct') / 100;
+      if (P.key === 'felhunter') amt *= 1 - tv('masterDemonologist', 'schoolPct') / 100;   // Magic damage taken −2 … 10%
+      petHurt(amt, 'link');
+    }
+    function petDie(sac) {
+      var from = P.key; P.hp = 0;
+      if (sac) ph.sacrifices++; else { ph.deaths++; if (ph.firstDeath === null) ph.firstDeath = S.t; }
+      L('petDeath', 'pet_' + from, sac ? { sacrifice: true } : undefined);
+      if (S.channel && S.channel.key === 'healthFunnel') funnelStop('dead');
+      P = null; PDEAD_AT = S.t;
+      var nb = JSON.parse(JSON.stringify(build)); nb.pet = null; rebuild(nb);   // Soul Link, Demonic Knowledge, Master Demonologist end
+      if (RESUMMON) PDOWN = from;
+    }
+    // Resummon (decide): true when it acted (the summon, or a Life Tap for its mana).
+    function resummonStep() {
+      if (!PDOWN || S.t >= dur - EPS) return false;
+      var to = PDOWN, fd = tv('felDomination') > 0 && S.ready('felDomination'), ms = tv('masterSummoner');
+      var red = (fd ? PS.felDom.costRedPct : 0) + (ms ? PS.masterSummoner.costRedPct[ms - 1] : 0);
+      var cost = WL.WARLOCK_BASE_60.mana * (PS.summonCostPctBase[to] || 100) / 100 * Math.max(0, 1 - red / 100);
+      var castT = Math.max(0, PS.summonCast - (fd ? PS.felDom.castRed : 0) - (ms ? PS.masterSummoner.castRed[ms - 1] : 0)) / S.hasteFactor();
+      if (S.t + castT > dur - 1) { PDOWN = null; return false; }                // the boss dies first: no summon
+      if (MV && castT > EPS && (isMoving(S.t) || S.t + castT > (Math.floor((S.t + EPS) / MV.every) + 1) * MV.every + EPS)) return false;   // moving: later
+      if (S.mana < cost) { if (!canTap()) return false; lifeTap(); return true; }
+      PDOWN = null; ph.resummons++;
+      if (fd) { S.cds.felDomination = S.t + PS.felDom.cd; L('cast', 'felDomination', { castTime: 0, gcd: 0 }); }
+      S.mana -= cost; S.minManaCheck();
+      if (P0.trManaCastL.length && cost > 0) trOnManaCast();
+      if (cost > 0) S.lastSpend = S.t;
+      var gcdT = S.gcd();
+      S.busyUntil = S.t + castT; S.gcdReady = S.t + gcdT;
+      L('cast', 'summon:' + to, { castTime: +castT.toFixed(3), gcd: +gcdT.toFixed(3), cost: Math.round(cost), resummon: true });
+      if (castT > EPS) H.push(new Ev(S.busyUntil, 1, 'summonEnd', to, 0, 0, 0, null));
+      else finishSummon(to);
+      scheduleDecide(Math.max(S.busyUntil, S.gcdReady));
+      return true;
+    }
+    // Health Funnel (data/spells.js healthFunnel): a channel that heals the demon every tick and costs you health — healthCost when
+    // it starts, healthPerTick at every tick (both × (1 − Improved Health Funnel's cut)); the heal × (1 + its bonus). Without
+    // Improved Health Funnel it cannot be cast on a demon at full health. Started only when the whole channel is affordable
+    // (counting the heals due during it, as Hellfire); it stops at a tick when the demon is full, when you could not pay the
+    // next tick, or when the demon dies. A channel: no Spirit regeneration while it runs, hits push it back (25% each); it is
+    // not cut for spells higher in the priority. Threat: healing threat (half the health healed) × threatPct × (1 − Improved
+    // Health Funnel's threat cut) × your threat factors.
+    function funnelOk() {
+      if (!P || !(P.maxHp > 0) || !HFN || !table.healthFunnel) return false;
+      if (!IHF.any && P.hp >= P.maxHp - EPS) return false;
+      if (!canCastNow('healthFunnel')) return false;
+      var n = Math.round(HFN.duration / HFN.tickEvery);
+      return S.health + healsDue(S.t + HFN.duration) > (HFN.healthCost + HFN.healthPerTick * n) * IHF.cost;
+    }
+    function startFunnel(idx) {
+      var up = HFN.healthCost * IHF.cost, gcdT = S.gcd(), id = ++inst, n = Math.round(HFN.duration / HFN.tickEvery), r = row('healthFunnel');
+      loseHealth(up, 'funnel');
+      r.casts++; r.landed++; r.castTime += HFN.duration;
+      S.cast = null;
+      S.channel = { key: 'healthFunnel', inst: id, snap: null, start: S.t, end: S.t + HFN.duration, ticks: n, tl: false, idx: idx, funnel: true };
+      for (var i = 1; i <= n; i++) H.push(new Ev(S.t + i * HFN.tickEvery, 0, 'funnelTick', 'healthFunnel', id, i - 1, 0, null));
+      S.busyUntil = S.t + HFN.duration; S.gcdReady = S.t + gcdT;
+      L('cast', 'healthFunnel', { castTime: 0, gcd: +gcdT.toFixed(3), channel: HFN.duration, health: Math.round(up) });
+      scheduleDecide(chanEndAt(S.busyUntil));
+    }
+    function funnelTick(ev) {
+      var c = S.channel;
+      if (!c || c.inst !== ev.inst || ev.t > c.end + EPS) return;                 // stopped, or cut by pushback
+      var per = HFN.healthPerTick * IHF.cost;
+      if (!P) { funnelStop('dead'); return; }
+      if (S.health <= per) { funnelStop('health'); return; }
+      loseHealth(per, 'funnel');
+      var got = petHeal(HFN.healTick * IHF.heal, 'funnel'), th = got * 0.5 * HFN.threatPct / 100 * IHF.threat * THREAT_ALL, r = row('healthFunnel');
+      r.ticks++; r.threat += th; res.threat += th;
+      L('petHeal', 'healthFunnel', { heal: Math.round(got), health: Math.round(per) });
+      if (ev.i === c.ticks - 1) { noteChanEnd(S.t); S.channel = null; return; }
+      if (P.hp >= P.maxHp - EPS) funnelStop('full');
+    }
+    function funnelStop(why) {
+      var c = S.channel; S.channel = null;
+      row('healthFunnel').castTime -= Math.max(0, c.end - S.t);
+      S.busyUntil = S.t; L('clip', 'healthFunnel', { for: why });
+      scheduleDecide(Math.max(S.t, S.gcdReady));
+    }
+    // Voidwalker Sacrifice: the shield absorbs damage you take (loseHealth 'self') and stops pushback while it holds.
+    function petSacrifice() {
+      var a = PA.sacrifice;
+      SHIELD = { left: a.absorb * IVW, until: S.t + a.duration };
+      row('pet:sacrifice').casts++;
+      L('petSpell', 'pet:sacrifice', { absorb: Math.round(SHIELD.left) });
+      petDie(true);
+    }
+    function shieldUp() { return SHIELD !== null && SHIELD.left > EPS && SHIELD.until > S.t + EPS; }
+    function shieldAbsorb(amt) { if (!shieldUp()) return amt; var x = Math.min(amt, SHIELD.left); SHIELD.left -= x; ph.absorbed += x; return amt - x; }
+    // Utility autocasts: one pending check per demon (utok), at the next moment one of them is ready / affordable.
+    function petUtilAt(t) { if (!P || !UT[P.key] || !UT[P.key].length || t >= dur - EPS) return; P.utok++; H.push(new Ev(t, 2, 'petUtil', null, P.utok, 0, P.gen, null)); }
+    function petUtil() {
+      if (!P || S.t >= dur - EPS) return;
+      var list = UT[P.key], next = Infinity;
+      petRegen();
+      for (var i = 0; i < list.length; i++) {
+        var u = list[i], a = u.a, rdy = P.ucd[u.k] || 0;
+        if (rdy > S.t + EPS) { next = Math.min(next, rdy); continue; }
+        if (u.need && !u.need()) continue;                                        // Devour Magic: woken by the next effect
+        if (P.mana < a.cost) { next = Math.min(next, S.t + (P.regen > 0 ? Math.max(0.1, (a.cost - P.mana) / P.regen) : dur)); continue; }
+        P.mana -= a.cost; P.ucd[u.k] = S.t + (u.cd != null ? u.cd : a.cd || 0);
+        utilEffect(u.k, a);
+        next = Math.min(next, Math.max(P.ucd[u.k], S.t + 0.1));
+      }
+      if (next < dur - EPS) petUtilAt(next);
+    }
+    function utilEffect(k, a) {
+      var r = row('pet:' + k), x = {};
+      r.casts++; r.landed++;
+      if (k === 'torment' || k === 'suffering') { x.threat = Math.round(a.threat * IVW); ph.threat += a.threat * IVW; }
+      else if (k === 'soothingKiss') { x.threat = Math.round(a.threat * IKISS); ph.threat = Math.max(0, ph.threat + a.threat * IKISS); }
+      else if (k === 'devourMagic') { devourDue--; x.heal = Math.round(petHeal(a.heal * IFH, 'devour')); }
+      L('petSpell', 'pet:' + k, x);
+    }
+    function petHealthEnd() {                                                     // after the last event
+      if (P && P.maxHp > 0) ph.end = P.hp;
+      if (ph.min === Infinity) ph.min = P ? P.maxHp || 0 : 0;
+      if (PDEAD_AT !== null) ph.deadTime += Math.max(0, dur - PDEAD_AT);
     }
 
     // ---------- end-of-fight DoT check (round 53, A69) ----------
@@ -1996,7 +2189,7 @@ window.WL = window.WL || {};
     // What the rotation would cast instead of the DoT: the first action below it that picks a damaging direct spell or
     // channel right now (Soul Fire under Decimation, Conflagrate, a Shadow Trance bolt, the filler, …). Actions that
     // apply DoTs / curses / Life Tap / pet swaps are passed over (they are not the damage the DoT's time is taken from).
-    var NOT_ALT = { bane: 1, baneOfAgony: 1, corruption: 1, siphonLife: 1, immolate: 1, multiDot: 1, curseOfElements: 1, curseOfExhaustion: 1, lifeTapPet: 1, lifeTapBelow: 1, lifeTapNeed: 1,
+    var NOT_ALT = { bane: 1, baneOfAgony: 1, corruption: 1, siphonLife: 1, immolate: 1, multiDot: 1, curseOfElements: 1, curseOfExhaustion: 1, lifeTapPet: 1, lifeTapBelow: 1, lifeTapNeed: 1, healthFunnel: 1,
                     swapToImp: 1, swapToSuccubus: 1, shadowBoltSpread: 1, isbUpkeep: 1, deathCoilFinisher: 1 };
     function altBelow(idx) {
       for (var i = (idx == null ? -1 : idx) + 1; i < ROT.length; i++) {
@@ -2111,6 +2304,7 @@ window.WL = window.WL || {};
         if (k === 'trinket:use') { useTrinketsApl(); continue; }         // round 219: Activate trinket — off the GCD, the priority goes on
         if (k && fitBy != null && table[k] && SPELLS[k].kind !== 'channel' && S.t + tlOccupies(k) > fitBy + EPS) continue;   // does not fit the gap
         if (k === 'lifeTap' && !canTap()) continue;                      // an optional Life Tap is skipped without the health for it (round 119)
+        if (k === 'healthFunnel' && !funnelOk()) continue;               // round 330e: a demon to heal, your health for the whole channel [A142]
         if (k && table[k] && canCastNow(k) && healthOk(k)) return { key: k, index: i, target: S.nextTarget || 0 };   // movement: only instants while moving (W11)
       }
       return null;
@@ -2135,6 +2329,7 @@ window.WL = window.WL || {};
       if (SH && S.t >= SH.next - EPS && !isMoving(S.t) && harvestCast()) return;   // round 330: Drain Soul on a dying add (Soul Harvesting) [A140]
       if (explosives.length && useExplosive()) return;
       if (TL && !TL.turn && timelineStep()) return;
+      if (PDOWN && resummonStep()) return;                                // round 330e: summon a dead demon again [A142]
       var fit = TL && !TL.turn && TL.wake != null ? TL.wake : null;       // a gap before the next timeline entry
       if (CTL && ctlPending) { var pk = ctlPending; ctlPending = null; ctlAct(pk); return; }   // the choice made at a channel tick
       var p = pickAction(null, fit);
@@ -2153,6 +2348,7 @@ window.WL = window.WL || {};
       if (!p) { res.idle += 0.1; scheduleDecide(S.t + 0.1); return; }
       if (p.key === 'lifeTap') { popForBoom('lifeTap'); lifeTap(); return; }   // explicit Life Tap action (e.g. to feed the pet); popForBoom: round 316
       if (isSwap(p.key)) { doSwap(p.key.slice(5)); return; } // mid-fight pet swap (round 35)
+      if (p.key === 'healthFunnel') { startFunnel(p.index); return; }   // round 330e: Health Funnel, its own channel [A142]
       // Racial cooldowns fire only right before an actual damaging cast (never before a curse or a Life Tap).
       // Checked with Eureka's cost reduction in mind: pop it only if we can then afford the spell.
       var damaging = SPELLS[p.key].kind !== 'utility';
@@ -2234,6 +2430,7 @@ window.WL = window.WL || {};
       if (P.c.spell) H.push(evGen(0, 2, 'petAct', P.gen));
       if (P.c.melee) H.push(evGen(0, 0, 'petSwing', P.gen));
     }
+    petStart();                                                       // round 330e: demon health, its autocasts [A142]
     var ev, cx;
     S.wrackRate = 1; S.wrackOn = false; S.wrackTime = 0; S.wrackOnAt = 0;
     while (H.a.length) {
@@ -2272,6 +2469,16 @@ window.WL = window.WL || {};
         if (P && ev.gen === P.gen) petSwing();
       } else if (ev.type === 'summonEnd') {
         finishSummon(ev.key);
+      } else if (ev.type === 'petHurt') {                       // round 330e: the damage your demon takes (fight.petDmgTaken) [A142]
+        if (P) petHurt(PDT * (P.key === 'voidwalker' ? 1 - tv('masterDemonologist', 'schoolPct') / 100 : 1), 'taken');
+        H.push(ev0(S.t + 1, 0, 'petHurt'));
+      } else if (ev.type === 'funnelTick') {                    // round 330e: Health Funnel [A142]
+        funnelTick(ev);
+      } else if (ev.type === 'petUtil') {                       // round 330e: the demon's utility autocasts [A142]
+        if (P && ev.gen === P.gen && ev.inst === P.utok) petUtil();
+      } else if (ev.type === 'petMagic') {                      // round 330e: a magic effect for Devour Magic [A142]
+        devourDue = Math.min(3, devourDue + 1); if (P && P.key === 'felhunter') petUtilAt(S.t);
+        H.push(ev0(S.t + DEVOUR, 0, 'petMagic'));
       } else if (ev.type === 'dotTick') {
         var d = S.dots[ev.key];
         if (!d || d.inst !== ev.inst) continue;               // refreshed or consumed [A14]
@@ -2378,6 +2585,7 @@ window.WL = window.WL || {};
     }
 
     trackAuras(S.t, dur);                                   // close the last interval at the end of the fight
+    petHealthEnd();                                         // round 330e [A142]
     var up = {}, qi; for (qi = 0; qi < upn.length; qi++) up[AN[upn[qi]]] = upv[upn[qi]];
     var ivs = iv && {}; if (iv) for (qi = 0; qi < upn.length; qi++) ivs[AN[upn[qi]]] = iv[upn[qi]];
     res.uptime = up; res.auras = ivs;
@@ -2437,7 +2645,7 @@ window.WL = window.WL || {};
     var pre = prep(build, raceKey, cfgG, stats, table);                        // what every fight of this run shares
     var dpsList = [], agg = {}, first = null, lifeTaps = 0, movingTaps = 0, minMana = Infinity, clipped = 0, durSum = 0, push = { n: 0, time: 0, resisted: 0 }, upPct = {};
     var tapPct = 0, petOomFights = 0, petOomSec = 0, idleSec = 0, spiRegen = 0, fsrOut = 0, sacMana = 0;
-    var tpsSum = 0, hp = { min: Infinity, tap: 0, self: 0, healed: 0, leech: 0, sac: 0, blocked: 0, regen: 0 };   // threat and health (round 119)             // W3 mana / pet-mana summary
+    var tpsSum = 0, hp = { min: Infinity, tap: 0, self: 0, healed: 0, leech: 0, sac: 0, blocked: 0, regen: 0, funnel: 0 }, pha = petAggNew();   // pha: round 330e [A142]   // threat and health (round 119)             // W3 mana / pet-mana summary
     var exDmg = 0, exTime = 0, preDmg = 0, preTime = 0;                        // execute split (round 44)
     var skipAgg = {};                                                          // end-of-fight DoT skips (round 53)
     var shAgg = null;                                                          // Soul Harvesting (round 330) [A140]
@@ -2451,7 +2659,8 @@ window.WL = window.WL || {};
       tapPct += 100 * (r.tapTime || 0) / r.duration; idleSec += r.idle; spiRegen += r.manaFromSpirit || 0; fsrOut += r.fsrOutTime || 0; sacMana += r.manaFromSac || 0;
       if (r.harvestCasts != null) { shAgg = shAgg || { casts: 0, kills: 0, mana: 0 }; shAgg.casts += r.harvestCasts; shAgg.kills += r.harvests; shAgg.mana += r.manaFromHarvest; }   // round 330 [A140]
       tpsSum += r.threat / r.duration; hp.min = Math.min(hp.min, r.health.min);
-      var rh = r.health; hp.tap += rh.tap; hp.self += rh.self; hp.healed += rh.healed; hp.leech += rh.leech; hp.sac += rh.sac; hp.blocked += rh.blocked; hp.regen += rh.regen || 0;
+      var rh = r.health; hp.tap += rh.tap; hp.self += rh.self; hp.healed += rh.healed; hp.leech += rh.leech; hp.sac += rh.sac; hp.blocked += rh.blocked; hp.regen += rh.regen || 0; hp.funnel += rh.funnel || 0;
+      petAggAdd(pha, r);                                                       // round 330e: demon health [A142]
       exDmg += r.exDmg; exTime += r.exTime; preDmg += r.preDmg; preTime += r.preTime;
       Object.keys(r.dotSkips || {}).forEach(function (k) {
         var x = r.dotSkips[k], a = skipAgg[k] || (skipAgg[k] = { key: x.key, target: x.target, fights: 0, left: 0, value: 0, cost: 0, alt: {} });
@@ -2467,7 +2676,7 @@ window.WL = window.WL || {};
       }
     }
     Object.keys(agg).forEach(function (k) { Object.keys(agg[k]).forEach(function (f) { agg[k][f] /= n; }); });
-    ['tap', 'self', 'healed', 'leech', 'sac', 'blocked', 'regen'].forEach(function (k) { hp[k] /= n; });
+    ['tap', 'self', 'healed', 'leech', 'sac', 'blocked', 'regen', 'funnel'].forEach(function (k) { hp[k] /= n; });
     var mean = dpsList.reduce(function (a, b) { return a + b; }, 0) / n;
     var sorted = dpsList.slice().sort(function (a, b) { return a - b; });
     var median = n % 2 ? sorted[(n - 1) / 2] : (sorted[n / 2 - 1] + sorted[n / 2]) / 2;
@@ -2482,8 +2691,9 @@ window.WL = window.WL || {};
     var out = {
       uptimePct: upPct, dpsHist: { min: lo, max: hi, width: w, counts: counts },
       tps: tpsSum / n,                                                            // threat per second (round 119)
-      health: { max: stats.maxHealth, min: hp.min, tapAvg: hp.tap, selfAvg: hp.self, healedAvg: hp.healed, leechAvg: hp.leech, sacAvg: hp.sac, blockedSecAvg: hp.blocked, regenAvg: hp.regen,
+      health: { max: stats.maxHealth, min: hp.min, tapAvg: hp.tap, selfAvg: hp.self, healedAvg: hp.healed, leechAvg: hp.leech, sacAvg: hp.sac, blockedSecAvg: hp.blocked, regenAvg: hp.regen, funnelAvg: hp.funnel,
         demonArmor: WL.demonArmorOf ? WL.demonArmorOf(cfgG, build) : null },   // round 330: your Demon Armor (null = off) [A141]
+      petHealth: petAggDone(pha, n),                                              // round 330e: demon health [A142]
       mana: { sacAvg: sacMana / n, spiritRegenAvg: spiRegen / n, fsrOutSecAvg: fsrOut / n, tapTimePct: tapPct / n, petOomFightsPct: 100 * petOomFights / n, petOomSecAvg: petOomFights ? petOomSec / petOomFights : 0, idleSecAvg: idleSec / n },
       build: build, race: raceKey, stats: stats, table: table, iterations: n,
       dps: mean, dpsMedian: median, dpsSd: sd, dpsMin: sorted[0], dpsMax: sorted[n - 1],
@@ -2504,6 +2714,28 @@ window.WL = window.WL || {};
 
   // Stat weights: DPS gained per 1 SP, per 1% hit, per 1% crit, per 1% haste, per 1 Int, per 1 Spell Pierce.
   // Common random numbers: baseline and every +stat run use the same seed, so noise largely cancels.
+  // ---------- demon health (round 330e) [A142] ----------
+  // A demon's maximum health at level 60: (base + perOwnerSta × your Stamina) × (1 + Fel Vitality's health %). 0 = not known.
+  WL.petMaxHealth = function (cfg, pet, stats, build) {
+    var h = cfg && cfg.petHealth, b = h && h.base && h.base[pet];
+    if (!b) return 0;
+    return (b + (h.perOwnerSta || 0) * ((stats && stats.sta) || 0)) * (1 + WL.talentValue(build, 'felVitality', 'healthPct') / 100);
+  };
+  // Averages of the fights' res.petHealth (WL.simulate): per fight, except min (the lowest in any fight), max (fight #1's first
+  // demon), deathFightsPct (fights with a death), firstDeathAvg (over the fights with one), tps (the demon's threat a second).
+  function petAggNew() { return { n: 0, max: 0, min: Infinity, end: 0, taken: 0, link: 0, energies: 0, funnel: 0, devour: 0, deaths: 0, sacrifices: 0, deathFights: 0, firstDeath: 0, resummons: 0, deadTime: 0, absorbed: 0, pushShielded: 0, tps: 0 }; }
+  function petAggAdd(a, r) {
+    var p = r.petHealth; if (!p) return;
+    if (!a.n) a.max = p.max;
+    a.n++; a.min = Math.min(a.min, p.min); a.tps += p.threat / r.duration;
+    ['end', 'taken', 'link', 'energies', 'funnel', 'devour', 'deaths', 'sacrifices', 'resummons', 'deadTime', 'absorbed', 'pushShielded'].forEach(function (k) { a[k] += p[k] || 0; });
+    if (p.firstDeath !== null) { a.deathFights++; a.firstDeath += p.firstDeath; }
+  }
+  function petAggDone(a, n) {
+    var o = { max: a.max, min: a.min === Infinity ? 0 : a.min, deathFightsPct: 100 * a.deathFights / n, firstDeathAvg: a.deathFights ? a.firstDeath / a.deathFights : null };
+    ['end', 'taken', 'link', 'energies', 'funnel', 'devour', 'deaths', 'sacrifices', 'resummons', 'deadTime', 'absorbed', 'pushShielded', 'tps'].forEach(function (k) { o[k + 'Avg'] = a[k] / n; });
+    return o;
+  }
   // Pet melee hit (round 158, user): 8/17 of your spell hit above the base, from the hit stat itself (not capped). [A99]
   WL.petMeleeHit = function (stats, cb) { var t = cb.petMelee; return Math.max(0, stats.hitPctUncapped - cb.baseHitPct) * (t.hitFromSpell != null ? t.hitFromSpell : 1); };
   WL.STAT_WEIGHT_KEYS = ['sp', 'hitPct', 'critPct', 'hastePct', 'int', 'pierce'];
