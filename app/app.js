@@ -125,6 +125,7 @@
     wrack: 'wrack', wrackDots: 'wrack', shadowBolt: 'shadowBolt', incinerate: 'incinerate', drainLife: 'drainLife', searingPain: 'searingPain', hellfire: 'hellfire', rainOfFire: 'rainOfFire',
     lifeTapPet: 'lifeTap', lifeTapBelow: 'lifeTap', lifeTapNeed: 'lifeTap', soulFireShards: 'soulFire', searingPainBrand: 'searingPain', shadowburnSnF: 'shadowburn', conflagrateSnF: 'conflagrate', conflagrateExpire: 'conflagrate', multiDot: 'corruption', shadowBoltSpread: 'talent_improvedShadowBolt', isbUpkeep: 'talent_improvedShadowBolt', shadowBoltR2LowMana: 'shadowBolt', deathCoil: 'deathCoil', deathCoilFinisher: 'deathCoil', havocAuto: 'baneOfHavoc',
     swapToImp: 'pet_imp', swapToSuccubus: 'pet_succubus', searingPainExecute: 'searingPain', searingPainDecimation: 'searingPain' };
+  ACTION_ICON.harvestAuto = 'drainSoul';                                // round 330: Drain Soul on a dying add (Soul Harvesting) [A140]
   // Stat weights (round 44): the table shows SP first (DPS per 1 SP), the others as spell-power equivalents
   // (weight ÷ SP weight: "1% hit is worth 12 SP"); Spell Pierce in the details only until round 211 (user: "add spell
   // pierce to the stat sp per 1 bar at the top where the builds are").
@@ -212,9 +213,15 @@
   var PRECAST_RULE = 'Started before the pull so that the cast finishes as the fight timer starts: it lands at second 0, its cast time costs no fight time, its mana is already spent and its cooldown starts at second 0. Your cooldowns are not used for it.';
   function shownRotation(b, c) {
     var rot = WL.effectiveRotation(b, c);
+    if (harvestOn(b, c)) rot = ['harvestAuto'].concat(rot);                // round 330 [A140]
     if ((c.fight.targets || 1) >= 2 && b.talents.baneOfHavoc) rot = ['havocAuto'].concat(rot);
     return precastFor(b, c) ? ['precastAuto'].concat(rot) : rot;
   }
+  // Round 330 (user: "implement the talents that haven't been implemented yet") [A140]: Drain Soul on a dying add (Soul
+  // Harvesting with "Add dies under Drain Soul every (s)") is not a priority action either: the engine casts it by itself
+  // when an add is due (after Bane of Havoc). Shown at the top of the list like Bane of Havoc.
+  function harvestOn(b, c) { return (c.fight.soulHarvestEvery || 0) > 0 && ((b.talents || {}).soulHarvesting || 0) > 0; }
+  function harvestLabel(c) { return 'Drain Soul on a dying add every ' + c.fight.soulHarvestEvery + ' s (automatic with Soul Harvesting: at your next free moment, one global cooldown; Soul Harvest for 10 s when it dies)'; }
   // Round 157: the spells behind a priority key of the build's own (a rule: its spell; a group: its actions' spells).
   function ownSpells(a, b) {
     var m = /^rule:(\d+)$/.exec(a || ''), r = m && b && b.rules && b.rules[+m[1]]; if (r) return [r.spell];
@@ -223,11 +230,12 @@
   }
   function actIcon(a, b) { if (a === 'precastAuto') return precastFor(b, runCfg); var o = ownSpells(a, b); return o ? (ACTION_ICON[o[0]] || o[0]) : ACTION_ICON[a]; }
   function actLabel(a, b) {                                   // b: the build, for actions with numbers of their own (round 104)
-    return a === 'havocAuto' ? HAVOC_LABEL : a === 'precastAuto' ? 'Precast: ' + precastName(precastFor(b, runCfg)) + ' (lands as the fight starts)' : WL.actionLabel(b, a);
+    return a === 'havocAuto' ? HAVOC_LABEL : a === 'harvestAuto' ? harvestLabel(runCfg) : a === 'precastAuto' ? 'Precast: ' + precastName(precastFor(b, runCfg)) + ' (lands as the fight starts)' : WL.actionLabel(b, a);
   }
   function actionTip(a, b) {
     if (a === 'precastAuto') return spellBlock(precastFor(b, runCfg), b) + '<div class="tt-rule">' + esc(PRECAST_RULE) + '</div>';
     if (a === 'havocAuto') return spellBlock('baneOfHavoc') + '<div class="tt-rule">' + esc(HAVOC_LABEL) + '</div>';
+    if (a === 'harvestAuto') return spellBlock('drainSoul') + '<div class="tt-rule">' + esc(harvestLabel(runCfg)) + '</div>';   // round 330
     if (a === 'swapToImp' || a === 'swapToSuccubus') {             // mid-fight pet swap (round 35)
       var to = a === 'swapToImp' ? 'Imp' : 'Succubus';
       return '<div class="tt-name">Pet swap at execute → ' + to + '</div><div class="tt-meta">Once per fight · needs Demonic Sacrifice, Demonic Pact, Fel Domination</div>' +
@@ -266,7 +274,7 @@
   // Round 148 (user): talents the sim does not simulate, or only in part, or only with a setting — a mark on the talent in
   // every tree (build editor, details, compare) and a line in its tooltip. The full notes are in MECHANICS.md.
   var TALENT_SIM = {
-    soulHarvesting: ['none', 'Not simulated: it needs an enemy dying under your Drain Soul.'],
+    soulHarvesting: ['cond', 'Only matters when "Add dies under Drain Soul every (s)" is set (Fight & pets): Drain Soul on the dying add, then Soul Harvest for 10 s.'],   // round 330 [A140]
     curseOfExhaustion: ['none', 'Not simulated: a movement slow.'],
     improvedHealthFunnel: ['none', 'Not simulated: Health Funnel is never cast.'],
     demonicAegis: ['part', 'Partly simulated: the health regeneration of your Demon Armor × 1.15 / 1.30 counts (Fight & pets → Demon Armor); its armor and Shadow resistance do nothing (the boss does not hit you).'],   // round 330 [A141]
@@ -423,6 +431,7 @@
     ['healAmount', 'fight', 'healAmount'], ['healEvery', 'fight', 'healEvery'],   // round 119: healing you receive
     ['leechFactor', 'fight', 'leechFactor'],   // round 318: what a leech heals, × its damage
     ['tankHitEvery', 'fight', 'tankHitEvery'],   // round 330: the boss's hits on the tank (Fire Shield) [A139]
+    ['soulHarvestEvery', 'fight', 'soulHarvestEvery'],   // round 330: an add dies under your Drain Soul every N s (Soul Harvesting) [A140]
   ];
   // Encounter presets (W11): fill the fight fields; everything else stays as it is.
   // Round 288 (user: "yes do it as one package."): each also sets the channel-end delay to its default 150 ms, as it sets the latency.
@@ -1396,6 +1405,7 @@
     if (k === 'pet:fireShield') return 'Fire Shield (Imp)';                                       // round 330 [A139]
     if (k === 'touchOfTheGrave') return 'Touch of the Grave';
     if (k === 'amplifyCurse') return 'Amplify Curse';                 // round 316
+    if (k === 'soulHarvest') return 'Soul Harvest';                   // round 330: the buff of Soul Harvesting [A140]
     if (k === 'heal') return 'Healing received';                                                  // log entries of the health model (round 119)
     if (k === 'health') return 'low health';
     if (k === 'demonicSacrifice') return 'Demonic Sacrifice';                                     // pet swap (round 35)
@@ -1441,6 +1451,7 @@
     snfShadow: ['Shadow and Flame: more Shadow damage', 'talent_shadowAndFlame', 'you'], snfFire: ['Shadow and Flame: more Fire damage', 'talent_shadowAndFlame', 'you'],
     eureka: ['Eureka!', 'racial_eureka', 'you'], bloodFury: ['Blood Fury', 'racial_bloodFury', 'you'], berserking: ['Berserking', 'racial_berserking', 'you'],
     spPotion: ['Spellblasting Potion', 'consumable_majorSpellblasting', 'you'], powerInfusion: ['Power Infusion', 'buff_powerInfusion', 'you'],
+    soulHarvest: ['Soul Harvest (Soul Harvesting)', 'talent_soulHarvesting', 'you'],   // round 330 [A140]
   };
   // [label, icon, group] for an aura key; 'dot2:corruption' = a DoT on extra target 2 (multi-DoT, group 'extra').
   // Round 219: an on-use trinket's effect ('tr:trinket1' / 'tr:trinket2'), named after the trinket of the results shown.
@@ -1496,7 +1507,7 @@
   // Round 46 (user): the Warlock part has a fixed width of 8 slots, so the pet part lines up in every row; Bane of Doom
   // and Bane of Agony (mutually exclusive: one Bane per target) share ONE slot with a diagonally split icon (Doom top
   // left, Agony bottom right), their damage added together; the bar shows both parts in their own colours.
-  var ACTION_DMG = { havocAuto: ['baneOfHavoc'], precastAuto: [] };   // the precast takes no slot of its own: its spell keeps its place in the priority
+  var ACTION_DMG = { havocAuto: ['baneOfHavoc'], harvestAuto: ['drainSoul'], precastAuto: [] };   // the precast takes no slot of its own: its spell keeps its place in the priority
   var OWN_SLOTS = 8;
   var PRIO_MIN_PCT = 1;                                    // round 186: smallest share (%) of the damage shown in "Spells & damage"
   function prioDamage(r, dur) {
@@ -1802,6 +1813,7 @@
       return '<li>' + icon(actIcon(a, b), actLabel(a, b), '', actionTip(a, b)) + ' ' + esc(actLabel(a, b)) +
         (a === 'curseOfElements' && b.rotation[0] === 'curseOfElements' ? ' <span class="meta">(needs to be first because other casters need it immediately)</span>' :   // round 316 (user)
          a === 'havocAuto' ? ' <span class="meta">(added by Targets ≥ 2)</span>' :
+         a === 'harvestAuto' ? ' <span class="meta">(added by Add dies under Drain Soul every (s))</span>' :   // round 330
          b.rotation.indexOf(a) < 0 ? ' <span class="meta">(added by the Multi-DoT option)</span>' : '') + '</li>';
     }).join('') + '<li>' + icon('lifeTap', 'Life Tap', '', spellTipByKey('lifeTap')) + ' Life Tap whenever mana is below the next spell\'s cost</li></ol>' +
       // round 278 (user): this rotation as APL text for another Forever sim, or an APL text into a copy of this build
@@ -1847,6 +1859,8 @@
         if (e.type === 'buff' && e.spell === 'amplifyCurse') note.push('talent, off the global cooldown: the next Bane of Agony that lands deals × ' + (1 + (WL.talentValue ? WL.talentValue(b, 'amplifyCurse', 'boaPct') : 50) / 100).toFixed(1) + ' on every tick; 3 min cooldown');   // round 316
         if (e.amp) note.push(e.type === 'apply' ? 'amplified (Amplify Curse): every tick × ' + e.amp : 'Amplify Curse: × ' + e.amp);   // round 316
         if (e.rev) note.push('Revelation: +100% crit');                     // round 243 (the user's Revelation rules)
+        if (e.harvest) note.push('on a dying add: it dies as the global cooldown ends (Soul Harvesting)');   // round 330 [A140]
+        if (e.type === 'buff' && e.spell === 'soulHarvest') note.push('10 s: Spirit regeneration also while casting, and higher (Soul Harvesting)');
         if (e.type === 'recast') note.push('cast again: its ' + e.left + ' s left go on in the new one'); if (e.carry) note.push('+' + e.carry + ' s from the one before');
         if (e.delay) note.push('cast +' + e.delay.toFixed(2) + ' s'); if (e.cut) note.push('channel −' + e.cut.toFixed(2) + ' s'); if (e.type === 'pushResist') note.push('no pushback (' + e.pct + '% chance)');   // round 78
         if (e.resisted) note.push('fully resisted (binary spell: the boss has resistance left)');   // round 239 [A128]
@@ -2033,6 +2047,8 @@
       kv('Lowest mana in any fight', fmt(r.minMana, 0) + ' / ' + fmt(maxM, 0)) +
       (m.spiritRegenAvg != null ? '<span title="5-second rule: Spirit only regenerates mana while you have spent none for 5 seconds. Life Tap does not restart the 5 seconds.">Mana from Spirit per fight (outside the 5-second rule)</span><span class="n">' +
         fmt(m.spiritRegenAvg, 0) + ' <span class="meta">in ' + fmt(m.fsrOutSecAvg, 1) + ' s</span></span>' : '') +
+      (m.harvest ? kv('Drain Soul on dying adds per fight (Soul Harvesting)', fmt(m.harvest.castsAvg, 1) + ' <span class="meta">' + fmt(m.harvest.killsAvg, 1) + ' Soul Harvests</span>') +   // round 330 [A140]
+        kv('… mana from Soul Harvest per fight (in the Spirit row)', fmt(m.harvest.manaAvg, 0)) : '') +
       (m.sacAvg > 0.5 ? kv('Mana from the Voidwalker sacrifice per fight', fmt(m.sacAvg, 0)) : '') + healthRows(r) +
       (r.firstFight.manaFromItems ? kv('Mana from item procs (fight #1)', '+' + fmt(r.firstFight.manaFromItems, 0)) : '') +   // round 235
       (r.firstFight.manaFromJow || r.firstFight.petManaFromJow ? kv('Judgement of Wisdom (fight #1)', '+' + fmt(r.firstFight.manaFromJow || 0) + ' you' +
@@ -2440,6 +2456,7 @@
       num('Life Taps per fight', A.lifeTaps, B.lifeTaps, 1) + num('Time spent Life Tapping (% of the fight)', mA.tapTimePct, mB.tapTimePct, 1) +
       num('Lowest mana in any fight', A.minMana, B.minMana, 0) +
       num('Mana from Spirit per fight (5-second rule)', mA.spiritRegenAvg, mB.spiritRegenAvg, 0) +
+      (mA.harvest || mB.harvest ? num('Mana from Soul Harvest per fight', mA.harvest ? mA.harvest.manaAvg : 0, mB.harvest ? mB.harvest.manaAvg : 0, 0) : '') +   // round 330 [A140]
       (A.health && B.health ? num('Health spent on Life Tap per fight', A.health.tapAvg, B.health.tapAvg, 0) + num('Lowest health in any fight', A.health.min, B.health.min, 0) +
         (A.health.blockedSecAvg > 0.05 || B.health.blockedSecAvg > 0.05 ? num('Waiting for health to Life Tap (s per fight)', A.health.blockedSecAvg, B.health.blockedSecAvg, 1) : '') : '') +
       (A.clipped > 0.05 || B.clipped > 0.05 ? num('Channels clipped per fight', A.clipped, B.clipped, 1) : '') +
@@ -3454,7 +3471,7 @@
     if (t.closest('#edTlFill')) {                  // start from what the priority does in fight #1
       var c = tlCfg(), nb = JSON.parse(JSON.stringify(ed.b)); delete nb.timeline;
       var r = WL.simulateOnce(nb, 'human', c, { log: true, seed: (c.fight.seed * 7919) >>> 0, duration: c.fight.duration });
-      ed.b.timeline = r.log.filter(function (ev) { return ev.type === 'cast' && ev.precast == null && WL.TIMELINE_SPELLS.indexOf(ev.spell) >= 0; })
+      ed.b.timeline = r.log.filter(function (ev) { return ev.type === 'cast' && ev.precast == null && !ev.harvest && WL.TIMELINE_SPELLS.indexOf(ev.spell) >= 0; })
         .map(function (ev) { return { t: Math.round(ev.t * 100) / 100, k: ev.spell }; });
       // re-flow: an instant proc cast (Shadow Trance bolt, Soul Fire under Decimation) is placed with its normal cast time
       var endT = 0; ed.b.timeline.forEach(function (e) { e.t = Math.max(e.t, Math.ceil(endT * 100 - 1e-9) / 100); endT = e.t + tlSpan(e.k); });

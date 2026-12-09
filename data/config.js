@@ -24,6 +24,10 @@ WL.DEFAULT_CONFIG = {
     lifeTapWhileMoving: false, // round 62 (user): Life Tap (instant) when nothing else can be cast because of movement [A71]
     targets: 1,             // 2-3 targets: Bane of Havoc (talent) on target 2 copies 15% of your damage to it
     multiDot: false,        // with 2-3 targets: keep your DoTs on the extra targets too (A61)
+    // Round 330 (user: "implement the talents that haven't been implemented yet"): an add dies under your Drain Soul every
+    // N s (0 = never). Only builds with Soul Harvesting do it: Drain Soul on the dying add (a global cooldown and its mana),
+    // then Soul Harvest for 10 s (engine/sim.js). The adds are not the extra targets above. [A140]
+    soulHarvestEvery: 0,
     // Healing you receive (round 119, user): healAmount health every healEvery seconds, first at healEvery. Your health pays
     // for Life Tap (424), Hellfire's damage to yourself, the Demonic Rune and the Goblin Sapper. 0 = nobody heals you. [A83]
     healAmount: 1000, healEvery: 10,

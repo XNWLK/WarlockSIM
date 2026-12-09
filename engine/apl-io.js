@@ -570,6 +570,9 @@ window.WL = window.WL || {};
     items.push(auto({ action: { castSpell: { spellId: X.id('lifeTap') } } }, 'Life Tap when nothing above can be cast (this sim does that by itself)'));   // round 317: at the build's Life Tap rank
     X.note('Added Life Tap under the filler: this sim taps by itself when mana is short.');
     if (b.timeline && b.timeline.length) X.warn('The fight timeline (' + b.timeline.length + ' spells at fixed times) is not exported');
+    // Round 330 [A140]: Drain Soul on a dying add (Soul Harvesting, Fight & pets → "Add dies under Drain Soul every (s)") is a
+    // fight setting here with no add to aim at there: not exported.
+    if (cfg && cfg.fight && cfg.fight.soulHarvestEvery > 0 && b.talents && b.talents.soulHarvesting) X.warn('Drain Soul on a dying add every ' + cfg.fight.soulHarvestEvery + ' s (Soul Harvesting) is a fight setting here and is not exported');
     // Precast: a prepull row whose spell lands as the fight starts. Round 283 (user: "yes add the precast"): with Fight & pets →
     // Precast off here, the export still writes one (the other sim's presets all precast): the spell this build gains most
     // from, measured here (bestPrecast). Timed as those presets time it: at −0.9 × (cast time + travel time), so the cast

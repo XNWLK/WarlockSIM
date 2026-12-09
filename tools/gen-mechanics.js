@@ -28,7 +28,7 @@ const TALENT_NOTES = {
   suppression: 'Adds to your hit chance. Your pet\'s spells use your hit chance too, and its melee misses less (see Pets). Also lowers all the threat you cause.',
   improvedCorruption: 'Shortens Corruption\'s 2 s cast (instant at 5 points) and adds to Corruption\'s periodic talent group.',
   grimReach: 'No effect on damage: the boss is always in range. The longer range (Affliction spells) is only listed.',
-  soulHarvesting: 'Not simulated: it needs an enemy dying under your Drain Soul.',
+  soulHarvesting: 'Only matters when "Add dies under Drain Soul every (s)" is set (Fight & pets): every that many seconds an add is about to die, and at your next free moment (not while moving) you put Drain Soul on it - one global cooldown and the mana of Drain Soul, no damage. It dies as that global cooldown ends: Soul Harvest for 10 s (a new kill restarts it). While it is up this share of your Spirit regeneration also runs inside the 5-second rule (added to Violet Meditation, at most 100%), and all of your Spirit regeneration is this much higher. MP5, Life Tap, Innervate and potions are not raised; nothing regenerates while you channel.',   // round 330 [A140]
   improvedDrains: 'Adds to the periodic talent group of Drain Life and Drain Soul (not Wrack).',
   improvedBaneOfAgony: 'Adds to Bane of Agony\'s periodic talent group.',
   felConcentration: 'Only matters when "Take a hit every (s)" is set: chance to ignore the pushback on Drain Life, Drain Soul and Wrack.',
@@ -81,7 +81,7 @@ const TALENT_NOTES = {
 const VALUE_LABELS = {
   'improvedLifeTap.manaPct': ['Life Tap mana +', '%'], 'suppression.hitPct': ['hit +', '%'], 'suppression.threatPct': ['threat −', '%'],
   'improvedCorruption.castRed': ['Corruption cast −', ' s'], 'improvedCorruption.dmgPct': ['Corruption damage +', '%'],
-  'grimReach.rangePct': ['range +', '%'], 'improvedDrains.dmgPct': ['drain damage +', '%'],
+  'grimReach.rangePct': ['range +', '%'], 'soulHarvesting.castRegenPct': ['Spirit regeneration while casting ', '%'], 'soulHarvesting.regenPct': ['Spirit regeneration +', '%'], 'soulHarvesting.durSec': ['Soul Harvest ', ' s'], 'improvedDrains.dmgPct': ['drain damage +', '%'],
   'improvedBaneOfAgony.dmgPct': ['Bane of Agony damage +', '%'], 'felConcentration.resistPct': ['pushback ignored ', '%'],
   'amplifyCurse.boaPct': ['Bane of Agony +', '%'], 'pandemic.critBonusPct': ['crit bonus +', '%'],
   'malevolence.shadowCritPct': ['Shadow crit +', '%'], 'nightfall.procPct': ['chance per tick ', '%'],
@@ -118,7 +118,7 @@ const SPELL_NOTES = {
   baneOfHavoc: 'Takes a global cooldown (patch of November 10); only cast with 2 or 3 targets, on target 2. While it is up, 15% of what you deal to the other targets is also dealt to target 2.',
   siphonLife: 'A DoT that heals you for the damage it deals × the leech factor.',
   drainLife: 'Channel; heals you for the damage it deals × the leech factor.',
-  drainSoul: 'Listed because talents name it. No priority action casts it.',
+  drainSoul: 'No priority action casts it. With Soul Harvesting and "Add dies under Drain Soul every (s)" set it is cast on the dying adds (see Soul Harvesting): those casts deal no damage here.',   // round 330 [A140]
   wrack: 'Channel. While it runs, your Corruption, Bane of Agony and Siphon Life on the target tick twice as often; they still last as long. It counts as a drain for Soul Siphon, Fel Concentration and Nightfall.',
   deathCoil: 'Heals you for the damage it deals × the leech factor. Projectile.',
   curseOfElements: 'Has to hit. On the target for 5 minutes: it takes 10% more damage from your spells, your demon\'s spells and your explosives, and its resistance drops by 75 (which removes the level resistance).',

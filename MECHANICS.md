@@ -105,6 +105,7 @@ the next entry of a timeline, is still cut on the tick.
 | Precast | A spell with a cast bar that you start before the pull so that it finishes as the fight timer starts. It lands at second 0, its cast time is not fight time, its mana is already spent and its cooldown runs from second 0. What is left of its global cooldown is carried into the fight. No cooldowns are used for it. |
 | Targets (2 or 3) | Extra targets live for the whole fight and carry none of the boss's debuffs: each needs its own Curse of the Elements and its own Improved Shadow Bolt. Your own buffs still apply there. Wrack's faster ticks and Soul Siphon's bonus only work on the boss. |
 | Multi-DoT | Keeps your curse and DoTs on the extra targets too (see the "multi-DoT" priority action). |
+| Add dies under Drain Soul every (s) | Only for builds with Soul Harvesting. Every this many seconds (at 1×, 2×, … of it) an add (not one of the targets above) is about to die: at your next free moment, not while moving, you put Drain Soul on it — one global cooldown and Drain Soul's mana, no damage, no hit roll, no procs; a channel is not cut for it. The add dies as that global cooldown ends and you gain Soul Harvest for 10 s (see Mana). An add that comes due while you are busy waits; one that would be missed altogether is skipped. |
 
 ---
 
@@ -377,7 +378,7 @@ tooltip says 246 to 274). A spell's "family" decides which talents count it as a
 - **Bane of Havoc.** Takes a global cooldown (patch of November 10); only cast with 2 or 3 targets, on target 2. While it is up, 15% of what you deal to the other targets is also dealt to target 2.
 - **Siphon Life.** A DoT that heals you for the damage it deals × the leech factor.
 - **Drain Life.** Channel; heals you for the damage it deals × the leech factor.
-- **Drain Soul.** Listed because talents name it. No priority action casts it.
+- **Drain Soul.** No priority action casts it. With Soul Harvesting and "Add dies under Drain Soul every (s)" set it is cast on the dying adds (see Soul Harvesting): those casts deal no damage here.
 - **Wrack.** Channel. While it runs, your Corruption, Bane of Agony and Siphon Life on the target tick twice as often; they still last as long. It counts as a drain for Soul Siphon, Fel Concentration and Nightfall.
 - **Death Coil.** Heals you for the damage it deals × the leech factor. Projectile.
 - **Curse of the Elements.** Has to hit. On the target for 5 minutes: it takes 10% more damage from your spells, your demon's spells and your explosives, and its resistance drops by 75 (which removes the level resistance).
@@ -416,7 +417,7 @@ Every talent of the three trees. "Talent group" and "aura" are explained in sect
 | Suppression | 5 | hit +1 / 2 / 3 / 4 / 5%; threat −4 / 8 / 12 / 16 / 20% | Adds to your hit chance. Your pet's spells use your hit chance too, and its melee misses less (see Pets). Also lowers all the threat you cause. |
 | Improved Corruption | 5 | Corruption cast −0.4 / 0.8 / 1.2 / 1.6 / 2 s; Corruption damage +2 / 4 / 6 / 8 / 10% | Shortens Corruption's 2 s cast (instant at 5 points) and adds to Corruption's periodic talent group. |
 | Grim Reach | 2 | range +10 / 20% | No effect on damage: the boss is always in range. The longer range (Affliction spells) is only listed. |
-| Soul Harvesting | 2 | — | Not simulated: it needs an enemy dying under your Drain Soul. |
+| Soul Harvesting | 2 | Spirit regeneration while casting 50 / 100%; Spirit regeneration +50 / 100%; Soul Harvest 10 / 10 s | Only matters when "Add dies under Drain Soul every (s)" is set (Fight & pets): every that many seconds an add is about to die, and at your next free moment (not while moving) you put Drain Soul on it - one global cooldown and the mana of Drain Soul, no damage. It dies as that global cooldown ends: Soul Harvest for 10 s (a new kill restarts it). While it is up this share of your Spirit regeneration also runs inside the 5-second rule (added to Violet Meditation, at most 100%), and all of your Spirit regeneration is this much higher. MP5, Life Tap, Innervate and potions are not raised; nothing regenerates while you channel. |
 | Improved Drains | 3 | drain damage +7 / 13 / 20% | Adds to the periodic talent group of Drain Life and Drain Soul (not Wrack). |
 | Improved Bane of Agony | 2 | Bane of Agony damage +5 / 10% | Adds to Bane of Agony's periodic talent group. |
 | Fel Concentration | 3 | pushback ignored 23 / 47 / 70% | Only matters when "Take a hit every (s)" is set: chance to ignore the pushback on Drain Life, Drain Soul and Wrack. |
@@ -669,6 +670,7 @@ priority action "Life Tap when mana is below …%"), or to feed the demon (Demon
 | Innervate | Once, the first time you are below 50% mana: 10 times 5 × (8 + Spirit ÷ 4) mana, 2 s apart, plus 4 × your MP5 (the fifth runs anyway). The MP5 of Blessing of Wisdom, Mana Spring and Restorative Totems comes as ticks and is not multiplied. |
 | Mana potion / Demonic Rune | Used when you are missing at least what they restore; 2 min cooldown each (potions share one, the rune has its own). |
 | Voidwalker sacrifice | 2% of your maximum mana every 4 s. |
+| Soul Harvest (Soul Harvesting, with "Add dies under Drain Soul every (s)") | For 10 s after an add dies under your Drain Soul: 50 / 100% of your Spirit regeneration also runs inside the 5-second rule (added to Violet Meditation's share, at most 100%), and all of your Spirit regeneration is 50 / 100% higher, inside and outside the rule. Only Spirit regeneration counts as the talent's "Mana regeneration": MP5, Life Tap, Innervate, potions and procs are not raised. Nothing while you channel. |
 
 **Costs.** Cataclysm lowers the cost of Destruction spells by 3 / 6 / 10%. Eureka! lowers the spells that finish while it
 is up by 10%. A Soul
