@@ -79,6 +79,7 @@ WL.validateBuild = function (b) {
     });
   });
   if ((rot.indexOf('searingPainBrand') >= 0 || rot.indexOf('lifeTapPet') >= 0) && !b.pet) errs.push('Demonic Brand upkeep / Life Tap for the pet need a pet out');
+  if (rot.indexOf('healthFunnel') >= 0 && !b.pet) errs.push('"' + WL.ACTIONS.healthFunnel.label.replace(/_/g, '…') + '" needs a demon out');   // round 330e [A142]
   // Mid-fight pet swap (round 35): sacrifice the pet at execute, Fel Domination, summon the other one.
   [['swapToImp', 'imp'], ['swapToSuccubus', 'succubus']].forEach(function (s) {
     if (rot.indexOf(s[0]) < 0) return;

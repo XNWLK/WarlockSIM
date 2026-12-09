@@ -263,6 +263,18 @@ WL.ACTIONS = {
       return S.maxMana - S.mana >= S.tapGain() ? 'lifeTap' : null;
     },
   },
+  // Round 330e (user: "i want all talents to be implemented") [A142]: Health Funnel (a channel that heals your demon for your
+  // health; engine/sim.js startFunnel) when the demon is below _% of its maximum health (build.params.healthFunnel.pct, default 50).
+  // The engine also needs a demon that can be healed and your health for the whole channel (funnelOk).
+  healthFunnel: {
+    label: 'Health Funnel when your demon is below _% health',
+    params: [{ key: 'pct', def: 50, min: 1, max: 100, name: 'demon health %' }],
+    pick: function (S) {
+      if (!S.build.pet || !S.petHpPct) return null;
+      var p = S.build.params && S.build.params.healthFunnel, pct = p && p.pct != null ? p.pct : 50;
+      return S.petHpPct() < pct ? 'healthFunnel' : null;
+    },
+  },
   // Life Tap early (round 104, user): when mana is below X% of your maximum and more than Y s of the fight remain. X and Y
   // are the build's own numbers (build.params.lifeTapBelow = { pct, sec }, typed into the build editor; `params` below
   // lists them with their defaults and limits — the "_" in the label are where they go). The automatic Life Tap (mana
@@ -358,6 +370,7 @@ WL.ACTIONS = {
 //   { t: 'cd',   spell, op, v }  seconds until the spell's cooldown is ready (0 = ready)
 //   { t: 'fight', what: 'remaining' | 'elapsed' | 'bossHp', op, v }   fight seconds left / gone, boss health %
 //   { t: 'mana', op, v }         your mana in % of the maximum · { t: 'shards', op, v } · { t: 'brand', op, v } charges left
+//   { t: 'petHp', op, v }        your demon's health in % of its maximum (0 without a demon; round 330e)
 //   { t: 'var', name }           a named condition of build.vars
 // Round 172 (the APL view of the built-in actions): the checks those actions make, as conditions of their own —
 //   { t: 'refresh', spell }      the DoT needs a recast: missing, or runs out before the new cast lands, and still worth it
@@ -402,6 +415,7 @@ WL.ruleCond = function (n, S, build, depth) {
     case 'mana': return ruleCmp(S.mana, n.op, S.maxMana * val() / 100);   // round 172: the same sum as the Life Tap actions
     case 'shards': return ruleCmp(S.shards, n.op, val());
     case 'brand': return ruleCmp(S.buff('brand') ? S.brandCharges || 0 : 0, n.op, val());
+    case 'petHp': return ruleCmp(S.petHpPct ? S.petHpPct() : 0, n.op, val());   // round 330e: your demon's health % (0 without one) [A142]
     case 'var': { var x = ((b && b.vars) || {})[n.name]; return !!(x && x.cond) && WL.ruleCond(x.cond, S, b, depth + 1); }
     // round 172: the built-in actions' own checks (each exactly as the action makes it)
     case 'known': return !!S.has(n.spell);
@@ -504,6 +518,7 @@ WL.condText = function (n, build) {
     case 'mana': return 'mana % ' + n.op + ' ' + v();
     case 'shards': return 'Soul Shards ' + n.op + ' ' + v();
     case 'brand': return 'Demonic Brand charges ' + n.op + ' ' + v();
+    case 'petHp': return 'demon health % ' + n.op + ' ' + v();
     case 'var': return n.name;
     case 'known': return 'you know ' + sn(n.spell);
     case 'talent': return ((WL.TALENT_BY_KEY[n.talent] || {}).name || n.talent) + ' points ' + n.op + ' ' + v();
@@ -545,7 +560,7 @@ WL.condErrors = function (n, build, where, depth) {
     case 'aura': if (!WL.RULE_AURAS.some(function (x) { return x[0] === n.aura; })) out.push(where + ': unknown buff "' + n.aura + '"'); num(); break;
     case 'cd': if (!WL.SPELLS[n.spell]) out.push(where + ': unknown spell "' + n.spell + '"'); num(); break;
     case 'fight': if (['remaining', 'elapsed', 'bossHp'].indexOf(n.what) < 0) out.push(where + ': unknown fight value'); num(); break;
-    case 'mana': case 'shards': case 'brand': num(); break;
+    case 'mana': case 'shards': case 'brand': case 'petHp': num(); break;
     case 'var': { var x = (b.vars || {})[n.name]; if (!x || !x.cond) out.push(where + ': no condition named "' + n.name + '"'); break; }
     case 'known': if (!WL.SPELLS[n.spell]) out.push(where + ': unknown spell "' + n.spell + '"'); break;
     case 'refresh': case 'paysOff': if (WL.RULE_DOTS.indexOf(n.spell) < 0) out.push(where + ': "' + n.spell + '" is not a DoT'); break;
@@ -599,6 +614,7 @@ WL.APL_TEMPLATES = {
   searingPainDecimation: [{ spell: 'searingPain', when: { t: 'check', act: 'searingPainDecimation' } }],
   soulFire: [{ spell: 'soulFire', when: aplAura('decimation', '>', 0) }],
   lifeTapPet: [{ spell: 'lifeTap', when: { t: 'check', act: 'lifeTapPet' } }],
+  healthFunnel: [{ spell: 'healthFunnel', when: aplAll({ t: 'pet' }, { t: 'petHp', op: '<', v: { param: 'pct' } }) }],   // round 330e [A142]
   lifeTapBelow: [{ spell: 'lifeTap', when: aplAll({ t: 'mana', op: '<', v: { param: 'pct' } }, aplFight('remaining', '>', { param: 'sec' })) }],
   lifeTapNeed: [{ spell: 'lifeTap', when: aplAll({ t: 'mana', op: '<', v: { param: 'pct' } }, aplFight('remaining', '>', { param: 'sec' }), { t: 'not', c: { t: 'freeMana' } }, { t: 'manaNeed' }) }],
   // round 282: with "less than _ s left" above 0 the line gets "or the brand has less than _ s left"; at 0 it stays as it was
