@@ -3,6 +3,14 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v249
+- **Your distance to the boss (yd)**, new in Fight & pets (default 0: you stand at the boss and everything reaches, so the built-in results are the same as in v248). A spell that doesn't reach can't be cast, and your priority moves on to the next one; if nothing reaches, you wait. Channels need the boss in range to start.
+  - **Grim Reach** (+10 / 20% range for Affliction spells) and **Destructive Reach** (+10 / 20% for Destruction spells, Shadow Bolt included) now matter: at 33 yd, for example, your 30 yd spells only reach with them.
+  - Hellfire and the Goblin Sapper Charge only hit within 10 yd around you. Rain of Fire, Dense Dynamite and the Thorium Grenade reach their range plus their radius.
+  - Your demon fights at the boss and is never range-checked; Health Funnel (20 yd) uses your distance.
+  - Most on-use items have no range data and work at any distance; the Everlook Pathcarver works within 8 yd.
+- Health Funnel and Curse of Exhaustion now show their icon (the picture of their talent).
+
 ## v248
 - **Every talent is now in the sim.** The ones that were missing only matter outside a plain boss fight, so they come with new settings that are off by default (except Demon Armor). The built-in results are the same as in v247.
 - **Fight & pets, new settings:**
