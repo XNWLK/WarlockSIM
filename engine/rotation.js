@@ -60,6 +60,14 @@ WL.ACTIONS = {
     label: 'Curse of the Elements if missing (or 3 s or less left)',
     pick: function (S) { return S.cfg.options.useCurseOfElements && (S.buff('coe') ? S.buffs.coe - S.t : 0) <= WL.COE_REFRESH_S && S.remaining > 10 ? 'curseOfElements' : null; },
   },
+  // Round 330 (user: "i want all talents to be implemented") [A144]: Curse of Exhaustion (talent) on the boss — missing, or
+  // WL.COE_REFRESH_S (3 s) or less left. One curse of yours per target: never cast over your own Curse of the Elements (so a
+  // priority with both keeps the Curse of the Elements; another Warlock's does not count). No end-of-fight cut-off: the slow
+  // is kept up to the end. It deals no damage (the boss does not move in the sim).
+  curseOfExhaustion: {
+    label: 'Curse of Exhaustion if missing (or 3 s or less left), unless your Curse of the Elements is on the boss',
+    pick: function (S) { return S.has('curseOfExhaustion') && (S.buff('coex') ? S.buffs.coex - S.t : 0) <= WL.COE_REFRESH_S && !(S.ownCoe && S.ownCoe()) ? 'curseOfExhaustion' : null; },
+  },
   // Round 219 (user: "make the sim use trinkets that have an on use effect … add the APL for it. make the APL a global
   // 'activate trinket'"): every on-use trinket you wear (not the mana ones) that is ready — off the global cooldown, so the
   // priority goes on to the next action at once. With it in the priority, the trinkets' own "Use" settings are not read
@@ -375,7 +383,7 @@ WL.ACTIONS = {
 WL.RULE_SPELLS = Object.keys(WL.SPELLS).filter(function (k) { return k !== 'drainSoul' && k !== 'baneOfHavoc'; });
 WL.RULE_DOTS = ['corruption', 'immolate', 'siphonLife', 'baneOfAgony', 'baneOfDoom'];
 WL.RULE_AURAS = [['shadowTrance', 'Shadow Trance (Nightfall)'], ['decimation', 'Decimation'], ['isb', 'Improved Shadow Bolt on the boss'],
-  ['coe', 'Curse of the Elements on the boss'], ['brand', 'Demonic Brand on the boss'], ['snfFire', 'Shadow and Flame (Fire)'], ['snfShadow', 'Shadow and Flame (Shadow)'],
+  ['coe', 'Curse of the Elements on the boss'], ['coex', 'Curse of Exhaustion on the boss'], ['brand', 'Demonic Brand on the boss'], ['snfFire', 'Shadow and Flame (Fire)'], ['snfShadow', 'Shadow and Flame (Shadow)'],
   ['bloodFury', 'Blood Fury'], ['berserking', 'Berserking'], ['eureka', 'Eureka!'], ['powerInfusion', 'Power Infusion'], ['spPotion', 'Spellblasting potion']];
 WL.RULE_OPS = ['<', '<=', '>', '>=', '='];
 // Round 172: exact, like the built-in actions (a tolerance made a rule and its action disagree at an exact 60.000 s); '=' keeps one.
@@ -563,7 +571,8 @@ WL.condErrors = function (n, build, where, depth) {
 // compares them decision by decision in real fights). { param: key } = a number of the build (build.params, e.g. Life Tap's
 // mana %). An action that picks its own target or swaps the pet has no single-spell form: { special: true }.
 WL.APL_CHECKS = { deathCoilFinisher: 'the filler would not land before the boss dies', searingPainDecimation: 'the next Soul Fire needs Decimation',
-  lifeTapPet: 'the pet is nearly out of mana and a whole Life Tap fits' };
+  lifeTapPet: 'the pet is nearly out of mana and a whole Life Tap fits',
+  curseOfExhaustion: 'Curse of Exhaustion is missing or has 3 s or less left, and your Curse of the Elements is not on the boss' };   // round 330 [A144]
 WL.APL_SETTINGS = { coe: '"Keep Curse of the Elements up" is on' };
 function aplAll() { var c = Array.prototype.slice.call(arguments); return c.length === 1 ? c[0] : { t: 'all', c: c }; }
 function aplTal(k) { return { t: 'talent', talent: k, op: '>=', v: 1 }; }
@@ -574,6 +583,7 @@ var APL_NO_BANE = [aplDot('baneOfDoom', '<=', 0), aplDot('baneOfAgony', '<=', 0)
 var APL_AGONY = { spell: 'baneOfAgony', when: aplAll(APL_NO_BANE[0], APL_NO_BANE[1], { t: 'paysOff', spell: 'baneOfAgony' }) };
 WL.APL_TEMPLATES = {
   curseOfElements: [{ spell: 'curseOfElements', when: aplAll({ t: 'setting', key: 'coe' }, aplAura('coe', '<=', 3), aplFight('remaining', '>', 10)) }],   // round 316: 3 s left (WL.COE_REFRESH_S)
+  curseOfExhaustion: [{ spell: 'curseOfExhaustion', when: { t: 'check', act: 'curseOfExhaustion' } }],   // round 330 [A144]
   shadowTrance: [{ spell: 'shadowBolt', when: aplAura('shadowTrance', '>', 0) }],
   bane: [{ spell: 'baneOfDoom', when: aplAll(APL_NO_BANE[0], APL_NO_BANE[1], aplFight('remaining', '>=', 60)) }, APL_AGONY],
   baneOfAgony: [APL_AGONY],

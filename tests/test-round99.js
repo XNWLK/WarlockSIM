@@ -4,7 +4,7 @@
   function cfg() { return JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG)); }
   function tb(t) { return { key: 't99', short: 't', name: 't', notes: '', talents: t, pet: null, sacrifice: null, oil: 'none', rotation: ['shadowBolt'] }; }
   function table(t, c) { c = c || cfg(); var b = tb(t); return WL.buildSpellTable(b, WL.computeStats(b, 'human', c), c); }
-  var ALL = { incinerate: 1, conflagrate: 1, shadowburn: 1, baneOfHavoc: 1, siphonLife: 1, wrack: 1 };   // talents that teach a spell
+  var ALL = { incinerate: 1, conflagrate: 1, shadowburn: 1, baneOfHavoc: 1, siphonLife: 1, wrack: 1, curseOfExhaustion: 1 };   // talents that teach a spell (round 330: + Curse of Exhaustion)
 
   T.run('round 99: spell ranges', function () {
     T.group('data');

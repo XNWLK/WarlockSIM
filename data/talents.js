@@ -29,7 +29,7 @@ WL.TALENTS = [
   { key: 'pandemic',            tree: 'affliction', wid: 105917, name: 'Pandemic',              row: 2, col: 3, ranks: 3, v: { critBonusPct: [33, 67, 100] } },
   { key: 'malevolence',         tree: 'affliction', wid: 110876, name: 'Malevolence',           row: 3, col: 0, ranks: 5, v: { shadowCritPct: [1, 2, 3, 4, 5] } },
   { key: 'nightfall',           tree: 'affliction', wid: 105914, name: 'Nightfall',             row: 3, col: 1, ranks: 2, v: { procPct: [2, 4] } },
-  { key: 'curseOfExhaustion',   tree: 'affliction', wid: 105913, name: 'Curse of Exhaustion',   row: 3, col: 2, ranks: 1, req: 'amplifyCurse', reqQty: 1, v: {} },
+  { key: 'curseOfExhaustion',   tree: 'affliction', wid: 105913, name: 'Curse of Exhaustion',   row: 3, col: 2, ranks: 1, req: 'amplifyCurse', reqQty: 1, v: { slowPct: [30], durS: [12] } },   // round 330: a curse of the rotation (A144)
   { key: 'siphonLife',          tree: 'affliction', wid: 105912, name: 'Siphon Life',           row: 4, col: 1, ranks: 1, v: {} },
   { key: 'soulSiphon',          tree: 'affliction', wid: 105911, name: 'Soul Siphon',           row: 4, col: 2, ranks: 3, v: { perEffectPct: [4, 8, 12], maxPct: [12, 24, 36] } },
   { key: 'shadowMastery',       tree: 'affliction', wid: 105910, name: 'Shadow Mastery',        row: 5, col: 2, ranks: 5, v: { shadowPct: [2, 4, 6, 8, 10] }, patch: '2026-10-16' },   // was 1–5% until the patch of 2026-10-16 [A93]
@@ -62,13 +62,13 @@ WL.TALENTS = [
   { key: 'bane',                tree: 'destruction', wid: 105888, name: 'Bane',                 row: 0, col: 2, ranks: 5, v: { castRed: [0.1, 0.2, 0.3, 0.4, 0.5], sfCastRed: [0.4, 0.8, 1.2, 1.6, 2] } },
   { key: 'moltenSkin',          tree: 'destruction', wid: 105885, name: 'Molten Skin',          row: 1, col: 0, ranks: 5, v: { dmgTakenPct: [2, 4, 6, 8, 10] } },   // round 132: Hellfire's damage to yourself
   { key: 'cataclysm',           tree: 'destruction', wid: 105887, name: 'Cataclysm',            row: 1, col: 1, ranks: 3, v: { costRedPct: [3, 6, 10] } },
-  { key: 'aftermath',           tree: 'destruction', wid: 105886, name: 'Aftermath',            row: 1, col: 2, ranks: 5, v: { immoInitPct: [10, 20, 30, 40, 50] } },
+  { key: 'aftermath',           tree: 'destruction', wid: 105886, name: 'Aftermath',            row: 1, col: 2, ranks: 5, v: { immoInitPct: [10, 20, 30, 40, 50], dazePct: [20, 40, 60, 80, 100], dazeSlowPct: [50, 50, 50, 50, 50], dazeS: [5, 5, 5, 5, 5] } },   // daze: round 330 (A144)
   { key: 'ruin',                tree: 'destruction', wid: 105883, name: 'Ruin',                 row: 2, col: 1, ranks: 5, v: { critBonusPct: [20, 40, 60, 80, 100] } },
   { key: 'shadowburn',          tree: 'destruction', wid: 105884, name: 'Shadowburn',           row: 2, col: 2, ranks: 1, v: {} },
   { key: 'intensity',           tree: 'destruction', wid: 105882, name: 'Intensity',            row: 3, col: 0, ranks: 3, v: { resistPct: [23, 47, 70] } },   // pushback (round 78, A76)
   { key: 'agonizingFlames',     tree: 'destruction', wid: 105879, name: 'Agonizing Flames',     row: 3, col: 1, ranks: 3, v: { spCritPct: [3, 7, 10], dmgPct: [3, 7, 10] } },
   { key: 'conflagrate',         tree: 'destruction', wid: 105880, name: 'Conflagrate',          row: 3, col: 2, ranks: 1, v: {} },
-  { key: 'pyroclasm',           tree: 'destruction', wid: 105878, name: 'Pyroclasm',            row: 4, col: 0, ranks: 2, req: 'intensity', reqQty: 3, v: {} },
+  { key: 'pyroclasm',           tree: 'destruction', wid: 105878, name: 'Pyroclasm',            row: 4, col: 0, ranks: 2, req: 'intensity', reqQty: 3, v: { stunPct: [13, 26], stunS: [3, 3] } },   // round 330 (A144)
   { key: 'baneOfHavoc',         tree: 'destruction', wid: 105876, name: 'Bane of Havoc',        row: 4, col: 1, ranks: 1, v: {} },
   { key: 'fireAndBrimstone',    tree: 'destruction', wid: 105877, name: 'Fire and Brimstone',   row: 4, col: 2, ranks: 3, req: 'conflagrate', reqQty: 1, v: { conflagCritPct: [8, 17, 25] } },
   { key: 'shadowAndFlame',      tree: 'destruction', wid: 105875, name: 'Shadow and Flame',     row: 5, col: 2, ranks: 5, v: { schoolPct: [4, 8, 12, 16, 20], procPct: [20, 40, 60, 80, 100] }, patch: '2026-11-03' },   // 2026-11-03 patch: 4–20% (was 2–10%)

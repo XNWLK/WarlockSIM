@@ -177,6 +177,7 @@ window.WL = window.WL || {};
     if (!s || !e) return null;
     if (s.kind === 'utility') {
       if (bk === 'curseOfElements') notes.push('No damage of its own. On the target for ' + f(s.duration / 60, 0) + ' minutes: it takes ' + s.dmgTakenPct + '% more damage from your spells, your demon\'s spells and explosives, and its resistance drops by ' + cb.coeResistReduction + '. It has to hit (' + f(100 - stats.hitPct) + '% miss).');
+      else if (bk === 'curseOfExhaustion') notes.push('No damage of its own (round 330). On the target for ' + s.duration + ' s: it moves ' + s.slowPct + '% slower (50% with Amplify Curse) — nothing in the sim moves, so it changes no number. A curse: only one curse of yours per target, so it replaces your Curse of the Elements there (and that curse replaces it); Banes are not curses. ' + f(e.cost, 0) + ' mana, instant, one global cooldown; it has to hit (' + f(100 - stats.hitPct) + '% miss).');
       else return null;
       return { title: s.name, steps: steps, notes: notes, values: values };
     }
@@ -289,6 +290,9 @@ window.WL = window.WL || {};
     if (extra) notes.push('On an extra target only its own Curse of the Elements and Improved Shadow Bolt count; Wrack\'s and Soul Siphon\'s bonuses do not apply there.');
     // Round 330 [A140]: Soul Harvesting with "Add dies under Drain Soul every (s)" — those casts go on a dying add.
     if (bk === 'drainSoul' && tv('soulHarvesting') && cfg.fight.soulHarvestEvery > 0) notes.push('Soul Harvesting: every ' + cfg.fight.soulHarvestEvery + ' s an add dies under your Drain Soul. Those casts cost ' + f(e.cost, 0) + ' mana and one global cooldown and deal no damage here (the add dies as the global cooldown ends); each kill gives Soul Harvest for ' + tv('soulHarvesting', 'durSec') + ' s: ' + tv('soulHarvesting', 'castRegenPct') + '% of your Spirit regeneration also while casting, and all of it +' + tv('soulHarvesting', 'regenPct') + '%.');
+    // Round 330 [A144]: Pyroclasm's stun and Aftermath's daze (no damage of their own)
+    if (tv('pyroclasm') && (bk === 'soulFire' || s.aoe)) notes.push('Pyroclasm: ' + (s.aoe ? 'each tick that damages a target stuns it for ' + tv('pyroclasm', 'stunS') + ' s with ' + f(100 * (1 - Math.pow(1 - tv('pyroclasm', 'stunPct') / 100, 1 / e.ticks)), 2) + '% (' + tv('pyroclasm', 'stunPct') + '% over the whole ' + s.duration + ' s)' : tv('pyroclasm', 'stunPct') + '% to stun the target for ' + tv('pyroclasm', 'stunS') + ' s') + '. The boss is immune to stuns; extra targets are stunned. No damage effect.');
+    if (bk === 'conflagrate' && tv('aftermath')) notes.push('Aftermath: ' + tv('aftermath', 'dazePct') + '% to daze the target (' + tv('aftermath', 'dazeSlowPct') + '% slower for ' + tv('aftermath', 'dazeS') + ' s). No damage effect.');
     if (s.nf && e.nf && tv('nightfall')) notes.push('Under Shadow Trance (Nightfall) this build casts Rank ' + s.nf.rank + ' instead: ' + s.nf.base + ' + ' + s.nf.coef + ' × spell power, ' + f(e.nf.cost, 0) + ' mana, instant.');   // round 317
     return { title: s.name + (s.rank ? ' (Rank ' + s.rank + ')' : ''), steps: steps, notes: notes, values: values };
   };

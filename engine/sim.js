@@ -133,10 +133,12 @@ window.WL = window.WL || {};
     return P0;
   }
   // Auras of the uptime table by number: the buffs first (BUFFS), then DoTs, extra targets' DoTs / debuffs and trinkets as they come.
-  var BUFFS = ['coe', 'shadowTrance', 'decimation', 'isb', 'snfShadow', 'snfFire', 'brand', 'bloodFury', 'berserking', 'eureka', 'spPotion', 'powerInfusion', 'havoc', 'soulHarvest'], NBUFF = BUFFS.length;
+  // Round 330: soulHarvest = Soul Harvest (Soul Harvesting) [A140]; coex = your Curse of Exhaustion on the boss, daze = Aftermath's daze
+  // on the boss [A144] (all last, so the others keep their numbers).
+  var BUFFS = ['coe', 'shadowTrance', 'decimation', 'isb', 'snfShadow', 'snfFire', 'brand', 'bloodFury', 'berserking', 'eureka', 'spPotion', 'powerInfusion', 'havoc', 'soulHarvest', 'coex', 'daze'], NBUFF = BUFFS.length;
   var B_COE = 0, B_TRANCE = 1, B_DEC = 2, B_ISB = 3, B_SNFS = 4, B_SNFF = 5, B_BRAND = 6, B_BF = 7, B_BK = 8, B_EUR = 9, B_POT = 10, B_PI = 11, B_HAV = 12;
-  var B_SH = 13;                                                         // round 330: Soul Harvest (Soul Harvesting) [A140]
-  function newBuffs() { return { coe: -1, shadowTrance: -1, decimation: -1, isb: -1, snfShadow: -1, snfFire: -1, brand: -1, bloodFury: -1, berserking: -1, eureka: -1, spPotion: -1, powerInfusion: -1, havoc: -1, soulHarvest: -1 }; }
+  var B_SH = 13, B_COEX = 14, B_DAZE = 15;
+  function newBuffs() { return { coe: -1, shadowTrance: -1, decimation: -1, isb: -1, snfShadow: -1, snfFire: -1, brand: -1, bloodFury: -1, berserking: -1, eureka: -1, spPotion: -1, powerInfusion: -1, havoc: -1, soulHarvest: -1, coex: -1, daze: -1 }; }
   function auraIx(P0, name) { var i = P0.AX[name]; if (i === undefined) { i = P0.AX[name] = P0.AN.length; P0.AN.push(name); } return i; }
   // A resist profile (WL.spellResist / WL.petResist) ready to roll: roll = throw the dice, c = the steps' added-up chances, f = their
   // factors, pct / v = their percent and its place in the vulnerable-hit counts; exp = the expected factor (the DoT check).
@@ -320,6 +322,8 @@ window.WL = window.WL || {};
       e = BU.powerInfusion; if (e > from) auraAdd(B_PI, prev, e < t ? e : t);
       e = BU.havoc; if (e > from) auraAdd(B_HAV, prev, e < t ? e : t);
       e = BU.soulHarvest; if (e > from) auraAdd(B_SH, prev, e < t ? e : t);   // round 330 [A140]
+      e = BU.coex; if (e > from) auraAdd(B_COEX, prev, e < t ? e : t);   // round 330 [A144]
+      e = BU.daze; if (e > from) auraAdd(B_DAZE, prev, e < t ? e : t);
       if (upn.length > n0 + 1) upSort(n0);
       for (i = 0; i < DL.length; i++) { e = DL[i].expires; if (e > from) auraAdd(DL[i].aura, prev, e < t ? e : t); }
       if (NT > 1) {
@@ -1093,6 +1097,7 @@ window.WL = window.WL || {};
       var s = CTL.seed >>> 0;
       R.hit = WL.makeRng(s ^ 0x1B873593); R.crit = WL.makeRng(s ^ 0x85EBCA6B); R.proc = WL.makeRng(s ^ 0xC2B2AE35); R.vuln = WL.makeRng(s ^ 0x27D4EB2F);
       R.pet = WL.makeRng(s ^ 0x165667B1); R.jow = WL.makeRng(s ^ 0x3C6EF372); R.push = WL.makeRng(s ^ 0x61C88647);
+      if (R.cc) R.cc = WL.makeRng(s ^ 0x2545F491);                       // round 330 [A144]
     }
     function ctlLegal(k) {
       if (k === 'lifeTap') return canTap() && S.mana < stats.maxMana - EPS;
@@ -1295,6 +1300,46 @@ window.WL = window.WL || {};
       }
     }
 
+    // ---------- curses, stuns and dazes (round 330, user: "i want all talents to be implemented") [A144] ----------
+    // Curses: one curse of yours per target. Curse of the Elements and Curse of Exhaustion replace each other where they land
+    // (a missed curse leaves the old one); Banes are not curses. Another Warlock's Curse of the Elements (debuffs.coeOther)
+    // is not yours: your Curse of Exhaustion leaves it, and your own Curse of the Elements is never cast over it.
+    var COE_OTHER = !!(cfg.debuffs && cfg.debuffs.coeOther && cfg.debuffs.coeOther.on);
+    S.ownCoe = function () { return !COE_OTHER && BU.coe > S.t + EPS; };    // your own Curse of the Elements on the boss (engine/rotation.js)
+    function curseOn(ti, key) {                                          // a curse of yours landed on target ti (0 / 1 = the boss): take your other curse off
+      var other = key === 'curseOfElements' ? 'curseOfExhaustion' : 'curseOfElements', ob = other === 'curseOfElements' ? 'coe' : 'coex';
+      if (ti > 1) { if (S.xDebLeft(ti, ob) > 0) { S.xdeb[ti][ob].until = S.t; L('remove', xkey(ti, other), { for: key }); } return; }
+      if (ob === 'coe' ? S.ownCoe() : BU.coex > S.t + EPS) { BU[ob] = S.t; L('remove', other, { for: key }); }
+    }
+    function coexLand(ti, key) {                                         // Curse of Exhaustion landed: the 12 s slow (Amplify Curse: +20 points)
+      var s = SPELLS.curseOfExhaustion, amp = S.ampUp, ex = { slow: s.slowPct + (amp ? 20 : 0), ampSlow: amp ? true : undefined };
+      if (amp) S.ampUp = false;                                          // an Amplify Curse a missed Bane of Agony left up goes to this curse
+      curseOn(ti, key);
+      if (ti > 1) { xdebSet(ti, 'coex', S.t + s.duration); L('debuff', xkey(ti, key), ex); }
+      else { BU.coex = S.t + s.duration; bset(B_COEX); L('debuff', key, ex); }
+    }
+    // Aftermath's daze (a landed Conflagrate: dazePct %, 50% slower for 5 s) and Pyroclasm's stun (a landed Soul Fire: stunPct %;
+    // each Rain of Fire / Hellfire tick that damages a target: the share of stunPct that makes stunPct over the spell's full
+    // duration, 1 − (1 − stunPct)^(1 / ticks)). Rolled on a dice stream of their own (R.cc), so no other roll moves. The boss
+    // is immune to stuns (counted, nothing happens); extra targets are stunned for 3 s (a new stun renews it, no diminishing
+    // returns). Nothing in the sim depends on a dazed or stunned target, so neither changes damage. res.cc counts them.
+    var CC_DAZE = tv('aftermath', 'dazePct') || 0, CC_STUN = tv('pyroclasm', 'stunPct') || 0;
+    if (CC_DAZE || CC_STUN) { R.cc = WL.makeRng(seed0 ^ 0x2545F491); res.cc = { dazes: 0, stuns: 0, stunImmune: 0 }; }
+    var CC_TICK = {};                                                    // per-tick stun chance of an area channel, by spell
+    function ccStunTick(key) { var c = CC_TICK[key]; return c !== undefined ? c : CC_TICK[key] = 100 * (1 - Math.pow(1 - CC_STUN / 100, 1 / table[key].ticks)); }
+    function ccDaze(ti) {
+      if (R.cc() * 100 >= CC_DAZE) return;
+      var until = S.t + tv('aftermath', 'dazeS'), ex = { slow: tv('aftermath', 'dazeSlowPct') };
+      res.cc.dazes++;
+      if (ti > 1) { xdebSet(ti, 'daze', until); L('debuff', xkey(ti, 'daze'), ex); }
+      else { BU.daze = until; bset(B_DAZE); L('debuff', 'daze', ex); }
+    }
+    function ccStun(ti, pct) {
+      if (R.cc() * 100 >= pct) return;
+      if (!(ti > 1)) { res.cc.stunImmune++; L('immune', 'stun'); return; }   // the boss: immune to stuns
+      res.cc.stuns++; xdebSet(ti, 'stun', S.t + tv('pyroclasm', 'stunS')); L('debuff', xkey(ti, 'stun'));
+    }
+
     // ---------- extra targets (multi-DoT, round 27; per-target CoE / ISB, round 39) ----------
     // Your own buffs apply there (Eureka!, Power Infusion, Shadow and Flame) plus that target's own Curse of the Elements
     // and Improved Shadow Bolt; the boss's debuffs and channel-based effects (Wrack, Soul Siphon) do not.
@@ -1337,7 +1382,8 @@ window.WL = window.WL || {};
       if (IFX.length) itemOnLand(ti, landCT);                              // Blade of Eternal Darkness (round 235)
       if (key === 'baneOfAgony') S.ampUp = false;                                        // Amplify Curse spent on a landed Bane (round 200)
       if (s.kind === 'utility') {                                         // your Curse of the Elements on this target
-        if (key === 'curseOfElements') { xdebSet(ti, 'coe', S.t + s.duration); L('debuff', rk); if (TRC) trOnCurse(key, ti); }   // round 273; round 318: on that target
+        if (key === 'curseOfElements') { if (S.xDebLeft(ti, 'coex') > 0) curseOn(ti, key); xdebSet(ti, 'coe', S.t + s.duration); L('debuff', rk); if (TRC) trOnCurse(key, ti); }   // round 273; round 318: on that target
+        else if (key === 'curseOfExhaustion') { coexLand(ti, key); if (TRC) trOnCurse(key, ti); }   // round 330 [A144]
         return true;
       }
       if (s.kind === 'hybrid' || s.kind === 'direct') {                   // Immolate's direct part / a direct spell
@@ -1355,6 +1401,8 @@ window.WL = window.WL || {};
         deal(rk, amt, crit, false, ti);
         if (logOn) L('hit', rk, Object.assign({ dmg: Math.round(amt), crit: crit, rev: rev || undefined, rank: s.rankPicked ? s.rank : undefined }, vulnLog(amt)));
         if (crit && K.isb && isSB(key)) { xdebSet(ti, 'isb', S.t + 12); L('debuff', xkey(ti, 'isb')); }
+        if (CC_STUN && key === 'soulFire') ccStun(ti, CC_STUN);            // round 330: Pyroclasm [A144]
+        if (CC_DAZE && key === 'conflagrate') ccDaze(ti);                  // round 330: Aftermath's daze [A144]
       }
       if (s.kind !== 'direct') { applyDotX(ti, key, makeSnap(castMult)); L('apply', rk, castMult > 1 ? { amp: castMult } : null); }
       touchOfTheGrave(ti, key);                                           // any landed damaging cast, as on the boss [A29]
@@ -1409,6 +1457,7 @@ window.WL = window.WL || {};
         if (crit) amt *= e.critMult;
         deal(rk, amt, crit, true, ti);
         if (logOn) L('tick', rk, Object.assign({ dmg: Math.round(amt), crit: crit, rev: rvc ? true : undefined, n: i + 1, of: e.ticks, rank: s.rankPicked ? s.rank : undefined }, vulnLog(amt)));
+        if (CC_STUN) ccStun(ti, ccStunTick(key));                        // round 330: Pyroclasm, on each target the tick damages [A144]
       }
       if (REV && !rvc && first === false) revRoll(false);                // round 253: one roll per tick, only if its first landing did not crit [A106]
       if (s.selfDamage) loseHealth(selfTick(key), 'self');     // Hellfire: the tick's base damage to yourself, no damage talents, no crit (round 119); less with Molten Skin / Soul Link (round 132)
@@ -1429,7 +1478,8 @@ window.WL = window.WL || {};
       if (IFX.length) itemOnLand(0, landCT);                              // Blade of Eternal Darkness (round 235) [A127]
       if (key === 'baneOfAgony') S.ampUp = false;                                        // Amplify Curse spent on a landed Bane (round 200)
       if (s.kind === 'utility') {
-        if (key === 'curseOfElements') { BU.coe = S.t + s.duration; bset(B_COE); L('debuff', key); if (TRC) trOnCurse(key); }   // round 273
+        if (key === 'curseOfElements') { if (BU.coex > S.t + EPS) curseOn(0, key); BU.coe = S.t + s.duration; bset(B_COE); L('debuff', key); if (TRC) trOnCurse(key); }   // round 273
+        else if (key === 'curseOfExhaustion') { coexLand(0, key); if (TRC) trOnCurse(key); }   // round 330 [A144]
         jowProc(false);                                                                                   // [A64]
         return true;
       }
@@ -1465,6 +1515,8 @@ window.WL = window.WL || {};
         BU.snfFire = S.t + 20; bset(B_SNFF);
         if (R.proc() * 100 < K.snfProc) { S.shards++; L('refund', 'soulShard'); }
       }
+      if (CC_STUN && key === 'soulFire') ccStun(0, CC_STUN);             // round 330: Pyroclasm — the boss is immune [A144]
+      if (CC_DAZE && key === 'conflagrate') ccDaze(0);                   // round 330: Aftermath's daze [A144]
       if (s.kind === 'hybrid') applyDot(key, makeSnap(castMult));
       touchOfTheGrave(0, key);
       jowProc(false);                                                                                     // [A64]
@@ -1944,7 +1996,7 @@ window.WL = window.WL || {};
     // What the rotation would cast instead of the DoT: the first action below it that picks a damaging direct spell or
     // channel right now (Soul Fire under Decimation, Conflagrate, a Shadow Trance bolt, the filler, …). Actions that
     // apply DoTs / curses / Life Tap / pet swaps are passed over (they are not the damage the DoT's time is taken from).
-    var NOT_ALT = { bane: 1, baneOfAgony: 1, corruption: 1, siphonLife: 1, immolate: 1, multiDot: 1, curseOfElements: 1, lifeTapPet: 1, lifeTapBelow: 1, lifeTapNeed: 1,
+    var NOT_ALT = { bane: 1, baneOfAgony: 1, corruption: 1, siphonLife: 1, immolate: 1, multiDot: 1, curseOfElements: 1, curseOfExhaustion: 1, lifeTapPet: 1, lifeTapBelow: 1, lifeTapNeed: 1,
                     swapToImp: 1, swapToSuccubus: 1, shadowBoltSpread: 1, isbUpkeep: 1, deathCoilFinisher: 1 };
     function altBelow(idx) {
       for (var i = (idx == null ? -1 : idx) + 1; i < ROT.length; i++) {
@@ -2389,6 +2441,7 @@ window.WL = window.WL || {};
     var exDmg = 0, exTime = 0, preDmg = 0, preTime = 0;                        // execute split (round 44)
     var skipAgg = {};                                                          // end-of-fight DoT skips (round 53)
     var shAgg = null;                                                          // Soul Harvesting (round 330) [A140]
+    var ccAgg = null;                                                          // round 330: dazes / stuns (Aftermath, Pyroclasm) [A144]
     for (var i = 0; i < n; i++) {
       var fp = WL.fightParams(cfg, i);
       var r = WL.simulateOnce(build, raceKey, cfg, { pre: pre, seed: fp.seed, duration: fp.duration, log: i === 0 && opt.log !== false });
@@ -2405,6 +2458,7 @@ window.WL = window.WL || {};
         a.fights++; a.left += x.left; a.value += x.value; a.cost += x.cost; a.alt[x.filler] = (a.alt[x.filler] || 0) + 1;
       });
       if (r.petOomTime > 1e-9) { petOomFights++; petOomSec += r.petOomTime; }
+      if (r.cc) { ccAgg = ccAgg || { dazes: 0, stuns: 0, stunImmune: 0 }; for (var ck in r.cc) ccAgg[ck] += r.cc[ck]; }
       for (var sk in r.bySpell) {
         var a = agg[sk] || (agg[sk] = { casts: 0, landed: 0, misses: 0, crits: 0, hits: 0, ticks: 0, tickCrits: 0, dmg: 0, castTime: 0, glances: 0, threat: 0 });
         var b = r.bySpell[sk];
@@ -2439,6 +2493,7 @@ window.WL = window.WL || {};
       bySpell: agg, avgDuration: durSum / n, lifeTaps: lifeTaps / n, movingTaps: movingTaps / n, minMana: minMana, clipped: clipped / n,
       pushback: { n: push.n / n, time: push.time / n, resisted: push.resisted / n },   // per fight (round 78)
       dotSkips: skipAgg,
+      cc: ccAgg ? { dazes: ccAgg.dazes / n, stuns: ccAgg.stuns / n, stunImmune: ccAgg.stunImmune / n } : undefined,   // round 330: per fight [A144]
       log: first.log, firstFight: first,
     };
     // Round 330 [A140]: Soul Harvesting — per fight: Drain Soul casts on dying adds, kills (Soul Harvests), and the mana of
