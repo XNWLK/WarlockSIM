@@ -3,6 +3,18 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v248
+- **Every talent is now in the sim.** The ones that were missing only matter outside a plain boss fight, so they come with new settings that are off by default (except Demon Armor). The built-in results are the same as in v247.
+- **Fight & pets, new settings:**
+  - **Demon Armor (yours)**, on: its 15 health every 5 s in combat; **Demonic Aegis** raises it by 15 / 30%. It matters when health limits your Life Taps.
+  - **Imp's Fire Shield on the tank** and **Boss hits the tank every (s)**: each boss hit on the tank deals 13 Fire to the boss as your Imp's damage, +10 / 20 / 30% with **Improved Imp** (Fire Demo: about +7.5 DPS with a hit every 3 s).
+  - **Add dies under Drain Soul every (s)**: you put Drain Soul on a dying add (a global cooldown and its mana); **Soul Harvesting** then gives Soul Harvest for 10 s (more mana regeneration, also while casting).
+  - **Your demon**: it now has health (Fel Vitality raises it). **Your demon takes damage per second** can kill it; it is summoned again unless you turn that off. **Demonic Energies** heals it for 8 / 15% of your damage.
+  - Demon abilities, each with its own switch: the Voidwalker's Torment, Suffering and Sacrifice (**Improved Voidwalker**), the Felhunter's Tainted Blood, Spell Lock and Devour Magic (**Improved Felhunter**), the Succubus' Soothing Kiss (**Improved Sayaad**).
+- **New in the priority:** **Health Funnel** when your demon is below a health % (**Improved Health Funnel**: more healing, less health cost), and **Curse of Exhaustion** (one curse of yours per target: it replaces your Curse of the Elements).
+- **Pyroclasm** and **Aftermath** now roll their stuns and dazes: the boss is immune, extra targets get stunned; shown in the uptime and the log.
+- **Goblin Sapper Charge** no longer takes a global cooldown: your next spell goes out at the same moment.
+
 ## v247
 - **Patch of 8 December 2026: Touch of the Grave** (Undead) now hits for 4% of your maximum health (was 5%), and heals you for 25% more than it hits (5% of your maximum health, as before). Every Undead build loses about 2.3 to 2.9 DPS; Wrack DS 953.6 → 951.3. Undead is no longer the best race for the two Incinerate builds: Incinerate Pandemic is now best as Orc, Incinerate DS as Gnome. The other races are unchanged. (The patch's 20% cut to pet melee fixes a bug the sim never had, so nothing changes there; pet health, Health Funnel, Healthstones and the healing items are not part of the sim.)
 - **Build Scaling: a from and a to for every stat.** Each stat now has two boxes, its value at level 0 and at the top level, and the levels between go up in even steps. Put the same number in both to keep a stat fixed: haste 2 to 2 keeps 2% haste at every level while the other stats grow. The chart's labels say so ("haste fixed at 2%"). **Default levels** sets everything back. The built-in chart is now shown only with the default levels; with your own, Draw chart simulates them.
