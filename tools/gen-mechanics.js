@@ -42,9 +42,9 @@ const TALENT_NOTES = {
   shadowMastery: 'Adds to the direct and the periodic talent group of every Shadow spell of yours. Not applied to Touch of the Grave or to pets.',
   wrack: 'Gives the spell Wrack.',
   improvedHealthFunnel: 'Not simulated (Health Funnel is never cast).',
-  improvedImp: 'Multiplies the Imp\'s whole Firebolt hit by 1.10 / 1.20 / 1.30. Fire Shield is not simulated.',
+  improvedImp: 'Multiplies the Imp\'s whole Firebolt hit by 1.10 / 1.20 / 1.30, and its Fire Shield\'s damage the same way. The Fire Shield part only counts with "Imp\'s Fire Shield on the tank" on (Fight & pets, off by default; see Pets).',   // round 330 [A139]
   demonicEmbrace: 'Multiplies your Stamina. That only matters for your health and for Touch of the Grave.',
-  unholyPower: 'Multiplies everything your demon deals: melee, Firebolt, Lash of Pain and the Demonic Brand hit.',
+  unholyPower: 'Multiplies everything your demon deals: melee, Firebolt, Lash of Pain, the Demonic Brand hit and the Imp\'s Fire Shield.',
   demonicAegis: 'Multiplies your Demon Armor (Fight & pets, on by default) by 1.15 / 1.30: its 15 health per 5 s become 17.25 / 19.5 (section 10). Its armor and Shadow resistance are only listed (the boss does not hit you); no damage of its own.',   // round 330 [A141]
   improvedVoidwalker: 'Not simulated.',
   felVitality: 'Multiplies your maximum mana (times the Gnome\'s Expansive Mind) and your demon\'s maximum mana. Demon health is not simulated.',
@@ -86,7 +86,7 @@ const VALUE_LABELS = {
   'amplifyCurse.boaPct': ['Bane of Agony +', '%'], 'pandemic.critBonusPct': ['crit bonus +', '%'],
   'malevolence.shadowCritPct': ['Shadow crit +', '%'], 'nightfall.procPct': ['chance per tick ', '%'],
   'soulSiphon.perEffectPct': ['per effect +', '%'], 'soulSiphon.maxPct': ['maximum +', '%'], 'shadowMastery.shadowPct': ['Shadow damage +', '%'],
-  'improvedImp.firebolt': ['Firebolt +', '%'], 'demonicEmbrace.staPct': ['Stamina +', '%'], 'unholyPower.petDmgPct': ['demon damage +', '%'],
+  'improvedImp.firebolt': ['Firebolt +', '%'], 'improvedImp.fireShield': ['Fire Shield +', '%'], 'demonicEmbrace.staPct': ['Stamina +', '%'], 'unholyPower.petDmgPct': ['demon damage +', '%'],
   'felVitality.manaPct': ['maximum mana +', '%'], 'demonicEnergies.healPct': ['heal (not simulated) ', '%'], 'demonicEnergies.tapPct': ['Life Tap mana to the demon ', '%'],
   'demonicAegis.effectPct': ['Demon Armor +', '%'],   // round 330 [A141]
   'improvedSayaad.lashPct': ['Lash of Pain base +', '%'], 'demonicSacrifice.schoolPct': ['Shadow / Fire damage +', '%'],

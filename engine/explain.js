@@ -108,6 +108,21 @@ window.WL = window.WL || {};
         notes.push('Your spell power is read at each hit: a Spellblasting potion or Blood Fury raises it, and Blood Fury multiplies the whole Shadow spell power, the Shadow-only part too.');
         return { title: 'Demonic Brand', steps: steps, notes: notes, values: values };
       }
+      // Round 330 [A139]: the Imp's Fire Shield on the tank (engine/sim.js tankHit)
+      if (pk === 'fireShield' && build.pet === 'imp' && pc.fireShield) {
+        var fsd = pc.fireShield, fsi = tv('improvedImp', 'fireShield'), fsp = petMultParts(fsd.school, false);
+        if (fsi) fsp.unshift([1 + fsi / 100, 'Improved Imp']);
+        var fsv = fsd.dmg * partsMult(fsp), fse = cfg.fight.tankHitEvery;
+        step('Base', fsd.dmg + ' Fire damage per hit on the tank (Fire Shield, Rank 5)', f(fsd.dmg));
+        if (fsp.length) step('Demon\'s damage bonuses (each multiplies)', partsText(fsp), f(fsv));
+        values.hit = fsv;
+        if (hasCoe) { step('With Curse of the Elements on the boss', f(fsv) + ' ' + x2(coe), f(fsv * coe)); values.onBoss = fsv * coe; }
+        if (fse > 0) { step('Per second', f(values.onBoss || fsv) + ' ÷ one boss hit on the tank every ' + f(fse, 2) + ' s', f((values.onBoss || fsv) / fse, 2)); values.perSec = (values.onBoss || fsv) / fse; }
+        notes.push('Only with "Imp\'s Fire Shield on the tank" on (Fight & pets): the tank is in your group and wears your Imp\'s Fire Shield. Every boss melee hit that lands on the tank deals this to the boss. Your demon\'s damage.');
+        notes.push('No spell power, no hit roll, no crit. Partially resisted while the boss has Fire resistance left (before Curse of the Elements).');
+        notes.push('The shield is up from the pull for ' + (fsd.duration / 60) + ' minutes; then the Imp casts it again (' + fsd.cost + ' of its mana and one ' + fsd.gcd + ' s global cooldown instead of a Firebolt). Gone with the Imp: after Demonic Sacrifice or a swap to another demon.');
+        return { title: 'Fire Shield (Imp)', steps: steps, notes: notes, values: values };
+      }
       return null;
     }
 

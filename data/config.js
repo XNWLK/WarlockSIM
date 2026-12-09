@@ -38,6 +38,13 @@ WL.DEFAULT_CONFIG = {
     // item's HP5; its armor and Shadow resistance do nothing here (the boss does not hit you). false = not up. WL.DEMON_ARMOR,
     // WL.demonArmorOf (data/trinkets.js). [A141]
     demonArmor: true,
+    // Round 330 (user: "implement the talents that haven't been implemented yet" → "do all") [A139]: the Imp's Fire Shield on
+    // the tank. fireShield on = the tank is in your group and wears your Imp's Fire Shield while the Imp is out (not after
+    // Demonic Sacrifice or a swap away); every landed boss melee hit on the tank, one each tankHitEvery s (the first at a
+    // random moment of the first interval), deals the shield's Fire damage to the boss as your demon's damage. Off by
+    // default: the shield only goes on members of your group, a Warlock is rarely in the tank's group, and a Druid's Thorns
+    // on the tank replaces it. 3 s = a 2.0 s boss swing with about a third of the swings dodged, parried or missed.
+    fireShield: false, tankHitEvery: 3,
     // Round 209 (user): what the boss is and where the fight is — only trinket effects depend on them (WL.BOSS_TYPES,
     // WL.ZONE_TYPES in data/trinkets.js; '' = not set). [A113]
     bossType: '', zone: '',
@@ -285,6 +292,12 @@ WL.DEFAULT_CONFIG = {
     imp: {
       name: 'Imp', mana: 2000, mp5PerOwnerInt: 0.30,                // [A45] mana pool / regen = 30% of your Int as MP5
       spell: { key: 'firebolt', name: 'Firebolt', id: 11763, school: 'fire', base: 45.2, lvl: { base: 44, per: 0.6, from: 58, to: 63 }, coef: 0.571, cast: 2.0, cost: 115, range: 30, projectile: true },   // Effect Value 45 − 1 (round 42, SPELLVALUES.md)
+      // Round 330 [A139]: Fire Shield (Rank 5, 11771; Wowhead Forever: "Damage shield" Value 13, Fire, 165 mana, 3 min, 1.5 s
+      // GCD; Classic's rank 5 tooltip: 13 Fire damage). 13 Fire damage to the boss per landed melee hit on the tank,
+      // × (1 + Improved Imp) × the demon's multipliers; no spell power, no crit, no hit roll; partial resists. Up from the
+      // pull (cast before it); the Imp casts it again (165 of its mana, one 1.5 s GCD instead of a Firebolt) when it runs
+      // out, and first thing after a swap to the Imp. Only used with fight.fireShield on.
+      fireShield: { id: 11771, name: 'Fire Shield', school: 'fire', dmg: 13, cost: 165, duration: 180, gcd: 1.5 },
     },
     succubus: {
       name: 'Succubus', mana: 2000, mp5PerOwnerInt: 0.10,           // [A45] 10% of your Int as MP5 (round 244)

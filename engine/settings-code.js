@@ -78,6 +78,9 @@ WL.applySettings = function (c, o) {
   if (o.fight && !('leechFactor' in o.fight) && c.fight && WL.DEFAULT_CONFIG) c.fight.leechFactor = WL.DEFAULT_CONFIG.fight.leechFactor;
   // Round 330 [A141]: a code from before Demon Armor gets its default (on: Warlocks keep it up), not whatever the page had.
   if (o.fight && !('demonArmor' in o.fight) && c.fight && WL.DEFAULT_CONFIG) c.fight.demonArmor = WL.DEFAULT_CONFIG.fight.demonArmor;
+  // Round 330 [A139]: a code from before the Imp's Fire Shield gets its defaults (off, a hit every 3 s), not whatever the
+  // page had — such a code was made without the shield.
+  if (o.fight && c.fight && WL.DEFAULT_CONFIG) ['fireShield', 'tankHitEvery'].forEach(function (k) { if (!(k in o.fight)) c.fight[k] = WL.DEFAULT_CONFIG.fight[k]; });
   [['buffs', 'buffs'], ['debuffs', 'debuffs'], ['cons', 'consumables']].forEach(function (p) {
     var list = (o[p[0]] || []).map(function (k) { return WL.RENAMED_SETTINGS[p[0] + '.' + k] || k; }), tgt = c[p[1]] || {};   // round 237
     Object.keys(tgt).forEach(function (k) { tgt[k].on = list.indexOf(k) >= 0; });
