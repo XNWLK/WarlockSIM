@@ -108,6 +108,9 @@ textarea { height: auto; font: var(--fs-s)/1.45 var(--code); width: 100%; resize
 input[type=number] { width: 64px; font-family: var(--f-num); font-size: var(--fs-m); text-align: right; }
 /* no weight: classic's own tick boxes (the .switch toggles, hidden tile boxes, touch sizes) keep their sizes */
 :where(input[type=checkbox], input[type=radio]) { accent-color: var(--accent); margin: 0; width: 13px; height: 13px; vertical-align: -2px; }
+/* round 327 (user: "it doesnt look greyed out though"): a locked tick box looks locked (the crit option while the gear builder is on, …) */
+label.c:has(> input[type=checkbox]:disabled) { opacity: .5; cursor: not-allowed; }
+label.c > input[type=checkbox]:disabled { cursor: not-allowed; }
 
 /* ---------- seg: a row of joined toggle buttons (aria-pressed) ---------- */
 .seg { display: inline-flex; border: 1px solid var(--line2); border-radius: 3px; overflow: hidden; vertical-align: middle; flex: none; }

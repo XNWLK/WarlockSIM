@@ -609,7 +609,7 @@
     var pctOf = function (m) { return (m - 1) * 100; };
     var stl = [['Intellect', function (s) { return s.int; }, 0], ['Spirit', function (s) { return s.spi; }, 0], ['Stamina', function (s) { return s.sta; }, 0], ['Maximum mana', function (s) { return s.maxMana; }, 0],
       ['Spell power', function (s) { return s.sp; }, 0], ['Shadow spell power', function (s) { return s.sp + ((s.schoolSp || {}).shadow || 0); }, 0, 1], ['Fire spell power', function (s) { return s.sp + ((s.schoolSp || {}).fire || 0); }, 0, 1],
-      ['Hit chance %', function (s) { return s.hitPct; }, 1], ['Crit % (before talents)', function (s) { return s.critPct; }, 2], ['Haste %', function (s) { return s.hastePct; }, 1, 1],
+      ['Hit chance %', function (s) { return s.hitPct; }, 1], ['Crit % (every spell)', function (s) { return s.critPct; }, 2], ['Haste %', function (s) { return s.hastePct; }, 1, 1],
       ['Spell Pierce', function (s) { return s.pierce; }, 0, 1], ['Spell Penetration', function (s) { return s.spellPen; }, 0, 1],
       ['Shadow damage % (auras)', function (s) { return pctOf((s.mult || {}).shadow || 1); }, 1, 1], ['Fire damage % (auras)', function (s) { return pctOf((s.mult || {}).fire || 1); }, 1, 1],
       ['All damage % (auras)', function (s) { return pctOf((s.mult || {}).all || 1); }, 1, 1]];

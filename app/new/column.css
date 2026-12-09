@@ -112,6 +112,8 @@ body.cdrag iframe { pointer-events: none; }
 #settings .totbar label.c { gap: 5px; font-size: var(--fs-m); }
 #settings .totbar label[for="o_eng"] { order: 1; }                 /* M: Race and Engineering on the first line, the crit option after */
 #settings .totbar label[for="o_critAll"] { order: 2; }
+#totalTable .talsrc { color: var(--accent); }   /* round 327: the build's talent in the Hit % / Crit % rows (app.js talentSrc) */
+#settings .totbar .critwhy { order: 3; flex-basis: 100%; margin-top: -2px; font-size: var(--fs-xs); color: var(--muted); }   /* round 327: why the crit option is locked (app.js critAllWhy) */
 #settings .totbar #t_race { height: 20px; width: auto; min-width: 0; max-width: 100%; field-sizing: content; }   /* as wide as the race shown (M) */
 #settings .statcard .scroll { overflow: visible; }
 #totalTable { min-width: 0; table-layout: fixed; font-size: var(--fs-m); }

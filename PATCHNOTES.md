@@ -3,6 +3,12 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v246
+- **Your hit and crit talents, shown:** the sim always counted them for each build (Suppression: hit on every spell; Malevolence: crit on Shadow spells; Agonizing Flames and Fire and Brimstone: crit on Searing Pain and Conflagrate), but the page did not show it. Now the character panel's Hit % and Crit % rows name them with the points of the build under "Value for" (for example "Suppression 5/5 +5"), and the note below gives that build's hit and Shadow crit with talents.
+- The build's **Stats used** show the Shadow crit next to the crit (for example "Crit 13.2% · Shadow 18.2%"), and the hit's tip shows how it adds up (base + Suppression + gear). **Stats used in the fight** has a row for the crit of Shadow spells with Malevolence.
+- **"Sheet crit % already includes talents, racials & oil"** now looks locked (dimmed) while the gear builder fills your sheet, and says why: the gear builder's sheet is before talents, so your talents are added for you.
+- The results are the same as in v245.
+
 ## v245
 - **The new layout is easier to read** (the classic layout is unchanged): text is a little bigger everywhere, and nothing is smaller than 11 px. Long build names, tags, spell names and the "where it comes from" cells wrap instead of being cut off; where text is still shortened, hover to read all of it. The Demonology purple is lighter in dark mode.
 - **Less crowded:** in the character panel the boxes and dropdowns sit right next to their labels. Long notes show their first sentence and **ⓘ more** to open the rest.

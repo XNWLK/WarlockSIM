@@ -8,6 +8,24 @@
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var fmt = function (x, d) { return (x == null || !isFinite(x)) ? '–' : x.toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); };
 
+  // Round 327 (user, 2026-12-09: "i dont know if it recognizes my hit and crit talents correctly"): what a build's hit and
+  // crit talents add, as the engine counts them, for the pages to show — Suppression's hit (engine/stats.js, all spells),
+  // Malevolence's crit on Shadow spells (engine/spelltable.js; not when "Sheet crit % already includes talents" is ticked,
+  // c.gear.critIncludesAll: then it is in the sheet already), Agonizing Flames on Searing Pain and Fire and Brimstone on
+  // Conflagrate (spelltable.js, always). Values from WL.talentValue, nothing of its own. Both layouts (dock.js too).
+  WL.talentHitCrit = function (build, c) {
+    var tal = (build && build.talents) || {}, b = { talents: tal };
+    var one = function (k, fld) { var t = WL.TALENT_BY_KEY[k]; return { key: k, name: t.name, pts: tal[k] || 0, ranks: t.ranks, value: WL.talentValue(b, k, fld) }; };
+    var inc = !!(c && c.gear && c.gear.critIncludesAll), mal = one('malevolence', 'shadowCritPct');
+    return {
+      hit: one('suppression', 'hitPct'),
+      shadowCrit: inc ? 0 : mal.value, malevolence: mal, critIncluded: inc,
+      spells: [['searingPain', 'agonizingFlames', 'spCritPct'], ['conflagrate', 'fireAndBrimstone', 'conflagCritPct']].map(function (x) {
+        var t = one(x[1], x[2]); t.spell = x[0]; return t;
+      }).filter(function (t) { return t.value > 0; }),
+    };
+  };
+
   // ---------- round 322: the bridge to the new layout (new.html, app/new/*.js) ----------
   // WL.APP (both pages): read access to this page's state (getters) and its functions. Each function calls the name's
   // current binding, so the new layout's wrappers apply. On new.html (WL.NEWUI, made by app/new/core.js) the names at the
@@ -581,6 +599,31 @@
     { k: 'maxHealth', label: 'Maximum health', gear: null, tot: function (s) { return s.maxHealth; } },   // round 119: it pays for Life Tap
     { k: 'mp5', label: 'MP5', gear: function (g) { return g.mp5; }, tot: function (s) { return s.mp5; } },
   ];
+  // Round 327 (user: "i dont know if it recognizes my hit and crit talents correctly"): the Stats panel is before talents
+  // (they differ per build); the note says that each build adds its own, with the numbers of the build under the gear
+  // builder's "Value for" (WL.talentHitCrit, the engine's values). s: the panel's stats (no talents).
+  function talentBuild() { try { var c = gbValCtx(); return c ? c.b : null; } catch (e) { return null; } }
+  // The Hit % and Crit % rows of the panel name the talent too (user: "the hit part doesnt say anything about suppression"):
+  // added on top for each build, with the points of the "Value for" build; the Total stays before talents.
+  function talentSrc(k) {
+    var b = talentBuild(), tc = b ? WL.talentHitCrit(b, cfg) : null, per = function (t) { return t.name + ' ' + t.pts + '/' + t.ranks; };
+    if (k === 'hitPct') return !b ? 'Suppression: +1 per point, per build' : tc.hit.value ? per(tc.hit) + ' +' + fmt(tc.hit.value, 0) + ' (' + b.short + ', per build)' : 'no Suppression in ' + b.short;
+    if (k === 'critPct') {
+      if (cfg.gear.critIncludesAll) return '';                    // the sheet has it already: nothing is added
+      return !b ? 'Malevolence: +1 per point on Shadow spells, per build' : tc.shadowCrit ? per(tc.malevolence) + ' +' + fmt(tc.shadowCrit, 0) + ' on Shadow spells (' + b.short + ', per build)' : 'no Malevolence in ' + b.short;
+    }
+    return '';
+  }
+  function talentNote(s) {
+    var ctx = null, b0 = talentBuild(); if (b0) ctx = { b: b0 };
+    var head = 'Talents are added for each build (Suppression: hit; Malevolence: Shadow crit)';
+    if (!ctx) return head + '.';
+    var tc = WL.talentHitCrit(ctx.b, cfg), t = [], pts = function (x) { return x.name + ' ' + x.pts + '/' + x.ranks; };
+    if (tc.hit.value) t.push(pts(tc.hit) + ' → ' + fmt(Math.min(cfg.combat.maxHitPct, s.hitPctUncapped + tc.hit.value), 1) + '% hit');
+    if (tc.shadowCrit) t.push(pts(tc.malevolence) + ' → ' + fmt(s.critPct + tc.shadowCrit, 1) + '% Shadow crit');
+    else if (tc.critIncluded && tc.malevolence.pts) t.push('Malevolence is in your sheet crit already');
+    return head + '; ' + ctx.b.short + ': ' + (t.length ? t.join(', ') : 'neither') + '.';
+  }
   function renderTotals() {
     // Weapon effects come from the Consumables tab: the Spellstone / Firestone and a weapon oil stack (round 86). The stone
     // depends on the build, so it is left out of the total and named in the note instead; the oil is in the total.
@@ -595,12 +638,13 @@
         .map(function (b) { return esc(b.source.replace(/ \[A\d+\]/g, '')) + ' ' + (b.value > 0 ? '+' : '') + fmt(b.value, d || (Math.abs(b.value) < 10 && b.value % 1 ? 1 : 0)); });
       if (r.k === 'hitPct') src = src.filter(function (x) { return !/^Base vs/.test(x); });
       if (r.withSp) src.unshift('Spell power ' + fmt(s.sp, 0));                    // round 279: the total starts from your spell power
+      var tsrc = talentSrc(r.k); if (tsrc) src.unshift('<span class="talsrc">' + esc(tsrc) + '</span>');   // round 327: first (a long cell shows two lines)
       $('tv_' + r.k).textContent = fmt(tv, d);
       $('tv_' + r.k).classList.toggle('up', gv != null && Math.abs(tv - gv) > 1e-9);
       $('ts_' + r.k).innerHTML = src.join(' · ');
     });
     $('totNote').textContent = 'Hit chance vs a level-63 boss: ' + fmt(Math.min(cfg.combat.maxHitPct, s.hitPctUncapped), 1) + '% (cap ' +
-      cfg.combat.maxHitPct + '%, before Suppression). Weapon: ' + (perBuild ? 'Spellstone / Firestone per build, not in the total ' +
+      cfg.combat.maxHitPct + '%). ' + talentNote(s) + ' Weapon: ' + (perBuild ? 'Spellstone / Firestone per build, not in the total ' +
       '(Spellstone +2% haste, +21 Shadow SP · Firestone +2% crit, +21 Fire SP)' + (s.oilName !== WL.OILS.none.name ? ' + ' + s.oilName + ' (in the total).' : '; no weapon oil.') : s.oilName + '.');
   }
   // ---------- quick setup (round 110, user; gear: round 211) ----------
@@ -1639,6 +1683,19 @@
     var k = WL.stoneKey(b, runCfg), own = WL.OILS[b.oil] ? b.oil : 'none';
     return WL.OILS[k].name + (k !== own ? ' (chosen in Consumables; the build lists ' + WL.OILS[own].name + ')' : '');
   }
+  // Round 327 (user: "i dont know if it recognizes my hit and crit talents correctly"): the build's crit talents as rows of
+  // "Stats used in the fight" — Shadow spells with Malevolence, Searing Pain with Agonizing Flames, Conflagrate with Fire
+  // and Brimstone (the last two only when the build casts them) — each row's sources: the crit of every spell + the talent.
+  // Suppression's hit is in the Hit row already (engine/stats.js breakdown). The row's 6th item: its own source list.
+  function critTalentRows(r, st) {
+    var tc = WL.talentHitCrit(r.build, runCfg), base = ['Crit % (every spell)', st.critPct], rows = [];
+    var lab = function (t) { return t.name + ' ' + t.pts + '/' + t.ranks; };
+    if (tc.shadowCrit) rows.push(['Crit % of Shadow spells', st.critPct + tc.shadowCrit, 'shadowCritPct', 2, false, [base, [lab(tc.malevolence), tc.shadowCrit]]]);
+    tc.spells.forEach(function (t) {
+      if (r.bySpell[t.spell]) rows.push(['Crit % of ' + spellName(t.spell), st.critPct + t.value, t.spell + 'CritPct', 2, false, [base, [lab(t), t.value]]]);
+    });
+    return rows;
+  }
   function detail(r) {
     var b = r.build, st = r.stats, top = best(), dur = (r.avgDuration || r.firstFight.duration);
     var total = Object.keys(r.bySpell).reduce(function (a, k) { return a + r.bySpell[k].dmg; }, 0);
@@ -1685,12 +1742,13 @@
     var pctOf = function (m) { return (m - 1) * 100; };
     var statRows = [['Intellect', st.int, 'int', 1], ['Spirit', st.spi, 'spi', 1], ['Maximum mana', st.maxMana, 'maxMana', 0], ['Stamina', st.sta, 'sta', 1], ['Maximum health', st.maxHealth, 'maxHealth', 0],
       ['Spell power', st.sp, 'sp', 0], ['Shadow spell power', st.sp + st.schoolSp.shadow, 'shadowSp', 0], ['Fire spell power', st.sp + st.schoolSp.fire, 'fireSp', 0],   // round 279: totals (were '+ Shadow / + Fire' extras)
-      ['Hit chance %', st.hitPct, 'hitPct', 1], ['Crit % (before talents)', st.critPct, 'critPct', 2], ['Haste %', st.hastePct, 'hastePct', 1],
+      ['Hit chance %', st.hitPct, 'hitPct', 1], ['Crit % (every spell)', st.critPct, 'critPct', 2]].concat(critTalentRows(r, st), [['Haste %', st.hastePct, 'hastePct', 1],
       ['Spell Pierce', st.pierce, 'pierce', 0], ['Spell Penetration', st.spellPen, 'spellPen', 0],
-      ['Shadow damage (auras)', pctOf(st.mult.shadow), 'shadowDmgPct', 1, true], ['Fire damage (auras)', pctOf(st.mult.fire), 'fireDmgPct', 1, true], ['All damage (auras)', pctOf(st.mult.all), 'allDmgPct', 1, true]];
+      ['Shadow damage (auras)', pctOf(st.mult.shadow), 'shadowDmgPct', 1, true], ['Fire damage (auras)', pctOf(st.mult.fire), 'fireDmgPct', 1, true], ['All damage (auras)', pctOf(st.mult.all), 'allDmgPct', 1, true]]);
     T.stats += '<div class="wide"><h2>Stats used in the fight</h2><div class="scroll"><table class="stattab"><thead><tr><th>Stat</th><th class="n">Value</th><th>Where it comes from</th></tr></thead><tbody>' +
       statRows.filter(function (s) { return !(s[4] || /Sp$|pierce|spellPen|haste/.test(s[2])) || Math.abs(s[1]) > 1e-9; }).map(function (s) {
-        var src = st.breakdown.filter(function (x) { return x.stat === s[2]; }).map(function (x) {
+        var src = s[5] ? s[5].map(function (x, i) { return '<span class="src">' + esc(x[0]) + ' <b>' + (i && x[1] > 0 ? '+' : '') + fmt(x[1], x[1] % 1 ? 2 : 0) + '</b></span>'; }).join('') :   // round 327: the talent crit rows
+          st.breakdown.filter(function (x) { return x.stat === s[2]; }).map(function (x) {
           return '<span class="src">' + esc(x.source.replace(/ \[A\d+\]/g, '')) + ' <b>' + (x.value > 0 ? '+' : '') + fmt(x.value, Math.abs(x.value) < 10 && x.value % 1 ? 1 : 0) + (s[4] ? '%' : '') + '</b></span>';
         }).join('');
         var val = s[4] ? (s[1] > 0 ? '+' : '') + fmt(s[1], 1) + '%' : fmt(s[1], s[3]);
@@ -2382,7 +2440,7 @@
     var pctOf = function (m) { return (m - 1) * 100; }, sA = A.stats, sB = B.stats;
     var st = [['Intellect', sA.int, sB.int, 0], ['Spirit', sA.spi, sB.spi, 0], ['Stamina', sA.sta, sB.sta, 0], ['Maximum mana', sA.maxMana, sB.maxMana, 0],
       ['Spell power', sA.sp, sB.sp, 0], ['Shadow spell power', sA.sp + sA.schoolSp.shadow, sB.sp + sB.schoolSp.shadow, 0, 1], ['Fire spell power', sA.sp + sA.schoolSp.fire, sB.sp + sB.schoolSp.fire, 0, 1],   // round 279: totals
-      ['Hit chance %', sA.hitPct, sB.hitPct, 1], ['Crit % (before talents)', sA.critPct, sB.critPct, 2], ['Haste %', sA.hastePct, sB.hastePct, 1, 1],
+      ['Hit chance %', sA.hitPct, sB.hitPct, 1], ['Crit % (every spell)', sA.critPct, sB.critPct, 2], ['Haste %', sA.hastePct, sB.hastePct, 1, 1],
       ['Spell Pierce', sA.pierce, sB.pierce, 0, 1], ['Spell Penetration', sA.spellPen, sB.spellPen, 0, 1],
       ['Shadow damage % (auras)', pctOf(sA.mult.shadow), pctOf(sB.mult.shadow), 1, 1], ['Fire damage % (auras)', pctOf(sA.mult.fire), pctOf(sB.mult.fire), 1, 1],
       ['All damage % (auras)', pctOf(sA.mult.all), pctOf(sB.mult.all), 1, 1]];
@@ -4232,9 +4290,26 @@
   }
   // Builder on: the sheet values = naked + items + enchants + yours, written into cfg.gear and the Stats panel (not into
   // the field you are typing in). The crit option is off (the sum is the sheet before talents).
+  // Round 327 (user: "i cant click the check mark for sheet crit % already includes talents"; "it doesnt look greyed out
+  // though"): while the gear builder fills the sheet the box is locked (the sheet is then your gear before talents) — say so
+  // next to it (#critAllWhy, made here for both layouts) and in the label's title. The dimmed look: CSS for a label.c whose
+  // checkbox is disabled (index.html, app/new/base.css).
+  var CRIT_ALL_WHY = 'Off: the gear builder\'s sheet is before talents, so your talents are added for you';
+  function critAllWhy(on) {
+    var ca = $('o_critAll'), lab = ca && ca.closest('label'), w = $('critAllWhy'); if (!lab) return;
+    if (!w && on) {
+      w = document.createElement('span'); w.id = 'critAllWhy'; w.className = 'critwhy'; w.textContent = CRIT_ALL_WHY;
+      lab.parentNode.appendChild(w);                             // the row's last item: a line of its own under the boxes (CSS)
+    }
+    if (w) w.hidden = !on;
+    if (on) lab.title = 'Locked while the gear builder fills your sheet: its numbers are your gear before talents, racials and weapon oil, ' +
+      'so the sim adds those for each build (Malevolence to Shadow crit, Suppression to hit, Ruthless, the oil). Switch the gear builder off to type your own sheet totals.';
+    else lab.removeAttribute('title');
+  }
   function gbSync() {                                      // round 211: null-safe (Pre-BiS fills cfg.gear before the Stats table is built)
     var g = gb(), ca = $('o_critAll'), note = $('gbNote'); if (ca) ca.disabled = !!g.on;
     if (note) note.hidden = !g.on;                                    // round 178: a badge in the header line (no extra line)
+    critAllWhy(!!g.on);
     if (!g.on) return;
     var r = WL.gearSheet(g, cfg);
     WL.GEAR_STAT_KEYS.forEach(function (k) {
@@ -4945,7 +5020,7 @@
   window.addEventListener('scroll', gbTipHide, { passive: true });
   $('gear').addEventListener('change', function (e) {
     var id = e.target.id;
-    if (id === 'gbValFor') { gbValKey = e.target.value; if (listMode(cfg)) { preBisShow(); renderTotals(); } renderGear(); return; }   // round 211: and the Pre-BiS list shown
+    if (id === 'gbValFor') { gbValKey = e.target.value; if (listMode(cfg)) preBisShow(); renderTotals(); renderGear(); return; }   // round 327: the Stats note names that build's talents   // round 211: and the Pre-BiS list shown
     if (/^gbf/.test(id)) {                                  // round 157: the item list's filters
       gbFilt = { min: $('gbfMin').value, max: $('gbfMax').value, side: $('gbfSide').value, src: $('gbfSrc').value, fav: $('gbfFav').checked, phase: $('gbfPhase') ? +$('gbfPhase').value : 0 };
       gbKeep('wfs.gbFilter', gbFilt); $('gbHits').innerHTML = gbHitsHtml(gbItemList(), gbFind, 'item', 'data-gpick');

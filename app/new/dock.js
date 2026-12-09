@@ -224,18 +224,32 @@
   }
   function chips(r) {
     var s = r.stats || {}, sh = s.schoolSp || {}, sp = schools(r), fire = (sp.sc.fire || 0) > (sp.sc.shadow || 0), w = !!N.dockTab('weights');
-    var chip = function (l, v, c, name) {
-      return '<span class="uchip' + (w ? ' go' : '') + '" style="--c:var(' + c + ')"' + (w ? ' data-dk="weights" role="button" tabindex="0" title="What more ' + esc(name) + ' is worth: the Stat weights tab"' : '') + '>' + l + ' <b>' + v + '</b></span>';
+    var chip = function (l, v, c, name, tip) {          // tip: the chip's own title (round 327), the Stat weights hint after it
+      var t = (tip ? tip + (w ? '. ' : '') : '') + (w ? 'What more ' + name + ' is worth: the Stat weights tab' : '');
+      return '<span class="uchip' + (w ? ' go' : '') + '" style="--c:var(' + c + ')"' + (w ? ' data-dk="weights" role="button" tabindex="0"' : '') + (t ? ' title="' + esc(t) + '"' : '') + '>' + l + ' <b>' + v + '</b></span>';
     };
     var extra = fire ? (sh.fire ? ' + ' + fmt(sh.fire, 0) + ' Fire' : '') : (sh.shadow ? ' + ' + fmt(sh.shadow, 0) + ' Shadow' : '');
     var cb = (api.runCfg && api.runCfg.combat) || {}, hitUp = s.hitPctUncapped != null ? s.hitPctUncapped : s.hitPct;
-    var hitTip = 'Hit chance vs the boss: ' + num(cb.baseHitPct != null ? cb.baseHitPct : 0, 1) + '% base' + (cb.baseHitPct != null ? ' + ' + num(hitUp - cb.baseHitPct, 1) + '% from gear, buffs and talents' : '') +
+    // Round 327 (user: "i dont know if it recognizes my hit and crit talents correctly"): the build's hit and crit talents by
+    // name and points (app.js WL.talentHitCrit, the engine's numbers): Suppression in the hit tip, Malevolence's Shadow crit
+    // next to the crit (not when the sheet crit already includes talents), the one-spell crit talents in the crit tip.
+    var tc = WL.talentHitCrit ? WL.talentHitCrit(r.build, api.runCfg) : null, sup = tc && tc.hit.value ? tc.hit : null;
+    var pts = function (t) { return t.name + ' ' + t.pts + '/' + t.ranks; };
+    var hitTip = 'Hit chance vs the boss: ' + num(cb.baseHitPct != null ? cb.baseHitPct : 0, 1) + '% base' +
+      (cb.baseHitPct != null ? (sup ? ' + ' + num(sup.value, 1) + '% ' + pts(sup) : '') + ' + ' + num(hitUp - cb.baseHitPct - (sup ? sup.value : 0), 1) + '% from gear, buffs and consumables' + (sup ? '' : ' (no Suppression in this build)') : '') +
       (cb.maxHitPct != null ? ' (cap ' + num(cb.maxHitPct, 0) + '%)' : '');
+    var shc = tc ? tc.shadowCrit : 0, cast = tc ? tc.spells.filter(function (t) { return r.bySpell[t.spell]; }) : [];
+    var critTip = 'Crit chance of every spell: ' + num(s.critPct, 1) + '% (' + (tc && tc.critIncluded ? 'your sheet crit, buffs and consumables' : 'gear, race, buffs and consumables') + ')' +
+      (shc ? '. Shadow spells: ' + num(s.critPct + shc, 1) + '% with ' + pts(tc.malevolence) + ' (+' + num(shc, 1) + '%)'
+        : tc && tc.critIncluded ? '. Your sheet crit already includes your talents (the option in Stats), so nothing is added'
+        : tc && !tc.malevolence.pts ? '. No Malevolence in this build' : '') +
+      cast.map(function (t) { return '. ' + api.spellName(t.spell) + ': ' + num(s.critPct + t.value, 1) + '% with ' + pts(t) + ' (+' + num(t.value, 1) + '%)'; }).join('');
+    var critV = num(s.critPct, 1) + '%' + (shc ? '</b> · Shadow <b>' + num(s.critPct + shc, 1) + '%' : '');
     return '<div class="uchips"><span class="ulbl">Stats used</span>' + chip('SP', fmt(s.sp, 0) + extra, '--c-sp', 'spell power') +
       '<span class="uchip' + (w ? ' go' : '') + '" style="--c:var(--c-hit)"' + (w ? ' data-dk="weights" role="button" tabindex="0"' : '') + ' title="' + esc(hitTip + (w ? '. What more hit is worth: the Stat weights tab' : '')) + '">Hit chance <b>' + num(s.hitPct, 1) + '%</b></span>' +
-      chip('Crit', num(s.critPct, 1) + '%', '--c-crit', 'crit') + chip('Haste', num(s.hastePct, 1) + '%', '--c-haste', 'haste') + chip('Int', fmt(s.int, 0), '--c-int', 'Intellect') +
+      chip('Crit', critV, '--c-crit', 'crit', critTip) + chip('Haste', num(s.hastePct, 1) + '%', '--c-haste', 'haste') + chip('Int', fmt(s.int, 0), '--c-int', 'Intellect') +
       chip('Spi', fmt(s.spi, 0), '--muted', 'Spirit') + chip('Pierce', fmt(s.pierce, 0), '--c-pierce', 'Spell Pierce') +
-      '<span class="meta">gear, race, buffs and consumables (crit before talents) · <button type="button" class="link" data-dkstep="5">change in 5 Gear</button></span></div>';
+      '<span class="meta">gear, race, buffs, consumables and talents · <button type="button" class="link" data-dkstep="5">change in 5 Gear</button></span></div>';
   }
   function spellRows(r, n) {
     var b = r.build, dur = durOf(r), all = Object.keys(r.bySpell), total = all.reduce(function (a, k) { return a + (r.bySpell[k].dmg || 0); }, 0);
