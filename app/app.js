@@ -150,6 +150,9 @@
     return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.55 ? '#1E1A2B' : '#FFFFFF';
   }
   // icon(key, title, cls, tipHtml): with tipHtml the icon gets a rich hover tooltip instead of the plain title.
+  // Round 330: spells whose icon is their talent's (data/icons.js has no entry of their own): Health Funnel (spell 11695 uses the
+  // Improved Health Funnel picture), Curse of Exhaustion. Set once, so the new layout's WL.ICONS checks see them too.
+  if (WL.ICONS) [['healthFunnel', 'talent_improvedHealthFunnel'], ['curseOfExhaustion', 'talent_curseOfExhaustion']].forEach(function (p) { if (!WL.ICONS[p[0]] && WL.ICONS[p[1]]) WL.ICONS[p[0]] = WL.ICONS[p[1]]; });
   function icon(key, title, cls, tip) {
     var src = WL.ICONS[key] || (key === 'curseOfExhaustion' ? WL.ICONS.talent_curseOfExhaustion : null);   // round 330: the talent's icon
     if (!src) return '';
