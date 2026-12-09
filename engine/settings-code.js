@@ -76,6 +76,8 @@ WL.applySettings = function (c, o) {
   // Round 318: a code from before the leech factor gets its default (1: the full heal, as before round 318), not whatever
   // the page had.
   if (o.fight && !('leechFactor' in o.fight) && c.fight && WL.DEFAULT_CONFIG) c.fight.leechFactor = WL.DEFAULT_CONFIG.fight.leechFactor;
+  // Round 330 [A140]: a code from before "Add dies under Drain Soul every (s)" gets its default (0: never), not whatever the page had.
+  if (o.fight && !('soulHarvestEvery' in o.fight) && c.fight && WL.DEFAULT_CONFIG) c.fight.soulHarvestEvery = WL.DEFAULT_CONFIG.fight.soulHarvestEvery;
   [['buffs', 'buffs'], ['debuffs', 'debuffs'], ['cons', 'consumables']].forEach(function (p) {
     var list = (o[p[0]] || []).map(function (k) { return WL.RENAMED_SETTINGS[p[0] + '.' + k] || k; }), tgt = c[p[1]] || {};   // round 237
     Object.keys(tgt).forEach(function (k) { tgt[k].on = list.indexOf(k) >= 0; });

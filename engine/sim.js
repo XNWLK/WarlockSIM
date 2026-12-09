@@ -133,9 +133,10 @@ window.WL = window.WL || {};
     return P0;
   }
   // Auras of the uptime table by number: the buffs first (BUFFS), then DoTs, extra targets' DoTs / debuffs and trinkets as they come.
-  var BUFFS = ['coe', 'shadowTrance', 'decimation', 'isb', 'snfShadow', 'snfFire', 'brand', 'bloodFury', 'berserking', 'eureka', 'spPotion', 'powerInfusion', 'havoc'], NBUFF = BUFFS.length;
+  var BUFFS = ['coe', 'shadowTrance', 'decimation', 'isb', 'snfShadow', 'snfFire', 'brand', 'bloodFury', 'berserking', 'eureka', 'spPotion', 'powerInfusion', 'havoc', 'soulHarvest'], NBUFF = BUFFS.length;
   var B_COE = 0, B_TRANCE = 1, B_DEC = 2, B_ISB = 3, B_SNFS = 4, B_SNFF = 5, B_BRAND = 6, B_BF = 7, B_BK = 8, B_EUR = 9, B_POT = 10, B_PI = 11, B_HAV = 12;
-  function newBuffs() { return { coe: -1, shadowTrance: -1, decimation: -1, isb: -1, snfShadow: -1, snfFire: -1, brand: -1, bloodFury: -1, berserking: -1, eureka: -1, spPotion: -1, powerInfusion: -1, havoc: -1 }; }
+  var B_SH = 13;                                                         // round 330: Soul Harvest (Soul Harvesting) [A140]
+  function newBuffs() { return { coe: -1, shadowTrance: -1, decimation: -1, isb: -1, snfShadow: -1, snfFire: -1, brand: -1, bloodFury: -1, berserking: -1, eureka: -1, spPotion: -1, powerInfusion: -1, havoc: -1, soulHarvest: -1 }; }
   function auraIx(P0, name) { var i = P0.AX[name]; if (i === undefined) { i = P0.AX[name] = P0.AN.length; P0.AN.push(name); } return i; }
   // A resist profile (WL.spellResist / WL.petResist) ready to roll: roll = throw the dice, c = the steps' added-up chances, f = their
   // factors, pct / v = their percent and its place in the vulnerable-hit counts; exp = the expected factor (the DoT check).
@@ -314,6 +315,7 @@ window.WL = window.WL || {};
       e = BU.spPotion; if (e > from) auraAdd(B_POT, prev, e < t ? e : t);
       e = BU.powerInfusion; if (e > from) auraAdd(B_PI, prev, e < t ? e : t);
       e = BU.havoc; if (e > from) auraAdd(B_HAV, prev, e < t ? e : t);
+      e = BU.soulHarvest; if (e > from) auraAdd(B_SH, prev, e < t ? e : t);   // round 330 [A140]
       if (upn.length > n0 + 1) upSort(n0);
       for (i = 0; i < DL.length; i++) { e = DL[i].expires; if (e > from) auraAdd(DL[i].aura, prev, e < t ? e : t); }
       if (NT > 1) {
@@ -339,6 +341,7 @@ window.WL = window.WL || {};
       // end / clip, and it only changes at events, so it holds for the whole of [a, b]. [A82]
       if (S.channel) return;
       var from = Math.max(a, S.lastSpend + FSR, S.innervateUntil);
+      if (SH && BU.soulHarvest > a + EPS) { shRegen(a, b, from); return; }   // round 330: under Soul Harvest (spiritRegenS splits [a, b] at its end) [A140]
       if (CREG.length && from > a) {                                // round 210: Violet Meditation, a part of it also while casting
         var cr = castRegenPct(), to = Math.min(b, from), lo = Math.max(a, S.innervateUntil);
         if (cr > 0 && to > lo) { var bc = S.mana; S.mana = Math.min(stats.maxMana, S.mana + SPI_REGEN * cr / 100 * (to - lo)); res.manaFromSpirit += S.mana - bc; }
@@ -346,6 +349,56 @@ window.WL = window.WL || {};
       if (b <= from) return;
       var before = S.mana; S.mana = Math.min(stats.maxMana, S.mana + SPI_REGEN * (b - from));
       res.manaFromSpirit += S.mana - before; res.fsrOutTime += b - from;
+    }
+    // ---------- Soul Harvesting (round 330, user: "implement the talents that haven't been implemented yet") [A140] ----------
+    // With the talent and fight.soulHarvestEvery = N s (0 = off), an add dies under your Drain Soul every N s (N, 2N, …; no
+    // dice). When one is due you put Drain Soul on it at your next decision (decide → harvestCast): one global cooldown and
+    // Drain Soul's mana (a channel: it spends when it starts), no damage, no hit roll, no procs; not while moving. The add dies
+    // as that global cooldown ends (event 'soulHarvest') → Soul Harvest for durSec (10 s; a new kill restarts the 10 s).
+    // While it is up: castRegenPct (50 / 100%) of your Spirit regeneration also runs inside the 5-second rule (adds to Violet
+    // Meditation, at most 100%), and all of your Spirit regeneration is raised by regenPct (50 / 100%), inside and outside the
+    // rule. Only Spirit regeneration counts as "Mana regeneration": not MP5, Life Tap, Innervate's ticks, potions, runes or
+    // mana procs. No Spirit regeneration while you channel, so none then either (round 117). The adds are not the extra
+    // targets of fight.targets (those live the whole fight).
+    var SH = tv('soulHarvesting') > 0 && cfg.fight.soulHarvestEvery > 0 && table.drainSoul && SPI_REGEN > 0
+      ? { every: +cfg.fight.soulHarvestEvery, cast: tv('soulHarvesting', 'castRegenPct'), mult: 1 + tv('soulHarvesting', 'regenPct') / 100,
+          dur: tv('soulHarvesting', 'durSec'), next: +cfg.fight.soulHarvestEvery } : null;
+    if (SH) { res.harvestCasts = 0; res.harvests = 0; res.manaFromHarvest = 0; }   // Drain Soul casts on adds, kills, mana of the Soul Harvest part
+    // Spirit regeneration over [a, b] (all of it inside Soul Harvest), from = when the 5-second rule ends (or Innervate).
+    function shRegen(a, b, from) {
+      var lo = Math.max(a, S.innervateUntil), to = Math.min(b, from), bc = S.mana, base = 0, full = 0;
+      if (to > lo) {                                                     // inside the rule: Violet Meditation + Soul Harvest
+        var vm = CREG.length ? castRegenPct() : 0, cr = Math.min(100, vm + SH.cast);
+        base += SPI_REGEN * vm / 100 * (to - lo); full += SPI_REGEN * SH.mult * cr / 100 * (to - lo);
+      }
+      if (b > from) { base += SPI_REGEN * (b - from); full += SPI_REGEN * SH.mult * (b - from); res.fsrOutTime += b - from; }
+      if (!(full > 0)) return;
+      S.mana = Math.min(stats.maxMana, S.mana + full);
+      var got = S.mana - bc; res.manaFromSpirit += got; res.manaFromHarvest += got * (1 - base / full);   // the Soul Harvest part
+    }
+    // spiritRegen over [a, b], split where Soul Harvest ends (it only starts at an event, so never inside [a, b]).
+    function spiritRegenS(a, b) {
+      var u = SH ? BU.soulHarvest : -1;
+      if (u > a + EPS && u < b - EPS) { spiritRegen(a, u); spiritRegen(u, b); } else spiritRegen(a, b);
+    }
+    function harvestCast() {                                             // true = the decision is taken
+      var cost = effectiveCost('drainSoul');
+      if (S.mana < cost) {
+        if (stats.maxMana < cost) { SH.next = Infinity; return false; }
+        lifeTap(); return true;                                          // Life Tap first, the add waits
+      }
+      do SH.next += SH.every; while (SH.next <= S.t + EPS);              // adds that died while you were busy are not caught up
+      var g = S.gcd();
+      S.mana -= cost;
+      if (P0.trManaCastL.length && table.drainSoul.cost > 0) trOnManaCast();   // a cast that costs mana (round 314) [A116]
+      if (cost > 0) S.lastSpend = S.t;                                   // 5-second rule: a channel spends when it starts
+      row('drainSoul').casts++; row('drainSoul').castTime += g; res.harvestCasts++;
+      S.minManaCheck();
+      if (logOn) L('cast', 'drainSoul', { castTime: 0, gcd: +g.toFixed(3), channel: +g.toFixed(3), harvest: true });
+      S.busyUntil = S.t + g; S.gcdReady = S.t + g;
+      H.push(ev0(S.t + g, 0, 'soulHarvest'));                            // the add dies (before the next decision)
+      scheduleDecide(S.gcdReady);
+      return true;
     }
     function updateTime(t) {
       trackAuras(S.t, t < dur ? t : dur);
@@ -360,8 +413,8 @@ window.WL = window.WL || {};
       if (SPI_REGEN > 0) {
         if (S.spendAt != null && S.spendAt <= t + EPS) {
           var mid = Math.min(t, Math.max(S.lastRegen, S.spendAt));
-          spiritRegen(S.lastRegen, mid); S.lastSpend = S.spendAt; S.spendAt = null; spiritRegen(mid, t);
-        } else spiritRegen(S.lastRegen, t);
+          spiritRegenS(S.lastRegen, mid); S.lastSpend = S.spendAt; S.spendAt = null; spiritRegenS(mid, t);   // spiritRegenS: round 330 [A140]
+        } else spiritRegenS(S.lastRegen, t);
       }
       S.lastRegen = t;
     }
@@ -1980,6 +2033,7 @@ window.WL = window.WL || {};
       manaBuffCheck();
       if (manaItems.length) useManaItems();
       if (TRK.length) { useManaTrinkets(); setLowMana(); }               // round 166; round 210: set bonus
+      if (SH && S.t >= SH.next - EPS && !isMoving(S.t) && harvestCast()) return;   // round 330: Drain Soul on a dying add (Soul Harvesting) [A140]
       if (explosives.length && useExplosive()) return;
       if (TL && !TL.turn && timelineStep()) return;
       var fit = TL && !TL.turn && TL.wake != null ? TL.wake : null;       // a gap before the next timeline entry
@@ -2137,6 +2191,8 @@ window.WL = window.WL || {};
         if (!dx || dx.inst !== ev.inst) continue;
         periodicTickX(ev.gen, ev.key, dx.snap, ev.i);
         if (ev.i === dx.ticks - 1) xdotDel(ev.gen, ev.key);
+      } else if (ev.type === 'soulHarvest') {                       // round 330: the add dies under your Drain Soul [A140]
+        BU.soulHarvest = S.t + SH.dur; bset(B_SH); res.harvests++; L('buff', 'soulHarvest');
       } else if (ev.type === 'heal') {                              // the healing setting (round 119)
         var hb = S.health; gainHealth(HEAL.amt, 'healed'); L('heal', 'heal', { gain: Math.round(S.health - hb) });
       } else if (ev.type === 'sacTick') {                           // Voidwalker / Felhunter sacrifice (round 119)
@@ -2281,6 +2337,7 @@ window.WL = window.WL || {};
     var tpsSum = 0, hp = { min: Infinity, tap: 0, self: 0, healed: 0, leech: 0, sac: 0, blocked: 0, regen: 0 };   // threat and health (round 119)             // W3 mana / pet-mana summary
     var exDmg = 0, exTime = 0, preDmg = 0, preTime = 0;                        // execute split (round 44)
     var skipAgg = {};                                                          // end-of-fight DoT skips (round 53)
+    var shAgg = null;                                                          // Soul Harvesting (round 330) [A140]
     for (var i = 0; i < n; i++) {
       var fp = WL.fightParams(cfg, i);
       var r = WL.simulateOnce(build, raceKey, cfg, { pre: pre, seed: fp.seed, duration: fp.duration, log: i === 0 && opt.log !== false });
@@ -2288,6 +2345,7 @@ window.WL = window.WL || {};
       dpsList.push(r.dps); durSum += r.duration; lifeTaps += r.lifeTaps; movingTaps += r.movingTaps || 0; clipped += r.clipped; push.n += r.pushbacks; push.time += r.pushbackTime; push.resisted += r.pushResisted; minMana = Math.min(minMana, r.minMana);
       for (var uk in r.uptime) upPct[uk] = (upPct[uk] || 0) + 100 * r.uptime[uk] / r.duration;
       tapPct += 100 * (r.tapTime || 0) / r.duration; idleSec += r.idle; spiRegen += r.manaFromSpirit || 0; fsrOut += r.fsrOutTime || 0; sacMana += r.manaFromSac || 0;
+      if (r.harvestCasts != null) { shAgg = shAgg || { casts: 0, kills: 0, mana: 0 }; shAgg.casts += r.harvestCasts; shAgg.kills += r.harvests; shAgg.mana += r.manaFromHarvest; }   // round 330 [A140]
       tpsSum += r.threat / r.duration; hp.min = Math.min(hp.min, r.health.min);
       var rh = r.health; hp.tap += rh.tap; hp.self += rh.self; hp.healed += rh.healed; hp.leech += rh.leech; hp.sac += rh.sac; hp.blocked += rh.blocked; hp.regen += rh.regen || 0;
       exDmg += r.exDmg; exTime += r.exTime; preDmg += r.preDmg; preTime += r.preTime;
@@ -2316,7 +2374,7 @@ window.WL = window.WL || {};
     var nb = 24, lo = sorted[0], hi = sorted[n - 1], w = (hi - lo) / nb || 1, counts = [];
     for (var bi = 0; bi < nb; bi++) counts.push(0);
     dpsList.forEach(function (x) { counts[Math.min(nb - 1, Math.floor((x - lo) / w))]++; });
-    return {
+    var out = {
       uptimePct: upPct, dpsHist: { min: lo, max: hi, width: w, counts: counts },
       tps: tpsSum / n,                                                            // threat per second (round 119)
       health: { max: stats.maxHealth, min: hp.min, tapAvg: hp.tap, selfAvg: hp.self, healedAvg: hp.healed, leechAvg: hp.leech, sacAvg: hp.sac, blockedSecAvg: hp.blocked, regenAvg: hp.regen },
@@ -2331,6 +2389,10 @@ window.WL = window.WL || {};
       dotSkips: skipAgg,
       log: first.log, firstFight: first,
     };
+    // Round 330 [A140]: Soul Harvesting — per fight: Drain Soul casts on dying adds, kills (Soul Harvests), and the mana of
+    // the Soul Harvest part of your Spirit regeneration (already in spiritRegenAvg). Only with the setting and the talent.
+    if (shAgg) out.mana.harvest = { castsAvg: shAgg.casts / n, killsAvg: shAgg.kills / n, manaAvg: shAgg.mana / n };
+    return out;
   };
 
   // Stat weights: DPS gained per 1 SP, per 1% hit, per 1% crit, per 1% haste, per 1 Int, per 1 Spell Pierce.

@@ -265,6 +265,8 @@ window.WL = window.WL || {};
           : !WL.pierceBonusOn(cfg, pr.R) ? ' Spell Pierce gives no bonus damage while its share is under 1% (' + f(WL.fittedShare(-pr.R, cb.casterLevel || 60) * 100, 2) + '%; 6 Spell Pierce at level 60).' : '') : ''));   // round 249
     }
     if (extra) notes.push('On an extra target only its own Curse of the Elements and Improved Shadow Bolt count; Wrack\'s and Soul Siphon\'s bonuses do not apply there.');
+    // Round 330 [A140]: Soul Harvesting with "Add dies under Drain Soul every (s)" — those casts go on a dying add.
+    if (bk === 'drainSoul' && tv('soulHarvesting') && cfg.fight.soulHarvestEvery > 0) notes.push('Soul Harvesting: every ' + cfg.fight.soulHarvestEvery + ' s an add dies under your Drain Soul. Those casts cost ' + f(e.cost, 0) + ' mana and one global cooldown and deal no damage here (the add dies as the global cooldown ends); each kill gives Soul Harvest for ' + tv('soulHarvesting', 'durSec') + ' s: ' + tv('soulHarvesting', 'castRegenPct') + '% of your Spirit regeneration also while casting, and all of it +' + tv('soulHarvesting', 'regenPct') + '%.');
     if (s.nf && e.nf && tv('nightfall')) notes.push('Under Shadow Trance (Nightfall) this build casts Rank ' + s.nf.rank + ' instead: ' + s.nf.base + ' + ' + s.nf.coef + ' × spell power, ' + f(e.nf.cost, 0) + ' mana, instant.');   // round 317
     return { title: s.name + (s.rank ? ' (Rank ' + s.rank + ')' : ''), steps: steps, notes: notes, values: values };
   };

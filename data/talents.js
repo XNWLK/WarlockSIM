@@ -21,7 +21,7 @@ WL.TALENTS = [
   // Patch 2026-10-16: Malediction (periodic damage +1–5%) was replaced by Grim Reach, range only. Same place in the tree;
   // `wid` is Malediction's talent-calculator id (the slot); Grim Reach is spell 18218 on Wowhead Forever (icon from there). [A93]
   { key: 'grimReach',           tree: 'affliction', wid: 105923, name: 'Grim Reach',            row: 1, col: 0, ranks: 2, v: { rangePct: [10, 20] }, patch: '2026-10-16' },   // range only, no damage effect
-  { key: 'soulHarvesting',      tree: 'affliction', wid: 105922, name: 'Soul Harvesting',       row: 1, col: 1, ranks: 2, v: {} },
+  { key: 'soulHarvesting',      tree: 'affliction', wid: 105922, name: 'Soul Harvesting',       row: 1, col: 1, ranks: 2, v: { castRegenPct: [50, 100], regenPct: [50, 100], durSec: [10, 10] } },   // round 330: Soul Harvest (fight.soulHarvestEvery) [A140]
   { key: 'improvedDrains',      tree: 'affliction', wid: 105920, name: 'Improved Drains',       row: 1, col: 2, ranks: 3, v: { dmgPct: [7, 13, 20] } },
   { key: 'improvedBaneOfAgony', tree: 'affliction', wid: 105919, name: 'Improved Bane of Agony',row: 2, col: 0, ranks: 2, v: { dmgPct: [5, 10] } },
   { key: 'felConcentration',    tree: 'affliction', wid: 105918, name: 'Fel Concentration',     row: 2, col: 1, ranks: 3, v: { resistPct: [23, 47, 70] } },   // pushback (round 78, A76)
