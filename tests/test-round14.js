@@ -90,11 +90,11 @@
     T.eq(sap.join(','), '0', 'Sapper once (5 min cooldown) at the pull');
     T.eq(dyn.length, 3, 'Dense Dynamite 3× in 130 s (' + dyn.join(', ') + ')');
     T.ok(dyn[1] - dyn[0] >= 60 - 1e-9 && dyn[2] - dyn[1] >= 60 - 1e-9, 'Dynamite cooldown ≥ 60 s');
-    T.near(dyn[0], 1.0, 1e-9, 'second item waits for the 1 s item GCD after the Sapper');
+    T.near(dyn[0], 0, 1e-9, 'the Sapper is off the GCD (round 330, user): Dynamite goes out at the same moment');
     var hits = on.log.filter(function (e) { return e.type === 'hit' && e.spell === 'item:denseDynamite'; });
     T.ok(hits.every(function (e) { return e.dmg >= 340 && e.dmg <= 460; }), 'Dynamite damage 340–460 (no spell power, 0% crit): ' + hits.map(function (e) { return e.dmg; }).join(', '));
     var firstSB = on.log.filter(function (e) { return e.type === 'cast' && e.spell === 'shadowBolt'; })[0];
-    T.near(firstSB.t, 2.0, 1e-9, 'first Shadow Bolt after two 1 s item GCDs');
+    T.near(firstSB.t, 1.0, 1e-9, 'first Shadow Bolt after one 1 s item GCD (the Dynamite one; the Sapper has none)');
     T.ok(on.dps > off.dps, 'explosives add DPS (' + on.dps.toFixed(1) + ' vs ' + off.dps.toFixed(1) + ')');
     var stat = WL.computeStats(tb([]), 'human', c);
     T.near(stat.sp, WL.computeStats(tb([]), 'human', det(base())).sp, 1e-9, 'explosives do not change static stats');
