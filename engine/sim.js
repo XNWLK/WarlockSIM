@@ -125,7 +125,7 @@ window.WL = window.WL || {};
     P0.trAplL = T(function (x) { return x.u && x.kind !== 'mana' && x.pol !== 'never' && x.uon; });
     P0.EPR = WL.equippedEnchantFx ? WL.equippedEnchantFx(cfg) : [];
     P0.IFX = (WL.equippedItemFx ? WL.equippedItemFx(cfg) : []).filter(function (x) { return x.fx.proc; });
-    P0.hpRegen = WL.healthRegenTick(cfg, raceKey, stats);              // round 318: health regeneration ticks in combat [A83]
+    P0.hpRegen = WL.healthRegenTick(cfg, raceKey, stats, build);       // round 318: health regeneration ticks in combat [A83]; round 330: + Demon Armor [A141]
     // the priority (round 157: built-in actions and the build's rules)
     P0.ROT = WL.effectiveRotation(build, cfg);
     P0.ACTS = P0.ROT.map(function (k) { return WL.actionOf(k, build); });
@@ -159,12 +159,15 @@ window.WL = window.WL || {};
   // from the pull credits HP5 × tickS / 5 (0.404 × HP5; HP5 = the worn items', WL.gearHp5); no Spirit health regeneration in
   // combat, except a Troll's 0.2 of its own out-of-combat tick (Regeneration: 1.2 × 1.517 × the Warlock's table rate, 5/39 a
   // point of Spirit up to 50 and 1/22 above).
-  WL.healthRegenTick = function (cfg, raceKey, stats) {
+  // Round 330 [A141]: + your Demon Armor's HP5 (WL.demonArmorOf: 15, × 1.15 / 1.30 with the build's Demonic Aegis) when
+  // fight.demonArmor is on — `da` = that HP5 (0 when off); `hp5` stays the items'.
+  WL.healthRegenTick = function (cfg, raceKey, stats, build) {
     var hr = cfg && cfg.combat && cfg.combat.healthRegen; if (!hr || !(hr.tickS > 0)) return null;
     var hp5 = WL.gearHp5 ? WL.gearHp5(cfg) : 0, spi = (stats && stats.spi) || 0, troll = 0;
+    var dArm = WL.demonArmorOf ? WL.demonArmorOf(cfg, build) : null, da = dArm ? dArm.hp5 : 0;   // round 330 [A141]
     if (raceKey === 'troll') troll = hr.trollInCombat * hr.trollRegen * hr.spiritK * (hr.perSpi50 * Math.min(spi, 50) + hr.perSpiAbove * Math.max(spi - 50, 0));
-    var amt = hp5 * hr.tickS / 5 + troll;
-    return amt > 0 ? { tick: hr.tickS, amt: amt, hp5: hp5, troll: troll } : null;
+    var amt = (hp5 + da) * hr.tickS / 5 + troll;
+    return amt > 0 ? { tick: hr.tickS, amt: amt, hp5: hp5, da: da, troll: troll } : null;
   };
   WL.simulateOnce = function (build, raceKey, cfg, opt) {
     opt = opt || {};
@@ -409,7 +412,7 @@ window.WL = window.WL || {};
     // Your health starts full. It pays for Life Tap (424), Hellfire's ticks on yourself, the Demonic Rune (800) and the Goblin
     // Sapper; it comes back from the healing setting (fight.healAmount every fight.healEvery s), from Drain Life, Siphon Life,
     // Death Coil and Touch of the Grave (their damage × fight.leechFactor since round 318), from the Felhunter sacrifice and
-    // (round 318) from health regeneration ticks (HP5 of worn items, a Troll's in-combat share). Nothing may take you to 0: a Life Tap
+    // (round 318) from health regeneration ticks (HP5 of worn items and, round 330, Demon Armor; a Troll's in-combat share). Nothing may take you to 0: a Life Tap
     // waits for health, a rune / Sapper is not used, Hellfire is only started when the whole channel is affordable (counting
     // the heals due during it) and ends early if the next tick would kill you. Damage from the boss is not modelled.
     var HEAL = cfg.fight.healAmount > 0 && cfg.fight.healEvery > 0 ? { amt: cfg.fight.healAmount, every: cfg.fight.healEvery } : null;
@@ -2319,7 +2322,8 @@ window.WL = window.WL || {};
     return {
       uptimePct: upPct, dpsHist: { min: lo, max: hi, width: w, counts: counts },
       tps: tpsSum / n,                                                            // threat per second (round 119)
-      health: { max: stats.maxHealth, min: hp.min, tapAvg: hp.tap, selfAvg: hp.self, healedAvg: hp.healed, leechAvg: hp.leech, sacAvg: hp.sac, blockedSecAvg: hp.blocked, regenAvg: hp.regen },
+      health: { max: stats.maxHealth, min: hp.min, tapAvg: hp.tap, selfAvg: hp.self, healedAvg: hp.healed, leechAvg: hp.leech, sacAvg: hp.sac, blockedSecAvg: hp.blocked, regenAvg: hp.regen,
+        demonArmor: WL.demonArmorOf ? WL.demonArmorOf(cfgG, build) : null },   // round 330: your Demon Armor (null = off) [A141]
       mana: { sacAvg: sacMana / n, spiritRegenAvg: spiRegen / n, fsrOutSecAvg: fsrOut / n, tapTimePct: tapPct / n, petOomFightsPct: 100 * petOomFights / n, petOomSecAvg: petOomFights ? petOomSec / petOomFights : 0, idleSecAvg: idleSec / n },
       build: build, race: raceKey, stats: stats, table: table, iterations: n,
       dps: mean, dpsMedian: median, dpsSd: sd, dpsMin: sorted[0], dpsMax: sorted[n - 1],

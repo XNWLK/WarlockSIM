@@ -147,6 +147,13 @@ window.WL = window.WL || {};
       values.mana = gain;
       step('Cost', SPELLS.lifeTap.healthCost + ' health and one global cooldown', '');
       notes.push('Cast by itself whenever the next spell costs more mana than you have. It does not restart the 5-second rule, and nothing reduces its health cost.');
+      // Round 330 [A141]: the health your Demon Armor gives back
+      var ltDa = WL.demonArmorOf ? WL.demonArmorOf(cfg, build) : null, ltHr = cb.healthRegen;
+      if (ltDa && ltHr && ltHr.tickS > 0) {
+        values.demonArmorHp5 = ltDa.hp5; values.demonArmorTick = ltDa.hp5 * ltHr.tickS / 5;
+        notes.push('Your Demon Armor (Fight & pets) gives health back: ' + f(WL.DEMON_ARMOR.hp5, 2) + ' health per 5 s' + (ltDa.aegis ? ' × ' + ltDa.mult.toFixed(2) + ' Demonic Aegis = ' + f(ltDa.hp5, 2) : '') +
+          ', ' + f(values.demonArmorTick, 3) + ' every ' + ltHr.tickS + ' s in combat (' + (ltHr.tickS / 5).toFixed(3) + ' of it a tick). Its armor and Shadow resistance do nothing here: the boss does not hit you.');
+      }
       return { title: 'Life Tap', steps: steps, notes: notes, values: values };
     }
 

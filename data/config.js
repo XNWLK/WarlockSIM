@@ -33,6 +33,11 @@ WL.DEFAULT_CONFIG = {
     // Siphon Life, Death Coil, Touch of the Grave — heals damage × leechFactor. Default 1 (user, 2026-12-03: "set default leech
     // to 1"; the full heal, as in rounds 119–317); the setting lets you try the observed 0.5–1.0. [A83]
     leechFactor: 1,
+    // Round 330 (user: "implement the talents that haven't been implemented yet" → "do all"): your own Demon Armor, kept up
+    // all fight (Warlocks keep it up): its 15 health per 5 s (× 1.15 / 1.30 with Demonic Aegis) regenerate in combat like an
+    // item's HP5; its armor and Shadow resistance do nothing here (the boss does not hit you). false = not up. WL.DEMON_ARMOR,
+    // WL.demonArmorOf (data/trinkets.js). [A141]
+    demonArmor: true,
     // Round 209 (user): what the boss is and where the fight is — only trinket effects depend on them (WL.BOSS_TYPES,
     // WL.ZONE_TYPES in data/trinkets.js; '' = not set). [A113]
     bossType: '', zone: '',

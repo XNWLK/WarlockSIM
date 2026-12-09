@@ -7,6 +7,7 @@
     c.combat.baseHitPct = 100; c.combat.maxHitPct = 100; c.gear.hitPct = 0; c.gear.critPct = 0; c.gear.critPct -= 2;
     c.gear.pierce = 0; c.fight.durationVarPct = c.fight.durationVarSec = 0; c.options.useCurseOfElements = false; c.combat.levelResist.on = false; c.options.includePetDamage = false;
     c.options.activesPolicy = 'pull'; c.options.dotEndCheck = false;
+    c.fight.demonArmor = false;   // round 330: the health books here have no regeneration (Demon Armor: test-round330c.js)
     Object.keys(c.buffs).forEach(function (k) { c.buffs[k].on = false; });
     Object.keys(c.debuffs).forEach(function (k) { c.debuffs[k].on = false; });
     Object.keys(c.consumables).forEach(function (k) { c.consumables[k].on = false; });

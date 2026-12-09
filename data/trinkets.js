@@ -396,8 +396,8 @@ WL.equippedItemFx = function (cfg) {
 // Round 318 (user: "do all 4"; public evidence notes (Forever, 2026-09-27 … 11-25): health regeneration's HP5 ticks in combat)
 // [A83]: the items of the gear lists with "Equip: Restores +N health per 5 sec." (their Forever tooltips, data/item-tips.js,
 // 2026-11-23) — the item list (data/item-db.js) carries no HP5 stat. Only worn items count (the gear builder on); an off hand
-// only while the main hand is not a two-hander. Nothing else of the sim gives HP5 (Demon Armor and Troll's Blood potions are
-// not in it).
+// only while the main hand is not a two-hander. Besides them only Demon Armor gives HP5 (round 330, WL.DEMON_ARMOR below);
+// Troll's Blood potions are not in the sim.
 WL.ITEM_HP5 = { 6461: 10, 6910: 5, 7684: 9, 10659: 6, 11922: 8, 13217: 6, 17743: 11, 18353: 18, 18602: 12, 273039: 5, 273053: 8,
   275740: 9, 279853: 22, 284162: 29, 284668: 5, 285348: 8, 287028: 14, 287038: 18 };
 WL.gearHp5 = function (cfg) {
@@ -409,6 +409,25 @@ WL.gearHp5 = function (cfg) {
   });
   return n;
 };
+// ---------- Demon Armor (round 330) [A141] ----------
+// Round 330 (user: "implement the talents that haven't been implemented yet" → "do all": Demonic Aegis). Your own Demon Armor,
+// level-60 rank (Wowhead Forever spell 11735, 1,580 mana, 30 min): "Protects the caster, increasing armor by 570, Shadow
+// resistance by 15 and increases health regeneration by 15 health per 5 sec." (ranks 706 / 1086 / 11733 / 11734 give
+// 210 / 300 / 390 / 480 armor; Demon Skin, levels 1–10, is replaced by it). Kept up all fight (cast before the pull) while
+// Fight & pets → "Demon Armor" (fight.demonArmor) is on. Demonic Aegis multiplies all three by 1.15 / 1.30. Only the health
+// regeneration does something here: its HP5 ticks in combat like an item's (public evidence notes, Forever, 2026-11-19 …
+// 11-25: level-60 Warlocks regenerate Demon Armor's 15 × 0.404 a tick; 18.5–19.5 HP5 with Demonic Aegis 2/2, the sim takes
+// the talent's × 1.30 = 19.5). Armor and Shadow resistance are listed only: the boss does not hit you.
+WL.DEMON_ARMOR = { id: 11735, name: 'Demon Armor', hp5: 15, armor: 570, shadowRes: 15, mana: 1580, durationS: 1800,
+  text: 'Protects the caster, increasing armor by 570, Shadow resistance by 15 and increases health regeneration by 15 health per 5 sec. for 30 min.' };
+// { mult, aegis (rank), hp5, armor, shadowRes } of your Demon Armor with this build's Demonic Aegis, or null when it is off.
+WL.demonArmorOf = function (cfg, build) {
+  if (cfg && cfg.fight && cfg.fight.demonArmor === false) return null;
+  var D = WL.DEMON_ARMOR, rk = (build && build.talents && build.talents.demonicAegis) || 0;
+  var mult = 1 + (rk && WL.talentValue ? WL.talentValue(build, 'demonicAegis', 'effectPct') : 0) / 100;
+  return { mult: mult, aegis: rk, hp5: D.hp5 * mult, armor: D.armor * mult, shadowRes: D.shadowRes * mult };
+};
+// ---------- /Demon Armor ----------
 // What an item's effect does, for the gear builder.
 WL.itemFxText = function (fx) {
   var p = fx.proc, u = fx.use, pp = fx.prepull, cap = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };

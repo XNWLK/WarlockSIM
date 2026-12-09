@@ -267,7 +267,7 @@
     soulHarvesting: ['none', 'Not simulated: it needs an enemy dying under your Drain Soul.'],
     curseOfExhaustion: ['none', 'Not simulated: a movement slow.'],
     improvedHealthFunnel: ['none', 'Not simulated: Health Funnel is never cast.'],
-    demonicAegis: ['none', 'Not simulated: armor spells.'],
+    demonicAegis: ['part', 'Partly simulated: the health regeneration of your Demon Armor × 1.15 / 1.30 counts (Fight & pets → Demon Armor); its armor and Shadow resistance do nothing (the boss does not hit you).'],   // round 330 [A141]
     improvedVoidwalker: ['none', 'Not simulated.'],
     improvedFelhunter: ['none', 'Not simulated.'],
     pyroclasm: ['none', 'Not simulated: stuns.'],
@@ -446,6 +446,7 @@
   }
   var boxFields = [['o_coe', 'options', 'useCurseOfElements'], ['o_pet', 'options', 'includePetDamage'], ['o_critAll', 'gear', 'critIncludesAll'],
     ['o_multiDot', 'fight', 'multiDot'], ['o_ltMove', 'fight', 'lifeTapWhileMoving'], ['o_clipReact', 'fight', 'clipReaction'],   // o_clipReact: round 291
+    ['o_demonArmor', 'fight', 'demonArmor'],   // round 330: your Demon Armor [A141]
     ['o_bookRanks', 'options', 'bookRanks'], ['o_dotEnd', 'options', 'dotEndCheck'],
     ['o_eng', 'professions', 'engineering']];
   function initSettings() {
@@ -1997,6 +1998,9 @@
       (h.selfAvg > 0.5 ? kv('Health lost to your own spells and items', fmt(h.selfAvg, 0)) : '') +
       kv('Health healed back per fight', fmt(h.healedAvg, 0) + (h.leechAvg > 0.5 ? ' + ' + fmt(h.leechAvg, 0) + ' drained' : '') + (h.sacAvg > 0.5 ? ' + ' + fmt(h.sacAvg, 0) + ' Felhunter' : '') + (h.regenAvg > 0.5 ? ' + ' + fmt(h.regenAvg, 0) + ' regeneration' : '')) +   // round 318: regeneration
       kv('Lowest health in any fight', fmt(h.min, 0) + ' / ' + fmt(h.max, 0)) +
+      // Round 330 [A141]: your Demon Armor — its health regeneration counts; its armor and Shadow resistance are only listed
+      (h.demonArmor ? kv('Demon Armor' + (h.demonArmor.aegis ? ' (Demonic Aegis ' + h.demonArmor.aegis + '/2)' : ''), String(+h.demonArmor.hp5.toFixed(2)) + ' health per 5 s · ' +
+        String(+h.demonArmor.armor.toFixed(2)) + ' armor and ' + String(+h.demonArmor.shadowRes.toFixed(2)) + ' Shadow resistance (no effect: the boss does not hit you)') : '') +
       (h.blockedSecAvg > 0.05 ? '<span style="color:var(--bad)">Waiting for health to Life Tap</span><span class="n" style="color:var(--bad)">' + fmt(h.blockedSecAvg, 1) + ' s per fight</span>' : '');
   }
   // W3: mana summary (all fights) + mana over time in fight #1 (you, and the pet if it casts spells).

@@ -1369,7 +1369,7 @@ window.WL = window.WL || {};
     } else if (kind === 'autocastOtherCooldowns' || kind === 'castAllStatBuffCooldowns' || kind === 'activateAllStatBuffProcAuras') {
       this.once('cds', 'Cooldown rows (autocast other cooldowns) are left out: racials, potions, Power Infusion and on-use trinkets are settings here, used by themselves.'); return;
     } else { this.warn('"' + kind.replace(/([A-Z])/g, '_$1').toLowerCase() + '" has no equivalent here — left out'); return; }
-    if (!spell) { var nm = idName(o2.spellId); this.warn('"' + nm + '" is not a spell this sim casts in its priority' + (/^summon_|fel_domination|demonic_sacrifice/.test(nm) ? ' (pets are a build setting here)' : /blood_fury|berserking|power_infusion|eureka|innervate|mana_tide/.test(nm) ? ' (racials and outside buffs are settings here)' : '') + ' — left out'); return; }
+    if (!spell) { var nm = idName(o2.spellId); this.warn('"' + nm + '" is not a spell this sim casts in its priority' + (/^summon_|fel_domination|demonic_sacrifice/.test(nm) ? ' (pets are a build setting here)' : /blood_fury|berserking|power_infusion|eureka|innervate|mana_tide/.test(nm) ? ' (racials and outside buffs are settings here)' : /^demon_armor|^demon_skin/.test(nm) ? ' (Demon Armor is a Fight & pets setting here, up the whole fight)' : '') + ' — left out'); return; }
     if (spell === 'baneOfHavoc') { this.note('Bane of Havoc rows are left out: this sim casts it by itself with 2 or more targets (and the talent).'); return; }
     if (WL.RULE_SPELLS.indexOf(spell) < 0) { this.warn(WL.SPELLS[spell].name + ' is not used in this sim\'s priority — left out'); return; }
     if (unk.length) {

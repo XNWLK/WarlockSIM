@@ -45,7 +45,7 @@ const TALENT_NOTES = {
   improvedImp: 'Multiplies the Imp\'s whole Firebolt hit by 1.10 / 1.20 / 1.30. Fire Shield is not simulated.',
   demonicEmbrace: 'Multiplies your Stamina. That only matters for your health and for Touch of the Grave.',
   unholyPower: 'Multiplies everything your demon deals: melee, Firebolt, Lash of Pain and the Demonic Brand hit.',
-  demonicAegis: 'Not simulated (armor spells).',
+  demonicAegis: 'Multiplies your Demon Armor (Fight & pets, on by default) by 1.15 / 1.30: its 15 health per 5 s become 17.25 / 19.5 (section 10). Its armor and Shadow resistance are only listed (the boss does not hit you); no damage of its own.',   // round 330 [A141]
   improvedVoidwalker: 'Not simulated.',
   felVitality: 'Multiplies your maximum mana (times the Gnome\'s Expansive Mind) and your demon\'s maximum mana. Demon health is not simulated.',
   demonicEnergies: 'When you Life Tap, your demon gains 50 / 100% of the mana you actually gained (after the cap at your maximum mana). The healing part is not simulated.',
@@ -88,6 +88,7 @@ const VALUE_LABELS = {
   'soulSiphon.perEffectPct': ['per effect +', '%'], 'soulSiphon.maxPct': ['maximum +', '%'], 'shadowMastery.shadowPct': ['Shadow damage +', '%'],
   'improvedImp.firebolt': ['Firebolt +', '%'], 'demonicEmbrace.staPct': ['Stamina +', '%'], 'unholyPower.petDmgPct': ['demon damage +', '%'],
   'felVitality.manaPct': ['maximum mana +', '%'], 'demonicEnergies.healPct': ['heal (not simulated) ', '%'], 'demonicEnergies.tapPct': ['Life Tap mana to the demon ', '%'],
+  'demonicAegis.effectPct': ['Demon Armor +', '%'],   // round 330 [A141]
   'improvedSayaad.lashPct': ['Lash of Pain base +', '%'], 'demonicSacrifice.schoolPct': ['Shadow / Fire damage +', '%'],
   'decimation.sfCdRedPct': ['Soul Fire cooldown −', '%'], 'decimation.dmgPct': ['Shadow Bolt / Searing Pain damage +', '%'], 'decimation.sfCastRedPct': ['Soul Fire cast −', '%'],
   'demonicBrand.threatRedPct': ['Searing Pain threat −', '%'], 'demonicBrand.charges': ['charges ', ''],

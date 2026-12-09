@@ -40,7 +40,7 @@ WL.TALENTS = [
   { key: 'improvedImp',         tree: 'demonology', wid: 105908, name: 'Improved Imp',          row: 0, col: 1, ranks: 3, v: { firebolt: [10, 20, 30] } },
   { key: 'demonicEmbrace',      tree: 'demonology', wid: 105907, name: 'Demonic Embrace',       row: 0, col: 2, ranks: 5, v: { staPct: [3, 6, 9, 12, 15] } },
   { key: 'unholyPower',         tree: 'demonology', wid: 105906, name: 'Unholy Power',          row: 0, col: 3, ranks: 5, v: { petDmgPct: [2, 4, 6, 8, 10] } },
-  { key: 'demonicAegis',        tree: 'demonology', wid: 105902, name: 'Demonic Aegis',         row: 1, col: 0, ranks: 2, v: {} },
+  { key: 'demonicAegis',        tree: 'demonology', wid: 105902, name: 'Demonic Aegis',         row: 1, col: 0, ranks: 2, v: { effectPct: [15, 30] } },   // round 330: Demon Armor × 1.15 / 1.30 (WL.demonArmorOf) [A141]
   { key: 'improvedVoidwalker',  tree: 'demonology', wid: 105904, name: 'Improved Voidwalker',   row: 1, col: 1, ranks: 3, v: {} },
   { key: 'felVitality',         tree: 'demonology', wid: 105903, name: 'Fel Vitality',          row: 1, col: 2, ranks: 3, v: { manaPct: [5, 10, 15] } },
   { key: 'demonicEnergies',     tree: 'demonology', wid: 105899, name: 'Demonic Energies',      row: 1, col: 3, ranks: 2, v: { healPct: [8, 15], tapPct: [50, 100] } },

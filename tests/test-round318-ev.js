@@ -10,6 +10,7 @@
   function det(f) {
     var c = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG));
     c.fight.durationVarPct = c.fight.durationVarSec = 0;
+    c.fight.demonArmor = false;   // round 330: these check items and a Troll alone (Demon Armor: test-round330c.js)
     if (f) f(c);
     return c;
   }
