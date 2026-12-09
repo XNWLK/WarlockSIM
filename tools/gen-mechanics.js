@@ -355,7 +355,8 @@ B.examples = (function () {
   // Touch of the Grave
   const tog = WL.RACES.undead.racials.filter(r => r.effect === 'proc')[0], togBase = st.maxHealth * tog.maxHealthPct / 100;
   P('#### 5. Touch of the Grave');
-  P(n(st.maxHealth) + ' health × ' + tog.maxHealthPct + '% = **' + n(togBase) + '**. Nothing multiplies it: no aura, no curse, no Improved Shadow Bolt, no Power Infusion. No spell power, no crit, no resist roll. ' + tog.chancePct + '% chance per landed damaging cast, then nothing for ' + tog.icd + ' s.');
+  const togLf = cfg.fight.leechFactor != null ? cfg.fight.leechFactor : 1, togHm = tog.healMult || 1;   // round 328: the heal [A138]
+  P(n(st.maxHealth) + ' health × ' + tog.maxHealthPct + '% = **' + n(togBase) + '**. Nothing multiplies it: no aura, no curse, no Improved Shadow Bolt, no Power Infusion. No spell power, no crit, no resist roll. ' + tog.chancePct + '% chance per landed damaging cast, then nothing for ' + tog.icd + ' s. It heals you for ' + n(togBase) + (togHm !== 1 ? ' × ' + togHm : '') + ' × the leech factor ' + togLf + ' = **' + n(togBase * togHm * togLf) + '**.');
   P('');
 
   // Succubus

@@ -3,6 +3,10 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v247
+- **Patch of 8 December 2026: Touch of the Grave** (Undead) now hits for 4% of your maximum health (was 5%), and heals you for 25% more than it hits (5% of your maximum health, as before). Every Undead build loses about 2.3 to 2.9 DPS; Wrack DS 953.6 → 951.3. Undead is no longer the best race for the two Incinerate builds: Incinerate Pandemic is now best as Orc, Incinerate DS as Gnome. The other races are unchanged. (The patch's 20% cut to pet melee fixes a bug the sim never had, so nothing changes there; pet health, Health Funnel, Healthstones and the healing items are not part of the sim.)
+- **Build Scaling: a from and a to for every stat.** Each stat now has two boxes, its value at level 0 and at the top level, and the levels between go up in even steps. Put the same number in both to keep a stat fixed: haste 2 to 2 keeps 2% haste at every level while the other stats grow. The chart's labels say so ("haste fixed at 2%"). **Default levels** sets everything back. The built-in chart is now shown only with the default levels; with your own, Draw chart simulates them.
+
 ## v246
 - **Your hit and crit talents, shown:** the sim always counted them for each build (Suppression: hit on every spell; Malevolence: crit on Shadow spells; Agonizing Flames and Fire and Brimstone: crit on Searing Pain and Conflagrate), but the page did not show it. Now the character panel's Hit % and Crit % rows name them with the points of the build under "Value for" (for example "Suppression 5/5 +5"), and the note below gives that build's hit and Shadow crit with talents.
 - The build's **Stats used** show the Shadow crit next to the crit (for example "Crit 13.2% · Shadow 18.2%"), and the hit's tip shows how it adds up (base + Suppression + gear). **Stats used in the fight** has a row for the crit of Shadow spells with Malevolence.

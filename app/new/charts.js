@@ -38,7 +38,7 @@
   var INTRO = {
     stat: 'How a build\'s damage grows as one stat on your gear goes up, with everything else as you have set it: for example where more hit stops helping.',
     len: 'Which build is ahead in short and in long fights: every build at fight lengths from 30 to 300 seconds.',
-    scale: 'DPS by gear level: every build from no spell power, hit, crit, haste or Spell Pierce (level 0) up to the top level set above.',
+    scale: 'DPS by gear level: every build from level 0 (no spell power, hit, crit, haste or Spell Pierce unless you set a "from" value above) up to the top level; a stat with the same from and to stays fixed.',
     buffs: 'For one build: what you lose without each raid buff and debuff you have on, and what you would gain with each one you have off.',
   };
   var shown = 'scale';             // the kind whose tab is open
@@ -58,19 +58,8 @@
   function cap1(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
   function selKey() { var s = N.sel; return s ? String(s).split('|')[0] : null; }
   function raceName(s, i) { var r = s.raceAt ? (i == null ? 'best' : s.raceAt[i]) : s.race; return r === 'best' ? 'best race' : WL.RACES[r] ? WL.RACES[r].name : r; }
-  // Build Scaling's gear levels (app.js scaleGear / scaleText, for the side box's heading)
-  function scaleGear(lv, def) {
-    var f = lv / def.levels, o = {};
-    Object.keys(def.max).forEach(function (k) { if ((k === 'int' || k === 'spi' || k === 'sta') && !def.intSpi) return; o[k] = +(def.max[k] * f).toFixed(k === 'hitPct' || k === 'critPct' || k === 'hastePct' ? 2 : 0); });
-    return o;
-  }
-  function scaleText(lv, def) {
-    var g = scaleGear(lv, def), p = function (v) { return fmt(v, v % 1 ? 1 : 0); };
-    var parts = [fmt(g.sp) + ' SP', p(g.hitPct) + '% hit', p(g.critPct) + '% crit', p(g.hastePct) + '% haste'];
-    if (def.max.pierce) parts.push(fmt(g.pierce) + ' Spell Pierce');
-    if (def.intSpi && (def.max.int || def.max.spi || def.max.sta)) parts.push(fmt(g.int) + ' Int', fmt(g.spi) + ' Spirit', fmt(g.sta || 0) + ' Stamina');
-    return parts.join(' · ');
-  }
+  // Build Scaling's gear levels, for the side box's heading: app.js's own text (round 329: from / to, "haste fixed at 2%")
+  function scaleText(lv, def) { return api.scaleText(lv, false, def); }
 
   // ---------- which chart app.js holds ----------
   // cache[kind] is app.js's own chart object of that kind (app.js makes a new one for every Draw chart; a redraw, the
@@ -135,12 +124,12 @@
     $('chSide').hidden = !line;
   }
   function buildSig() { return (WL.BUILDS || []).map(function (b) { return b.key + ':' + b.short; }).join('|'); }
-  function refreshBuilds() {                   // app.js's chOptions (the Builds list), keeping the top level's boxes as typed
-    var ids = ['scSp', 'scHit', 'scCrit', 'scHaste', 'scPierce', 'scInt', 'scSpi', 'scSta', 'scRace'], was = {}, cb = $('scIntSpi'), on = cb && cb.checked;
+  function refreshBuilds() {                   // app.js's chOptions (the Builds list), keeping the gear levels' boxes as typed
+    var ids = ['scSp', 'scHit', 'scCrit', 'scHaste', 'scPierce', 'scInt', 'scSpi', 'scSta', 'scRace', 'scSpFrom', 'scHitFrom', 'scCritFrom', 'scHasteFrom', 'scPierceFrom', 'scIntFrom', 'scSpiFrom', 'scStaFrom'], was = {}, cb = $('scIntSpi'), on = cb && cb.checked;
     ids.forEach(function (id) { var e = $(id); if (e) was[id] = e.value; });
     api.chOptions();
     ids.forEach(function (id) { var e = $(id); if (e && id in was) e.value = was[id]; });
-    if (cb) { cb.checked = on; ['scInt', 'scSpi', 'scSta'].forEach(function (id) { if ($(id)) $(id).disabled = !on; }); }
+    if (cb) { cb.checked = on; ['scInt', 'scSpi', 'scSta', 'scIntFrom', 'scSpiFrom', 'scStaFrom'].forEach(function (id) { if ($(id)) $(id).disabled = !on; }); }
   }
   function setFold(on) {
     folded = !!on;

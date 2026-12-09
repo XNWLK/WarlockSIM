@@ -1069,7 +1069,8 @@ window.WL = window.WL || {};
     // Round 311: what a damage key is (your demon's, an item's, its threat factor, the share of it that heals you), found once a run.
     function keyInfo(key) {
       var pet = key.indexOf('pet:') === 0, bk = key.charAt(0) === 'x' && key.charAt(2) === ':' ? key.slice(3) : key;
-      return KI[key] = { pet: pet, item: key.indexOf('trinket:') === 0, threat: pet ? 0 : threatMult(bk), leech: bk === 'touchOfTheGrave' ? 1 : (SPELLS[bk] && SPELLS[bk].leech) || 0 };
+      // Touch of the Grave heals its hit × healMult (patch 2026-12-08: × 1.25) × the leech factor, the spells their leech share. [A138]
+      return KI[key] = { pet: pet, item: key.indexOf('trinket:') === 0, threat: pet ? 0 : threatMult(bk), leech: bk === 'touchOfTheGrave' ? (TOG && TOG.healMult || 1) : (SPELLS[bk] && SPELLS[bk].leech) || 0 };
     }
     function deal(key, amount, crit, isTick, target) {
       var r = row(key), ki = KI[key] || keyInfo(key);
@@ -1082,7 +1083,7 @@ window.WL = window.WL || {};
       if (!ki.pet) {                                                                // threat and leeched health (round 119)
         var th = (amount + copied) * ki.threat;
         r.threat += th; res.threat += th;
-        if (ki.leech) gainHealth(amount * ki.leech * LEECH_F, 'leech');   // round 318: × the target's factor (Touch of the Grave too) [A83]
+        if (ki.leech) gainHealth(amount * ki.leech * LEECH_F, 'leech');   // round 318: × the target's factor (Touch of the Grave too) [A83][A138]
       }
     }
 
@@ -1423,7 +1424,8 @@ window.WL = window.WL || {};
     // Touch of the Grave (Undead) [A29]: rolls once per landed cast of a spell with a damage component — direct spells,
     // DoTs and channels on cast, never on periodic ticks, never on curses / Life Tap (beta build 2026-09-24, S12:
     // "Shadow Word: Pain activates it on cast, but not on periodic damage"). Before round 30: direct casts only.
-    // Damage: 5% of your maximum health — so it scales with Stamina. Patch 2026-10-16: nothing multiplies it any more (it
+    // Damage: 4% of your maximum health (patch 2026-12-08; 5% before) — so it scales with Stamina; it heals you for that
+    // × healMult 1.25 × the leech factor (deal(), keyInfo) [A138]. Patch 2026-10-16: nothing multiplies it any more (it
     // "no longer scales with Shadow increases on the target or the caster"; Power Infusion neither, user) — rounds 108–148
     // your Shadow auras, Improved Shadow Bolt, Curse of the Elements, Shadow and Flame and Power Infusion did. 30% chance
     // (was 10%), then an internal cooldown (race data: 15 s since round 164, 25 s before; no roll while it runs). No spell power, no crit, no resist / Spell Pierce

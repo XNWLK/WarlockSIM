@@ -46,7 +46,10 @@ WL.RACES = {
       // Patch 2026-10-16: 30% chance for casters (was 10%) with a 25 s internal cooldown, and it no longer scales with Shadow
       // damage increases on you or the target — nothing multiplies it, Power Infusion neither (user). [A29][A93]
       // Additional patch notes (round 164): internal cooldown 15 s (was 25 s). [A102]
-      { id: 1260201, name: 'Touch of the Grave', effect: 'proc', chancePct: 30, icd: 15, maxHealthPct: 5, patch: '2026-10-16' },
+      // Patch 2026-12-08 (round 328): "now does 4% of the Undead's maximum health as damage (was 5%) and now heals for 25%
+      // more" — the hit is 4% of maximum health, the heal that hit × 1.25 (= 5% of maximum health, as before) × the fight's
+      // leech factor. [A138]
+      { id: 1260201, name: 'Touch of the Grave', effect: 'proc', chancePct: 30, icd: 15, maxHealthPct: 4, healMult: 1.25, patch: '2026-12-08' },
     ],
   },
   troll: {

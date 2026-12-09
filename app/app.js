@@ -42,7 +42,7 @@
       get prevRun() { return prevRun; }, get simProg() { return simProg; }, get ed() { return ed; }, get quickRunning() { return quickRunning; },
       get chart() { return chart; }, get setups() { return setups; }, get STATS() { return STATS; }, get WSTAT_NAMES() { return WSTAT_NAMES; },
       get quick() { return quick; }, get quickSel() { return quickSel; }, get ptVals() { return ptVals; }, get heldCustoms() { return heldCustoms; },   // the build editor's quick sim (hook P7-1)
-      get CH_STATS() { return CH_STATS; }, get CH_MAX() { return CH_MAX; }, get CH_LEN() { return CH_LEN; },   // the Charts section's stats, its "every build" count, its fight lengths (hooks P4-1, P4-6)
+      get CH_STATS() { return CH_STATS; }, get CH_SCALE() { return CH_SCALE; }, get CH_MAX() { return CH_MAX; }, get CH_LEN() { return CH_LEN; },   // the Charts section's stats, its "every build" count, its fight lengths (hooks P4-1, P4-6)
       stop: function () { if (stopCur) stopCur(); },                  // what Stop does while a run is on
       detailParts: function (r) { detailRaw = true; try { return detail(r); } finally { detailRaw = false; } },   // { T: tab bodies, head }
       select: function (key) { Object.keys(open).forEach(function (k) { delete open[k]; }); if (key) open[key] = true; render(); },
@@ -62,6 +62,7 @@
       renderRefBar: function () { return renderRefBar; }, renderTotals: function () { return renderTotals; }, renderGear: function () { return renderGear; },
       renderEditor: function () { return renderEditor; }, renderCompare: function () { return renderCompare; },
       renderCompareOptions: function () { return renderCompareOptions; }, renderChart: function () { return renderChart; }, chOptions: function () { return chOptions; },
+      scaleGear: function () { return scaleGear; }, scaleText: function () { return scaleText; }, scaleLoad: function () { return scaleLoad; }, scaleIsDef: function () { return scaleIsDef; },   // round 329
       renderLen: function () { return renderLen; }, renderQuickOut: function () { return renderQuickOut; }, initSettings: function () { return initSettings; },
       readSettings: function () { return readSettings; }, markDirty: function () { return markDirty; }, showStale: function () { return showStale; },
       run: function () { return run; }, best: function () { return best; }, bestRow: function () { return bestRow; }, mainRow: function () { return mainRow; },
@@ -3842,33 +3843,104 @@
   // Round 224 (user: "also set the default level 7 pierce to 100, and adjust the levels in between accordingly"): pierce 0 → 100
   // (the levels between step up evenly, about 14 per level). A top level saved before (no v) with pierce 0 = the old default:
   // it takes the new one.
+  // Round 329 (user: "make it so we can edit the min and max for this chart. some people want to set haste for example to 2%
+  // as a fixed value without it increasing so they can see the scaling of other stats while haste stays the same"): every
+  // stat has a "from" (level 0) and a "to" (the top level); level lv = from + (to − from) × lv / levels. From = to keeps the
+  // stat fixed at that value at every level ("haste fixed at 2%"); from above to is allowed (that stat goes down). Kept as
+  // wfs.scale v: 3 { min, max }; a v2 / v1 setting loads with from 0. CH_SCALE_DEF has no min (= from 0 for every stat): it is
+  // also the shipped chart's def (data/default-scaling.js), which is used only while these settings are the defaults.
   var CH_SCALE_DEF = { levels: 7, max: { sp: 2000, hitPct: 17, critPct: 30, hastePct: 20, pierce: 100, int: 600, spi: 200, sta: 640 }, intSpi: true, race: 'listed' };
-  var CH_SCALE = JSON.parse(JSON.stringify(CH_SCALE_DEF));
-  try { var scSaved = JSON.parse(localStorage.getItem('wfs.scale') || 'null'); if (scSaved && scSaved.max) { Object.keys(CH_SCALE.max).forEach(function (k) { var v = +scSaved.max[k]; if (k === 'pierce' && !scSaved.v && v === 0) return; if (isFinite(v) && v >= 0) CH_SCALE.max[k] = v; }); CH_SCALE.intSpi = scSaved.intSpi !== false; CH_SCALE.race = scSaved.race === 'best' ? 'best' : 'listed'; } } catch (e) { /* no storage */ }
-  var SC_INPUTS = { sp: 'scSp', hitPct: 'scHit', critPct: 'scCrit', hastePct: 'scHaste', pierce: 'scPierce', int: 'scInt', spi: 'scSpi', sta: 'scSta' };
-  var SC_BASE = { int: 1, spi: 1, sta: 1 };                // the stats under the "Intellect, Spirit and Stamina grow too" switch
-  function scaleFill() {
-    Object.keys(SC_INPUTS).forEach(function (k) { $(SC_INPUTS[k]).value = CH_SCALE.max[k]; });
-    $('scIntSpi').checked = CH_SCALE.intSpi; $('scInt').disabled = $('scSpi').disabled = $('scSta').disabled = !CH_SCALE.intSpi; $('scRace').value = CH_SCALE.race;
+  var SC_KEYS = Object.keys(CH_SCALE_DEF.max);
+  function scaleDefault() { var s = JSON.parse(JSON.stringify(CH_SCALE_DEF)); s.min = {}; SC_KEYS.forEach(function (k) { s.min[k] = 0; }); return s; }
+  function scaleLoad(saved) {                     // a saved wfs.scale (v3; v2 / v1: from 0) → the chart's settings
+    var s = scaleDefault();
+    if (saved && saved.max) {
+      SC_KEYS.forEach(function (k) {
+        var w = saved.v >= 3 && saved.min ? +saved.min[k] : 0; if (isFinite(w) && w >= 0) s.min[k] = w;
+        var v = +saved.max[k]; if (k === 'pierce' && !saved.v && v === 0) return; if (isFinite(v) && v >= 0) s.max[k] = v;
+      });
+      s.intSpi = saved.intSpi !== false; s.race = saved.race === 'best' ? 'best' : 'listed';
+    }
+    return s;
   }
-  function scaleSave() { try { localStorage.setItem('wfs.scale', JSON.stringify({ v: 2, max: CH_SCALE.max, intSpi: CH_SCALE.intSpi, race: CH_SCALE.race })); } catch (e) { /* no storage */ } }
+  var CH_SCALE = scaleDefault();
+  try { CH_SCALE = scaleLoad(JSON.parse(localStorage.getItem('wfs.scale') || 'null')); } catch (e) { /* no storage */ }
+  var SC_INPUTS = { sp: 'scSp', hitPct: 'scHit', critPct: 'scCrit', hastePct: 'scHaste', pierce: 'scPierce', int: 'scInt', spi: 'scSpi', sta: 'scSta' };
+  var SC_FROM = { sp: 'scSpFrom', hitPct: 'scHitFrom', critPct: 'scCritFrom', hastePct: 'scHasteFrom', pierce: 'scPierceFrom', int: 'scIntFrom', spi: 'scSpiFrom', sta: 'scStaFrom' };
+  var SC_BASE = { int: 1, spi: 1, sta: 1 };                // the stats under the "Intellect, Spirit and Stamina grow too" switch
+  function scaleBaseOn(on) { ['scInt', 'scSpi', 'scSta', 'scIntFrom', 'scSpiFrom', 'scStaFrom'].forEach(function (id) { if ($(id)) $(id).disabled = !on; }); }
+  function scaleFill() {
+    SC_KEYS.forEach(function (k) { $(SC_INPUTS[k]).value = CH_SCALE.max[k]; $(SC_FROM[k]).value = scMin(CH_SCALE, k); });
+    $('scIntSpi').checked = CH_SCALE.intSpi; scaleBaseOn(CH_SCALE.intSpi); $('scRace').value = CH_SCALE.race;
+  }
+  function scaleSave() { try { localStorage.setItem('wfs.scale', JSON.stringify({ v: 3, min: CH_SCALE.min, max: CH_SCALE.max, intSpi: CH_SCALE.intSpi, race: CH_SCALE.race })); } catch (e) { /* no storage */ } }
   function scaleRead() {                         // a box left empty or not a number keeps the value it had
-    Object.keys(SC_INPUTS).forEach(function (k) { var v = parseFloat($(SC_INPUTS[k]).value); if (isFinite(v) && v >= 0) CH_SCALE.max[k] = v; });
+    SC_KEYS.forEach(function (k) {
+      var v = parseFloat($(SC_INPUTS[k]).value); if (isFinite(v) && v >= 0) CH_SCALE.max[k] = v;
+      var w = parseFloat($(SC_FROM[k]).value); if (isFinite(w) && w >= 0) CH_SCALE.min[k] = w;
+    });
     CH_SCALE.intSpi = $('scIntSpi').checked; CH_SCALE.race = $('scRace').value === 'best' ? 'best' : 'listed';
     scaleSave(); scaleFill();
+  }
+  function scMin(def, k) { var v = def.min ? +def.min[k] : 0; return isFinite(v) ? v : 0; }   // a stat's level-0 value (none saved: 0)
+  function scFixed(def, k) { return scMin(def, k) === def.max[k]; }
+  function scaleIsDef(a, b) {                    // the same gear levels (the shipped chart is used only with its own)
+    return !!a && !!b && a.levels === b.levels && !!a.intSpi === !!b.intSpi && a.race === b.race &&
+      SC_KEYS.every(function (k) { return a.max[k] === b.max[k] && scMin(a, k) === scMin(b, k); });
   }
   // The sheet values of gear level lv (def: the settings a drawn chart was made with). Int / Spirit only when they grow too.
   function scaleGear(lv, def) {
     def = def || CH_SCALE; var f = lv / def.levels, o = {};
-    Object.keys(def.max).forEach(function (k) { if (SC_BASE[k] && !def.intSpi) return; o[k] = +(def.max[k] * f).toFixed(k === 'hitPct' || k === 'critPct' || k === 'hastePct' ? 2 : 0); });
+    Object.keys(def.max).forEach(function (k) { if (SC_BASE[k] && !def.intSpi) return; var lo = scMin(def, k); o[k] = +(lo + (def.max[k] - lo) * f).toFixed(k === 'hitPct' || k === 'critPct' || k === 'hastePct' ? 2 : 0); });
     return o;
   }
-  function scaleText(lv, short, def) {
-    def = def || CH_SCALE; var g = scaleGear(lv, def), p = function (v) { return fmt(v, v % 1 ? 1 : 0); };
-    var parts = [fmt(g.sp) + ' SP', p(g.hitPct) + '% hit', p(g.critPct) + '% crit', p(g.hastePct) + '% haste'];
-    if (def.max.pierce) parts.push(fmt(g.pierce) + ' Spell Pierce');
-    if (def.intSpi && (def.max.int || def.max.spi || def.max.sta)) parts.push(fmt(g.int) + ' Int', fmt(g.spi) + ' Spirit', fmt(g.sta || 0) + ' Stamina');
-    return short ? parts[0] : parts.join(' · ');
+  // The stats a level's text names: spell power, hit, crit and haste always; Spell Pierce when a level has some; Intellect,
+  // Spirit and Stamina when they grow too and a level has some. [key, after the number, its name]
+  var SC_SHOW = [['sp', ' SP', 'spell power'], ['hitPct', '% hit', 'hit'], ['critPct', '% crit', 'crit'], ['hastePct', '% haste', 'haste'], ['pierce', ' Spell Pierce', 'Spell Pierce'],
+    ['int', ' Int', 'Intellect'], ['spi', ' Spirit', 'Spirit'], ['sta', ' Stamina', 'Stamina']];
+  function scaleKeys(def) {
+    var has = function (k) { return !!(def.max[k] || scMin(def, k)); };
+    return SC_SHOW.filter(function (s) { var k = s[0]; return k === 'pierce' ? has(k) : SC_BASE[k] ? def.intSpi && (has('int') || has('spi') || has('sta')) : true; });
+  }
+  function scaleAmt(s, v, bare) {                 // 286 SP · 2.4% hit; bare: 286 · 2.4%
+    var pct = s[1].charAt(0) === '%', n = pct ? fmt(v, v % 1 ? 1 : 0) : fmt(v);
+    return bare ? n + (pct ? '%' : '') : n + s[1];
+  }
+  function scaleFixedText(def) {                 // "haste fixed at 2%" (the stats that stay the same at every level)
+    return scaleKeys(def).filter(function (s) { return scFixed(def, s[0]); }).map(function (s) { return s[2] + ' fixed at ' + scaleAmt(s, scaleGear(0, def)[s[0]] || 0, true); }).join(', ');
+  }
+  function scaleText(lv, short, def, noFixed) {   // noFixed: without the fixed stats (said once elsewhere)
+    def = def || CH_SCALE; var g = scaleGear(lv, def), parts = [];
+    scaleKeys(def).forEach(function (s) { if (!scFixed(def, s[0])) parts.push(scaleAmt(s, g[s[0]] || 0)); });
+    if (short) return parts[0] || scaleFixedText(def);
+    var fx = noFixed ? '' : scaleFixedText(def);
+    return parts.join(' · ') + (fx ? (parts.length ? ' · ' : '') + fx : '');
+  }
+  function scaleStepText(def) {                  // what each level adds (or takes away), the fixed stats last
+    var parts = [], down = false;
+    scaleKeys(def).forEach(function (s) {
+      var k = s[0], lo = scMin(def, k); if (scFixed(def, k)) return;
+      var d = +(Math.abs(def.max[k] - lo) / def.levels).toFixed(k === 'hitPct' || k === 'critPct' || k === 'hastePct' ? 2 : 0);
+      if (def.max[k] < lo) down = true;
+      parts.push({ t: scaleAmt(s, d), up: def.max[k] > lo });
+    });
+    var fx = scaleFixedText(def), txt = parts.map(function (p) { return (down ? p.up ? '+' : '−' : '') + p.t; }).join(' · ');
+    return (down ? 'Each level changes every stat by the same amount: ' : 'Each level adds the same amount of every stat: ') + txt + (fx ? (txt ? '; ' : '') + fx : '') + '.';
+  }
+  function scaleFromText(def) {                  // level 0: "no spell power, hit, …" when every growing stat starts at 0
+    var mv = scaleKeys(def).filter(function (s) { return !scFixed(def, s[0]); });
+    if (mv.every(function (s) { return !scMin(def, s[0]); })) {
+      var nm = mv.filter(function (s) { return !SC_BASE[s[0]]; }).map(function (s) { return s[2]; });
+      if (!nm.length) return 'none of the growing stats';
+      return 'no ' + (nm.length > 1 ? nm.slice(0, -1).join(', ') + ' or ' + nm[nm.length - 1] : nm[0]);
+    }
+    return scaleText(0, false, def, true);
+  }
+  function scaleAxis(def, W) {                   // the x axis's name (a long one is shortened: each level's stats are under its number)
+    var fx = scaleFixedText(def), full = 'Gear level (0 = ' + scaleFromText(def) + '; ' + def.levels + ' = ' + scaleText(def.levels, false, def, true) + (fx ? '; ' + fx : '') + ')';
+    var zero = scaleKeys(def).every(function (s) { return scFixed(def, s[0]) || !scMin(def, s[0]); });
+    if (zero || full.length * 5.8 <= W - 16) return full;
+    return 'Gear level 0 → ' + def.levels + (fx ? ' (' + fx + ')' : '') + ': each level\'s stats under its number';
   }
   // Round 223 (user: "the x axis is marked only with spellpower. instead it should be spellpower, hit, crit, haste, pierce"):
   // the lines under each gear level's number on the Build Scaling chart.
@@ -3877,11 +3949,20 @@
     return [fmt(g.sp) + ' SP', p(g.hitPct) + '% hit', p(g.critPct) + '% crit', p(g.hastePct) + '% haste', fmt(g.pierce || 0) + ' pierce'];
   }
   // Your gear's level: the mean of how far each stat of the top level your sheet has (spell power, hit, crit, haste, and Spell
-  // Pierce when the top level has some), × the number of levels.
+  // Pierce when the top level has some), × the number of levels. Round 329: how far from its level-0 value toward its top-level
+  // value; a fixed stat is left out.
+  function scaleYouKeys(def) { return ['sp', 'hitPct', 'critPct', 'hastePct', 'pierce'].filter(function (k) { return !scFixed(def, k) && (def.max[k] > 0 || scMin(def, k) > 0); }); }
   function scaleYou(gear, def) {
-    var ks = ['sp', 'hitPct', 'critPct', 'hastePct', 'pierce'].filter(function (k) { return def.max[k] > 0; });
+    var ks = scaleYouKeys(def);
     if (!ks.length) return null;
-    return def.levels * ks.reduce(function (a, k) { return a + (gear[k] || 0) / def.max[k]; }, 0) / ks.length;
+    return def.levels * ks.reduce(function (a, k) { var lo = scMin(def, k); return a + ((gear[k] || 0) - lo) / (def.max[k] - lo); }, 0) / ks.length;
+  }
+  function scaleYouText(def) {                   // how the dashed line's level is found, for the caption
+    var ks = scaleYouKeys(def), nm = ks.map(function (k) { return SC_SHOW.filter(function (s) { return s[0] === k; })[0][2]; });
+    var list = nm.length > 1 ? nm.slice(0, -1).join(', ') + ' and ' + nm[nm.length - 1] : nm[0], fx = scaleFixedText(def);
+    var zero = ks.every(function (k) { return !scMin(def, k); });
+    return (zero ? 'the mean of how much of the top level\'s ' + list + ' your sheet has' : 'the mean of how far your sheet\'s ' + list + ' go from level 0 toward the top level') +
+      (fx ? '; ' + fx + ', so left out' : '');
   }
   function raceName(s, i) { var r = s.raceAt ? (i == null ? 'best' : s.raceAt[i]) : s.race; return r === 'best' ? 'best race' : WL.RACES[r] ? WL.RACES[r].name : r; }
   var chart = null, chartRunning = false;
@@ -4043,10 +4124,10 @@
         (sc ? scaleTick(x, C.sc).map(function (t, k) { return '<text x="' + X(x).toFixed(1) + '" y="' + (T + ph + 30 + 13 * k) + '" text-anchor="middle">' + esc(t) + '</text>'; }).join('') : '');   // round 187 / 223: spell power, hit, crit, haste and pierce of each gear level under its number
     });
     g += '<line class="axis" x1="' + L + '" x2="' + (L + pw) + '" y1="' + (T + ph) + '" y2="' + (T + ph) + '"/>' +
-      '<text class="axl" x="' + (L + pw / 2) + '" y="' + (H - 6) + '" text-anchor="middle">' + esc(len ? 'Fight length (s)' : sc ? W < 620 ? 'Gear level' : 'Gear level (0 = no spell power, hit, crit, haste or Spell Pierce; ' + C.sc.levels + ' = ' + scaleText(C.sc.levels, false, C.sc) + ')' : C.st.axis) + '</text>' +
+      '<text class="axl" x="' + (L + pw / 2) + '" y="' + (H - 6) + '" text-anchor="middle">' + esc(len ? 'Fight length (s)' : sc ? W < 620 ? 'Gear level' : scaleAxis(C.sc, W) : C.st.axis) + '</text>' +
       '<text class="axl" x="' + L + '" y="12" text-anchor="start">' + (rel ? '% of the best build at that level' : 'DPS') + '</text>' +
       (sc && C.you != null ? (function () {                            // round 188: your gear's level
-        var yx = X(Math.min(C.sc.levels, Math.max(0, C.you))), lb = C.you > C.sc.levels ? 'your gear: above level ' + C.sc.levels : 'your gear ≈ level ' + fmt(C.you, 1);
+        var yx = X(Math.min(C.sc.levels, Math.max(0, C.you))), lb = C.you > C.sc.levels ? 'your gear: above level ' + C.sc.levels : C.you < 0 ? 'your gear: below level 0' : 'your gear ≈ level ' + fmt(C.you, 1);
         return '<line class="cur" x1="' + yx.toFixed(1) + '" x2="' + yx.toFixed(1) + '" y1="' + T + '" y2="' + (T + ph) + '"/>' +
           '<text class="axl" x="' + yx.toFixed(1) + '" y="' + (T + 12) + '" text-anchor="' + (yx > L + pw - 90 ? 'end' : 'start') + '" dx="' + (yx > L + pw - 90 ? -4 : 4) + '">' + esc(lb) + '</text>';
       })() : '') +
@@ -4079,9 +4160,9 @@
     var cap = (C.shipped === 'default' ? 'Shipped with the page for the default settings (the same numbers as Draw chart with them). ' : C.shipped === 'other' ? 'Made with the default settings, not yours: press Draw chart to redo it with your settings. ' : '') +
       'Each point is ' + fmt(C.n) + ' simulated fights with ' + (len ? 'that fight length (± your length variation)' : sc ? 'that gear level instead of your sheet\'s spell power, hit, crit (character sheet), haste, Spell Pierce' + (C.sc.intSpi ? ', Intellect, Spirit and Stamina' : '') : 'that much ' + C.st.name + ' on your gear') + ' and everything else as you have set it; the same fights are used at every point. ' +
       (sc && C.sc.race === 'best' ? 'Every build is drawn with its best race at each level (all five simulated): ' + raceSeg.join('; ') + '. ' : 'Every build is drawn with the race it is listed with. ') +
-      (sc && C.you != null ? 'The dashed line is your gear: about level ' + fmt(C.you, 1) + ' (the mean of how much of the top level\'s spell power, hit, crit, haste' + (C.sc.max.pierce ? ' and Spell Pierce' : '') + ' your sheet has). ' : '') +
+      (sc && C.you != null ? 'The dashed line is your gear: about level ' + fmt(C.you, 1) + ' (' + scaleYouText(C.sc) + '). ' : '') +
       (rel ? 'Each line is a build\'s DPS as a % of the best build at that level. ' : '') +
-      (C.noCur ? 'Each level adds the same amount of every stat: ' + scaleText(1, false, C.sc) + '. ' + (cross.length ? cross.join('; ') + '. ' : S.length > 1 ? 'No line clearly crosses another. ' : '') + (S.length > 1 ? 'Lines closer than about 0.4% can swap places by chance. ' : '') : 'The dashed line is your current ' + (len ? 'fight length' : 'value') + '. ') + (rel ? '' : 'The DPS axis ' + (lo > 0 ? 'does not start at 0.' : 'starts at 0.')) +
+      (C.noCur ? scaleStepText(C.sc) + ' ' + (cross.length ? cross.join('; ') + '. ' : S.length > 1 ? 'No line clearly crosses another. ' : '') + (S.length > 1 ? 'Lines closer than about 0.4% can swap places by chance. ' : '') : 'The dashed line is your current ' + (len ? 'fight length' : 'value') + '. ') + (rel ? '' : 'The DPS axis ' + (lo > 0 ? 'does not start at 0.' : 'starts at 0.')) +
       (!$('chBuild').value && WL.BUILDS.length > CH_MAX ? ' Only the best ' + CH_MAX + ' builds are drawn.' : '');
     var legend = S.length > 1 ? '<div class="chlegend">' + S.slice().sort(function (a, z) { return z.y[ci] - a.y[ci]; }).map(function (s) {
       return '<span class="it"><i style="background:var(--s' + s.slot + ')"></i>' + esc(s.b.short) + ' <span class="meta">' + esc(raceName(s)) + '</span></span>'; }).join('') + '</div>' : '';
@@ -5356,7 +5437,7 @@
     var t = e.target;
     if (t.closest('[data-armopen]')) { armOpen(); return; }   // round 299
     if (t.closest('#chRun')) { runChart(); return; }   // (a drawn chart replaces the shipped one: chart.shipped is not set by runChart)
-    if (t.closest('#scDef')) { CH_SCALE = JSON.parse(JSON.stringify(CH_SCALE_DEF)); scaleSave(); scaleFill(); chMsg('Top level back to its default: ' + scaleText(CH_SCALE.levels) + '.'); return; }   // round 188
+    if (t.closest('#scDef')) { CH_SCALE = scaleDefault(); scaleSave(); scaleFill(); chMsg('Gear levels back to their defaults: every stat from 0 at level 0 to ' + scaleText(CH_SCALE.levels) + ' at the top level.'); return; }   // round 188 / 329
     var chr = t.closest('[data-chrel]'); if (chr && chart && chart.kind === 'scale') { chart.rel = chr.getAttribute('data-chrel') === '1'; renderChart(); return; }
     if (t.closest('#shareBtn')) { shareLink(null); return; }
     if (t.closest('#copyResBtn')) { copyResults(); return; }
@@ -5458,7 +5539,7 @@
   $('compare').addEventListener('toggle', function () { if ($('compare').open) renderCompare(); });
   $('charts').addEventListener('toggle', function () { if ($('charts').open) chOptions(); });   // the build list follows the sheet
   $('chKind').addEventListener('change', chOptions);
-  $('scIntSpi').addEventListener('change', function () { $('scInt').disabled = $('scSpi').disabled = $('scSta').disabled = !$('scIntSpi').checked; });   // round 188
+  $('scIntSpi').addEventListener('change', function () { scaleBaseOn($('scIntSpi').checked); });   // round 188 / 329: the from boxes too
   var chResize = null, chRedraw = function () {                         // the chart is drawn at the page's width: redraw it when that changes
     clearTimeout(chResize);
     chResize = setTimeout(function () { var w = $('chOut').clientWidth; if (chart && w && Math.abs(w - chart.w) > 4) renderChart(); }, 150);
@@ -5477,6 +5558,7 @@
   // With other settings it is still shown, marked as the default settings' chart; Draw chart redoes it with yours.
   function shippedScaling() {
     var D = WL.DEFAULT_SCALING; if (!D || chart) return false;
+    if (!scaleIsDef(CH_SCALE, D.def)) return false;                    // round 329: other gear levels (a "from" above 0, …): Draw chart only, live
     var builtins = WL.BUILDS.filter(function (b) { return !b.custom; });
     if (JSON.stringify(builtins) !== D.builds) return false;            // the built-in builds changed since it was made
     var same = JSON.stringify(snapNoCut(cfg)) === D.settings, used = {};

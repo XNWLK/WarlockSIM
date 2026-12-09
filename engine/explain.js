@@ -116,9 +116,13 @@ window.WL = window.WL || {};
       var tog = race.racials.filter(function (r) { return r.effect === 'proc'; })[0]; if (!tog) return null;
       var tb0 = stats.maxHealth * tog.maxHealthPct / 100;
       step('Damage', tog.maxHealthPct + '% of your ' + f(stats.maxHealth, 0) + ' maximum health', f(tb0));
-      values.hit = tb0;
+      // Patch 2026-12-08: the heal is the hit × 1.25 (healMult) × the leech factor [A138]
+      var tgHm = tog.healMult || 1, tgLf = cfg.fight.leechFactor != null && isFinite(cfg.fight.leechFactor) && cfg.fight.leechFactor >= 0 ? +cfg.fight.leechFactor : 1;
+      step('Heal', f(tb0) + (tgHm !== 1 ? ' × ' + tgHm : '') + ' × leech factor ' + tgLf, f(tb0 * tgHm * tgLf));
+      values.hit = tb0; values.heal = tb0 * tgHm * tgLf;
       notes.push(tog.chancePct + '% chance on every landed cast of a damaging spell (a direct spell, a DoT when it is applied, a channel when it starts; never a tick)' +
-        (tog.icd ? ', then nothing for ' + tog.icd + ' s' : '') + '. It heals you for that amount × the leech factor (' + (cfg.fight.leechFactor != null ? cfg.fight.leechFactor : 1) + ', set in Fight & pets).');
+        (tog.icd ? ', then nothing for ' + tog.icd + ' s' : '') + '. It heals you for that amount' + (tgHm !== 1 ? ' × ' + tgHm + ' (' + Math.round((tgHm - 1) * 100) + '% more since the patch of 8 December 2026)' : '') +
+        ' × the leech factor (' + tgLf + ', set in Fight & pets).');
       notes.push('It scales with Stamina, not with spell power. Nothing raises it: no talent, no aura, no debuff on the target, no Power Infusion. It cannot crit and is never resisted.');
       return { title: 'Touch of the Grave', steps: steps, notes: notes, values: values };
     }

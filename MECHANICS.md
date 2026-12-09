@@ -299,7 +299,7 @@ The examples use the build **Shadow Demo** as an Undead in its Pre-BiS gear with
 (1,742 + 4 × 837) × 1.3029 auras = **6,632**; with the curse and Improved Shadow Bolt on the boss **8,754.3**; a crit deals × 1.5.
 
 #### 5. Touch of the Grave
-5,666.2 health × 5% = **283.3**. Nothing multiplies it: no aura, no curse, no Improved Shadow Bolt, no Power Infusion. No spell power, no crit, no resist roll. 30% chance per landed damaging cast, then nothing for 15 s.
+5,666.2 health × 4% = **226.6**. Nothing multiplies it: no aura, no curse, no Improved Shadow Bolt, no Power Infusion. No spell power, no crit, no resist roll. 30% chance per landed damaging cast, then nothing for 15 s. It heals you for 226.6 × 1.25 × the leech factor 1 = **283.3**.
 
 #### 6. The Succubus
 - Attack table of one swing: her melee hit = 8/17 × your spell hit 8.8% = 4.14%; miss 8% − 4.14% = **3.86%**, dodge **6.5%**, glancing blow **40%** (at 65% damage), crit your spell crit 12.58 − 4.8 = **7.78%** (× 2), normal hit the remaining **41.86%**.
@@ -600,17 +600,22 @@ racials, so you can read off what each race adds.
 | Blood Fury (Orc) | 2 min cooldown, 15 s: your spell power × 1.10, the Shadow-only and Fire-only part too (a public combat-log study, round 314). That also raises what your demon gets from you, the Demonic Brand hit (its Shadow spell power as a whole; rounds 51–313 left the Shadow-only part of it unscaled), and a Bane of Doom that explodes while it is up. |
 | Berserking (Troll) | 3 min cooldown, 15 s: 10% haste. Shortens casts and the global cooldown. |
 | Regeneration (Troll) | Round 318: 20% of its health regeneration keeps going in combat — 0.2 × 1.2 × 1.517 × the Spirit table rate every 2.02 s (section 10); it only matters when your health runs short. |
-| Touch of the Grave (Undead) | Each landed cast of a damaging spell (a direct spell, a DoT when it is applied, a drain or Wrack when it starts - never a tick, a curse, Life Tap, Hellfire's or Rain of Fire's cast) has a 30% chance to deal 5% of your maximum health as Shadow damage and heal you for that amount × the leech factor (section 10; round 318). After it happens it cannot happen again for 15 s. |
+| Touch of the Grave (Undead) | Each landed cast of a damaging spell (a direct spell, a DoT when it is applied, a drain or Wrack when it starts - never a tick, a curse, Life Tap, Hellfire's or Rain of Fire's cast) has a 30% chance to deal 4% of your maximum health as Shadow damage and heal you for that amount × 1.25 × the leech factor (section 10; round 318). After it happens it cannot happen again for 15 s. |
 
 **Touch of the Grave in full.**
 
 ```
-damage = 5% of maximum health
+damage = 4% of maximum health
+heal   = damage × 1.25 × leech factor
 ```
 
 Nothing multiplies it: no talent, no aura (Demonic Sacrifice, Master Demonologist, Soul Link), no debuff on the target
 (Curse of the Elements, Improved Shadow Bolt), no Shadow and Flame, no Power Infusion. It scales with Stamina, not with
 spell power. It cannot crit and is never resisted.
+
+The patch of 8 December 2026 lowered the damage from 5% to 4% of maximum health, to undo the earlier rise in health per
+Stamina, and made it heal for 25% more than its damage. The heal is therefore 5% of maximum health × the leech factor, the
+same as before the patch.
 
 The three cooldown racials are used together with your other cooldowns (section 15), and only right before a spell that
 does damage - never before a curse or a Life Tap.
@@ -670,7 +675,7 @@ Molten Skin (2% per point) and Soul Link (30% while a demon is out) reduce the l
 | Gives you health | Amount |
 |---|---|
 | Healing you receive | 1,000 every 10 s by default (both adjustable; 0 = nobody heals you) |
-| Drain Life, Siphon Life, Death Coil, Touch of the Grave | their damage × the leech factor (1 by default, adjustable; combat logs show 0.5–1.0) |
+| Drain Life, Siphon Life, Death Coil, Touch of the Grave | their damage × the leech factor (1 by default, adjustable; combat logs show 0.5–1.0); Touch of the Grave × 1.25 on top (section 8) |
 | Felhunter sacrifice | 3% of your maximum health every 4 s |
 | Health regeneration | every 2.02 s from the pull: 0.404 × the HP5 of your items, plus (Trolls only) a fifth of their out-of-combat Spirit tick |
 
@@ -681,7 +686,7 @@ the notes give no formula, so the sim takes 0.5, the lowest of the range (both m
 level). The heal never crits on its own; a crit heals for the crit's damage. (Rounds 119–317: the full damage.)
 
 ```
-leech heal = damage dealt × leech factor
+leech heal = damage dealt × leech factor          (Touch of the Grave: × 1.25 as well)
 ```
 
 **Health regeneration in combat.** Public evidence notes (Forever, 2026-09-27 to 11-25): health regenerates on a 2.02 s

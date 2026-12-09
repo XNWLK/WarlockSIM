@@ -14,7 +14,8 @@ const root = path.resolve(__dirname, '..');
 function scaleGear(lv, def) {
   const f = lv / def.levels, o = {};
   Object.keys(def.max).forEach(k => { if ((k === 'int' || k === 'spi' || k === 'sta') && !def.intSpi) return;   // round 191: Stamina too
-    o[k] = +(def.max[k] * f).toFixed(k === 'hitPct' || k === 'critPct' || k === 'hastePct' ? 2 : 0); });
+    const lo = (def.min && +def.min[k]) || 0;   // round 329: a stat's level-0 value (CH_SCALE_DEF has none: 0)
+    o[k] = +(lo + (def.max[k] - lo) * f).toFixed(k === 'hitPct' || k === 'critPct' || k === 'hastePct' ? 2 : 0); });
   return o;
 }
 

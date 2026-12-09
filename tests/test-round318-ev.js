@@ -88,10 +88,12 @@
     T.ok(WL.SPELLS.drainLife.leech === 1 && WL.SPELLS.siphonLife.leech === 1 && WL.SPELLS.deathCoil.leech === 1, 'Drain Life, Siphon Life and Death Coil leech (× the factor)');
     var WR = build('wrack_ds');
     function cfgF(f) { return det(function (c) { c.fight.healAmount = 0; c.fight.leechFactor = f; }); }
-    function leechDmg(r, tog) { var d = 0; Object.keys(r.bySpell).forEach(function (k) { if ((tog ? /^(x\d:)?(drainLife|siphonLife|deathCoil|touchOfTheGrave)$/ : /^(x\d:)?(drainLife|siphonLife|deathCoil)$/).test(k)) d += r.bySpell[k].dmg; }); return d; }
+    // Round 328: Touch of the Grave counts × its healMult (1.25 since the patch of 2026-12-08) — what it heals before the factor.
+    var togHm = WL.RACES.undead.racials.filter(function (x) { return x.effect === 'proc'; })[0].healMult || 1;
+    function leechDmg(r, tog) { var d = 0; Object.keys(r.bySpell).forEach(function (k) { if ((tog ? /^(x\d:)?(drainLife|siphonLife|deathCoil|touchOfTheGrave)$/ : /^(x\d:)?(drainLife|siphonLife|deathCoil)$/).test(k)) d += r.bySpell[k].dmg * (/touchOfTheGrave$/.test(k) ? togHm : 1); }); return d; }
     // Health that never fills up: the fight starts at 5,000 health, then the cap is out of reach (the stats' maxHealth is read
     // twice before the fight — your health and its lowest point — then by each heal's cap). A Human: no Touch of the Grave,
-    // which deals 5% of the maximum.
+    // which deals a share of the maximum (4% since round 328).
     function roomy(b, cfg, seed) {
       var st = WL.computeStats(b, 'human', cfg), reads = 0;
       Object.defineProperty(st, 'maxHealth', { get: function () { return reads++ < 2 ? 5000 : 1e12; } });

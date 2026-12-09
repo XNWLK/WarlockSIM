@@ -86,14 +86,14 @@
 
     T.group('Touch of the Grave: 30% chance, then 15 s cooldown (25 s until round 164); nothing multiplies it');
     var tg = WL.RACES.undead.racials.filter(function (r) { return r.effect === 'proc'; })[0];
-    T.ok(tg.chancePct === 30 && tg.icd === 15 && tg.maxHealthPct === 5, 'Touch of the Grave: 30%, 15 s, 5% of your maximum health', JSON.stringify(tg));
+    T.ok(tg.chancePct === 30 && tg.icd === 15 && tg.maxHealthPct === 4, 'Touch of the Grave: 30%, 15 s, 4% of your maximum health (5% until the patch of 2026-12-08, round 328)', JSON.stringify(tg));
     var demo = WL.BUILDS.filter(function (x) { return x.key === 'demo_pact_succ_sb'; })[0];
     var cU = det(function (x) { x.options.useCurseOfElements = true; x.buffs.powerInfusion.on = true; });
     var rU = WL.simulateOnce(demo, 'undead', cU, { seed: 3, duration: 600, log: true });
     var th = rU.log.filter(function (e) { return e.type === 'hit' && e.spell === 'touchOfTheGrave'; }), hpU = WL.computeStats(demo, 'undead', cU).maxHealth;
     T.ok(th.length >= 12 && th.length <= 600 / tg.icd, th.length + ' hits in 600 s (at most ' + (600 / tg.icd) + ' with the ' + tg.icd + ' s cooldown)');
     T.ok(th.every(function (e, i) { return i === 0 || e.t - th[i - 1].t >= tg.icd - 1e-6; }), 'at least ' + tg.icd + ' s between two hits');
-    T.ok(th.every(function (e) { return e.dmg === Math.round(hpU * 0.05); }), 'every hit = 5% of ' + hpU.toFixed(0) + ' health = ' + Math.round(hpU * 0.05) + ', with Curse of the Elements, Improved Shadow Bolt, Master Demonologist and Power Infusion all in play');
+    T.ok(th.every(function (e) { return e.dmg === Math.round(hpU * tg.maxHealthPct / 100); }), 'every hit = ' + tg.maxHealthPct + '% of ' + hpU.toFixed(0) + ' health = ' + Math.round(hpU * tg.maxHealthPct / 100) + ', with Curse of the Elements, Improved Shadow Bolt, Master Demonologist and Power Infusion all in play');
     T.ok(/30% chance/.test(WL.SPELL_TEXT[1260201]) && new RegExp(tg.icd + ' sec cooldown').test(WL.SPELL_TEXT[1260201]), 'tooltip text: the ' + tg.icd + ' s cooldown (round 219: was the old 25 sec)', WL.SPELL_TEXT[1260201]);
 
     T.group('totems and Salvation');

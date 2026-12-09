@@ -86,7 +86,7 @@ WL.SPELL_TEXT = {
   1259821: "Your non-periodic damaging abilities have their Mana cost reduced by 10% and deal 10% more damage.",
   20575: "Damage dealt by Warlock and Hunter pets increased by 5%.",
   20572: "Increases Attack Power and Spell Power by 10% for 15 sec.",
-  1260201: "Your spells and attacks have a 30% chance to drain Health from the target, up to 5% of your maximum Health. (15 sec cooldown)",
+  1260201: "Your spells and attacks have a 30% chance to drain Health from the target, up to 4% of your maximum Health, healing you for 25% more. (15 sec cooldown)",
   20554: "Increases your spellcasting and attack speed by 10% for 15 sec.",
   10157: "Increases the target\u0027s Intellect by 31 for 1 hour.",
   9885: "Increases the friendly target\u0027s armor by 385, all attributes by 16 and all resistances by 27 for 1 hour.",

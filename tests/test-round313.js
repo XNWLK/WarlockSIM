@@ -29,10 +29,12 @@
 
     T.group('round 313: the shipped results');
     var txt = src('../data/default-results.js'), best = function (k) { var m = txt.match(new RegExp('"' + k + '":\\{"race":"([a-z]+)"')); return m ? m[1] : '?'; };
-    T.eq(best('destro_incin_ds'), 'undead', 'Incinerate DS: Undead is the best race now (Touch of the Grave grows with health)');
+    // Round 328 (patch 2026-12-08): Touch of the Grave 4% of maximum health (was 5%) undoes this: Undead −2.3 … −2.9 DPS,
+    // Incinerate DS's best race Gnome (881.6; Undead 881.0), Incinerate Pandemic's Orc (904.0; Undead 901.5).
+    T.eq(best('destro_incin_ds'), 'gnome', 'Incinerate DS: Gnome is the best race since round 328 (Undead rounds 313–327, Touch of the Grave 5% then)');
     ['demo_pact_succ_sb', 'demo_pact_fire', 'wrack_ds'].forEach(function (k) { T.eq(best(k), 'orc', k + ': Orc stays the best race'); });
-    // round 321b: with Sandworm Skin Gloves Incinerate Pandemic's Undead (904.1) edges out Orc (904.0), a tie on 1,000 fights
-    T.ok(['orc', 'undead'].indexOf(best('destro_incin_succ')) >= 0, 'destro_incin_succ: Orc or Undead (a tie since round 321b) — ' + best('destro_incin_succ'));
+    // round 321b: with Sandworm Skin Gloves Incinerate Pandemic's Undead (904.1) edged out Orc (904.0); round 328: Orc again
+    T.eq(best('destro_incin_succ'), 'orc', 'destro_incin_succ: Orc (round 328; Undead or Orc, a tie, rounds 321b–327)');
 
     T.group('round 313: Don Julio\'s and Don Rodrigo\'s Band');
     var J = WL.ITEMS[19325], D = WL.ITEMS[21563];

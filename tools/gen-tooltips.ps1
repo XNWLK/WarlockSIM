@@ -65,7 +65,7 @@ $override = @{
   # their Mana cost reduced by 10% and deal 10% more damage.', beta build 2026-09-24). Its 8 s are not in the text.
   '1316697' = 'Tears the target apart from within for 6 sec, inflicting 60 Shadow damage (+20% of Spell Power) every 1 sec. While channeling, your Siphon Life, Corruption, and Bane of Agony effects on the target deal their periodic damage 100% faster.'   # Wrack, patch of 2026-11-10 (live Wowhead Forever 2026-11-11)
   '1259821' = 'Your non-periodic damaging abilities have their Mana cost reduced by 10% and deal 10% more damage.'   # Eureka!
-  '1260201' = 'Your spells and attacks have a 30% chance to drain Health from the target, up to 5% of your maximum Health. (15 sec cooldown)'   # Touch of the Grave (round 219: 15 s since the patch notes of round 164, A102; was 25 s)
+  '1260201' = 'Your spells and attacks have a 30% chance to drain Health from the target, up to 4% of your maximum Health, healing you for 25% more. (15 sec cooldown)'   # Touch of the Grave (round 219: 15 s since the patch notes of round 164, A102; was 25 s; round 328: 4% (was 5%), heals 25% more, patch 2026-12-08, A138)
   '20554' = 'Increases your spellcasting and attack speed by 10% for 15 sec.'   # Berserking (round 219: 15 s since the patch note of round 165, A103; was 10 sec)
   '20597' = 'Increases your critical strike chance with all spells and attacks by 1%.'   # Ruthless (was Sword Specialization; 2% until the patch notes of 2026-10-26, round 161)
   '20598' = 'Spirit increased by 10%.'   # The Human Spirit (patch notes of 2026-10-26, round 161; was 5%)
