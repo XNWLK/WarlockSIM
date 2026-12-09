@@ -12,8 +12,8 @@
 //   tickEvery/duration   seconds (ticks = duration / tickEvery)
 //   cast     base cast time in seconds (0 = instant). Channels: cast = 0, duration = channel length
 //   cost     mana; cd = cooldown seconds; shards = soul shard cost
-//   range    yards to the target (0 = cast on yourself); Destructive Reach raises it (spell table `range`). Not used by
-//            the fight engine — the boss is always in range (round 99, A78)
+//   range    yards to the target (0 = cast on yourself); Destructive Reach / Grim Reach raise it (spell table `range`). Round
+//            331: with fight.distance set, a spell that does not reach that far is not cast (spell table `reach`, A146)
 //   talent   talent key required to have the spell
 //   rank     spell rank (shown in the tooltip)
 //   aoe      area spell: every tick hits every target of the fight (fight.targets), each with its own hit / resist /

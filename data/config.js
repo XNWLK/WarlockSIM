@@ -17,6 +17,12 @@ WL.DEFAULT_CONFIG = {
     channelEndDelayMs: 150, // round 288 (user: "yes do it as one package."): reaction delay after a channel that runs to its natural end (never after a clip); Warcraft Logs, round 286: ~155 ms after a full Wrack [A36]
     clipReaction: true,     // round 291 (user: "yes add the clip reaction with a setting to turn it off?"): a channel cut short for a higher-priority spell is cut channelEndDelayMs (+ latency) after the tick, like a natural end; false = on the tick (before round 291) [A36]
     travelMs: 0,            // travel time of projectiles (Shadow Bolt, Soul Fire, Incinerate, Death Coil, Firebolt); 0 = right in front of the boss (user, round 39) [A65]
+    // Round 331 (user: "grim reach and destructive reach aren't implemented"): your distance to the boss in yards. Every enemy
+    // (the boss, the extra targets, a dying add) stands there; your demon goes to the boss. A spell is only cast when it reaches
+    // that far (its range with Grim Reach / Destructive Reach; Hellfire and the Goblin Sapper Charge: their radius around you;
+    // Rain of Fire, Dense Dynamite and Thorium Grenade: range to the aimed spot + radius). 0 = right at the boss: everything
+    // reaches (the default; nothing changes). Not tied to travelMs. [A146]
+    distance: 0,
     precast: '',            // round 127 (user): a spell with a cast bar that you start before the pull so that it completes as the fight timer starts ('' = none; one of WL.PRECAST_SPELLS) [A87]
     moveEvery: 0,           // every N s ...
     moveDuration: 0,        // ... you move for M s (only instants while moving). 0 = no movement
@@ -348,7 +354,7 @@ WL.DEFAULT_CONFIG = {
       // Round 42: miss / dodge / glancing / crit come from combat.petMelee (was a flat 85.5% land, no glancing).
       melee: { baseDps: 73.5, swing: 2.0, apPerSp: 0.1667, apPerDps: 14,
                inheritSpellCrit: true,                   // round 152 (user): crit = your spell crit, nothing of her own [A95]   // crit ×2; armor from boss armor − debuffs
-               range: 5 },                               // round 136 (user): her melee reaches 5 yards, the same as Lash of Pain. Data only: the fight engine never checks range [A78]
+               range: 5 },                               // round 136 (user): her melee reaches 5 yards, the same as Lash of Pain. Data only: your demon goes to the boss, its range is never checked [A78][A146]
     },
     felhunter: { name: 'Felhunter', mana: 2000, manaRegen: 8, melee: { baseDps: 40, swing: 2.0, apPerSp: 0.1667, apPerDps: 14, inheritSpellCrit: true } },   // round 152: your spell crit [A95]; regen: its share of your Int was never read (round 244 keeps 8 a second) [A45]
     // Round 244 (the user's pick "The small ones"; a public combat-log study, one set of level 30 sheets: LOW confidence): the

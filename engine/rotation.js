@@ -764,11 +764,13 @@ WL.effectiveRotation = function (build, cfg) {
 // can do that — an instant or a channel would start the fight. In the order of WL.SPELLS.
 WL.PRECAST_SPELLS = Object.keys(WL.SPELLS).filter(function (k) { var s = WL.SPELLS[k]; return s.cast > 0 && s.kind !== 'channel' && s.kind !== 'utility'; });
 // The spell this build precasts under these settings, or null: nothing chosen (fight.precast ''), the build cannot cast
-// it (talent spell without the talent), or its talents make it an instant (Corruption with Improved Corruption 5/5).
+// it (talent spell without the talent), or its talents make it an instant (Corruption with Improved Corruption 5/5), or (round
+// 331) it does not reach the boss at your distance (fight.distance) [A146].
 // `table` = the build's spell table (WL.buildSpellTable).
 WL.precastOf = function (build, cfg, table) {
   var k = cfg && cfg.fight && cfg.fight.precast;
   if (!k || WL.PRECAST_SPELLS.indexOf(k) < 0 || !table || !table[k] || !(table[k].cast > 0)) return null;
+  if (WL.inReach && !WL.inReach(cfg, table[k].reach != null ? table[k].reach : WL.reachOf(table[k].range, table[k].radius))) return null;   // round 331
   return k;
 };
 })(window.WL, Math, Infinity);

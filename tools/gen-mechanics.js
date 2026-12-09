@@ -27,7 +27,7 @@ const TALENT_NOTES = {
   improvedLifeTap: 'Life Tap gives (430 + Spirit) × 1.10 / 1.20 mana. Its health cost stays 430.',
   suppression: 'Adds to your hit chance. Your pet\'s spells use your hit chance too, and its melee misses less (see Pets). Also lowers all the threat you cause.',
   improvedCorruption: 'Shortens Corruption\'s 2 s cast (instant at 5 points) and adds to Corruption\'s periodic talent group.',
-  grimReach: 'No effect on damage: the boss is always in range. The longer range (Affliction spells) is only listed.',
+  grimReach: 'Only matters when "Your distance to the boss" is set (Fight & pets; round 331): your Affliction spells reach 10 / 20% farther (30 yd becomes 33 / 36 yd, Drain Life 20 yd becomes 22 / 24 yd). A spell that does not reach the boss is not cast. At the default distance (0) it changes nothing.',
   soulHarvesting: 'Only matters when "Add dies under Drain Soul every (s)" is set (Fight & pets): every that many seconds an add is about to die, and at your next free moment (not while moving) you put Drain Soul on it - one global cooldown and the mana of Drain Soul, no damage. It dies as that global cooldown ends: Soul Harvest for 10 s (a new kill restarts it). While it is up this share of your Spirit regeneration also runs inside the 5-second rule (added to Violet Meditation, at most 100%), and all of your Spirit regeneration is this much higher. MP5, Life Tap, Innervate and potions are not raised; nothing regenerates while you channel.',   // round 330 [A140]
   improvedDrains: 'Adds to the periodic talent group of Drain Life and Drain Soul (not Wrack).',
   improvedBaneOfAgony: 'Adds to Bane of Agony\'s periodic talent group.',
@@ -60,7 +60,7 @@ const TALENT_NOTES = {
   demonicKnowledge: 'While a demon is out: +20 / 40 / 60 spell power for you, and the same amount on top of the demon\'s own spell power.',
   masterDemonologist: 'Succubus out: more Shadow damage for you and for her. Imp out: more Fire damage for you and for the Imp. An aura: it multiplies. Voidwalker and Felhunter: no damage effect.',
   demonicPact: 'Keeps the Demonic Sacrifice bonus while a different demon is out.',
-  destructiveReach: 'No effect on damage: the boss is always in range. The longer range (Destruction spells) is only listed.',
+  destructiveReach: 'Only matters when "Your distance to the boss" is set (Fight & pets; round 331): your Destruction spells (Shadow Bolt is one) reach 10 / 20% farther (30 yd becomes 33 / 36 yd; for Rain of Fire how far you can aim it, not its radius; Hellfire keeps its 10 yd around you). A spell that does not reach the boss is not cast. At the default distance (0) it changes nothing.',
   improvedShadowBolt: 'Every Shadow Bolt crit puts the debuff on that target for 12 s: your Shadow damage on it is this much higher - hits and ticks. No charges; a new crit restarts the 12 s. Another Warlock\'s debuff does not count for you, and demons do not benefit.',
   bane: 'Shorter cast of Shadow Bolt, Immolate and Incinerate (first values) and of Soul Fire (second values), before haste.',
   moltenSkin: 'Lowers the damage you do to yourself (Hellfire, Demonic Rune, Goblin Sapper). Multiplies with Soul Link. Life Tap is not reduced.',
@@ -194,12 +194,17 @@ B.spells = (function () {
     if (!SPELL_NOTES[k]) throw new Error('no note for the spell ' + k);
     return [spellName(s), cap(s.school), cap(s.tree), spellDamage(s),
       s.kind === 'channel' ? 'channel, ' + s.duration + ' s' : s.cast ? s.cast + ' s' : 'instant',
-      s.healthCost ? s.healthCost + ' health' + (s.healthPerTick ? ' + ' + s.healthPerTick + ' a second' : '') : String(s.cost), s.cd ? s.cd + ' s' : '—', s.range ? s.range + ' yd' : 'self'];
+      s.healthCost ? s.healthCost + ' health' + (s.healthPerTick ? ' + ' + s.healthPerTick + ' a second' : '') : String(s.cost), s.cd ? s.cd + ' s' : '—', s.range ? s.range + ' yd' + (s.radius ? ' (' + s.radius + ' yd radius)' : '') : s.radius ? s.radius + ' yd around you' : 'self'];
   });
   const fam = t => Object.keys(SP).filter(k => SP[k].tree === t && SP[k].kind !== 'utility' && !SP[k].heal).map(k => SP[k].name).join(', ');
   return table(['Spell', 'School', 'Family', 'Damage', 'Cast', 'Mana', 'Cooldown', 'Range'], rows) +
     '\n\n**Destruction spells** (Ruin, Agonizing Flames, Cataclysm, Intensity): ' + fam('destruction') + '.\n' +
     '**Affliction spells:** ' + fam('affliction') + '.\n\n' +
+    '**Range** (round 331): with "Your distance to the boss" set (Fight & pets), a spell is only cast when it reaches that far: ' +
+    'its range (Grim Reach adds 10 / 20% to Affliction spells, Destructive Reach to Destruction spells; no spell gets both), ' +
+    'Hellfire only within its radius around you, Rain of Fire within its range to the centre + its radius. The priority skips a spell ' +
+    'that does not reach and goes on to the next action; with nothing to cast you wait. Every enemy stands at that distance; your demon ' +
+    'goes to the boss (its attacks always reach), and Health Funnel needs your demon within its 20 yd. Default 0: everything reaches.\n\n' +
     Object.keys(SP).map(k => '- **' + SP[k].name + '.** ' + SPELL_NOTES[k]).join('\n');
 })();
 B.bookranks = table(['Spell', 'Trainer rank (default)', 'Book rank (option)'], Object.keys(WL.BOOK_RANKS).map(k => {

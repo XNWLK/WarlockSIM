@@ -99,7 +99,7 @@ window.WL = window.WL || {};
     var TRU = (cfg.options && cfg.options.trinketUse) || {};
     P0.TRK = (WL.equippedTrinkets ? WL.equippedTrinkets(cfg) : []).concat(WL.equippedSetFx ? WL.equippedSetFx(cfg) : []).map(function (x, i) {
       var u = x.fx.use || null, p = x.fx.proc || null, um = u ? WL.fxMult(cfg, u) : 1;
-      return { slot: x.slot, id: x.id, fx: x.fx, ix: i, u: u, p: p, um: um, pm: p ? WL.fxMult(cfg, p) : 1, uon: u ? WL.fxOn(cfg, u) : true, pon: p ? WL.fxOn(cfg, p) : true,
+      return { slot: x.slot, id: x.id, fx: x.fx, ix: i, u: u, p: p, um: um, pm: p ? WL.fxMult(cfg, p) : 1, uon: u ? WL.fxOn(cfg, u) && (u.range == null || WL.inReach(cfg, u.range)) : true, pon: p ? WL.fxOn(cfg, p) : true,
         kind: u ? u.kind : '', pkind: p ? p.kind : '', cdk: 'tr:' + x.slot, pol: TRU[x.slot] || 'cds', aura: auraIx(P0, 'tr:' + x.slot), amt: u && u.kind === 'mana' ? u.amount * um : 0 };
     });
     var T = function (f) { return P0.TRK.filter(f); };
@@ -192,6 +192,16 @@ window.WL = window.WL || {};
               push: WL.makeRng(seed0 ^ 0x61C88647),                                                    // damage taken / pushback (own stream, round 78)
               tank: WL.makeRng(seed0 ^ 0x5BD1E995) };                                                  // round 330: the boss's hits on the tank / Fire Shield (own stream) [A139]
     var dur = opt.duration || cfg.fight.duration, cb = cfg.combat;                                    // per-fight length [A56]
+    // Round 331 (user: "grim reach and destructive reach aren't implemented") [A146]: your distance to the boss (fight.distance,
+    // yards; every enemy of the fight stands there, your demon goes to the boss). A spell is cast only when its reach (spell
+    // table e.reach: range with Grim Reach / Destructive Reach, Hellfire's radius, Rain of Fire's range + radius) is at least
+    // that: inRange() in canCastNow, so the priority falls through to the next action as it does for movement. 0 = off.
+    var DIST = WL.fightDistance(cfg);
+    function inRange(k) {
+      if (!DIST) return true;
+      var e = table[k]; if (!e) return true;                             // not a spell (pet swap, trinket action)
+      return (e.reach != null ? e.reach : WL.reachOf(e.range, e.radius)) >= DIST - EPS;
+    }
     var TVC = P0.TVC;
     var tv = function (k, f) { var c = TVC[k] || (TVC[k] = {}), q = f || '', v = c[q]; if (v === undefined) v = c[q] = WL.talentValue(build, k, f); return v; };
     var logOn = !!opt.log, log = [];
@@ -696,7 +706,9 @@ window.WL = window.WL || {};
     }
     // Engineering explosives (W14, A59): thrown on cooldown; instant, 1 s item GCD (the Goblin Sapper Charge: none, round 330); fixed damage (no spell power or
     // talents), spell hit roll, crit at the character-sheet crit ×1.5, Curse of the Elements applies.
-    var explosives = conList.filter(function (c) { return c.explosive; });
+    // Round 331 [A146]: only those that reach the boss at your distance (fight.distance): the Sapper within its radius around
+    // you, Dense Dynamite / Thorium Grenade within their range to the aimed spot + radius (WL.reachOf).
+    var explosives = conList.filter(function (c) { return c.explosive && WL.inReach(cfg, WL.reachOf(c.explosive.range || 0, c.explosive.radius || 0)); });
     function useExplosive() {
       if (S.t >= dur - EPS) return false;
       for (var i = 0; i < explosives.length; i++) {
@@ -1192,6 +1204,7 @@ window.WL = window.WL || {};
     var MV = cfg.fight.moveEvery > 0 && cfg.fight.moveDuration > 0 ? { every: cfg.fight.moveEvery, dur: cfg.fight.moveDuration } : null;
     function isMoving(t) { if (!MV) return false; var k = Math.floor((t + EPS) / MV.every); return k >= 1 && t + EPS - k * MV.every < MV.dur; }
     function canCastNow(k) {
+      if (DIST && !inRange(k)) return false;                                  // round 331: out of range: never [A146]
       if (!MV) return true;
       var s = SPELLS[k], len = s && s.kind === 'channel' ? s.duration : S.castTime(k);
       if (len <= EPS) return true;                                            // instants are fine while moving
@@ -2312,7 +2325,7 @@ window.WL = window.WL || {};
 
     function decide() {
       if (S.t >= dur - EPS) return;
-      if (HAV && !S.buff('havoc')) {                                       // 2 targets: Bane of Havoc on the second one
+      if (HAV && !S.buff('havoc') && inRange('baneOfHavoc')) {             // 2 targets: Bane of Havoc on the second one (round 331: in range)
         // Patch of 2026-11-10 (round 199): it takes a global cooldown (rounds 27-198: off the GCD, the in-game bug the patch fixed).
         var hg = S.gcd();
         S.mana -= table.baneOfHavoc.cost; BU.havoc = S.t + SPELLS.baneOfHavoc.duration; bset(B_HAV);
@@ -2326,7 +2339,7 @@ window.WL = window.WL || {};
       manaBuffCheck();
       if (manaItems.length) useManaItems();
       if (TRK.length) { useManaTrinkets(); setLowMana(); }               // round 166; round 210: set bonus
-      if (SH && S.t >= SH.next - EPS && !isMoving(S.t) && harvestCast()) return;   // round 330: Drain Soul on a dying add (Soul Harvesting) [A140]
+      if (SH && S.t >= SH.next - EPS && !isMoving(S.t) && inRange('drainSoul') && harvestCast()) return;   // round 330: Drain Soul on a dying add (Soul Harvesting) [A140]
       if (explosives.length && useExplosive()) return;
       if (TL && !TL.turn && timelineStep()) return;
       if (PDOWN && resummonStep()) return;                                // round 330e: summon a dead demon again [A142]
@@ -2384,6 +2397,7 @@ window.WL = window.WL || {};
         if (!table[k] || !S.has(k) || (SPELLS[k].talent && !tv(SPELLS[k].talent)) || !tlUsable(k)) {
           TL.i++; L('skip', k, { timeline: true }); continue;                               // cannot be cast (talent, Immolate, shard): skipped
         }
+        if (!inRange(k)) { TL.i++; L('skip', k, { timeline: true, range: true }); continue; }   // round 331: out of range: skipped [A146]
         if (!S.ready(k)) { TL.wake = S.cds[k]; return false; }                            // on cooldown: wait (the priority may fill)
         if (!canCastNow(k)) { TL.wake = S.t + 0.1; return false; }                         // moving: wait for the phase to end
         if (S.mana < effectiveCost(k)) {

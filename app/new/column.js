@@ -207,7 +207,7 @@
   // ---------- what changed since the last run ----------
   var FIGHT_IDS = { duration: 'duration', durationVarPct: 'durVar', durationVarMode: 'durVarMode', durationVarSec: 'durVarSec', iterations: 'iterations',
     weightIterations: 'weightIterations', seed: 'seed', executePct: 'executePct', latencyMs: 'latencyMs', channelEndDelayMs: 'channelEndDelayMs',
-    clipReaction: 'o_clipReact', travelMs: 'travelMs', precast: 'precast', moveEvery: 'moveEvery', moveDuration: 'moveDuration', hitEvery: 'hitEvery',
+    clipReaction: 'o_clipReact', travelMs: 'travelMs', precast: 'precast', moveEvery: 'moveEvery', moveDuration: 'moveDuration', hitEvery: 'hitEvery', distance: 'distance',   // distance: round 331 [A146]
     lifeTapWhileMoving: 'o_ltMove', targets: 'targets', multiDot: 'o_multiDot', healAmount: 'healAmount', healEvery: 'healEvery', leechFactor: 'leechFactor', demonArmor: 'o_demonArmor',   // demonArmor: round 330
     fireShield: 'o_fireShield', tankHitEvery: 'tankHitEvery',   // round 330 [A139]
     soulHarvestEvery: 'soulHarvestEvery',   // round 330 [A140]

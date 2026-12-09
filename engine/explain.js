@@ -32,6 +32,20 @@ window.WL = window.WL || {};
     var auraText = function (list) { return list.map(function (e) { return (1 + e.value / 100).toFixed(2) + ' ' + clean(e.source); }).join(' × '); };
     var auraMult = function (list) { return list.reduce(function (a, e) { return a * (1 + e.value / 100); }, 1); };
     var critNote = function () { return 'Every hit and tick rolls its own crit.'; };
+    // Round 331 [A146]: range and Your distance to the boss (engine/spelltable.js e.reach, engine/sim.js inRange)
+    var DIST = WL.fightDistance(cfg);
+    function distText(reach) {
+      return DIST > 0 ? (reach >= DIST - 1e-9 ? ' At your distance of ' + f(DIST) + ' yd (Fight & pets) it reaches the boss.' : ' Your distance to the boss is ' + f(DIST) + ' yd (Fight & pets): out of reach, it is never ' + (bk.indexOf('item:') === 0 ? 'used.' : 'cast — the priority goes on to the next action.')) : '';
+    }
+    function rangeNote() {
+      var s0 = SPELLS[bk], e0 = table[bk]; if (!s0 || !e0) return '';
+      var pct = s0.tree === 'destruction' ? tv('destructiveReach', 'rangePct') : s0.tree === 'affliction' ? tv('grimReach', 'rangePct') : 0;
+      var talent = pct ? ' (' + s0.range + ' yd + ' + pct + '% ' + (s0.tree === 'destruction' ? 'Destructive Reach' : 'Grim Reach') + ')' : '';
+      var what = !e0.range ? (e0.radius ? 'Hits what is within ' + e0.radius + ' yd around you' : '') :
+        e0.radius ? 'Range ' + f(e0.range, 2) + ' yd' + talent + ' to the centre, ' + e0.radius + ' yd radius: it reaches a target up to ' + f(e0.reach, 2) + ' yd away' :
+        'Range ' + f(e0.range, 2) + ' yd' + talent + (bk === 'healthFunnel' ? ' to your demon, which stands at the boss' : '');
+      return what ? what + '.' + distText(e0.reach) : '';
+    }
 
     // ---------- your demon ----------
     function petMultParts(school, withCoe) {
@@ -144,6 +158,7 @@ window.WL = window.WL || {};
     if (bk === 'baneOfHavoc') {
       step('Copy', SPELLS.baneOfHavoc.havocPct + '% of everything you deal to the other targets', 'dealt to target 2 as well');
       notes.push('Your demon\'s damage is not copied. Bane of Havoc is cast (one global cooldown) as soon as it is not up.');
+      var rnv = rangeNote(); if (rnv) notes.push(rnv);   // round 331 [A146]
       return { title: 'Bane of Havoc', steps: steps, notes: notes, values: values };
     }
     if (bk.indexOf('item:') === 0) {
@@ -153,6 +168,7 @@ window.WL = window.WL || {};
       values.hit = avg;
       if (hasCoe) { step('With Curse of the Elements on the boss', f(avg) + ' ' + x2(coe), f(avg * coe)); values.onBoss = avg * coe; }
       step('A crit', 'your sheet crit, ' + f(cfg.gear.critPct, 2) + '%, deals × ' + cb.critMultiplier, f((values.onBoss || avg) * cb.critMultiplier));
+      notes.push((ex.range ? 'Thrown at a spot up to ' + ex.range + ' yd away; it hits what is within ' + ex.radius + ' yd of it (reach ' + (ex.range + ex.radius) + ' yd).' : 'Explodes around you: it hits what is within ' + ex.radius + ' yd.') + distText(WL.reachOf(ex.range || 0, ex.radius || 0)));   // round 331 [A146]
       notes.push('No spell power and no talents. It misses with your miss chance (' + f(100 - stats.hitPct) + '%) and is never resisted. Thrown whenever its ' + ex.cd + ' s cooldown is ready; instant, ' + (ex.noGcd ? 'off the global cooldown (your next spell goes out at the same moment).' : 'with a 1 s global cooldown of its own.'));
       return { title: it.name, steps: steps, notes: notes, values: values };
     }
@@ -183,6 +199,7 @@ window.WL = window.WL || {};
       var demonMax = WL.petMaxHealth(cfg, build.pet, stats, build);
       if (demonMax > 0) notes.push('Your ' + build.pet + '\'s maximum health: ' + f(demonMax, 0) + '. Without Improved Health Funnel it cannot be cast on a demon at full health.');
       notes.push('No spell power, no crit. A channel: hits push it back, it stops when your demon is full or dead, or when you could not pay the next second. Threat: half the health healed × ' + hf.threatPct + '%' + (ihT ? ' × ' + (1 - ihT / 100).toFixed(2) + ' Improved Health Funnel' : '') + '.');
+      var rnf = rangeNote(); if (rnf) notes.push(rnf);   // round 331 [A146]
       return { title: hf.name, steps: steps, notes: notes, values: values };
     }
 
@@ -193,6 +210,7 @@ window.WL = window.WL || {};
       if (bk === 'curseOfElements') notes.push('No damage of its own. On the target for ' + f(s.duration / 60, 0) + ' minutes: it takes ' + s.dmgTakenPct + '% more damage from your spells, your demon\'s spells and explosives, and its resistance drops by ' + cb.coeResistReduction + '. It has to hit (' + f(100 - stats.hitPct) + '% miss).');
       else if (bk === 'curseOfExhaustion') notes.push('No damage of its own (round 330). On the target for ' + s.duration + ' s: it moves ' + s.slowPct + '% slower (50% with Amplify Curse) — nothing in the sim moves, so it changes no number. A curse: only one curse of yours per target, so it replaces your Curse of the Elements there (and that curse replaces it); Banes are not curses. ' + f(e.cost, 0) + ' mana, instant, one global cooldown; it has to hit (' + f(100 - stats.hitPct) + '% miss).');
       else return null;
+      var rnu = rangeNote(); if (rnu) notes.push(rnu);   // round 331 [A146]
       return { title: s.name, steps: steps, notes: notes, values: values };
     }
     var school = s.school, schoolName = school === 'fire' ? 'Fire' : 'Shadow';
@@ -289,6 +307,7 @@ window.WL = window.WL || {};
     if (e.cd) castParts.push(f(e.cd, 0) + ' s cooldown' + (e.cd < s.cd ? ' (' + s.cd + ' s − Decimation)' : ''));
     castParts.push('misses ' + f(100 - stats.hitPct) + '% of the time' + (s.aoe ? ' (rolled for every tick and target)' : ''));
     notes.push(castParts.join(' · ') + '.');
+    var rn = rangeNote(); if (rn) notes.push(rn);
     if (WL.levelResist(cfg) > 0 || (cb.targetResist[school] || 0) > 0 || stats.pierce > 0) {
       // Round 239 [A128]: the spell's own rule (binary / hit / tick). Round 241 [A130]: Rain of Fire's ticks (tickShare) lose a tenth.
       var rl = WL.RESIST_RULES[bk] || {}, tk = s.kind === 'dot' || (s.kind === 'channel' && !s.aoe);

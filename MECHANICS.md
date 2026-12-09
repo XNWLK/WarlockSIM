@@ -99,6 +99,7 @@ the next entry of a timeline, is still cut on the tick.
 | Channel end delay | On by default: 150 ms. The reaction delay after a channel that runs to its end (see above); 0 = none. |
 | Reaction before cutting a channel short | On by default. Cutting a channel short for a higher-priority spell waits the channel end delay (+ latency) after the tick (see above); off = cut exactly on the tick. |
 | Travel time | Shadow Bolt, Soul Fire, Incinerate, Death Coil and the Imp's Firebolt land this much later. You are free to cast again at once. |
+| Your distance to the boss (yd) | Round 331. Default 0 = right at the boss: everything reaches. Every enemy (the boss, the extra targets, a dying add) stands at this distance; your demon goes to the boss, so its attacks always reach. A spell is only cast when it reaches that far: its range (30 yd for most spells, Drain Life 20 yd; Grim Reach +10 / 20% on Affliction spells, Destructive Reach on Destruction spells), Hellfire only within its 10 yd around you, Rain of Fire within its range to the centre + 8 yd radius, Health Funnel when your demon (at the boss) is within 20 yd. The priority skips what does not reach and goes on to the next action; with nothing to cast you wait. A timeline entry out of reach is skipped, so is a precast; Bane of Havoc is not cast. Explosives: the Goblin Sapper Charge within its 10 yd around you, Dense Dynamite within 30 + 5 yd, Thorium Grenade within 45 + 3 yd. The Everlook Pathcarver within 8 yd; the other on-use damage items list no range and are used at any distance. Life Tap and your racial cooldowns are not affected. Travel time is a setting of its own. |
 | Movement | From the first interval on, every "Move every" seconds you move for the set time. While moving only instants can be cast, and no cast or channel is started that would run into the next movement phase. Option: Life Tap while moving when nothing else can be cast. |
 | Take a hit every (s) | You take a hit at this interval (the first at a random moment of the first interval). While casting, the cast is pushed back by 1.0 s, then 0.8, 0.6, 0.4 and 0.2 s for later hits on the same cast (0.2 s for every hit after that), never to more than a full cast from that moment. While channelling, the channel loses 25% of its full duration per hit. Intensity (Destruction spells), Fel Concentration (Drain Life, Drain Soul, Wrack) and Concentration Aura (35%, all spells) add up to a chance of at most 100% to ignore a hit. |
 | Imp's Fire Shield on the tank | Off by default. The tank is in your group and wears your Imp's Fire Shield; the boss lands a melee hit on the tank every "Boss hits the tank every" seconds (default 3: a 2.0 s swing with about a third of it dodged, parried or missed; the first at a random moment of the first interval), and each hit deals the shield's Fire damage to the boss (see Pets, Imp). |
@@ -346,8 +347,8 @@ tooltip says 246 to 274). A spell's "family" decides which talents count it as a
 | Conflagrate | Fire | Destruction | 282 + 0.429 × SP | instant | 255 | 10 s | 30 yd |
 | Shadowburn | Shadow | Destruction | 273.2 + 0.429 × SP | instant | 365 | 15 s | 30 yd |
 | Soul Fire | Fire | Destruction | 438.6 + 1 × SP | 6 s | 335 | 60 s | 30 yd |
-| Hellfire (Rank 3) | Fire | Destruction | 15 ticks of 210.2 + 0.022 × SP, one every 1 s | channel, 15 s | 1300 | — | self |
-| Rain of Fire (Rank 4) | Fire | Destruction | 4 ticks of 221.2 + 0.083 × SP, one every 2 s | channel, 8 s | 1185 | — | 30 yd |
+| Hellfire (Rank 3) | Fire | Destruction | 15 ticks of 210.2 + 0.022 × SP, one every 1 s | channel, 15 s | 1300 | — | 10 yd around you |
+| Rain of Fire (Rank 4) | Fire | Destruction | 4 ticks of 221.2 + 0.083 × SP, one every 2 s | channel, 8 s | 1185 | — | 30 yd (8 yd radius) |
 | Corruption (Rank 6) | Shadow | Affliction | 6 ticks of 57 + 0.2 × SP, one every 3 s | 2 s | 290 | — | 30 yd |
 | Bane of Agony | Shadow | Affliction | 12 ticks of 46 + 0.133 × SP, one every 2 s | instant | 215 | — | 30 yd |
 | Bane of Doom | Shadow | Affliction | 1742 + 4 × SP, once, after 60 s | instant | 300 | 60 s | 30 yd |
@@ -364,6 +365,8 @@ tooltip says 246 to 274). A spell's "family" decides which talents count it as a
 
 **Destruction spells** (Ruin, Agonizing Flames, Cataclysm, Intensity): Shadow Bolt, Immolate, Incinerate, Searing Pain, Conflagrate, Shadowburn, Soul Fire, Hellfire, Rain of Fire.
 **Affliction spells:** Corruption, Bane of Agony, Bane of Doom, Siphon Life, Drain Life, Drain Soul, Wrack, Death Coil.
+
+**Range** (round 331): with "Your distance to the boss" set (Fight & pets), a spell is only cast when it reaches that far: its range (Grim Reach adds 10 / 20% to Affliction spells, Destructive Reach to Destruction spells; no spell gets both), Hellfire only within its radius around you, Rain of Fire within its range to the centre + its radius. The priority skips a spell that does not reach and goes on to the next action; with nothing to cast you wait. Every enemy stands at that distance; your demon goes to the boss (its attacks always reach), and Health Funnel needs your demon within its 20 yd. Default 0: everything reaches.
 
 - **Shadow Bolt.** A crit applies Improved Shadow Bolt (with the talent). No cast time under Shadow Trance. Decimation adds to its damage at any boss health; a hit while the boss is below 35% health gives the Decimation buff (with the talent). Projectile.
 - **Immolate.** A direct hit plus a 15 s burn. Aftermath only raises the hit. Conflagrate needs it on the target, and Incinerate deals 25% more while it is there.
@@ -421,7 +424,7 @@ Every talent of the three trees. "Talent group" and "aura" are explained in sect
 | Improved Life Tap | 2 | Life Tap mana +10 / 20% | Life Tap gives (430 + Spirit) × 1.10 / 1.20 mana. Its health cost stays 430. |
 | Suppression | 5 | hit +1 / 2 / 3 / 4 / 5%; threat −4 / 8 / 12 / 16 / 20% | Adds to your hit chance. Your pet's spells use your hit chance too, and its melee misses less (see Pets). Also lowers all the threat you cause. |
 | Improved Corruption | 5 | Corruption cast −0.4 / 0.8 / 1.2 / 1.6 / 2 s; Corruption damage +2 / 4 / 6 / 8 / 10% | Shortens Corruption's 2 s cast (instant at 5 points) and adds to Corruption's periodic talent group. |
-| Grim Reach | 2 | range +10 / 20% | No effect on damage: the boss is always in range. The longer range (Affliction spells) is only listed. |
+| Grim Reach | 2 | range +10 / 20% | Only matters when "Your distance to the boss" is set (Fight & pets; round 331): your Affliction spells reach 10 / 20% farther (30 yd becomes 33 / 36 yd, Drain Life 20 yd becomes 22 / 24 yd). A spell that does not reach the boss is not cast. At the default distance (0) it changes nothing. |
 | Soul Harvesting | 2 | Spirit regeneration while casting 50 / 100%; Spirit regeneration +50 / 100%; Soul Harvest 10 / 10 s | Only matters when "Add dies under Drain Soul every (s)" is set (Fight & pets): every that many seconds an add is about to die, and at your next free moment (not while moving) you put Drain Soul on it - one global cooldown and the mana of Drain Soul, no damage. It dies as that global cooldown ends: Soul Harvest for 10 s (a new kill restarts it). While it is up this share of your Spirit regeneration also runs inside the 5-second rule (added to Violet Meditation, at most 100%), and all of your Spirit regeneration is this much higher. MP5, Life Tap, Innervate and potions are not raised; nothing regenerates while you channel. |
 | Improved Drains | 3 | drain damage +7 / 13 / 20% | Adds to the periodic talent group of Drain Life and Drain Soul (not Wrack). |
 | Improved Bane of Agony | 2 | Bane of Agony damage +5 / 10% | Adds to Bane of Agony's periodic talent group. |
@@ -468,7 +471,7 @@ Every talent of the three trees. "Talent group" and "aura" are explained in sect
 <!-- gen:talents-destruction -->
 | Talent | Points | Value per point | What it does in the sim |
 |---|---|---|---|
-| Destructive Reach | 2 | range +10 / 20% | No effect on damage: the boss is always in range. The longer range (Destruction spells) is only listed. |
+| Destructive Reach | 2 | range +10 / 20% | Only matters when "Your distance to the boss" is set (Fight & pets; round 331): your Destruction spells (Shadow Bolt is one) reach 10 / 20% farther (30 yd becomes 33 / 36 yd; for Rain of Fire how far you can aim it, not its radius; Hellfire keeps its 10 yd around you). A spell that does not reach the boss is not cast. At the default distance (0) it changes nothing. |
 | Improved Shadow Bolt | 5 | Shadow damage taken +4 / 8 / 12 / 16 / 20% | Every Shadow Bolt crit puts the debuff on that target for 12 s: your Shadow damage on it is this much higher - hits and ticks. No charges; a new crit restarts the 12 s. Another Warlock's debuff does not count for you, and demons do not benefit. |
 | Bane | 5 | cast −0.1 / 0.2 / 0.3 / 0.4 / 0.5 s; Soul Fire cast −0.4 / 0.8 / 1.2 / 1.6 / 2 s | Shorter cast of Shadow Bolt, Immolate and Incinerate (first values) and of Soul Fire (second values), before haste. |
 | Molten Skin | 5 | damage to yourself −2 / 4 / 6 / 8 / 10% | Lowers the damage you do to yourself (Hellfire, Demonic Rune, Goblin Sapper). Multiplies with Soul Link. Life Tap is not reduced. |
@@ -1226,7 +1229,7 @@ every target, as "Keep DoTs on the extra targets"; Bane of Havoc as usual).
 
 - Set bonuses that heal or defend you. (Items, trinkets and sets: with the gear builder; or you enter your stat totals.)
 - Damage the boss does to you, and dying. So your armor and resistances (Demon Armor's included) do nothing.
-- Range and positioning: the boss is always in range.
+- Positioning: you and every enemy stay where they are ("Your distance to the boss" is one fixed distance for the whole fight, 0 by default; round 331). Moving into range and Rain of Fire placed to hit several targets at different spots are not simulated.
 - Soul shard limits (they never run out) and potions used before the pull.
 - Damage the boss does to your demon unless you set it (Your demon: Damage taken), and the demon's own armor and resistances.
 - Seed of Corruption, Drain Mana, and curses other than Curse of the Elements.

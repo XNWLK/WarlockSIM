@@ -185,6 +185,13 @@
   // notes (.tt-rule) in a box under it.
   function ttRow(l, r) { return '<div class="tt-row"><span>' + l + '</span>' + (r ? '<span>' + r + '</span>' : '') + '</div>'; }
   function secs(x) { return x >= 60 && x % 60 === 0 ? (x / 60) + ' min' : (+x.toFixed(2)) + ' sec'; }
+  // Round 331 [A146]: the range as the build has it (Grim Reach on Affliction spells, Destructive Reach on Destruction spells), as the game shows it
+  function rangeOf(s, b, key) {
+    var base = WL.SPELLS[key] || {}, r = s.range != null ? s.range : base.range, tree = s.tree || base.tree;
+    if (!r) return '';
+    var p = b && b.talents ? (tree === 'destruction' ? WL.talentValue(b, 'destructiveReach', 'rangePct') : tree === 'affliction' ? WL.talentValue(b, 'grimReach', 'rangePct') : 0) : 0;
+    return (+(r * (1 + p / 100)).toFixed(2)) + ' yd range';
+  }
   function spellBlock(key, b, nf) {
     var s = WL.spellsFor(cfg, b && b.talents ? b : null)[key];   // the rank in use (book ranks option, round 42; the build's own ranks, round 317)
     if (s && nf && s.nf) s = s.nf;                        // round 317: the Shadow Bolt cast under Shadow Trance
@@ -194,12 +201,12 @@
         : s.manaBase != null ? 'Converts ' + s.healthCost + ' health into ' + s.manaBase + ' mana' : '';
       var cast0 = s.kind === 'channel' ? 'Channeled' : s.cast ? secs(s.cast) + ' cast' : 'Instant';
       return '<div class="tt-row tt-head"><span class="tt-name">' + esc(s.name) + '</span><span class="tt-rank">Rank ' + s.rank + (s.book ? ' (AQ20 book)' : '') + '</span></div>' +
-        ttRow(s.cost ? s.cost + ' Mana' : '', s.range ? s.range + ' yd range' : '') + ttRow(cast0, s.cd ? secs(s.cd) + ' cooldown' : '') +
+        ttRow(s.cost ? s.cost + ' Mana' : '', rangeOf(s, b, key)) + ttRow(cast0, s.cd ? secs(s.cd) + ' cooldown' : '') +
         '<div class="tt-body">' + esc(dmg) + '</div>';
     }
     var cast = s.kind === 'channel' ? 'Channeled' : s.cast ? secs(s.cast) + ' cast' : 'Instant';
     return '<div class="tt-row tt-head"><span class="tt-name">' + esc(s.name) + '</span>' + (s.rank ? '<span class="tt-rank">Rank ' + s.rank + '</span>' : '') + '</div>' +
-      ttRow(s.cost ? s.cost + ' Mana' : '', s.range ? s.range + ' yd range' : '') + ttRow(cast, s.cd ? secs(s.cd) + ' cooldown' : '') +
+      ttRow(s.cost ? s.cost + ' Mana' : '', rangeOf(s, b, key)) + ttRow(cast, s.cd ? secs(s.cd) + ' cooldown' : '') +
       '<div class="tt-body">' + para((WL.SPELL_TEXT || {})[s.id] || '') + '</div>';
   }
   // Bane of Havoc is not a priority action: with 2+ targets the engine casts it on target 2 by itself (one GCD since the patch of 2026-11-10). It is
@@ -282,8 +289,8 @@
     demonicAegis: ['part', 'Partly simulated: the health regeneration of your Demon Armor × 1.15 / 1.30 counts (Fight & pets → Demon Armor); its armor and Shadow resistance do nothing (the boss does not hit you).'],   // round 330 [A141]
     improvedVoidwalker: ['cond', 'Only matters with the Voidwalker Torment & Suffering or Sacrifice on (Your demon, Fight & pets; round 330e).'],
     improvedFelhunter: ['cond', 'Only matters with the Felhunter Tainted Blood, Spell Lock or Devour Magic on (Your demon, Fight & pets; round 330e).'],
-    grimReach: ['none', 'No effect: the boss is always in range.'],
-    destructiveReach: ['none', 'No effect: the boss is always in range.'],
+    grimReach: ['cond', 'Only matters when Your distance to the boss is set (Fight & pets): your Affliction spells reach 10 / 20% farther (30 yd → 33 / 36 yd; Drain Life 20 → 22 / 24 yd); a spell that does not reach is not cast.'],   // round 331 [A146]
+    destructiveReach: ['cond', 'Only matters when Your distance to the boss is set (Fight & pets): your Destruction spells reach 10 / 20% farther (30 yd → 33 / 36 yd; Shadow Bolt is one; for Rain of Fire where you can aim it, not its radius); a spell that does not reach is not cast.'],   // round 331 [A146]
     improvedImp: ['cond', 'The Firebolt bonus always counts; the Fire Shield bonus only with "Imp\'s Fire Shield on the tank" on (Fight & pets).'],   // round 330 [A139]
     // round 330e [A142]: Fel Vitality's health and Demonic Energies' heal count toward the demon's health; both are fully simulated now
     improvedSayaad: ['part', 'Partly simulated: the Lash of Pain bonus counts; Soothing Kiss with its setting on (Your demon); Seduction and Lesser Invisibility are not cast in a boss fight (round 330e).'],
@@ -354,7 +361,7 @@
     // user report, round 40); editing one of the fields it sets shows "— choose —" again.
     if (t.id === 'durVarMode') durVarUi();   // round 315
     if (t.id === 'encPreset') applyEncounter(t.value);
-    else if (['duration', 'durVar', 'durVarMode', 'durVarSec', 'latencyMs', 'channelEndDelayMs', 'o_clipReact', 'moveEvery', 'moveDuration', 'hitEvery', 'targets', 'o_multiDot'].indexOf(t.id) >= 0) $('encPreset').value = '';
+    else if (['duration', 'durVar', 'durVarMode', 'durVarSec', 'latencyMs', 'channelEndDelayMs', 'o_clipReact', 'moveEvery', 'moveDuration', 'hitEvery', 'distance', 'targets', 'o_multiDot'].indexOf(t.id) >= 0) $('encPreset').value = '';
     // Consumables: one per group - ticking one unticks the rest of its group [A57]
     if (t.id && t.id.indexOf('c_') === 0 && t.checked) {
       var g = cfg.consumables[t.id.slice(2)].group;
@@ -429,6 +436,7 @@
     ['g_sta', 'gear', 'sta'], ['g_shadowSp', 'gear', 'shadowSp'], ['g_fireSp', 'gear', 'fireSp'],
     ['showPct', 'options', 'showWithinPct'],
     ['latencyMs', 'fight', 'latencyMs'], ['channelEndDelayMs', 'fight', 'channelEndDelayMs'], ['travelMs', 'fight', 'travelMs'], ['moveEvery', 'fight', 'moveEvery'], ['moveDuration', 'fight', 'moveDuration'], ['hitEvery', 'fight', 'hitEvery'], ['targets', 'fight', 'targets'],
+    ['distance', 'fight', 'distance'],   // round 331: your distance to the boss (yd) [A146]
     ['healAmount', 'fight', 'healAmount'], ['healEvery', 'fight', 'healEvery'],   // round 119: healing you receive
     ['leechFactor', 'fight', 'leechFactor'],   // round 318: what a leech heals, × its damage
     ['tankHitEvery', 'fight', 'tankHitEvery'],   // round 330: the boss's hits on the tank (Fire Shield) [A139]
@@ -439,16 +447,16 @@
   // Round 288 (user: "yes do it as one package."): each also sets the channel-end delay to its default 150 ms, as it sets the latency.
   // Round 291 (user: "yes add the clip reaction with a setting to turn it off?"): and the clip reaction to its default (on).
   var ENCOUNTERS = {
-    default:    { duration: 120, durationVarPct: 10, durationVarMode: 'sec', durationVarSec: 5, latencyMs: 0, channelEndDelayMs: 150, clipReaction: true, moveEvery: 0, moveDuration: 0, hitEvery: 0, targets: 1 },
-    short:      { duration: 90, durationVarPct: 10, durationVarMode: 'sec', durationVarSec: 5, latencyMs: 0, channelEndDelayMs: 150, clipReaction: true, moveEvery: 0, moveDuration: 0, hitEvery: 0, targets: 1 },
-    long:       { duration: 300, durationVarPct: 10, durationVarMode: 'sec', durationVarSec: 5, latencyMs: 0, channelEndDelayMs: 150, clipReaction: true, moveEvery: 0, moveDuration: 0, hitEvery: 0, targets: 1 },
-    move:       { duration: 120, durationVarPct: 10, durationVarMode: 'sec', durationVarSec: 5, latencyMs: 0, channelEndDelayMs: 150, clipReaction: true, moveEvery: 20, moveDuration: 3, hitEvery: 0, targets: 1 },
-    heavyMove:  { duration: 120, durationVarPct: 10, durationVarMode: 'sec', durationVarSec: 5, latencyMs: 0, channelEndDelayMs: 150, clipReaction: true, moveEvery: 15, moveDuration: 5, hitEvery: 0, targets: 1 },
-    twoTargets: { duration: 120, durationVarPct: 10, durationVarMode: 'sec', durationVarSec: 5, latencyMs: 0, channelEndDelayMs: 150, clipReaction: true, moveEvery: 0, moveDuration: 0, hitEvery: 0, targets: 2 },
-    twoDots:    { duration: 120, durationVarPct: 10, durationVarMode: 'sec', durationVarSec: 5, latencyMs: 0, channelEndDelayMs: 150, clipReaction: true, moveEvery: 0, moveDuration: 0, hitEvery: 0, targets: 2, multiDot: true },
-    threeDots:  { duration: 120, durationVarPct: 10, durationVarMode: 'sec', durationVarSec: 5, latencyMs: 0, channelEndDelayMs: 150, clipReaction: true, moveEvery: 0, moveDuration: 0, hitEvery: 0, targets: 3, multiDot: true },
-    latency:    { duration: 120, durationVarPct: 10, durationVarMode: 'sec', durationVarSec: 5, latencyMs: 150, channelEndDelayMs: 150, clipReaction: true, moveEvery: 0, moveDuration: 0, hitEvery: 0, targets: 1 },
-    hits:       { duration: 120, durationVarPct: 10, durationVarMode: 'sec', durationVarSec: 5, latencyMs: 0, channelEndDelayMs: 150, clipReaction: true, moveEvery: 0, moveDuration: 0, hitEvery: 2, targets: 1 },   // round 78
+    default:    { duration: 120, durationVarPct: 10, durationVarMode: 'sec', durationVarSec: 5, latencyMs: 0, channelEndDelayMs: 150, clipReaction: true, moveEvery: 0, moveDuration: 0, hitEvery: 0, distance: 0, targets: 1 },
+    short:      { duration: 90, durationVarPct: 10, durationVarMode: 'sec', durationVarSec: 5, latencyMs: 0, channelEndDelayMs: 150, clipReaction: true, moveEvery: 0, moveDuration: 0, hitEvery: 0, distance: 0, targets: 1 },
+    long:       { duration: 300, durationVarPct: 10, durationVarMode: 'sec', durationVarSec: 5, latencyMs: 0, channelEndDelayMs: 150, clipReaction: true, moveEvery: 0, moveDuration: 0, hitEvery: 0, distance: 0, targets: 1 },
+    move:       { duration: 120, durationVarPct: 10, durationVarMode: 'sec', durationVarSec: 5, latencyMs: 0, channelEndDelayMs: 150, clipReaction: true, moveEvery: 20, moveDuration: 3, hitEvery: 0, distance: 0, targets: 1 },
+    heavyMove:  { duration: 120, durationVarPct: 10, durationVarMode: 'sec', durationVarSec: 5, latencyMs: 0, channelEndDelayMs: 150, clipReaction: true, moveEvery: 15, moveDuration: 5, hitEvery: 0, distance: 0, targets: 1 },
+    twoTargets: { duration: 120, durationVarPct: 10, durationVarMode: 'sec', durationVarSec: 5, latencyMs: 0, channelEndDelayMs: 150, clipReaction: true, moveEvery: 0, moveDuration: 0, hitEvery: 0, distance: 0, targets: 2 },
+    twoDots:    { duration: 120, durationVarPct: 10, durationVarMode: 'sec', durationVarSec: 5, latencyMs: 0, channelEndDelayMs: 150, clipReaction: true, moveEvery: 0, moveDuration: 0, hitEvery: 0, distance: 0, targets: 2, multiDot: true },
+    threeDots:  { duration: 120, durationVarPct: 10, durationVarMode: 'sec', durationVarSec: 5, latencyMs: 0, channelEndDelayMs: 150, clipReaction: true, moveEvery: 0, moveDuration: 0, hitEvery: 0, distance: 0, targets: 3, multiDot: true },
+    latency:    { duration: 120, durationVarPct: 10, durationVarMode: 'sec', durationVarSec: 5, latencyMs: 150, channelEndDelayMs: 150, clipReaction: true, moveEvery: 0, moveDuration: 0, hitEvery: 0, distance: 0, targets: 1 },
+    hits:       { duration: 120, durationVarPct: 10, durationVarMode: 'sec', durationVarSec: 5, latencyMs: 0, channelEndDelayMs: 150, clipReaction: true, moveEvery: 0, moveDuration: 0, hitEvery: 2, distance: 0, targets: 1 },   // round 78
   };
   function applyEncounter(k) {
     var p = ENCOUNTERS[k]; if (!p) return;

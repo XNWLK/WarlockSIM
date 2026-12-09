@@ -3,7 +3,18 @@
 // Berserking, Eureka, Decimation, Soul Siphon, Incinerate-vs-Immolate) are applied in engine/sim.js.
 window.WL = window.WL || {};
 
-WL.buildSpellTable = function (build, stats, cfg) {
+// Round 331 [A146]: how far away (yards) a target may stand for a spell or item to hit it.
+//   range > 0 with a radius   aimed at a spot up to `range` away, hits everything within `radius` of it (Rain of Fire, Dense
+//                             Dynamite, Thorium Grenade): range + radius
+//   range 0 with a radius     around you (Hellfire, Goblin Sapper Charge): radius
+//   range > 0 without one     on the target: range ·  range 0 without one: on yourself (Life Tap): any distance (Infinity)
+WL.reachOf = function (range, radius) { return range > 0 ? range + (radius > 0 ? radius : 0) : radius > 0 ? radius : Infinity; };
+// Your distance to the boss (fight.distance, yards; 0 = right at it). Every enemy of the fight stands there.
+WL.fightDistance = function (cfg) { var d = +(cfg && cfg.fight && cfg.fight.distance); return isFinite(d) && d > 0 ? d : 0; };
+// true = something with this reach hits a target at the fight's distance
+WL.inReach = function (cfg, reach) { var d = WL.fightDistance(cfg); return !d || reach >= d - 1e-9; };
+
+WL.buildSpellTable =function (build, stats, cfg) {
   cfg = WL.cfgFor(build, cfg);   // round 211: Pre-BiS gear per build
   var tv = function (k, f) { return WL.talentValue(build, k, f); };
   var table = {}, SPELLS = WL.spellsFor(cfg, build);      // trainer ranks, or AQ20 book ranks (round 42); the build's own ranks (round 317)
@@ -30,11 +41,14 @@ WL.buildSpellTable = function (build, stats, cfg) {
 
     // Range in yards (0 = self). Patch 2026-10-16 (user, round 150): Destructive Reach +10 / 20% on Destruction spells only
     // (rounds 3–149: every spell with a range), Grim Reach +10 / 20% on Affliction spells; no spell gets both (Corruption with
-    // both talents at 2/2: 36 yd). The fight engine does not use it (the boss is always in range); it is data for tools built
-    // on the table. [A78][A94]
+    // both talents at 2/2: 36 yd). [A78][A94]
+    // Round 331 (user: "grim reach and destructive reach aren't implemented"): the fight engine uses it. e.reach = how far away
+    // the target may stand for the spell to hit it (WL.reachOf); with fight.distance set (Fight & pets → Your distance to the
+    // boss) a spell whose reach is shorter is never cast — the priority skips it. Distance 0 (the default): every spell reaches. [A146]
     var reach = s.tree === 'destruction' ? tv('destructiveReach', 'rangePct') : s.tree === 'affliction' ? tv('grimReach', 'rangePct') : 0;
     e.range = s.range ? +(s.range * (1 + reach / 100)).toFixed(2) : 0;
     if (s.radius) e.radius = s.radius;                       // area spells; Destructive Reach's radius part does not list them [A79]
+    e.reach = WL.reachOf(e.range, e.radius);
 
     // Mana cost. Cataclysm: Destruction spells. [talent text]
     e.cost = s.cost || 0;

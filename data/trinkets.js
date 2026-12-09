@@ -134,9 +134,10 @@ WL.TRINKET_FX = {
   // ranged crit) does nothing for a Warlock; no item stats.
   13965:  { name: "Blackhand's Breadth",                use: { kind: 'crit', pct: 5, target: true, duration: 20, cd: 300, vs: { orc: 2, ogre: 2 } } },
   // Everlook Pathcarver: use 1295270 Prototype Pathcarver, School Damage (Physical) 607 split between up to 4 enemies within
-  // 4 yd, range 8 yd (the sim assumes you are within 8 yards of the boss); one boss takes all 607. Physical: the boss's
-  // armor after debuffs (as for your demon's melee), no Curse of the Elements, no spell resistance. ×2 against Plants.
-  274759: { name: 'Everlook Pathcarver',                use: { kind: 'dmg', min: 607, max: 607, school: 'physical', cd: 300, vs: { plant: 2 } } },
+  // 4 yd, range 8 yd; one boss takes all 607. Physical: the boss's armor after debuffs (as for your demon's melee), no Curse of
+  // the Elements, no spell resistance. ×2 against Plants. Round 331 [A146]: `range` — not used when Your distance to the boss
+  // (fight.distance) is over 8 yd. The other on-use damage items list no range: they are used at any distance.
+  274759: { name: 'Everlook Pathcarver',                use: { kind: 'dmg', min: 607, max: 607, school: 'physical', cd: 300, range: 8, vs: { plant: 2 } } },
   // Zarla's Snack Pouch (+11 spell power, item stats): use 1315190 summons a Black Dragon Whelp (npc 274297) for 15 s, 15 min
   // cooldown. Its only ability: Fireball (npc spell 9053). Round 258 (user: "yes use the log, keep my hit and crit"; a
   // player's combat log, 2 uses, Stratholme, 2026-11-26): 3.0 s casts (2.8–3.04) with 0.1–1.0 s between them = one Fireball

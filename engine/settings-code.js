@@ -82,6 +82,9 @@ WL.applySettings = function (c, o) {
   // page had — such a code was made without the shield.
   if (o.fight && c.fight && WL.DEFAULT_CONFIG) ['fireShield', 'tankHitEvery'].forEach(function (k) { if (!(k in o.fight)) c.fight[k] = WL.DEFAULT_CONFIG.fight[k]; });
   if (o.fight && !('soulHarvestEvery' in o.fight) && c.fight && WL.DEFAULT_CONFIG) c.fight.soulHarvestEvery = WL.DEFAULT_CONFIG.fight.soulHarvestEvery;
+  // Round 331 [A146]: a code from before Your distance to the boss gets its default (0: right at the boss, every spell reaches),
+  // not whatever the page had — such a code was made with the boss always in range.
+  if (o.fight && !('distance' in o.fight) && c.fight && WL.DEFAULT_CONFIG) c.fight.distance = WL.DEFAULT_CONFIG.fight.distance;
   // Round 330e [A142]: a code from before the demon's health gets the demon settings' defaults (no damage to it, no autocasts).
   if (o.fight && !('petDmgTaken' in o.fight) && c.fight && WL.DEFAULT_CONFIG)
     ['petDmgTaken', 'petResummon', 'petTaunt', 'petSacrificeBelow', 'petTaintedBlood', 'petSpellLock', 'petDevourPerMin', 'petSoothingKiss'].forEach(function (k) { c.fight[k] = WL.DEFAULT_CONFIG.fight[k]; });
