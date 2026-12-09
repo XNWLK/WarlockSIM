@@ -356,6 +356,7 @@ tooltip says 246 to 274). A spell's "family" decides which talents count it as a
 | Wrack | Shadow | Affliction | 6 ticks of 60.2 + 0.2002 × SP, one every 1 s | channel, 6 s | 200 | — | 30 yd |
 | Death Coil | Shadow | Affliction | 460 + 0.214 × SP | instant | 600 | 120 s | 30 yd |
 | Curse of the Elements | Shadow | Affliction | — | instant | 200 | — | 30 yd |
+| Curse of Exhaustion | Shadow | Affliction | — | instant | 110 | — | 30 yd |
 | Life Tap | Shadow | Affliction | — | instant | 424 health | — | self |
 
 **Destruction spells** (Ruin, Agonizing Flames, Cataclysm, Intensity): Shadow Bolt, Immolate, Incinerate, Searing Pain, Conflagrate, Shadowburn, Soul Fire, Hellfire, Rain of Fire.
@@ -380,6 +381,7 @@ tooltip says 246 to 274). A spell's "family" decides which talents count it as a
 - **Wrack.** Channel. While it runs, your Corruption, Bane of Agony and Siphon Life on the target tick twice as often; they still last as long. It counts as a drain for Soul Siphon, Fel Concentration and Nightfall.
 - **Death Coil.** Heals you for the damage it deals × the leech factor. Projectile.
 - **Curse of the Elements.** Has to hit. On the target for 5 minutes: it takes 10% more damage from your spells, your demon's spells and your explosives, and its resistance drops by 75 (which removes the level resistance).
+- **Curse of Exhaustion.** Talent spell. Has to hit. On the target for 12 s: 30% slower (50% with Amplify Curse, which a landed Curse of Exhaustion takes when a missed Bane of Agony left it up). One curse of yours per target: it replaces your Curse of the Elements and is replaced by it. No damage effect.
 - **Life Tap.** Instant, one global cooldown: 430 health become (430 + Spirit) mana, more with Improved Life Tap. It does not restart the 5-second rule.
 <!-- /gen:spells -->
 
@@ -398,7 +400,7 @@ taught by the books from Ruins of Ahn'Qiraj:
 running DoT: the new one starts its own ticks. Near the end of the fight a DoT is only recast if what it still adds beats
 the filler in the same time (section 15).
 
-**Not in the sim:** Seed of Corruption, Drain Mana, Health Funnel, and the curses other than Curse of the Elements.
+**Not in the sim:** Seed of Corruption, Drain Mana, Health Funnel, and the curses other than Curse of the Elements and Curse of Exhaustion.
 
 ---
 
@@ -423,7 +425,7 @@ Every talent of the three trees. "Talent group" and "aura" are explained in sect
 | Pandemic | 3 | crit bonus +33 / 67 / 100% | Crits of Corruption, Bane of Agony, Bane of Doom, Drain Soul, Drain Life, Siphon Life and Wrack deal ×1.665 / ×1.835 / ×2.0 instead of ×1.5. |
 | Malevolence | 5 | Shadow crit +1 / 2 / 3 / 4 / 5% | Adds to the crit chance of every Shadow spell of yours. Not added when "Sheet crit % already includes talents, racials & oil" is ticked. |
 | Nightfall | 2 | chance per tick 2 / 4% | Every tick of Corruption, Drain Soul, Drain Life and Wrack has this chance to give Shadow Trance for 10 s: your next Shadow Bolt has no cast time (it still costs its mana and a global cooldown). |
-| Curse of Exhaustion | 1 | — | Not simulated (a movement slow). |
+| Curse of Exhaustion | 1 | slow 30%; for 12 s | Teaches Curse of Exhaustion, cast only by its priority action (or a line / timeline entry of your own). A curse: it replaces your Curse of the Elements on its target, and that curse replaces it. Its slow changes no number (the boss does not move). |
 | Siphon Life | 1 | — | Gives the spell Siphon Life. |
 | Soul Siphon | 3 | per effect +4 / 8 / 12%; maximum +12 / 24 / 36% | Multiplies the ticks of Drain Life, Drain Soul and Wrack by 1 + this much for each of these on the target: Corruption, Bane of Agony, Siphon Life - up to the maximum. A multiplier of its own. |
 | Shadow Mastery | 5 | Shadow damage +2 / 4 / 6 / 8 / 10% | Adds to the direct and the periodic talent group of every Shadow spell of yours. Not applied to Touch of the Grave or to pets. |
@@ -466,13 +468,13 @@ Every talent of the three trees. "Talent group" and "aura" are explained in sect
 | Bane | 5 | cast −0.1 / 0.2 / 0.3 / 0.4 / 0.5 s; Soul Fire cast −0.4 / 0.8 / 1.2 / 1.6 / 2 s | Shorter cast of Shadow Bolt, Immolate and Incinerate (first values) and of Soul Fire (second values), before haste. |
 | Molten Skin | 5 | damage to yourself −2 / 4 / 6 / 8 / 10% | Lowers the damage you do to yourself (Hellfire, Demonic Rune, Goblin Sapper). Multiplies with Soul Link. Life Tap is not reduced. |
 | Cataclysm | 3 | mana cost −3 / 6 / 10% | Lowers the mana cost of every Destruction spell. |
-| Aftermath | 5 | Immolate hit +10 / 20 / 30 / 40 / 50% | Adds to the direct talent group of Immolate's initial hit (not its burn). The daze is not simulated. |
+| Aftermath | 5 | Immolate hit +10 / 20 / 30 / 40 / 50%; daze chance 20 / 40 / 60 / 80 / 100%; daze slow 50 / 50 / 50 / 50 / 50%; daze 5 / 5 / 5 / 5 / 5 s | Adds to the direct talent group of Immolate's initial hit (not its burn). A landed Conflagrate dazes the target with its chance (shown and counted; nothing in the sim depends on a dazed target). |
 | Ruin | 5 | crit bonus +20 / 40 / 60 / 80 / 100% | Crits of Destruction spells deal ×1.6 / 1.7 / 1.8 / 1.9 / 2.0 instead of ×1.5. |
 | Shadowburn | 1 | — | Gives the spell Shadowburn. |
 | Intensity | 3 | pushback ignored 23 / 47 / 70% | Only matters when "Take a hit every (s)" is set: chance to ignore the pushback on Destruction spells. |
 | Agonizing Flames | 3 | Searing Pain crit +3 / 7 / 10%; Destruction damage +3 / 7 / 10% | More crit chance for Searing Pain, and the damage value is added to both talent groups of every Destruction spell: direct hits and ticks (Immolate's burn, Rain of Fire) - except Hellfire. |
 | Conflagrate | 1 | — | Gives the spell Conflagrate. |
-| Pyroclasm | 2 | — | Not simulated (stuns). |
+| Pyroclasm | 2 | stun chance 13 / 26%; stun 3 / 3 s | A landed Soul Fire stuns with its chance; Rain of Fire and Hellfire roll on every tick for every target they damage, at the per-tick share that makes the chance over the whole channel. The boss is immune to stuns (counted); extra targets are stunned for 3 s. No damage effect. |
 | Bane of Havoc | 1 | — | Only with 2 or 3 targets: Bane of Havoc sits on target 2, and 15% of everything you (not your demon) deal to the other targets is dealt to it as well. |
 | Fire and Brimstone | 3 | Conflagrate crit +8 / 17 / 25% | Adds to Conflagrate's crit chance. |
 | Shadow and Flame | 5 | Shadow / Fire damage +4 / 8 / 12 / 16 / 20%; chance 20 / 40 / 60 / 80 / 100% | A landed Conflagrate gives this much more Shadow damage for 20 s, a landed Shadowburn this much more Fire damage for 20 s (auras: they multiply). Second values: the chance that Conflagrate does not consume Immolate, and that Shadowburn refunds its soul shard. |
@@ -897,6 +899,7 @@ The last entry is a filler that is always possible.
 | Priority action | It casts when |
 |---|---|
 | Curse of the Elements if missing (or 3 s or less left) | The option "Keep Curse of the Elements up" is on, the curse is not on the boss and more than 10 s of the fight are left. |
+| Curse of Exhaustion if missing (or 3 s or less left), unless your Curse of the Elements is on the boss | You have the talent, Curse of Exhaustion is missing or has at most 3 s left on the boss, and your own Curse of the Elements is not on the boss (another Warlock's does not count). No end-of-fight cut-off. |
 | Activate trinket (every on-use trinket that is ready; off the GCD) | An on-use trinket you wear (not a mana one) is off cooldown and not set to "never": it is used, off the global cooldown, and the priority goes on to the next action at once. With this action in the priority, the "Use" setting of each trinket is not read. |
 | Shadow Bolt (Nightfall rank) if Shadow Trance (Nightfall) is up | Shadow Trance (Nightfall) is up: an instant Shadow Bolt. |
 | Bane of Doom if ≥60 s left and ready, else Bane of Agony if no Bane (while it still pays off) | No Bane of yours is on the boss. Bane of Doom if it is off cooldown and at least 60 s are left; otherwise Bane of Agony, near the end only while it still pays off. |

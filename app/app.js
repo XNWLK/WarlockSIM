@@ -119,7 +119,7 @@
     hellfire: '#C9302C', rainOfFire: '#EE7B5B',
     'pet:melee': '#2F8F5F', 'pet:lashOfPain': '#5CC08A', 'pet:firebolt': '#3AA776', 'pet:brand': '#8FD6A8', touchOfTheGrave: '#8A8F98',
   };
-  var ACTION_ICON = { curseOfElements: 'curseOfElements', shadowTrance: 'shadowTrance', bane: 'baneOfDoom', baneOfAgony: 'baneOfAgony', corruption: 'corruption',
+  var ACTION_ICON = { curseOfElements: 'curseOfElements', curseOfExhaustion: 'talent_curseOfExhaustion', shadowTrance: 'shadowTrance', bane: 'baneOfDoom', baneOfAgony: 'baneOfAgony', corruption: 'corruption',
     siphonLife: 'siphonLife', immolate: 'immolate', conflagrate: 'conflagrate', shadowburn: 'shadowburn', soulFire: 'soulFire',
     wrack: 'wrack', wrackDots: 'wrack', shadowBolt: 'shadowBolt', incinerate: 'incinerate', drainLife: 'drainLife', searingPain: 'searingPain', hellfire: 'hellfire', rainOfFire: 'rainOfFire',
     lifeTapPet: 'lifeTap', lifeTapBelow: 'lifeTap', lifeTapNeed: 'lifeTap', soulFireShards: 'soulFire', searingPainBrand: 'searingPain', shadowburnSnF: 'shadowburn', conflagrateSnF: 'conflagrate', conflagrateExpire: 'conflagrate', multiDot: 'corruption', shadowBoltSpread: 'talent_improvedShadowBolt', isbUpkeep: 'talent_improvedShadowBolt', shadowBoltR2LowMana: 'shadowBolt', deathCoil: 'deathCoil', deathCoilFinisher: 'deathCoil', havocAuto: 'baneOfHavoc',
@@ -149,7 +149,7 @@
   }
   // icon(key, title, cls, tipHtml): with tipHtml the icon gets a rich hover tooltip instead of the plain title.
   function icon(key, title, cls, tip) {
-    var src = WL.ICONS[key];
+    var src = WL.ICONS[key] || (key === 'curseOfExhaustion' ? WL.ICONS.talent_curseOfExhaustion : null);   // round 330: the talent's icon
     if (!src) return '';
     return '<img class="ico' + (cls ? ' ' + cls : '') + '" src="' + src + '" alt="' + esc(title) + '"' +
       (tip ? ' data-tip="' + esc(tip) + '"' : ' title="' + esc(title) + '"') + '>';
@@ -265,24 +265,23 @@
   // every tree (build editor, details, compare) and a line in its tooltip. The full notes are in MECHANICS.md.
   var TALENT_SIM = {
     soulHarvesting: ['none', 'Not simulated: it needs an enemy dying under your Drain Soul.'],
-    curseOfExhaustion: ['none', 'Not simulated: a movement slow.'],
     improvedHealthFunnel: ['none', 'Not simulated: Health Funnel is never cast.'],
     demonicAegis: ['none', 'Not simulated: armor spells.'],
     improvedVoidwalker: ['none', 'Not simulated.'],
     improvedFelhunter: ['none', 'Not simulated.'],
-    pyroclasm: ['none', 'Not simulated: stuns.'],
     grimReach: ['none', 'No effect: the boss is always in range.'],
     destructiveReach: ['none', 'No effect: the boss is always in range.'],
     improvedImp: ['part', 'Partly simulated: the Firebolt bonus counts, Fire Shield does not.'],
     felVitality: ['part', 'Partly simulated: the mana for you and your demon counts, demon health does not.'],
     demonicEnergies: ['part', 'Partly simulated: the mana for your demon when you Life Tap counts, the healing does not.'],
     improvedSayaad: ['part', 'Partly simulated: the Lash of Pain bonus counts, the other Succubus spells are not cast.'],
-    aftermath: ['part', 'Partly simulated: the Immolate bonus counts, the daze does not.'],
     felConcentration: ['cond', 'Only matters when "Take a hit every (s)" is set (Fight & pets).'],
     intensity: ['cond', 'Only matters when "Take a hit every (s)" is set (Fight & pets).'],
     masterSummoner: ['cond', 'Only used by a mid-fight pet swap in the priority.'],
     felDomination: ['cond', 'Only used by a mid-fight pet swap in the priority.'],
     baneOfHavoc: ['cond', 'Only with 2 or 3 targets (Fight & pets).'],
+    curseOfExhaustion: ['cond', 'Only cast when the priority has "Curse of Exhaustion" (it replaces your Curse of the Elements); the slow changes no damage.'],   // round 330 [A144]
+    pyroclasm: ['cond', 'Its stuns land only on extra targets (2 or 3 targets; the boss is immune); they change no damage.'],
   };
   var SIM_MARK = { none: ['✕', 'Not simulated'], part: ['½', 'Partly simulated'], cond: ['if', 'Only with a setting'] };
   function simMark(t) {
@@ -829,7 +828,7 @@
   });
   // ---------- cheat mode (round 166, user): spells that always hit / always crit ----------
   function cheatSpells() {
-    var out = Object.keys(WL.SPELLS).filter(function (k) { var s = WL.SPELLS[k]; return k !== 'lifeTap' && k !== 'baneOfHavoc' && s.kind !== 'utility' || k === 'curseOfElements'; })
+    var out = Object.keys(WL.SPELLS).filter(function (k) { var s = WL.SPELLS[k]; return k !== 'lifeTap' && k !== 'baneOfHavoc' && s.kind !== 'utility' || k === 'curseOfElements' || k === 'curseOfExhaustion'; })
       .map(function (k) { return { k: k, name: WL.SPELLS[k].name, crit: WL.SPELLS[k].kind !== 'utility' }; });
     return out.concat([{ k: 'pet:firebolt', name: 'Firebolt (Imp)', crit: true }, { k: 'pet:lashOfPain', name: 'Lash of Pain (Succubus)', crit: true }, { k: 'pet:melee', name: 'Succubus melee', crit: true }]);
   }
@@ -1389,6 +1388,8 @@
     if (k === 'pet:brand') return 'Demonic Brand (pet bonus)';
     if (k === 'touchOfTheGrave') return 'Touch of the Grave';
     if (k === 'amplifyCurse') return 'Amplify Curse';                 // round 316
+    if (k === 'daze') return 'Daze (Aftermath)';                        // round 330 [A144]
+    if (k === 'stun') return 'Stun (Pyroclasm)';
     if (k === 'heal') return 'Healing received';                                                  // log entries of the health model (round 119)
     if (k === 'health') return 'low health';
     if (k === 'demonicSacrifice') return 'Demonic Sacrifice';                                     // pet swap (round 35)
@@ -1420,10 +1421,12 @@
     if (k === 'demonicSacrifice' || k === 'felDomination' || k === 'amplifyCurse') return 'talent_' + k;   // amplifyCurse: round 316
     if (k.indexOf('summon:') === 0) return 'pet_' + k.slice(7);
     if (k === 'pet:brand') return 'talent_demonicBrand';            // round 45: the brand bonus had no icon
+    if (k === 'daze') return 'talent_aftermath'; if (k === 'stun') return 'talent_pyroclasm'; if (k === 'curseOfExhaustion') return 'talent_curseOfExhaustion';   // round 330
     return k === 'pet:lashOfPain' ? 'lashOfPain' : k === 'pet:firebolt' ? 'firebolt' : k === 'pet:melee' ? 'pet_succubus' : k.indexOf('item:') === 0 ? 'consumable_' + k.slice(5) : k; }
   // Tracked auras (engine keys) → label, icon, group. Buffs on you vs effects on the boss. (W4, W5)
   var AURAS = {
-    coe: ['Curse of the Elements', 'curseOfElements', 'boss'], isb: ['Improved Shadow Bolt', 'talent_improvedShadowBolt', 'boss'],
+    coe: ['Curse of the Elements', 'curseOfElements', 'boss'], coex: ['Curse of Exhaustion (slow)', 'talent_curseOfExhaustion', 'boss'],   // coex, daze, stun: round 330 [A144]
+    daze: ['Dazed (Aftermath)', 'talent_aftermath', 'boss'], stun: ['Stunned (Pyroclasm)', 'talent_pyroclasm', 'boss'], isb: ['Improved Shadow Bolt', 'talent_improvedShadowBolt', 'boss'],
     brand: ['Demonic Brand (charges left)', 'talent_demonicBrand', 'boss'],
     'dot:corruption': ['Corruption', 'corruption', 'boss'], 'dot:immolate': ['Immolate (DoT)', 'immolate', 'boss'],
     'dot:baneOfAgony': ['Bane of Agony', 'baneOfAgony', 'boss'], 'dot:baneOfDoom': ['Bane of Doom', 'baneOfDoom', 'boss'],
@@ -1841,6 +1844,9 @@
         if (e.rev) note.push('Revelation: +100% crit');                     // round 243 (the user's Revelation rules)
         if (e.type === 'recast') note.push('cast again: its ' + e.left + ' s left go on in the new one'); if (e.carry) note.push('+' + e.carry + ' s from the one before');
         if (e.delay) note.push('cast +' + e.delay.toFixed(2) + ' s'); if (e.cut) note.push('channel −' + e.cut.toFixed(2) + ' s'); if (e.type === 'pushResist') note.push('no pushback (' + e.pct + '% chance)');   // round 78
+        if (e.type === 'remove') note.push('replaced: one curse of yours per target');   // round 330 [A144]
+        if (e.type === 'immune') note.push('the boss is immune to stuns');
+        if (e.slow) note.push(e.slow + '% slower' + (e.ampSlow ? ' (Amplify Curse)' : ''));
         if (e.resisted) note.push('fully resisted (binary spell: the boss has resistance left)');   // round 239 [A128]
         if (e.type === 'skip') note.push('not recast: ' + e.left + ' s left, would add ' + fmt(e.value) + ' < ' + fmt(e.cost) + ' from ' + spellName(e.filler));
         return '<tr class="' + cls + '"><td class="n">' + clock(e.t) + '</td><td>' + esc(e.type) + '</td>' +
@@ -1970,7 +1976,16 @@
       grp = g;
       return head + '<span class="ulabel">' + icon(ai ? ai[1] : '', auraName(k)) + ' ' + esc(auraName(k)) + '</span>' +
         '<span class="ubar"><span style="width:' + Math.min(100, u[k]).toFixed(1) + '%"></span></span><span class="n">' + fmt(u[k], 1) + '%</span>';
-    }).join('') + '</div></div>';
+    }).join('') + '</div>' + ccLine(r) + '</div>';
+  }
+  // Round 330 [A144]: Aftermath's dazes and Pyroclasm's stuns per fight (no damage effect)
+  function ccLine(r) {
+    var c = r.cc; if (!c) return '';
+    var p = [];
+    if (c.dazes > 0) p.push(fmt(c.dazes, 1) + ' dazes (Aftermath)');
+    if (c.stuns > 0) p.push(fmt(c.stuns, 1) + ' stuns on the extra targets (Pyroclasm)');
+    if (c.stunImmune > 0) p.push(fmt(c.stunImmune, 1) + ' stuns the boss was immune to');
+    return p.length ? '<p class="meta">Per fight: ' + esc(p.join(' · ')) + '. They change no damage.</p>' : '';
   }
   // W6: histogram of the per-fight DPS (24 bins), mean marked.
   function histBlock(r, pre) {                            // pre: a prefix for the heading (compare: 'A · ')
@@ -2199,8 +2214,15 @@
     var pos = function (t) { return (100 * Math.max(0, Math.min(D, t)) / D).toFixed(3) + '%'; };
     // A lane = one or more parts (the two Banes share a lane: only one Bane per target, Doom then Agony at the end).
     var lanes = [];
-    if (au.coe) lanes.push({ label: 'Curse of the Elements', icon: 'curseOfElements', aKeys: ['coe'], parts: [{ color: '#9A86D8', iv: au.coe,
-      applies: log.filter(function (e) { return e.type === 'debuff' && e.spell === 'curseOfElements'; }).map(function (e) { return e.t; }), consumes: [], ticks: [], dur: SP.curseOfElements.duration }] });
+    // Round 330 [A144]: your curse — Curse of the Elements and / or Curse of Exhaustion (one curse per target: they share a lane)
+    var curseP = function (k, ak, color) { return au[ak] ? { k: k, color: color, iv: au[ak], dur: SP[k].duration, ticks: [],
+      applies: log.filter(function (e) { return e.type === 'debuff' && e.spell === k; }).map(function (e) { return e.t; }),
+      consumes: log.filter(function (e) { return e.type === 'remove' && e.spell === k; }).map(function (e) { return e.t; }) } : null; };
+    var curses = [curseP('curseOfElements', 'coe', '#9A86D8'), curseP('curseOfExhaustion', 'coex', '#6E7FB0')].filter(Boolean);
+    if (curses.length === 1 && curses[0].k === 'curseOfElements') lanes.push({ label: 'Curse of the Elements', icon: 'curseOfElements', aKeys: ['coe'], parts: [{ color: '#9A86D8', iv: au.coe,
+      applies: curses[0].applies, consumes: curses[0].consumes, ticks: [], dur: SP.curseOfElements.duration }] });
+    else if (curses.length) lanes.push({ label: curses.length > 1 ? 'Curse (Elements / Exhaustion)' : 'Curse of Exhaustion', icon: curses.length > 1 ? 'curseOfElements' : 'talent_curseOfExhaustion',
+      aKeys: curses.map(function (p) { return p.k === 'curseOfElements' ? 'coe' : 'coex'; }), parts: curses });
     [1, 2, 3].forEach(function (ti) {
       var part = function (k) {
         var aKey = ti === 1 ? 'dot:' + k : 'dot' + ti + ':' + k, lk = ti === 1 ? k : 'x' + ti + ':' + k;
@@ -2652,7 +2674,7 @@
   var ed = { editing: null, b: null };
   // "Add to the priority" dropdown (round 57): categories and short names.
   var ACTION_GROUPS = [
-    ['Curses & DoTs', ['curseOfElements', 'bane', 'baneOfAgony', 'corruption', 'siphonLife', 'immolate']],
+    ['Curses & DoTs', ['curseOfElements', 'curseOfExhaustion', 'bane', 'baneOfAgony', 'corruption', 'siphonLife', 'immolate']],
     ['Multi-target', ['multiDot', 'shadowBoltSpread']],
     ['Cooldowns & procs', ['shadowTrance', 'isbUpkeep', 'deathCoil', 'deathCoilFinisher', 'conflagrate', 'conflagrateExpire', 'conflagrateSnF', 'shadowburn', 'shadowburnSnF', 'soulFire', 'searingPainBrand', 'searingPainExecute', 'searingPainDecimation', 'wrackDots']],
     ['Trinkets', ['activateTrinket']],   // round 219
@@ -2660,7 +2682,7 @@
     ['Fillers (the last entry)', ['shadowBolt', 'incinerate', 'searingPain', 'drainLife', 'wrack', 'hellfire', 'rainOfFire']],
   ];
   var ACTION_SHORT = {
-    curseOfElements: 'Curse of the Elements', bane: 'Bane of Doom, else Bane of Agony', baneOfAgony: 'Bane of Agony only (never Doom)',
+    curseOfElements: 'Curse of the Elements', curseOfExhaustion: 'Curse of Exhaustion (not over your Curse of the Elements)', bane: 'Bane of Doom, else Bane of Agony', baneOfAgony: 'Bane of Agony only (never Doom)',
     corruption: 'Corruption', siphonLife: 'Siphon Life', immolate: 'Immolate',
     multiDot: 'Keep DoTs on the extra targets', shadowBoltSpread: 'Shadow Bolt an extra target (for its ISB)',
     shadowTrance: 'Shadow Bolt (Nightfall rank) on Shadow Trance (Nightfall)', isbUpkeep: 'Shadow Bolt to keep ISB up',   // round 317: no "(max rank)"

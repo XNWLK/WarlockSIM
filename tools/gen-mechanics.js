@@ -36,7 +36,7 @@ const TALENT_NOTES = {
   pandemic: 'Crits of Corruption, Bane of Agony, Bane of Doom, Drain Soul, Drain Life, Siphon Life and Wrack deal ×1.665 / ×1.835 / ×2.0 instead of ×1.5.',
   malevolence: 'Adds to the crit chance of every Shadow spell of yours. Not added when "Sheet crit % already includes talents, racials & oil" is ticked.',
   nightfall: 'Every tick of Corruption, Drain Soul, Drain Life and Wrack has this chance to give Shadow Trance for 10 s: your next Shadow Bolt has no cast time (it still costs its mana and a global cooldown).',
-  curseOfExhaustion: 'Not simulated (a movement slow).',
+  curseOfExhaustion: 'Teaches Curse of Exhaustion, cast only by its priority action (or a line / timeline entry of your own). A curse: it replaces your Curse of the Elements on its target, and that curse replaces it. Its slow changes no number (the boss does not move).',
   siphonLife: 'Gives the spell Siphon Life.',
   soulSiphon: 'Multiplies the ticks of Drain Life, Drain Soul and Wrack by 1 + this much for each of these on the target: Corruption, Bane of Agony, Siphon Life - up to the maximum. A multiplier of its own.',
   shadowMastery: 'Adds to the direct and the periodic talent group of every Shadow spell of yours. Not applied to Touch of the Grave or to pets.',
@@ -65,13 +65,13 @@ const TALENT_NOTES = {
   bane: 'Shorter cast of Shadow Bolt, Immolate and Incinerate (first values) and of Soul Fire (second values), before haste.',
   moltenSkin: 'Lowers the damage you do to yourself (Hellfire, Demonic Rune, Goblin Sapper). Multiplies with Soul Link. Life Tap is not reduced.',
   cataclysm: 'Lowers the mana cost of every Destruction spell.',
-  aftermath: 'Adds to the direct talent group of Immolate\'s initial hit (not its burn). The daze is not simulated.',
+  aftermath: 'Adds to the direct talent group of Immolate\'s initial hit (not its burn). A landed Conflagrate dazes the target with its chance (shown and counted; nothing in the sim depends on a dazed target).',
   ruin: 'Crits of Destruction spells deal ×1.6 / 1.7 / 1.8 / 1.9 / 2.0 instead of ×1.5.',
   shadowburn: 'Gives the spell Shadowburn.',
   intensity: 'Only matters when "Take a hit every (s)" is set: chance to ignore the pushback on Destruction spells.',
   agonizingFlames: 'More crit chance for Searing Pain, and the damage value is added to both talent groups of every Destruction spell: direct hits and ticks (Immolate\'s burn, Rain of Fire) - except Hellfire.',
   conflagrate: 'Gives the spell Conflagrate.',
-  pyroclasm: 'Not simulated (stuns).',
+  pyroclasm: 'A landed Soul Fire stuns with its chance; Rain of Fire and Hellfire roll on every tick for every target they damage, at the per-tick share that makes the chance over the whole channel. The boss is immune to stuns (counted); extra targets are stunned for 3 s. No damage effect.',
   baneOfHavoc: 'Only with 2 or 3 targets: Bane of Havoc sits on target 2, and 15% of everything you (not your demon) deal to the other targets is dealt to it as well.',
   fireAndBrimstone: 'Adds to Conflagrate\'s crit chance.',
   shadowAndFlame: 'A landed Conflagrate gives this much more Shadow damage for 20 s, a landed Shadowburn this much more Fire damage for 20 s (auras: they multiply). Second values: the chance that Conflagrate does not consume Immolate, and that Shadowburn refunds its soul shard.',
@@ -95,6 +95,8 @@ const VALUE_LABELS = {
   'masterDemonologist.schoolPct': ['Shadow / Fire damage +', '%'], 'destructiveReach.rangePct': ['range +', '%'],
   'improvedShadowBolt.debuffPct': ['Shadow damage taken +', '%'], 'bane.castRed': ['cast −', ' s'], 'bane.sfCastRed': ['Soul Fire cast −', ' s'],
   'moltenSkin.dmgTakenPct': ['damage to yourself −', '%'], 'cataclysm.costRedPct': ['mana cost −', '%'], 'aftermath.immoInitPct': ['Immolate hit +', '%'],
+  'aftermath.dazePct': ['daze chance ', '%'], 'aftermath.dazeSlowPct': ['daze slow ', '%'], 'aftermath.dazeS': ['daze ', ' s'],   // round 330 [A144]
+  'curseOfExhaustion.slowPct': ['slow ', '%'], 'curseOfExhaustion.durS': ['for ', ' s'], 'pyroclasm.stunPct': ['stun chance ', '%'], 'pyroclasm.stunS': ['stun ', ' s'],
   'ruin.critBonusPct': ['crit bonus +', '%'], 'intensity.resistPct': ['pushback ignored ', '%'],
   'agonizingFlames.spCritPct': ['Searing Pain crit +', '%'], 'agonizingFlames.dmgPct': ['Destruction damage +', '%'],
   'fireAndBrimstone.conflagCritPct': ['Conflagrate crit +', '%'], 'shadowAndFlame.schoolPct': ['Shadow / Fire damage +', '%'], 'shadowAndFlame.procPct': ['chance ', '%'],
@@ -121,6 +123,7 @@ const SPELL_NOTES = {
   wrack: 'Channel. While it runs, your Corruption, Bane of Agony and Siphon Life on the target tick twice as often; they still last as long. It counts as a drain for Soul Siphon, Fel Concentration and Nightfall.',
   deathCoil: 'Heals you for the damage it deals × the leech factor. Projectile.',
   curseOfElements: 'Has to hit. On the target for 5 minutes: it takes 10% more damage from your spells, your demon\'s spells and your explosives, and its resistance drops by 75 (which removes the level resistance).',
+  curseOfExhaustion: 'Talent spell. Has to hit. On the target for 12 s: 30% slower (50% with Amplify Curse, which a landed Curse of Exhaustion takes when a missed Bane of Agony left it up). One curse of yours per target: it replaces your Curse of the Elements and is replaced by it. No damage effect.',
   lifeTap: 'Instant, one global cooldown: 430 health become (430 + Spirit) mana, more with Improved Life Tap. It does not restart the 5-second rule.',
 };
 
@@ -128,6 +131,7 @@ const SPELL_NOTES = {
 const ACTION_NOTES = {
   activateTrinket: 'An on-use trinket you wear (not a mana one) is off cooldown and not set to "never": it is used, off the global cooldown, and the priority goes on to the next action at once. With this action in the priority, the "Use" setting of each trinket is not read.',   // round 219
   curseOfElements: 'The option "Keep Curse of the Elements up" is on, the curse is not on the boss and more than 10 s of the fight are left.',
+  curseOfExhaustion: 'You have the talent, Curse of Exhaustion is missing or has at most 3 s left on the boss, and your own Curse of the Elements is not on the boss (another Warlock\'s does not count). No end-of-fight cut-off.',
   shadowTrance: 'Shadow Trance (Nightfall) is up: an instant Shadow Bolt.',
   bane: 'No Bane of yours is on the boss. Bane of Doom if it is off cooldown and at least 60 s are left; otherwise Bane of Agony, near the end only while it still pays off.',
   baneOfAgony: 'No Bane of yours is on the boss; near the end only while it still pays off. Never casts Bane of Doom.',

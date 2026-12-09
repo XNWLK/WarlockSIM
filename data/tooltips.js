@@ -74,6 +74,7 @@ WL.SPELL_TEXT = {
   1316697: "Tears the target apart from within for 6 sec, inflicting 60 Shadow damage (+20% of Spell Power) every 1 sec. While channeling, your Siphon Life, Corruption, and Bane of Agony effects on the target deal their periodic damage 100% faster.",
   17926: "Causes the enemy target to run in horror for 3 sec and causes (21.4% of Spell Power) Shadow damage.  The caster gains 100% of the damage caused in health.",
   1311680: "Curses the target for 5 min, reducing Magic resistances by 75 and increases Magic damage taken by 10%. Only one Curse per Warlock can be active on any one target.",
+  18223: "Reduces the target's movement speed by 30% for 12 sec.  Only one Curse per Warlock can be active on any one target.",
   11689: "Converts 430 health into [(430 + Spirit) * (1)] Mana for you. Spirit increases the amount of Mana converted. Mana gained is increased by your Spirit.",
   25307: "Sends a shadowy bolt at the enemy, causing (85.7% of Spell Power) Shadow damage.",
   25309: "Burns the enemy for [(20% of Spell Power) * (((1)))] Fire damage and then an additional (65% of Spell Power) Fire damage over 15 sec.",

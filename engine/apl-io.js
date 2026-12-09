@@ -41,7 +41,7 @@ window.WL = window.WL || {};
   var INV = { '<': '>=', '<=': '>', '>': '<=', '>=': '<' };
   // buffs / debuffs of the conditions (WL.RULE_AURAS) → aura ids there; spPotion: no aura id is known (left out)
   var SELF_AURAS = { shadowTrance: 17941, decimation: 440873, snfFire: 426311, snfShadow: 1293816, bloodFury: 20572, berserking: 20554, eureka: 1259821, powerInfusion: [10060, -1] };
-  var TARGET_AURAS = { isb: 17794, coe: 1311680, brand: 1293696 };
+  var TARGET_AURAS = { isb: 17794, coe: 1311680, brand: 1293696, coex: 18223 };   // coex: round 330 [A144]
   // talents → their talent spell ids (the other sim's warlock talent table; talentRank reads the points)
   var TALENT_IDS = { improvedLifeTap: 18182, suppression: 18174, improvedCorruption: 17810, grimReach: 18218, soulHarvesting: 437032, improvedDrains: 403511,
     improvedBaneOfAgony: 18827, felConcentration: 17783, amplifyCurse: 18288, pandemic: 427712, malevolence: 1310949, nightfall: 18094, curseOfExhaustion: 18223,
@@ -359,6 +359,9 @@ window.WL = window.WL || {};
           this.warn('"the next Soul Fire needs Decimation" is exported as "execute phase, Decimation not up and Soul Fire ready within one Searing Pain"');
           var e1 = this.node({ t: 'fight', what: 'bossHp', op: '<', v: { exec: 1 } });
           return AND([e1, NOT({ auraIsActive: { auraId: aid(SELF_AURAS.decimation) } }), cmpV('<=', { spellTimeToReady: { spellId: this.id('soulFire') } }, { spellCastTime: { spellId: this.id('searingPain') } })]);
+        }
+        if (n.act === 'curseOfExhaustion') {     // round 330 [A144]: its aura has 3 s or less left and your own Curse of the Elements is not up
+          return AND([cmpV('<=', { auraRemainingTime: { sourceUnit: TGT, auraId: aid(TARGET_AURAS.coex) } }, secs(3)), NOT({ auraIsActive: { sourceUnit: TGT, auraId: aid(TARGET_AURAS.coe) } })]);
         }
         this.warn('"' + (WL.APL_CHECKS[n.act] || n.act) + '" has no equivalent — left out'); return null;
       }
