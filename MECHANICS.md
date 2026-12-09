@@ -918,7 +918,7 @@ exclude each other in Forever is assumed.*
   (5% of your maximum health).
 - **Major Spellblasting Potion** is used with your other cooldowns and then whenever it is ready.
 - **Explosives** (Engineering) are thrown whenever their cooldown is ready: instant, with a 1 s global cooldown of their
-  own. Their damage is a roll between the two numbers. No spell power and no talents. They can miss (your hit chance) and
+  own (the Goblin Sapper Charge has none: your next spell goes out at the same moment). Their damage is a roll between the two numbers. No spell power and no talents. They can miss (your hit chance) and
   crit (your *sheet* crit, × 1.5); Curse of the Elements raises them by 10%.
 
 ---

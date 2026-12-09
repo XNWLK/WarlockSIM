@@ -153,7 +153,7 @@ window.WL = window.WL || {};
       values.hit = avg;
       if (hasCoe) { step('With Curse of the Elements on the boss', f(avg) + ' ' + x2(coe), f(avg * coe)); values.onBoss = avg * coe; }
       step('A crit', 'your sheet crit, ' + f(cfg.gear.critPct, 2) + '%, deals × ' + cb.critMultiplier, f((values.onBoss || avg) * cb.critMultiplier));
-      notes.push('No spell power and no talents. It misses with your miss chance (' + f(100 - stats.hitPct) + '%) and is never resisted. Thrown whenever its ' + ex.cd + ' s cooldown is ready; instant, with a 1 s global cooldown of its own.');
+      notes.push('No spell power and no talents. It misses with your miss chance (' + f(100 - stats.hitPct) + '%) and is never resisted. Thrown whenever its ' + ex.cd + ' s cooldown is ready; instant, ' + (ex.noGcd ? 'off the global cooldown (your next spell goes out at the same moment).' : 'with a 1 s global cooldown of its own.'));
       return { title: it.name, steps: steps, notes: notes, values: values };
     }
     if (bk === 'lifeTap') {

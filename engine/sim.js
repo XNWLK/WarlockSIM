@@ -686,7 +686,7 @@ window.WL = window.WL || {};
         slotUsed(slot);
       }
     }
-    // Engineering explosives (W14, A59): thrown on cooldown; instant, 1 s item GCD; fixed damage (no spell power or
+    // Engineering explosives (W14, A59): thrown on cooldown; instant, 1 s item GCD (the Goblin Sapper Charge: none, round 330); fixed damage (no spell power or
     // talents), spell hit roll, crit at the character-sheet crit ×1.5, Curse of the Elements applies.
     var explosives = conList.filter(function (c) { return c.explosive; });
     function useExplosive() {
@@ -700,9 +700,10 @@ window.WL = window.WL || {};
           loseHealth(Math.round((x.selfMin + x.selfMax) / 2 * sm), 'self');
         }
         S.cds['cd:' + x.cdGroup] = S.t + x.cd; slotUsed(xslot);
-        r.casts++; r.castTime += cb.minGcd;
-        S.busyUntil = S.t; S.gcdReady = S.t + cb.minGcd;
-        L('cast', key, { castTime: 0, gcd: cb.minGcd });
+        var xg = x.noGcd ? 0 : cb.minGcd;                                    // round 330: the Sapper is off the GCD (user)
+        r.casts++; r.castTime += xg;
+        if (xg) { S.busyUntil = S.t; S.gcdReady = S.t + xg; }
+        L('cast', key, { castTime: 0, gcd: xg });
         if (R.hit() * 100 >= stats.hitPct) { r.misses++; L('miss', key); }
         else {
           r.landed++;
@@ -713,6 +714,7 @@ window.WL = window.WL || {};
           deal(key, amt, crit, false);
           L('hit', key, { dmg: Math.round(amt), crit: crit });
         }
+        if (!xg) continue;                                                   // no GCD: the decision goes on at the same moment
         scheduleDecide(S.gcdReady);
         return true;
       }
