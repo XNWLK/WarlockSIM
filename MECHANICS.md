@@ -695,7 +695,7 @@ Molten Skin (2% per point) and Soul Link (30% while a demon is out) reduce the l
 | Healing you receive | 1,000 every 10 s by default (both adjustable; 0 = nobody heals you) |
 | Drain Life, Siphon Life, Death Coil, Touch of the Grave | their damage × the leech factor (1 by default, adjustable; combat logs show 0.5–1.0); Touch of the Grave × 1.25 on top (section 8) |
 | Felhunter sacrifice | 3% of your maximum health every 4 s |
-| Health regeneration | every 2.02 s from the pull: 0.404 × the HP5 of your items, plus (Trolls only) a fifth of their out-of-combat Spirit tick |
+| Health regeneration | every 2.02 s from the pull: 0.404 × the HP5 of your items and your Demon Armor, plus (Trolls only) a fifth of their out-of-combat Spirit tick |
 
 **Leeches.** A leech heals you for the damage it dealt times a factor the target sets. Public evidence notes (Forever,
 2026-10-04 to 12-02): every leech logs its heal as damage × that factor — 1.0 on one level 60 creature, about 0.73 on a
@@ -718,7 +718,22 @@ health a tick = 0.404 × HP5 + (Troll) 0.2 × 1.2 × 1.517 × (5/39 × min(Spiri
 
 A Troll with 240 Spirit regenerates about 5.5 health a tick (about 490 in a 3 minute fight, when there is room for it).
 HP5 comes only from worn items whose tooltip says "Restores +N health per 5 sec." (18 items, 5 to 29 HP5, while the gear
-builder is on); Demon Armor and Troll's Blood potions are not in the sim.
+builder is on) and from your Demon Armor (below); Troll's Blood potions are not in the sim.
+
+**Demon Armor.** Your own Demon Armor is up the whole fight (cast before the pull), unless you switch it off (Fight & pets
+→ Demon Armor; on by default, since Warlocks keep it up). Its level-60 rank in Forever (spell 11735, 1,580 mana, 30 min):
+570 armor, 15 Shadow resistance and 15 health per 5 seconds. Demonic Aegis raises all three by 15% / 30%:
+
+| Demonic Aegis | Health per 5 s | Health a tick (× 0.404) | Armor | Shadow resistance |
+|---|---|---|---|---|
+| 0/2 | 15 | 6.06 | 570 | 15 |
+| 1/2 | 17.25 | 6.969 | 655.5 | 17.25 |
+| 2/2 | 19.5 | 7.878 | 741 | 19.5 |
+
+Only the health counts: it ticks in combat like an item's HP5 (public evidence notes, Forever, 2026-11-19 to 11-25:
+level 60 Warlocks regenerate Demon Armor's 15 × 0.404 a tick; with Demonic Aegis 2/2 they read 18.5 to 19.5 HP5, and the
+sim takes the talent's × 1.30). The armor and the Shadow resistance are listed but do nothing, because the boss does not
+hit you. Demon Skin (levels 1 to 10) is replaced by Demon Armor at level 60.
 
 Nothing may kill you: a Life Tap waits for health, a rune or Sapper is not used without enough health (for the Sapper:
 more than its biggest hit), and Hellfire is only started when your health, plus the heals (and regeneration ticks) due
@@ -1178,7 +1193,7 @@ every target, as "Keep DoTs on the extra targets"; Bane of Havoc as usual).
 **Not simulated**
 
 - Set bonuses that heal or defend you. (Items, trinkets and sets: with the gear builder; or you enter your stat totals.)
-- Damage the boss does to you, and dying.
+- Damage the boss does to you, and dying. So your armor and resistances (Demon Armor's included) do nothing.
 - Range and positioning: the boss is always in range.
 - Soul shard limits (they never run out) and potions used before the pull.
 - A demon's health (so the smaller demon health in Forever changes nothing here), and demon abilities other than the
