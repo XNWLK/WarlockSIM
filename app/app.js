@@ -118,6 +118,7 @@
     immolate: '#E0662F', incinerate: '#F2A03D', conflagrate: '#B8401C', soulFire: '#F5CD5E', searingPain: '#D98530',
     hellfire: '#C9302C', rainOfFire: '#EE7B5B',
     'pet:melee': '#2F8F5F', 'pet:lashOfPain': '#5CC08A', 'pet:firebolt': '#3AA776', 'pet:brand': '#8FD6A8', touchOfTheGrave: '#8A8F98',
+    'pet:fireShield': '#B5E3C6',                                       // round 330: the Imp's Fire Shield on the tank [A139]
   };
   var ACTION_ICON = { curseOfElements: 'curseOfElements', shadowTrance: 'shadowTrance', bane: 'baneOfDoom', baneOfAgony: 'baneOfAgony', corruption: 'corruption',
     siphonLife: 'siphonLife', immolate: 'immolate', conflagrate: 'conflagrate', shadowburn: 'shadowburn', soulFire: 'soulFire',
@@ -159,6 +160,7 @@
   var PET_TEXT = {   // pet spells are not in the archived raw file; text from research/wowhead_spell_details.md
     firebolt: 'Deals (57.1% of Spell Power) Fire damage to a target.',
     lashOfPain: 'An instant attack that lashes the target, causing (42.9% of Spell Power) Shadow damage.',
+    fireShield: 'Surrounds a friendly target with a Fire Shield: every melee attack that hits it causes 13 Fire damage to the attacker. Lasts 3 min.',   // round 330 [A139]
   };
   var ACTION_SPELLS = { bane: ['baneOfDoom', 'baneOfAgony'], shadowTrance: ['shadowBolt'], lifeTapPet: ['lifeTap'], lifeTapBelow: ['lifeTap'], lifeTapNeed: ['lifeTap'], wrackDots: ['wrack'],
     multiDot: ['curseOfElements', 'corruption', 'baneOfAgony', 'immolate', 'siphonLife'], shadowburnSnF: ['shadowburn'], conflagrateSnF: ['conflagrate'], conflagrateExpire: ['conflagrate'], shadowBoltSpread: ['shadowBolt'], isbUpkeep: ['shadowBolt'], deathCoil: ['deathCoil'], deathCoilFinisher: ['deathCoil'],
@@ -273,7 +275,7 @@
     pyroclasm: ['none', 'Not simulated: stuns.'],
     grimReach: ['none', 'No effect: the boss is always in range.'],
     destructiveReach: ['none', 'No effect: the boss is always in range.'],
-    improvedImp: ['part', 'Partly simulated: the Firebolt bonus counts, Fire Shield does not.'],
+    improvedImp: ['cond', 'The Firebolt bonus always counts; the Fire Shield bonus only with "Imp\'s Fire Shield on the tank" on (Fight & pets).'],   // round 330 [A139]
     felVitality: ['part', 'Partly simulated: the mana for you and your demon counts, demon health does not.'],
     demonicEnergies: ['part', 'Partly simulated: the mana for your demon when you Life Tap counts, the healing does not.'],
     improvedSayaad: ['part', 'Partly simulated: the Lash of Pain bonus counts, the other Succubus spells are not cast.'],
@@ -304,6 +306,7 @@
     if (k === 'pet:firebolt') return '<div class="tt-name">Firebolt (Imp)</div><div class="tt-meta">2 s cast · 115 mana</div><div class="tt-body">' + para(PET_TEXT.firebolt) + '</div>';
     if (k === 'pet:lashOfPain') return '<div class="tt-name">Lash of Pain (Succubus)</div><div class="tt-meta">Instant · 160 mana · 12 s cooldown</div><div class="tt-body">' + para(PET_TEXT.lashOfPain) + '</div>';
     if (k === 'pet:brand') return talentTip(WL.TALENT_BY_KEY.demonicBrand, 3);
+    if (k === 'pet:fireShield') return '<div class="tt-name">Fire Shield (Imp)</div><div class="tt-meta">Instant · 165 mana · on the tank</div><div class="tt-body">' + para(PET_TEXT.fireShield) + '</div>';   // round 330 [A139]
     return WL.SPELLS[k] ? spellBlock(k) : '';
   }
   var tipEl = null;
@@ -419,6 +422,7 @@
     ['latencyMs', 'fight', 'latencyMs'], ['channelEndDelayMs', 'fight', 'channelEndDelayMs'], ['travelMs', 'fight', 'travelMs'], ['moveEvery', 'fight', 'moveEvery'], ['moveDuration', 'fight', 'moveDuration'], ['hitEvery', 'fight', 'hitEvery'], ['targets', 'fight', 'targets'],
     ['healAmount', 'fight', 'healAmount'], ['healEvery', 'fight', 'healEvery'],   // round 119: healing you receive
     ['leechFactor', 'fight', 'leechFactor'],   // round 318: what a leech heals, × its damage
+    ['tankHitEvery', 'fight', 'tankHitEvery'],   // round 330: the boss's hits on the tank (Fire Shield) [A139]
   ];
   // Encounter presets (W11): fill the fight fields; everything else stays as it is.
   // Round 288 (user: "yes do it as one package."): each also sets the channel-end delay to its default 150 ms, as it sets the latency.
@@ -447,6 +451,7 @@
   var boxFields = [['o_coe', 'options', 'useCurseOfElements'], ['o_pet', 'options', 'includePetDamage'], ['o_critAll', 'gear', 'critIncludesAll'],
     ['o_multiDot', 'fight', 'multiDot'], ['o_ltMove', 'fight', 'lifeTapWhileMoving'], ['o_clipReact', 'fight', 'clipReaction'],   // o_clipReact: round 291
     ['o_bookRanks', 'options', 'bookRanks'], ['o_dotEnd', 'options', 'dotEndCheck'],
+    ['o_fireShield', 'fight', 'fireShield'],   // round 330: the Imp's Fire Shield on the tank [A139]
     ['o_eng', 'professions', 'engineering']];
   function initSettings() {
     preBisShow();                       // round 211: Pre-BiS → the gear builder holds the list of the build under "Value for"
@@ -1387,6 +1392,7 @@
     if (k === 'pet:lashOfPain') return 'Lash of Pain (Succubus)';
     if (k === 'pet:firebolt') return 'Firebolt (Imp)';
     if (k === 'pet:brand') return 'Demonic Brand (pet bonus)';
+    if (k === 'pet:fireShield') return 'Fire Shield (Imp)';                                       // round 330 [A139]
     if (k === 'touchOfTheGrave') return 'Touch of the Grave';
     if (k === 'amplifyCurse') return 'Amplify Curse';                 // round 316
     if (k === 'heal') return 'Healing received';                                                  // log entries of the health model (round 119)
@@ -1410,7 +1416,7 @@
   // follows the pet (Imp: Fire, else Shadow), as in the engine.
   function schoolOf(k, b) {
     k = baseKey(k);
-    if (k === 'pet:firebolt') return 'fire'; if (k === 'pet:lashOfPain' || k === 'touchOfTheGrave') return 'shadow'; if (k === 'pet:melee') return 'phys';
+    if (k === 'pet:firebolt' || k === 'pet:fireShield') return 'fire'; if (k === 'pet:lashOfPain' || k === 'touchOfTheGrave') return 'shadow'; if (k === 'pet:melee') return 'phys';   // fireShield: round 330
     if (k === 'pet:brand') return b && b.pet === 'imp' ? 'fire' : 'shadow';
     if (k.indexOf('item:') === 0) return 'item';
     return (WL.SPELLS[k] && WL.SPELLS[k].school) || 'phys';
@@ -1420,6 +1426,7 @@
     if (k === 'demonicSacrifice' || k === 'felDomination' || k === 'amplifyCurse') return 'talent_' + k;   // amplifyCurse: round 316
     if (k.indexOf('summon:') === 0) return 'pet_' + k.slice(7);
     if (k === 'pet:brand') return 'talent_demonicBrand';            // round 45: the brand bonus had no icon
+    if (k === 'pet:fireShield') return 'pet_imp';                   // round 330: no Fire Shield icon embedded [A139]
     return k === 'pet:lashOfPain' ? 'lashOfPain' : k === 'pet:firebolt' ? 'firebolt' : k === 'pet:melee' ? 'pet_succubus' : k.indexOf('item:') === 0 ? 'consumable_' + k.slice(5) : k; }
   // Tracked auras (engine keys) → label, icon, group. Buffs on you vs effects on the boss. (W4, W5)
   var AURAS = {

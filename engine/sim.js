@@ -183,7 +183,8 @@ window.WL = window.WL || {};
     var R = { hit: WL.makeRng(seed0 ^ 0x1B873593), crit: WL.makeRng(seed0 ^ 0x85EBCA6B), proc: WL.makeRng(seed0 ^ 0xC2B2AE35),
               vuln: WL.makeRng(seed0 ^ 0x27D4EB2F), pet: WL.makeRng(seed0 ^ 0x165667B1),
               jow: WL.makeRng(seed0 ^ 0x3C6EF372),                                                     // Judgement of Wisdom (own stream, round 38)
-              push: WL.makeRng(seed0 ^ 0x61C88647) };                                                  // damage taken / pushback (own stream, round 78)
+              push: WL.makeRng(seed0 ^ 0x61C88647),                                                    // damage taken / pushback (own stream, round 78)
+              tank: WL.makeRng(seed0 ^ 0x5BD1E995) };                                                  // round 330: the boss's hits on the tank / Fire Shield (own stream) [A139]
     var dur = opt.duration || cfg.fight.duration, cb = cfg.combat;                                    // per-fight length [A56]
     var TVC = P0.TVC;
     var tv = function (k, f) { var c = TVC[k] || (TVC[k] = {}), q = f || '', v = c[q]; if (v === undefined) v = c[q] = WL.talentValue(build, k, f); return v; };
@@ -1607,6 +1608,7 @@ window.WL = window.WL || {};
       p.regen = (pc.mp5PerOwnerInt != null ? pc.mp5PerOwnerInt * stats.int / 5 : pc.manaRegen || 0) + p.regenAdd;
       res.petRegen = p.regen;                                             // mana a second of the last demon summoned (round 244; tests)
       p.mana = p.maxMana;
+      p.fsUntil = 0;                                                      // round 330: Fire Shield on the tank until (FS) [A139]
       return p;
     }
     P = makePet(build.pet);
@@ -1710,6 +1712,7 @@ window.WL = window.WL || {};
       if (!P || !P.c.spell || S.t >= dur - EPS) return;   // no new pet actions at/after the end of the fight
       petRegen();
       var sp = P.c.spell;
+      if (FS && P.key === 'imp' && P.fsUntil <= S.t + EPS && fireShieldCast()) return;   // round 330 [A139]
       if (sp.cd && P.lashReady > S.t + EPS) { H.push(evGen(P.lashReady, 2, 'petAct', P.gen)); return; }
       if (P.mana < sp.cost) {                             // out of mana: wait for regen
         var wait = P.regen > 0 ? Math.max(0.1, (sp.cost - P.mana) / P.regen) : dur;   // round 244: its own regen (with Pimgib's Collar)
@@ -1755,6 +1758,45 @@ window.WL = window.WL || {};
       }
       r.misses++; return false;
     }
+    // ---------- the Imp's Fire Shield on the tank (round 330) [A139] ----------
+    // User: "implement the talents that haven't been implemented yet" → "do all". With fight.fireShield on, the tank (in your
+    // group) wears your Imp's Fire Shield while the Imp is out. The boss lands a melee hit on the tank every fight.tankHitEvery
+    // s (the first at a random moment of the first interval; own random stream R.tank), and each hit while the shield is up
+    // deals its Fire damage to the boss: cfg.pets.imp.fireShield.dmg × (1 + Improved Imp) × the demon's multipliers (petMult:
+    // Unholy Power, Soul Link, Command, The Black Book, Master Demonologist, Curse of the Elements), partially resisted like
+    // Demonic Brand. No spell power, no hit roll, no crit; not copied by Bane of Havoc, spends no Demonic Brand charge. The
+    // shield is up from the pull (cast before it) for its duration; then the Imp casts it again before its next Firebolt
+    // (its mana, one GCD). An Imp summoned mid-fight casts it first. Gone with the Imp (Demonic Sacrifice, a swap away).
+    var FS = cfg.fight.fireShield && cfg.fight.tankHitEvery > 0 && cfg.pets.imp && cfg.pets.imp.fireShield ? cfg.pets.imp.fireShield : null;
+    var FS_EVERY = FS ? +cfg.fight.tankHitEvery : 0, FS_K = 1 + tv('improvedImp', 'fireShield') / 100;
+    if (FS && P && P.key === 'imp') P.fsUntil = FS.duration;              // cast before the pull
+    function fireShieldCast() {                                           // true if the Imp's next action is taken care of
+      petRegen();
+      if (P.mana < FS.cost) {                                             // waits for the mana, as for a Firebolt
+        var w = P.regen > 0 ? Math.max(0.1, (FS.cost - P.mana) / P.regen) : dur;
+        res.petOomTime += Math.min(w, dur - S.t);
+        H.push(evGen(S.t + w, 2, 'petAct', P.gen)); return true;
+      }
+      P.mana -= FS.cost; P.fsUntil = S.t + FS.duration;
+      res.fireShieldCasts = (res.fireShieldCasts || 0) + 1;              // casts in the fight (the one before the pull not counted)
+      H.push(evGen(S.t + FS.gcd, 2, 'petAct', P.gen));
+      return true;
+    }
+    function fsResRoll(pr) {                                              // petResRoll on the shield's own stream
+      if (!pr.roll) return 1;
+      var x = R.tank(), i = 0, n = pr.n - 1, c = pr.c;
+      while (i < n && !(x < c[i])) i++;
+      return pr.f[i];
+    }
+    function tankHit() {
+      if (!P || P.key !== 'imp' || !(P.fsUntil > S.t + EPS)) return;
+      var amt = FS.dmg * FS_K * petMult(FS.school);
+      var fm = fsResRoll(petRes(FS.school, 'fireShield')); amt *= fm;
+      var r = row('pet:fireShield'); r.casts++; r.landed++;
+      deal('pet:fireShield', amt, false, false);
+      if (logOn) L('pet', 'pet:fireShield', Object.assign({ dmg: Math.round(amt) }, fm < 1 ? { resistPct: Math.round((1 - fm) * 100) } : {}));
+    }
+
     // ---------- mid-fight pet swap (round 35, A63) ----------
     // At execute: Demonic Sacrifice on the active pet (off the GCD; its buff replaces the old sacrifice buff), Fel
     // Domination (off the GCD), summon the other demon (10 s − 6 s Fel Domination − 2/4 s Master Summoner; one GCD).
@@ -2076,6 +2118,7 @@ window.WL = window.WL || {};
     var SAC = cfg.demonicSacrifice;
     if (SAC && (build.sacrifice === 'voidwalker' || build.sacrifice === 'felhunter')) for (var st = SAC.every; st < dur - EPS; st += SAC.every) H.push(ev0(st, 0, 'sacTick'));
     if (HIT) H.push(ev0(R.push() * HIT, 1, 'dmgTaken'));             // first hit at a random point of the first interval
+    if (FS) H.push(ev0(R.tank() * FS_EVERY, 1, 'tankHit'));             // round 330: the boss's first hit on the tank [A139]
     if (P) {
       if (P.c.spell) H.push(evGen(0, 2, 'petAct', P.gen));
       if (P.c.melee) H.push(evGen(0, 0, 'petSwing', P.gen));
@@ -2146,6 +2189,9 @@ window.WL = window.WL || {};
       } else if (ev.type === 'dmgTaken') {                          // damage taken (round 78)
         takeHit();
         H.push(ev0(S.t + HIT, 1, 'dmgTaken'));
+      } else if (ev.type === 'tankHit') {                           // round 330: the boss hits the tank (Fire Shield) [A139]
+        tankHit();
+        H.push(ev0(S.t + FS_EVERY, 1, 'tankHit'));
       } else if (ev.type === 'chanEnd') {                      // a channel shortened by pushback ends (round 78)
         var ch = S.channel;
         if (!ch || ch.inst !== ev.inst || ch.end > S.t + EPS) continue;

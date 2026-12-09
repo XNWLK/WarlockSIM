@@ -37,7 +37,7 @@ WL.TALENTS = [
 
   // ---------------- Demonology (Wowhead tree 303 "WarlockSummoning") ----------------
   { key: 'improvedHealthFunnel',tree: 'demonology', wid: 105905, name: 'Improved Health Funnel',row: 0, col: 0, ranks: 2, v: {} },
-  { key: 'improvedImp',         tree: 'demonology', wid: 105908, name: 'Improved Imp',          row: 0, col: 1, ranks: 3, v: { firebolt: [10, 20, 30] } },
+  { key: 'improvedImp',         tree: 'demonology', wid: 105908, name: 'Improved Imp',          row: 0, col: 1, ranks: 3, v: { firebolt: [10, 20, 30], fireShield: [10, 20, 30] } },   // fireShield: round 330 [A139]
   { key: 'demonicEmbrace',      tree: 'demonology', wid: 105907, name: 'Demonic Embrace',       row: 0, col: 2, ranks: 5, v: { staPct: [3, 6, 9, 12, 15] } },
   { key: 'unholyPower',         tree: 'demonology', wid: 105906, name: 'Unholy Power',          row: 0, col: 3, ranks: 5, v: { petDmgPct: [2, 4, 6, 8, 10] } },
   { key: 'demonicAegis',        tree: 'demonology', wid: 105902, name: 'Demonic Aegis',         row: 1, col: 0, ranks: 2, v: {} },
