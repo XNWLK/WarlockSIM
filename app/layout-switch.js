@@ -8,6 +8,10 @@
 // On arrival, the "Opened from a shared link" note says instead that the settings came along from the other layout.
 (function () {
   var KEY = 'wfs.layoutPick', CAME = 'wfs.layoutSwitched';
+  // Round 332: the address as this page arrived (this file runs before app.js takes "#share=…" out of it). Only a page that
+  // came with settings reads the switch flag: another page of the site opening in the same tab at that moment (the test
+  // suite's frames) must not use it up.
+  var ARRIVED_WITH_SETTINGS = /(^#|&)share=/.test(location.hash);
   function isNew() { return !!(window.WL && window.WL.LAYOUT === 'new'); }
   function store(k, v, session) { try { (session ? sessionStorage : localStorage).setItem(k, v); } catch (e) { /* storage off: the switch still opens the page */ } }
   // The "#share=…" part for the settings as they are now; '' when every setting is at its default.
@@ -33,6 +37,7 @@
   // After a switch: app.js says "Opened from a shared link: …"; say where the settings came from instead.
   function retell() {
     var from = null;
+    if (!ARRIVED_WITH_SETTINGS) return;
     try { from = sessionStorage.getItem(CAME); sessionStorage.removeItem(CAME); } catch (e) { return; }
     var msg = document.getElementById('shareMsg');
     if (!from || !msg || !window.MutationObserver) return;
