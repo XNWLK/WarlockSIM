@@ -100,10 +100,14 @@ WL.DEFAULT_CONFIG = {
     minGcd: 1.0,            // [A08]
     manaPerInt: 15,         // [A10]
     bossArmor: 3731,        // typical L63 raid boss armor (Classic); pet melee reduction = armor / (armor + 400 + 85 × 60) [A54]
-    // Mana regen per 2 s from Spirit (Classic Warlock formula): 8 + Spirit / 4 [A55]. Used by Innervate and, since round 114,
-    // by the 5-second rule: Spirit regeneration only runs while you have spent no mana for fsrSeconds (user, round 114;
-    // Life Tap does not restart the 5 s). 0 = no Spirit regeneration in combat (rounds 1–113). [A82]
-    spiritRegenBase: 8, spiritRegenPerSpi: 0.25, fsrSeconds: 5,
+    // Mana regen per 2 s from Spirit (WL.spiritRegen2s, engine/stats.js) [A148]: Spirit × spiritRegenLowPerSpi up to
+    // spiritRegenLowSpi Spirit, spiritRegenBase + spiritRegenPerSpi × Spirit above — Spirit / 4 a second up to 50 Spirit,
+    // 6.25 + Spirit / 8 a second above (12.5 at 50 either way). Round 332b (public log studies (Forever): character sheets of
+    // twelve characters, a Warlock with 211 Spirit at 163 mana per 5 s); rounds 1–331: 8 + Spirit / 4 per 2 s at any Spirit
+    // (the Classic Warlock formula, A55). Used by Innervate and, since round 114, by the 5-second rule: Spirit regeneration
+    // only runs while you have spent no mana for fsrSeconds (user, round 114; Life Tap does not restart the 5 s).
+    // 0 = no Spirit regeneration in combat (rounds 1–113). [A82]
+    spiritRegenBase: 12.5, spiritRegenPerSpi: 0.25, spiritRegenLowSpi: 50, spiritRegenLowPerSpi: 0.5, fsrSeconds: 5,
     // Resistance & Spell Pierce [A43][A44]
     targetResist: { shadow: 0, fire: 0 },   // boss resistance before reductions (rolled as partial resists since round 39)
     // Level-based resistance: +8 per level the boss is above you = +24 vs a level-63 boss. Round 118 (user): it exists in

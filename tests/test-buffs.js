@@ -130,7 +130,9 @@
     var inn = r2.log.filter(function (e) { return e.type === 'mana'; });
     var spi = WL.computeStats(tb(['shadowBolt']), 'human', c2).spi;
     T.eq(inn.length, 10, 'Innervate: 10 ticks over 20 s');
-    T.eq(inn[0].gain, Math.round((8 + spi / 4) * 5), 'each tick = 5 × (8 + Spirit/4) = ' + Math.round((8 + spi / 4) * 5));
+    // round 332b: the Spirit regeneration of public log studies (Forever), 12.5 + Spirit / 4 per 2 s above 50 Spirit [A148]
+    // (rounds 1–331: 8 + Spirit / 4)
+    T.eq(inn[0].gain, Math.round(WL.spiritRegen2s(c2.combat, spi) * 5), 'each tick = 5 × (12.5 + Spirit/4) = ' + Math.round(WL.spiritRegen2s(c2.combat, spi) * 5));
     T.ok(r2.lifeTaps < WL.simulateOnce(tb(['shadowBolt']), 'human', det(base()), {}).lifeTaps + 100, 'runs', '');
   });
 })();

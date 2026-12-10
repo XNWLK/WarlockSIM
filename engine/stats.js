@@ -111,6 +111,13 @@ WL.cfgFor = function (build, cfg) {
   return c;
 };
 
+// Mana from Spirit per 2 s (round 332b, public log studies (Forever)) [A148]: Spirit × lowPerSpi up to lowSpi Spirit (Spirit / 4
+// a second), base + perSpi × Spirit above (6.25 + Spirit / 8 a second); both 25 per 2 s at 50 Spirit. A combat config
+// without spiritRegenLowSpi: base + perSpi × Spirit at any Spirit (the one-line formula of rounds 1–331).
+WL.spiritRegen2s = function (cb, spi) {
+  return cb.spiritRegenLowSpi > 0 && spi <= cb.spiritRegenLowSpi ? cb.spiritRegenLowPerSpi * spi : cb.spiritRegenBase + cb.spiritRegenPerSpi * spi;
+};
+
 WL.computeStats = function (build, raceKey, cfg) {
   cfg = WL.cfgFor(build, cfg);
   var race = WL.RACES[raceKey], base = WL.WARLOCK_BASE_60, gear = cfg.gear, cb = cfg.combat;

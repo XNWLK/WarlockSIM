@@ -59,8 +59,10 @@
     var all = cfg({ int: 102, critPct: 10 }); all.gear.critIncludesAll = true;
     WL.SIM_RACE_KEYS.forEach(function (k) { T.near(st(k, all).critPct, 10, 1e-9, k + ': "Sheet crit % already includes …" — not added'); });
 
-    T.group('round 303: Spirit regeneration (open, unchanged)');
-    T.ok(WL.DEFAULT_CONFIG.combat.spiritRegenBase === 8 && WL.DEFAULT_CONFIG.combat.spiritRegenPerSpi === 0.25, '8 + Spirit / 4 per 2 s');
-    T.near(2.5 * (8 + 164 / 4), 122.5, 1e-9, 'Spirit 164: 122.5 per 5 s (the sheet says 133)');
+    // Round 332b: the open question of round 303 is settled by public log studies (Forever) — 6.25 + Spirit / 8 a second above
+    // 50 Spirit [A148]; rounds 303–331 asserted the Classic 8 + Spirit / 4 per 2 s here (122.5 per 5 s at 164 Spirit).
+    T.group('round 303 / 332b: Spirit regeneration');
+    T.ok(WL.DEFAULT_CONFIG.combat.spiritRegenBase === 12.5 && WL.DEFAULT_CONFIG.combat.spiritRegenPerSpi === 0.25, '12.5 + Spirit / 4 per 2 s above 50 Spirit');
+    T.near(2.5 * WL.spiritRegen2s(WL.DEFAULT_CONFIG.combat, 164), 133.75, 1e-9, 'Spirit 164: 133.75 per 5 s (the sheet of round 303 says 133, cut down to a whole number)');
   });
 })();

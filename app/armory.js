@@ -353,7 +353,7 @@ WL.armoryReduce = function (state) {
     var c = JSON.parse(JSON.stringify(cfg)), off = function (o) { Object.keys(o || {}).forEach(function (k) { o[k].on = false; }); };
     off(c.buffs); off(c.debuffs); off(c.consumables); c.gearMode = null; c.gearBuilder = { on: false, slots: {}, enchants: {}, manual: {} }; c.fight.zone = ''; c.fight.bossType = ''; delete c.extra;   // the gear is in c.gear; no item effects (a Use before the pull)
     var st = WL.computeStats({ key: 'armory', talents: talents || {}, pet: null, sacrifice: null, oil: 'none', rotation: [] }, race, c), cb = c.combat;
-    return { int: st.int, sta: st.sta, spi: st.spi, sp: st.sp, crit: st.critPct, haste: st.hastePct, regen: 2.5 * (cb.spiritRegenBase + cb.spiritRegenPerSpi * st.spi) + st.mp5, mp5: st.mp5, health: st.maxHealth, mana: st.maxMana };
+    return { int: st.int, sta: st.sta, spi: st.spi, sp: st.sp, crit: st.critPct, haste: st.hastePct, regen: 2.5 * WL.spiritRegen2s(cb, st.spi) + st.mp5, mp5: st.mp5, health: st.maxHealth, mana: st.maxMana };
   };
   // Rows of the table: [{ k, name, armory, sim, diff, flag, note, d }]; flag = the two should be equal and are not.
   var ROWS_CMP = [['int', 'Intellect', 0, 1.5], ['sta', 'Stamina', 0, 1.5], ['spi', 'Spirit', 0, 1.5], ['sp', 'Spell power', 0, 1.5], ['crit', 'Crit %', 2, 0.05], ['haste', 'Haste %', 2, 0.05], ['regen', 'Mana per 5 s', 1, 1.5], ['health', 'Health', 0, 15], ['mana', 'Mana', 0, 16]];
@@ -366,7 +366,7 @@ WL.armoryReduce = function (state) {
       else if (!far) o.note = '';
       else if (k === 'sp' && gap && Math.abs(o.diff - gap) < x[3]) { o.flag = true; o.note = (r.setDiff.map(function (s) { return s.name + ' (' + s.n + ') gives ' + s.armory + ' on the armory, ' + s.sim + ' in the sim\'s data.'; }).join(' ')); }
       else if (k === 'sp') { o.flag = true; o.note = general + ' Demonic Knowledge (a demon out) is not in the sim\'s number here.'; }
-      else if (k === 'regen') { o.flag = true; o.note = 'Regeneration from Spirit while not casting, plus mana per 5 s from gear. The sim uses the Classic Warlock rate (8 + a quarter of your Spirit per 2 s).'; }
+      else if (k === 'regen') { o.flag = true; o.note = 'Regeneration from Spirit while not casting, plus mana per 5 s from gear. The sim uses the rate public log studies (Forever) measured: 6.25 + an eighth of your Spirit a second above 50 Spirit, a quarter of your Spirit a second up to 50 (the armory cuts its number down to a whole one).'; }
       else if (k === 'haste') { o.flag = true; o.note = 'A temporary haste effect at logout (a Spellstone is not in the sim\'s number here), or gear the list does not have.'; }
       else if (k === 'mana' && Math.abs(o.diff) < 0.02 * o.armory) { o.flag = true; o.note = 'Percentage bonuses to mana (talents, race) add up a little differently.'; }
       else if (k === 'health' || k === 'mana') { o.flag = true; o.note = 'Follows from ' + (k === 'health' ? 'Stamina' : 'Intellect') + ' and percentage bonuses.'; }

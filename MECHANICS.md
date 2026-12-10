@@ -683,8 +683,14 @@ priority action "Life Tap when mana is below …%"), or to feed the demon (Demon
 **Spirit regeneration and the 5-second rule.** While you have spent no mana for 5 seconds you regenerate
 
 ```
-(8 + Spirit ÷ 4) mana every 2 seconds
+above 50 Spirit:   6.25 + Spirit ÷ 8 mana a second
+up to 50 Spirit:   Spirit ÷ 4 mana a second          (12.5 a second at 50 either way)
 ```
+
+Public log studies (Forever) read this from the character sheets of twelve characters, among them a Warlock with 211
+Spirit at 163 mana per 5 seconds (6.25 + 211 ÷ 8 = 32.6 a second). Every shipped build has well over 50 Spirit. Until
+round 332 the sim used the Classic Warlock formula, 8 + Spirit ÷ 4 every 2 seconds (4 + Spirit ÷ 8 a second), 2.25
+mana a second less.
 
 - A spell with a cast time counts as spent when its cast is complete; an instant or a channel when it starts.
 - Life Tap does not count as spending mana.
@@ -698,7 +704,7 @@ priority action "Life Tap when mana is below …%"), or to feed the demon (Demon
 | MP5 | 1/5 of it every second, always. |
 | Judgement of Wisdom | 50% chance for 59 mana on every landed spell you cast at the boss (also a curse, a DoT being applied, a channel starting; not ticks, not Life Tap, not Hellfire's cast, which targets you). |
 | Mana Tide Totem | Once, the first time you are below 50% mana: 4 × 290 mana, 3 s apart. |
-| Innervate | Once, the first time you are below 50% mana: 10 times 5 × (8 + Spirit ÷ 4) mana, 2 s apart, plus 4 × your MP5 (the fifth runs anyway). The MP5 of Blessing of Wisdom, Mana Spring and Restorative Totems comes as ticks and is not multiplied. |
+| Innervate | Once, the first time you are below 50% mana: 10 times 5 × your Spirit regeneration of 2 s (above), 2 s apart, plus 4 × your MP5 (the fifth runs anyway). The MP5 of Blessing of Wisdom, Mana Spring and Restorative Totems comes as ticks and is not multiplied. |
 | Mana potion / Demonic Rune | Used when you are missing at least what they restore; 2 min cooldown each (potions share one, the rune has its own). |
 | Voidwalker sacrifice | 2% of your maximum mana every 4 s. |
 | Soul Harvest (Soul Harvesting, with "Add dies under Drain Soul every (s)") | For 10 s after an add dies under your Drain Soul: 50 / 100% of your Spirit regeneration also runs inside the 5-second rule (added to Violet Meditation's share, at most 100%), and all of your Spirit regeneration is 50 / 100% higher, inside and outside the rule. Only Spirit regeneration counts as the talent's "Mana regeneration": MP5, Life Tap, Innervate, potions and procs are not raised. Nothing while you channel. |
@@ -1088,7 +1094,7 @@ one kind of enemy (Scented Runewood Brooch, Dismantle): with any other boss type
 | Eye of the Beast | +7% spell hit for 20 s (up to the hit cap), 5 min cooldown. |
 | Heart of the Primeval | +19 spell power for 30 s, 6 min cooldown. |
 | Cannonball Runner | A cannon for 10 s: 10 shots of 85–139 Holy damage, one per second (its Cannon Fire is a 1 s cast), each like a trinket hit above but without Curse of the Elements (Holy); twice against Undead. 5 min cooldown. |
-| Draconic Infused Emblem | 8% chance on each landing of a harmful spell, on every enemy: a direct hit, a DoT, drain or Wrack applied (on the boss or an extra target), a curse (Bane of Havoc's cast too), Rain of Fire's cast once for each enemy in its area; never a tick or pulse, never Hellfire. +35 spell power for 10 s, no internal cooldown (a new proc renews it); 70 against Dragonkin. A public combat-log study: 7.99% of 735,654 lone landings (round 314; before, a landing on an extra target rolled nothing). |
+| Draconic Infused Emblem | 8% chance on each landing of a harmful spell, on every enemy: a direct hit, a DoT, drain or Wrack applied (on the boss or an extra target), a curse (Bane of Havoc's cast too), Rain of Fire's cast once for each enemy in its area; never a tick or pulse, never Hellfire. +35 spell power for 10 s, no internal cooldown (a new proc renews it); 70 against Dragonkin. Two worn copies each roll their own 8%, but there is one buff: a proc of either renews it, never +70 (round 332; public log studies (Forever): one wearer's Consecration casts procced 1 − 0.92^(2 × enemies) with two copies, and a second proc logs as a refresh; before, two copies kept two buffs). A public combat-log study: 7.99% of 735,654 lone landings (round 314; before, a landing on an extra target rolled nothing). |
 | Bolt's Charged Eyeball | 15% chance on any damage you deal (hits and ticks), at most every 3 s: 60 Nature damage, 74% of the time to the boss (180 against Dinosaurs), 26% of the time to you: public evidence notes of live-realm combat logs (Forever 70862–71037, 2026-11-10 to 11-24) count 1,797 of 6,831 shocks of 34 wearers on the wearer, 26.3% (95%: 25.3–27.4%), one shock per proc (round 265; rounds 229–264: 32%, from a combat log of 210 procs, which confirmed the 3 s cooldown and about 14% per tick). |
 | Cursed Murloc Eye | 2 Shadow damage with each damaging cast (8 against Murlocs). |
 | Mindtap Talisman | 1,250 mana (counted at once), but −60 Intellect for 2 min (less crit; the lower maximum mana is not counted), 7 min cooldown. |

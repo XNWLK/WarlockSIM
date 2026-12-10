@@ -68,6 +68,7 @@
     // fights): with both the pinned sum is reproduced exactly
     var b316 = JSON.parse(JSON.stringify(b)); b316.rotation = b316.rotation.filter(function (a) { return a !== 'curseOfElements'; }); b316.rotation.splice(b316.rotation.indexOf('siphonLife') + 1, 0, 'curseOfElements');
     c20.fight.durationVarMode = 'pct';
+    c20.combat.spiritRegenBase = 8;   // round 332b: the Classic Spirit regeneration of then given back (8 + Spirit / 4 per 2 s; now 12.5 + Spirit / 4 above 50 Spirit [A148])
     try { d20 = dpsList(b316, c20, 20); } finally { if (hm) WL.ITEM_FX[13937] = hm; }
     T.eq(d20.reduce(function (a, x) { return a + x; }, 0).toFixed(6), '18880.849072', 'Wrack DS, page defaults, 20 fights: the same sum of DPS as before round 291');
     ['demo_pact_succ_sb', 'demo_pact_fire', 'destro_incin_succ', 'destro_incin_ds'].forEach(function (k) {

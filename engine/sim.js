@@ -102,6 +102,9 @@ window.WL = window.WL || {};
       return { slot: x.slot, id: x.id, fx: x.fx, ix: i, u: u, p: p, um: um, pm: p ? WL.fxMult(cfg, p) : 1, uon: u ? WL.fxOn(cfg, u) && (u.range == null || WL.inReach(cfg, u.range)) : true, pon: p ? WL.fxOn(cfg, p) : true,
         kind: u ? u.kind : '', pkind: p ? p.kind : '', cdk: 'tr:' + x.slot, pol: TRU[x.slot] || 'cds', aura: auraIx(P0, 'tr:' + x.slot), amt: u && u.kind === 'mana' ? u.amount * um : 0 };
     });
+    // Round 332b (public log studies (Forever): two Draconic Infused Emblems roll once each for the one buff) [A149]: pix = the
+    // entry whose proc state (TS[pix].procUntil) holds this proc's buff — the first worn copy of a oneBuff item, else itself.
+    P0.TRK.forEach(function (x) { var o = x.p && x.p.oneBuff && P0.TRK.filter(function (y) { return y.id === x.id && y.p; })[0]; x.pix = o ? o.ix : x.ix; });
     var T = function (f) { return P0.TRK.filter(f); };
     P0.trHitL = T(function (x) { return x.kind === 'hit'; });
     P0.trIntL = T(function (x) { return x.kind === 'stats' || (x.u && x.u.int); });
@@ -350,9 +353,10 @@ window.WL = window.WL || {};
     function xdotDel(ti, key) { var x = XD[ti], o = S.xdots[ti][key]; if (!o) return; S.xdots[ti][key] = undefined; x.dots.splice(x.dots.indexOf(o), 1); }
     function xdebSet(ti, name, until) { var x = S.xdeb[ti], o = x[name]; if (o) o.until = until; else { o = x[name] = { until: until, aura: auraIx(P0, 'deb' + ti + ':' + name) }; XD[ti].debs.push(o); } }
 
-    // Spirit regeneration per second outside the 5-second rule: (base + per Spirit × Spirit) per 2 s, accrued continuously
-    // like MP5. combat.fsrSeconds 0 / missing = no Spirit regeneration in combat (the rule of rounds 1–113).
-    var FSR = cb.fsrSeconds > 0 ? cb.fsrSeconds : 0, SPI_REGEN = FSR ? (cb.spiritRegenBase + cb.spiritRegenPerSpi * stats.spi) / 2 : 0;
+    // Spirit regeneration per second outside the 5-second rule: WL.spiritRegen2s per 2 s (round 332b: 6.25 + Spirit / 8 a
+    // second above 50 Spirit, Spirit / 4 up to 50 [A148]), accrued continuously like MP5. combat.fsrSeconds 0 / missing = no
+    // Spirit regeneration in combat (the rule of rounds 1–113).
+    var FSR = cb.fsrSeconds > 0 ? cb.fsrSeconds : 0, SPI_REGEN = FSR ? WL.spiritRegen2s(cb, stats.spi) / 2 : 0;
     function spiritRegen(a, b) {                           // over [a, b], with S.lastSpend fixed during it
       if (S.lastSpend === -Infinity) return;               // nothing spent yet: mana is full (the first cast's cost is booked at its start)
       // Round 117 (user): no Spirit regeneration while you channel (drains, Wrack) — the 5 s still count from the start of the
@@ -538,7 +542,7 @@ window.WL = window.WL || {};
           // per 2 s: mult × Spirit regeneration, and (round 244, the user's pick) mult × your MP5 less the MP5 that runs anyway —
           // periodic energize ticks (stats.mp5Tick: Blessing of Wisdom, Mana Spring) are not scaled [A55]
           var mp5Scaled = Math.max(0, (stats.mp5 || 0) - (stats.mp5Tick || 0));
-          var perTick = (cb.spiritRegenBase + cb.spiritRegenPerSpi * stats.spi) * mb.b.innervate.mult + mp5Scaled * 2 / 5 * (mb.b.innervate.mult - 1);
+          var perTick = WL.spiritRegen2s(cb, stats.spi) * mb.b.innervate.mult + mp5Scaled * 2 / 5 * (mb.b.innervate.mult - 1);
           for (var j = 1; j <= mb.b.innervate.duration / 2; j++) H.push(new Ev(S.t + j * 2, 0, 'mana', mb.b.name, 0, 0, 0, perTick));
           S.innervateUntil = S.t + mb.b.innervate.duration;                 // no Spirit regeneration on top of it (round 114)
         }
@@ -863,6 +867,8 @@ window.WL = window.WL || {};
     // A proc's chance in % on a landing of spell key (round 244; WL.procChancePct, data/trinkets.js): chancePct, or ppm on the
     // cast time of the cast that launched it (landCT) [A116]
     function procChancePct(p, key) { return !p.ppm ? p.chancePct : WL.procChancePct(p, key ? SPELLS[key] : null, landCT); }
+    // a proc's buff for duration s (a proc while it is up renews it); oneBuff: on the first worn copy's state (pix) [A149]
+    function trBuff(x) { var st = TS[x.pix]; if (st.procUntil <= S.t + EPS) L('buff', x.fx.name); st.procUntil = S.t + x.p.duration; }
     function trOnCast(key) {                                         // each landed damaging cast (the Touch of the Grave hook)
       for (var ci = 0, cl = P0.trCastL; ci < cl.length; ci++) {
         var x = cl[ci], u = x.u, p = x.p, st = TS[x.ix];
@@ -873,7 +879,7 @@ window.WL = window.WL || {};
           if (p.kind === 'dmg') trHit(x, p);                                // Cursed Murloc Eye (round 209)
           else if (p.kind === 'mana') { var mg = Math.min(p.amount * trMult(p), stats.maxMana - S.mana); S.mana += mg; res.manaFromConsumables = (res.manaFromConsumables || 0) + mg; L('buff', x.fx.name); }   // round 210: Magister's / Devout 5
           else if (p.kind === 'lowMana') { /* checked before each decision (setLowMana) */ }
-          else { if (st.procUntil <= S.t + EPS) L('buff', x.fx.name); st.procUntil = S.t + p.duration; }
+          else { trBuff(x); }
         }
       }
       if (EPR.length) EPR.forEach(function (x) {                     // weapon enchants (round 167)
@@ -918,7 +924,7 @@ window.WL = window.WL || {};
         var p = x.p, st = TS[x.ix];
         if (R.proc() * 100 >= procChancePct(p, key)) return;
         if (p.kind === 'dmg') { trHit(x, p, ti); return; }               // round 318 (public evidence notes (Forever, 2026-12-02): a debuff applied rolls the Brooch)
-        if (st.procUntil <= S.t + EPS) L('buff', x.fx.name); st.procUntil = S.t + p.duration;
+        trBuff(x);
       });
     }
     var TRC = TRK.some(function (x) { return x.fx.proc && x.fx.proc.onCurse; });
@@ -928,7 +934,7 @@ window.WL = window.WL || {};
       P0.trAreaL.forEach(function (x) {
         var p = x.p, st = TS[x.ix];
         if (R.proc() * 100 >= procChancePct(p, key)) return;
-        if (st.procUntil <= S.t + EPS) L('buff', x.fx.name); st.procUntil = S.t + p.duration;
+        trBuff(x);
       });
     }
     var TRA = TRK.some(function (x) { return x.fx.proc && x.fx.proc.areaCastPerTarget && x.fx.proc.kind === 'sp'; });
@@ -940,7 +946,7 @@ window.WL = window.WL || {};
         var p = x.p, st = TS[x.ix];
         if (R.proc() * 100 >= procChancePct(p, key)) return;
         if (p.kind === 'dmg') trHit(x, p, ti);
-        else if (p.kind === 'castRegen' || p.kind === 'sp') { if (st.procUntil <= S.t + EPS) L('buff', x.fx.name); st.procUntil = S.t + p.duration; }
+        else if (p.kind === 'castRegen' || p.kind === 'sp') { trBuff(x); }
       });
       for (var ei = 0; ei < EPR.length; ei++) if (EPR[ei].fx.proc.cd) epRoll(EPR[ei]);
     }
