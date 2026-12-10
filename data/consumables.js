@@ -156,6 +156,32 @@ WL.CONSUMABLES = {
                          text: 'Inflicts 340 to 460 Fire damage in a 5 yard radius. (1 Min Cooldown)' },
   thoriumGrenade:      { on: false, id: 15993, icon: 'inv_misc_bomb_08', cat: 'Engineering', group: 'explosive', requires: 'engineering', name: 'Thorium Grenade', desc: '300–500 Fire, 1 min cooldown', explosive: { min: 300, max: 500, cd: 60, cdGroup: 'explosive', range: 45, radius: 3 },
                          text: 'Inflicts 300 to 500 Fire damage and stuns targets for 3 sec in a 3 yard radius. Any damage will break the effect. (1 Min Cooldown)' },
+  // Round 332 (user picked it) [A147]: Arcanite Dragonling (item 16022, an Engineering trinket: Requires Engineering (300),
+  // "Use: Activates your Arcanite Dragonling to fight for you for 1 min. (1 Hour Cooldown)", Wowhead Forever, 2026-11-23).
+  // A trinket in game; here a toggle like the explosives: swapped in before the pull and used at the pull, your worn
+  // trinkets unchanged (the swap's 30 s equip cooldown is not modelled). Its own 1 h cooldown, shared with nothing: once a
+  // fight, at the first decision, 1 s item global cooldown (as Dense Dynamite). Public log studies (Forever, 2026-11-18 …
+  // 12-06; two summons of a level-60 Warlock and 173 Warcraft Logs reports of the same creature) give the guardian (engine/sim.js
+  // useDragonling, `guardian` below): 60 s; a swing every 2.0 s for 115 before armor, restarted 2.0 s after each of its casts
+  // (no crit; the attack table of Book of the Dead's skeleton, the other level-60 guardian measured against a level-63 boss;
+  // the first swing 3 s after the use, ASSUMED like the skeleton); Flame Buffet (2.2 s cast, 79–81 Fire) first 6–24 s after
+  // the summon, then 7–20 s after each cast end: each landed one adds a stack (up to 5, 45 s from each stack, outliving the
+  // dragonling) — the boss takes 80 more Fire damage a stack from every Fire hit and tick, at that spell's coefficient
+  // (Searing Pain 0.429 → +34.3, the Imp's Firebolt 0.571 → +45.7, an Immolate tick 0.13 → +10.4, Flame Buffet / Flame
+  // Breath 1.0 → +80), added after the hit's own amount, before Curse of the Elements, resists and the crit; Demonic Brand
+  // (the Imp's Fire one) counts it as spell power (0.078 × 80 a stack, under the demon's multipliers); hits without a
+  // coefficient (explosives, trinket hits, Fire Shield) gain nothing. Flame Breath (1.7 s cast, 305 Fire) first 2–65 s after
+  // the summon, then 40–60 s after each cast end; with both due Flame Buffet goes first and Flame Breath 0.2 s after its end.
+  // Its spells: a level-60 creature's 83% hit against the boss (none of your hit), the boss's resistance (level resistance,
+  // its Fire resistance, after Curse of the Elements; partial resists like your demon's), Curse of the Elements' +10%, no crit,
+  // no spell power. Not your demon: no demon talents, no Command, no Demonic Brand charges; its damage is not copied by Bane
+  // of Havoc and is no threat of yours. Flame Breath hits the boss only (its cone may catch adds: not modelled).
+  arcaniteDragonling:  { on: false, id: 16022, icon: 'inv_misc_head_dragon_01', cat: 'Engineering', group: 'dragonling', requires: 'engineering', name: 'Arcanite Dragonling', desc: 'A dragonling for 60 s at the pull (1 h cooldown): 115 melee every 2 s, Flame Buffet 80 Fire (each stack: +80 × coefficient to your Fire spells, up to 5) and Flame Breath 305 Fire',
+                         guardian: { duration: 60, cd: 3600, first: 3,
+                           swing: { dmg: 115, every: 2, missPct: 8.0, dodgePct: 5.1, glancePct: 36.2, glanceDmgPct: 65 },
+                           flameBuffet: { id: 9658, name: 'Flame Buffet', min: 79, max: 81, cast: 2.2, firstMin: 6, firstMax: 24, waitMin: 7, waitMax: 20, perStack: 80, maxStacks: 5, stackS: 45 },
+                           flameBreath: { id: 8873, name: 'Flame Breath', dmg: 305, cast: 1.7, firstMin: 2, firstMax: 65, waitMin: 40, waitMax: 60, afterBuffet: 0.2 } },
+                         text: 'Activates your Arcanite Dragonling to fight for you for 1 min. (1 Hour Cooldown)' },
 
   // ---------------- Runes (own 2 min cooldown) ----------------
   demonicRune:         { on: false, id: 12662, icon: 'inv_misc_rune_04', cat: 'Rune', group: 'rune', name: 'Demonic / Dark Rune', desc: '1200 mana for 800 health, 2 min cooldown', manaRestore: { amount: 1200 }, healthCost: 800, cd: 120, cdGroup: 'rune',

@@ -174,7 +174,8 @@ WL.TRINKET_FX = {
   272059: { name: 'Darkspear Voodoo Seal',              equip: { mp5: 6, zones: { forest: 1 } }, stats: { mp5: 3, sta: 7 } },
 };
 // Not here (no effect on a Warlock's damage in the sim): threat, defence, resistance, movement and utility trinkets, pets of
-// their own (dragonlings, Vanquished Tentacle), melee-range or cone effects (Goblin Dragon Gun, Chained Essence of
+// their own (the Mechanical and Mithril dragonlings, Vanquished Tentacle; round 332: the Arcanite Dragonling is simulated, as
+// an Engineering toggle in data/consumables.js, not as a gear-builder trinket [A147]), melee-range or cone effects (Goblin Dragon Gun, Chained Essence of
 // Eranikus), random ones (Six Demon Bag, Gnomish Death Ray), drawbacks on you rather than the target (Scalding Flamehoof,
 // round 241: use 1309551, +14% Fire damage taken and +14% movement speed on you for 20 s; its stats count).
 // The worn trinkets' equip effects that hold in this fight: [{ name, sp, pierce, spellPen, mp5, petMp5, pet }].
