@@ -3,6 +3,12 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v250
+- **Spirit mana regeneration** now follows a public log study measured on a Warlock: 6.25 + Spirit / 8 mana per second above 50 Spirit (it was 4 + Spirit / 8), Spirit / 4 per second up to 50. Outside the 5-second rule and during Innervate. Built-in DPS moves by less than 0.2 for every build.
+- **Draconic Infused Emblem worn twice:** each copy rolls its own 8%, but they share one +35 spell power buff that refreshes instead of stacking to +70.
+- **Arcanite Dragonling** (Engineering), new in Consumables, off by default: used at the pull, it swings for 115 every 2 s, casts Flame Buffet (each stack, up to 5, makes your Fire spells deal more: Searing Pain +34, Firebolt +46, Immolate ticks +10 per stack; Demonic Brand gains too) and Flame Breath (305 Fire). About +57 DPS for Fire Demo, +30 for the Incinerate builds, +9 to +13 for the Shadow builds.
+- Switching between the classic and the new layout now always says your settings came along.
+
 ## v249
 - **Your distance to the boss (yd)**, new in Fight & pets (default 0: you stand at the boss and everything reaches, so the built-in results are the same as in v248). A spell that doesn't reach can't be cast, and your priority moves on to the next one; if nothing reaches, you wait. Channels need the boss in range to start.
   - **Grim Reach** (+10 / 20% range for Affliction spells) and **Destructive Reach** (+10 / 20% for Destruction spells, Shadow Bolt included) now matter: at 33 yd, for example, your 30 yd spells only reach with them.
