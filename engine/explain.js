@@ -86,6 +86,8 @@ window.WL = window.WL || {};
         step('A crit', petCritText(false) + ' = ' + f(petCritOf(false), 2) + '%, deals × ' + cb.critMultiplier, f((values.onBoss || pv) * cb.critMultiplier));   // round 244
         notes.push('It misses with your miss chance (' + f(100 - stats.hitPct) + '%). ' + (ps.cast ? ps.cast + ' s cast, not shortened by haste' : 'Instant, ' + ps.cd + ' s cooldown') + ', ' + ps.cost + ' mana of the demon\'s own.');
         notes.push('The demon\'s spell power follows yours as it is at that moment: a Spellblasting potion or Blood Fury raises it.');
+        var drgP = WL.activeConsumables(cfg).filter(function (c) { return c.guardian; })[0];   // round 332 [A147]
+        if (drgP && ps.school === 'fire') { values.fbPerStack = drgP.guardian.flameBuffet.perStack * ps.coef; notes.push(drgP.name + ' (on): each Flame Buffet stack on the boss adds ' + f(values.fbPerStack) + ' (' + drgP.guardian.flameBuffet.perStack + ' × ' + ps.coef + ') to every hit, after the demon\'s bonuses and before Curse of the Elements, resists and the crit.'); }
         return { title: ps.name, steps: steps, notes: notes, values: values };
       }
       if (pk === 'melee' && pc.melee) {
@@ -120,6 +122,8 @@ window.WL = window.WL || {};
         notes.push('A landed Searing Pain brands the boss for ' + db.duration + ' s with ' + tv('demonicBrand', 'charges') + ' charges. Every landed attack of your demon spends one charge and adds this hit (' + (bsch === 'fire' ? 'Fire' : 'Shadow') + '). It cannot miss or crit.');
         // Round 314 (a public combat-log study: Blood Fury raises a single school's spell damage by 10% too) [A32]
         notes.push('Your spell power is read at each hit: a Spellblasting potion or Blood Fury raises it, and Blood Fury multiplies the whole Shadow spell power, the Shadow-only part too.');
+        var drgB = WL.activeConsumables(cfg).filter(function (c) { return c.guardian; })[0];   // round 332 [A147]
+        if (drgB && bsch === 'fire') { values.fbPerStack = db.shadowSpCoef * drgB.guardian.flameBuffet.perStack * partsMult(bp); notes.push(drgB.name + ' (on): each Flame Buffet stack on the boss counts as ' + drgB.guardian.flameBuffet.perStack + ' spell power here: + ' + db.shadowSpCoef + ' × ' + drgB.guardian.flameBuffet.perStack + (bp.length ? ' × the demon\'s bonuses' : '') + ' = ' + f(values.fbPerStack, 2) + ' a stack (before Curse of the Elements). Blood Fury does not raise that part.'); }
         return { title: 'Demonic Brand', steps: steps, notes: notes, values: values };
       }
       // Round 330 [A139]: the Imp's Fire Shield on the tank (engine/sim.js tankHit)
@@ -160,6 +164,46 @@ window.WL = window.WL || {};
       notes.push('Your demon\'s damage is not copied. Bane of Havoc is cast (one global cooldown) as soon as it is not up.');
       var rnv = rangeNote(); if (rnv) notes.push(rnv);   // round 331 [A146]
       return { title: 'Bane of Havoc', steps: steps, notes: notes, values: values };
+    }
+    // Round 332 [A147]: the Arcanite Dragonling's rows (engine/sim.js useDragonling): item:<key> = its melee,
+    // item:<key>:flameBuffet / :flameBreath = its spells.
+    var gm = /^item:(\w+)(?::(\w+))?$/.exec(bk), gc = gm && (cfg.consumables || {})[gm[1]];
+    if (gc && gc.guardian) {
+      var G = gc.guardian, gfb = G.flameBuffet, gbr = G.flameBreath, gsw = G.swing, gsp = gm[2] ? G[gm[2]] : null;
+      if (gm[2] && !gsp) return null;
+      var gtl = 'Used once a fight at the pull (its cooldown is 1 hour), with a 1 s global cooldown of its own (a placed time on the custom timeline holds it). It fights for ' + G.duration + ' s.';
+      var gnot = 'Not your demon: no demon talents, no Command, no Demonic Brand charges; its damage is not copied by Bane of Havoc and is no threat of yours. No spell power, no crit.';
+      if (!gsp) {
+        var gred = WL.armorReduction(cfg), garm = WL.bossArmor(cfg), gone = gsw.dmg * (1 - gred);
+        var gland = 100 - gsw.missPct - gsw.dodgePct, gavg = gone * (gland - gsw.glancePct * (1 - gsw.glanceDmgPct / 100)) / 100;
+        step('Swing', gsw.dmg + ' Physical before armor, one every ' + gsw.every + ' s', f(gsw.dmg));
+        step('Boss armor', f(cb.bossArmor, 0) + ' − armor debuffs = ' + f(garm, 0) + '; ' + f(garm, 0) + ' ÷ (' + f(garm, 0) + ' + 5,500)', f(gred * 100, 2) + '% less');
+        step('One normal swing', gsw.dmg + ' × (1 − ' + f(gred, 4) + ')', f(gone));
+        step('Its attack table', gsw.missPct + '% miss, ' + gsw.dodgePct + '% dodge, ' + gsw.glancePct + '% glancing at ' + gsw.glanceDmgPct + '%, the rest hits; never a crit', f(gavg) + ' a swing on average');
+        values.swing = gone; values.avgSwing = gavg; values.miss = gsw.missPct; values.dodge = gsw.dodgePct; values.glance = gsw.glancePct;
+        notes.push(gtl + ' It walks in: its first swing ' + G.first + ' s after the use (assumed), then every ' + gsw.every + ' s; each of its casts stops the swings, the next one ' + gsw.every + ' s after the cast ends.');
+        notes.push('The attack table is the one measured for the other level-60 guardian against a level-63 boss (Book of the Dead\'s skeleton). Curse of the Elements does nothing for melee.');
+        notes.push(gnot);
+        return { title: gc.name + ' (melee)', steps: steps, notes: notes, values: values };
+      }
+      var gfb1 = gm[2] === 'flameBuffet', gamt = gfb1 ? (gsp.min + gsp.max) / 2 : gsp.dmg;
+      step('Damage', gfb1 ? 'a roll between ' + gsp.min + ' and ' + gsp.max : gsp.dmg + ' Fire', f(gamt) + (gfb1 ? ' on average' : ''));
+      step('Each Flame Buffet stack already on the boss', '+ ' + gfb.perStack + ' × coefficient 1 (up to ' + gfb.maxStacks + ' stacks: + ' + gfb.perStack * gfb.maxStacks + ')', f(gamt + gfb.perStack) + ' with 1 stack');
+      values.hit = gamt;
+      if (hasCoe) { step('With Curse of the Elements on the boss', f(gamt) + ' ' + x2(coe), f(gamt * coe)); values.onBoss = gamt * coe; }
+      var gpr = WL.petResist(cfg, 'fire', hasCoe, 'dragonling');
+      if (gpr.mean < 0) step('Resists', 'the boss\'s level resistance and Fire resistance' + (hasCoe ? ' after the curse' : ''), f(-gpr.mean * 100, 1) + '% lost on average');
+      values.hitPct = cb.baseHitPct;
+      notes.push(gsp.cast + ' s cast. ' + (gfb1 ? 'The first one starts ' + gsp.firstMin + '–' + gsp.firstMax + ' s after the use, then ' + gsp.waitMin + '–' + gsp.waitMax + ' s after each cast ends (even spread).'
+        : 'The first one starts ' + gsp.firstMin + '–' + gsp.firstMax + ' s after the use, then ' + gsp.waitMin + '–' + gsp.waitMax + ' s after each cast ends (even spread; most fights see one). With Flame Buffet due as well, Flame Buffet goes first and Flame Breath starts ' + gsp.afterBuffet + ' s after it.') +
+        ' A cast that would end after the dragonling has gone never lands.');
+      notes.push('Hits with a level-60 creature\'s ' + cb.baseHitPct + '% against the boss (none of your hit). Partially resisted like your demon\'s spells; Curse of the Elements adds ' + SPELLS.curseOfElements.dmgTakenPct + '% and lowers the resistance.');
+      if (gfb1) notes.push('Each landed Flame Buffet adds a stack on the boss (up to ' + gsp.maxStacks + '; all of them stay ' + gsp.stackS + ' s from the last one, also after the dragonling has gone). A stack makes every Fire hit and tick on the boss deal ' + gsp.perStack +
+        ' × that spell\'s coefficient more, after its own amount and before Curse of the Elements, resists and the crit: your Searing Pain +' + f(gsp.perStack * SPELLS.searingPain.coef) + ', an Immolate tick +' + f(gsp.perStack * SPELLS.immolate.tickCoef) +
+        ', the Imp\'s Firebolt +' + f(gsp.perStack * ((cfg.pets && cfg.pets.imp && cfg.pets.imp.spell && cfg.pets.imp.spell.coef) || 0)) + ', Flame Buffet and Flame Breath +' + gsp.perStack + ' a stack. The Imp\'s Demonic Brand counts it as spell power (× ' + cfg.demonicBrand.shadowSpCoef + ', under the demon\'s bonuses). Hits with no coefficient (explosives, trinkets, Fire Shield) gain nothing.');
+      else notes.push('Hits the boss only (adds in its cone are not counted).');
+      notes.push(gnot);
+      return { title: gsp.name + ' (' + gc.name + ')', steps: steps, notes: notes, values: values };
     }
     if (bk.indexOf('item:') === 0) {
       var it = (cfg.consumables || {})[bk.slice(5)]; if (!it || !it.explosive) return null;
@@ -321,6 +365,15 @@ window.WL = window.WL || {};
           : !WL.pierceBonusOn(cfg, pr.R) ? ' Spell Pierce gives no bonus damage while its share is under 1% (' + f(WL.fittedShare(-pr.R, cb.casterLevel || 60) * 100, 2) + '%; 6 Spell Pierce at level 60).' : '') : ''));   // round 249
     }
     if (extra) notes.push('On an extra target only its own Curse of the Elements and Improved Shadow Bolt count; Wrack\'s and Soul Siphon\'s bonuses do not apply there.');
+    // Round 332 [A147]: Flame Buffet's stacks (the Arcanite Dragonling, data/consumables.js) on the boss
+    var drgOn = WL.activeConsumables(cfg).filter(function (c) { return c.guardian; })[0];
+    if (drgOn && school === 'fire' && !extra) {
+      var fbk = drgOn.guardian.flameBuffet.perStack, fbp = [];
+      if (s.base != null) fbp.push((s.kind === 'hybrid' ? 'its hit +' : '+') + f(fbk * s.coef) + ' (' + fbk + ' × ' + s.coef + ')');
+      if (s.tickBase != null) fbp.push((s.base != null ? 'each tick +' : 'each tick +') + f(fbk * s.tickCoef) + ' (' + fbk + ' × ' + s.tickCoef + ')');
+      values.fbPerStack = s.base != null ? fbk * s.coef : fbk * s.tickCoef;
+      notes.push(drgOn.name + ' (on): each Flame Buffet stack on the boss (up to ' + drgOn.guardian.flameBuffet.maxStacks + ') adds ' + fbp.join(', ') + ' a stack, after the amount above and before Curse of the Elements, resists and the crit.');
+    }
     // Round 330 [A140]: Soul Harvesting with "Add dies under Drain Soul every (s)" — those casts go on a dying add.
     if (bk === 'drainSoul' && tv('soulHarvesting') && cfg.fight.soulHarvestEvery > 0) notes.push('Soul Harvesting: every ' + cfg.fight.soulHarvestEvery + ' s an add dies under your Drain Soul. Those casts cost ' + f(e.cost, 0) + ' mana and one global cooldown and deal no damage here (the add dies as the global cooldown ends); each kill gives Soul Harvest for ' + tv('soulHarvesting', 'durSec') + ' s: ' + tv('soulHarvesting', 'castRegenPct') + '% of your Spirit regeneration also while casting, and all of it +' + tv('soulHarvesting', 'regenPct') + '%.');
     // Round 330 [A144]: Pyroclasm's stun and Aftermath's daze (no damage of their own)

@@ -940,6 +940,7 @@ exclude each other in Forever is assumed.*
 | Goblin Sapper Charge | Engineering | off | 450–750 Fire, 5 min cooldown; 375–625 damage to you | — |
 | Dense Dynamite | Engineering | off | 340–460 Fire, 1 min cooldown | Thorium Grenade |
 | Thorium Grenade | Engineering | off | 300–500 Fire, 1 min cooldown | Dense Dynamite |
+| Arcanite Dragonling | Engineering | off | A dragonling for 60 s at the pull (1 h cooldown): 115 melee every 2 s, Flame Buffet 80 Fire (each stack: +80 × coefficient to your Fire spells, up to 5) and Flame Breath 305 Fire | — |
 | Demonic / Dark Rune | Rune | off | 1200 mana for 800 health, 2 min cooldown | — |
 <!-- /gen:consumables -->
 
@@ -957,6 +958,36 @@ exclude each other in Forever is assumed.*
 - **Explosives** (Engineering) are thrown whenever their cooldown is ready: instant, with a 1 s global cooldown of their
   own (the Goblin Sapper Charge has none: your next spell goes out at the same moment). Their damage is a roll between the two numbers. No spell power and no talents. They can miss (your hit chance) and
   crit (your *sheet* crit, × 1.5); Curse of the Elements raises them by 10%.
+- **Arcanite Dragonling** (Engineering, off by default). In game a trinket (Requires Engineering (300), 1 hour cooldown);
+  here a toggle like the explosives: swapped in before the pull and used at the pull, so your worn trinkets do not change
+  (the swap's 30 s equip cooldown is not counted). It is used at the first decision of the fight (once: its cooldown is
+  1 hour; a placed time on the custom timeline holds it), with a 1 s global cooldown of its own. The numbers come from
+  public log studies (Forever): two summons of a level-60 Warlock and the same creature in many raid reports.
+  - **The dragonling** fights for 60 s. It is not your demon: no demon talents, no Command, no Demonic Brand charges; its
+    damage is not copied by Bane of Havoc and is no threat of yours. It gets no spell power and never crits.
+  - **Melee:** 115 Physical before the boss's armor, a swing every 2.0 s, the first 3 s after the use (it walks in;
+    assumed). Its attack table is the one measured for Book of the Dead's skeleton, the other level-60 guardian: 8% miss,
+    5.1% dodge, 36.2% glancing blows at 65%. A cast stops its swings; the next one comes 2.0 s after the cast ends.
+  - **Flame Buffet:** a 2.2 s cast, 79–81 Fire. The first starts 6–24 s after the use, then 7–20 s after each cast ends.
+    Each landed one adds a stack on the boss: up to 5, all of them for 45 s from the last one, also after the dragonling
+    has gone.
+  - **Flame Breath:** a 1.7 s cast, 305 Fire on the boss (adds in its cone are not counted). The first starts 2–65 s after
+    the use, then 40–60 s after each cast ends; most fights see one. With both spells due, Flame Buffet goes first and
+    Flame Breath starts 0.2 s after it ends.
+  - **Its spells** hit 83% of the time (a level-60 creature against the boss, none of your hit). They are partially
+    resisted like your demon's spells, and Curse of the Elements adds 10%.
+  - **Flame Buffet's stacks:** each stack makes every Fire hit and tick on the boss deal 80 × that spell's coefficient
+    more. It is added after the hit's own amount, before Curse of the Elements, resists and the crit. A stack adds:
+    - Searing Pain: +34.3.
+    - Each Immolate tick: +10.4 (its hit: +16).
+    - The Imp's Firebolt: +45.7.
+    - Flame Buffet and Flame Breath themselves: +80.
+
+    The Imp's Demonic Brand counts it as 80 spell power a stack (× 0.078, under the demon's bonuses). Hits with no
+    coefficient gain nothing: explosives, trinket hits, Fire Shield. Shadow spells and extra targets gain nothing.
+  - **Measured** (the page's settings with Engineering, 180 s, 4,000 paired fights): Fire Demonology +57 DPS (+6.1%),
+    the Incinerate builds +30 to +31 (+3.4%), the Shadow builds +9 to +13 (+1.0 to +1.4%). The dragonling's own damage is
+    about 13.7 DPS over the fight; the rest is its Flame Buffet stacks on your Fire spells, less the use's global cooldown.
 
 ---
 
@@ -1113,7 +1144,8 @@ one kind of enemy (Scented Runewood Brooch, Dismantle): with any other boss type
 Other trinkets (threat, defence, resistance, movement, melee-range and random effects, a summoned fighter such as Abyss
 Shard's Voidwalker, and drawbacks on you such as Scalding Flamehoof's +14% Fire damage taken) only bring their stats.
 Cannonball Runner's cannon and Zarla's Snack Pouch's whelp are simulated (above), and so is Book of the Dead's skeleton (an off
-hand: Other gear with an effect, below).
+hand: Other gear with an effect, below). The Arcanite Dragonling is simulated too, as an Engineering consumable (section 14),
+not as a gear-builder trinket; the Mechanical and Mithril dragonlings are not.
 
 **Weapon enchants with an effect** (the gear builder's weapon enchant, while the builder is on):
 

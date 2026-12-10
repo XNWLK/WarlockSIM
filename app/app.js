@@ -596,7 +596,8 @@
     intElixir: 'Intellect elixir', spiElixir: 'Spirit elixir', manaElixir: 'Mana regeneration elixir', zanza: 'Zanza',
     blastedLands: 'Blasted Lands',                   // round 319 (was cortex: 'Cerebral Cortex')
     food: 'Food (well fed)', drink: 'Drink', rum: 'Rumsey Rum', stone: 'Weapon stone (stacks with an oil)', weapon: 'Weapon oil', potion: 'Potion (shared cooldown)', rune: 'Rune (own cooldown)',
-    sapper: 'Engineering: Sapper (own 5 min cooldown)', explosive: 'Engineering: explosive (shared 1 min cooldown)' };
+    sapper: 'Engineering: Sapper (own 5 min cooldown)', explosive: 'Engineering: explosive (shared 1 min cooldown)',
+    dragonling: 'Engineering: Arcanite Dragonling (1 h cooldown: at the pull)' };   // round 332 [A147]
   function tabCounts() {
     var on = function (o) { return Object.keys(o).filter(function (k) { return o[k].on; }).length; };
     $('cnt_cons').textContent = on(cfg.consumables);
@@ -932,7 +933,7 @@
     var x = cdRacial(race);
     return WL.RACES[race].name + ': ' + x.name + ' — ' + x.duration + ' s, ' + x.cd / 60 + ' min cooldown';
   }
-  var CD_ORDER = ['majorSpellblasting', 'majorManaPotion', 'restoredManaPotion', 'demonicRune', 'goblinSapper', 'denseDynamite', 'thoriumGrenade'];
+  var CD_ORDER = ['majorSpellblasting', 'majorManaPotion', 'restoredManaPotion', 'demonicRune', 'goblinSapper', 'denseDynamite', 'thoriumGrenade', 'arcaniteDragonling'];
   function cdLen() { return cfg.fight.duration + WL.durVarSec(cfg.fight); }   // round 315: % or seconds
   function cdRows() {
     var act = WL.activeConsumables(cfg).map(function (c) { return c.key; }), pi = cfg.buffs.powerInfusion, prof = cfg.professions || {};
@@ -945,7 +946,7 @@
       rows.push({ k: x.slot, name: x.fx.name, icon: '', dur: u.duration || 0, cd: u.cd, auto: u.kind === 'mana' ? 'mana' : 'buff', on: true, box: null, tip: trkText(x.fx) + ' — worn in the gear builder' });
     });
     // Row order (round 94, user): Spellblasting, mana potions, rune, then the Engineering items; anything new goes last.
-    var keys = Object.keys(cfg.consumables).filter(function (k) { var c = cfg.consumables[k]; return c.spPotion || c.manaRestore || c.explosive; });
+    var keys = Object.keys(cfg.consumables).filter(function (k) { var c = cfg.consumables[k]; return c.spPotion || c.manaRestore || c.explosive || c.guardian; });   // round 332: + the Arcanite Dragonling
     keys.sort(function (a, b) { var ia = CD_ORDER.indexOf(a), ib = CD_ORDER.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
     rows.push({ k: 'amplifyCurse', name: 'Amplify Curse', icon: 'talent_amplifyCurse', dur: 0, cd: 180, auto: 'amp', on: true, box: null,
       tip: 'Amplify Curse (talent): the next Bane of Agony deals more damage, 3 min cooldown. A placed time holds it back until then; it is then used with the next Bane of Agony. Only builds with the talent use this row' });
@@ -953,7 +954,7 @@
       tip: 'Mid-fight pet swap (builds with a pet-swap action in their priority): sacrifice the pet, Fel Domination, summon the other one — once per fight. A placed time replaces "at execute"' });
     keys.forEach(function (k) {
       var c = cfg.consumables[k];
-      rows.push({ k: k, name: c.name, icon: 'consumable_' + k, dur: c.spPotion ? c.spPotion.duration : 0, cd: c.explosive ? c.explosive.cd : c.cd,
+      rows.push({ k: k, name: c.name, icon: 'consumable_' + k, dur: c.spPotion ? c.spPotion.duration : c.guardian ? c.guardian.duration : 0, cd: c.explosive ? c.explosive.cd : c.guardian ? c.guardian.cd : c.cd,
         auto: c.spPotion ? 'buff' : c.manaRestore ? 'mana' : 'cd', on: act.indexOf(k) >= 0, ticked: !!c.on, box: 'c_' + k, tip: c.desc,
         need: c.on && c.requires && !prof[c.requires] ? 'Needs Engineering (Stats panel)' : '' });
     });
@@ -1426,7 +1427,10 @@
     if (k === 'felDomination') return 'Fel Domination';
     if (k.indexOf('summon:') === 0) return 'Summon ' + (PET_NAMES[k.slice(7)] || k.slice(7));
     if (k.indexOf('pet_') === 0) return (PET_NAMES[k.slice(4)] || k.slice(4)) + ' arrives';
-    if (k.indexOf('item:') === 0) { var c = WL.CONSUMABLES[k.slice(5)]; return c ? c.name : k; }   // Engineering explosives
+    // Round 332 [A147]: the Arcanite Dragonling's rows — item:<key> (its melee) and item:<key>:<spell> (Flame Buffet, Flame Breath)
+    var gk = /^item:(\w+):(\w+)$/.exec(k), gc = gk && WL.CONSUMABLES[gk[1]], gs = gc && gc.guardian && gc.guardian[gk[2]];
+    if (gs) return gs.name + ' (' + gc.name + ')';
+    if (k.indexOf('item:') === 0) { var c = WL.CONSUMABLES[k.slice(5)]; return c ? c.name + (c.guardian ? ' (melee)' : '') : k; }   // Engineering explosives
     if (k.indexOf('trinket:ench') === 0) { var ef = (WL.ENCHANT_FX || {})[k.slice(12)]; return ef ? ef.name + ' (enchant)' : k; }   // round 241: Dismantle's hits
     if (k.indexOf('trinket:set') === 0) { var sf = (WL.SET_FX || {})[k.slice(11)]; return sf ? sf.name + ' (set bonus)' : k; }   // round 210
     if (k.indexOf('trinket:') === 0) { var tf = (WL.TRINKET_FX || {})[k.slice(8)] || (WL.ITEM_FX || {})[k.slice(8)]; return tf ? tf.name : k; }   // round 235: other gear (Blade of Eternal Darkness)
@@ -1453,7 +1457,7 @@
     if (k === 'pet:brand') return 'talent_demonicBrand';            // round 45: the brand bonus had no icon
     if (k === 'pet:fireShield') return 'pet_imp';                   // round 330: no Fire Shield icon embedded [A139]
     if (k === 'daze') return 'talent_aftermath'; if (k === 'stun') return 'talent_pyroclasm'; if (k === 'curseOfExhaustion') return 'talent_curseOfExhaustion';   // round 330
-    return k === 'pet:lashOfPain' ? 'lashOfPain' : k === 'pet:firebolt' ? 'firebolt' : k === 'pet:melee' ? 'pet_succubus' : k.indexOf('item:') === 0 ? 'consumable_' + k.slice(5) : k; }
+    return k === 'pet:lashOfPain' ? 'lashOfPain' : k === 'pet:firebolt' ? 'firebolt' : k === 'pet:melee' ? 'pet_succubus' : k.indexOf('item:') === 0 ? 'consumable_' + k.slice(5).split(':')[0] : k; }   // round 332: the dragonling's spells take its icon
   // Tracked auras (engine keys) → label, icon, group. Buffs on you vs effects on the boss. (W4, W5)
   var AURAS = {
     coe: ['Curse of the Elements', 'curseOfElements', 'boss'], coex: ['Curse of Exhaustion (slow)', 'talent_curseOfExhaustion', 'boss'],   // coex, daze, stun: round 330 [A144]
@@ -1468,6 +1472,7 @@
     eureka: ['Eureka!', 'racial_eureka', 'you'], bloodFury: ['Blood Fury', 'racial_bloodFury', 'you'], berserking: ['Berserking', 'racial_berserking', 'you'],
     spPotion: ['Spellblasting Potion', 'consumable_majorSpellblasting', 'you'], powerInfusion: ['Power Infusion', 'buff_powerInfusion', 'you'],
     soulHarvest: ['Soul Harvest (Soul Harvesting)', 'talent_soulHarvesting', 'you'],   // round 330 [A140]
+    flameBuffet: ['Flame Buffet (Arcanite Dragonling)', 'consumable_arcaniteDragonling', 'boss'], dragonling: ['Arcanite Dragonling (fighting)', 'consumable_arcaniteDragonling', 'you'],   // round 332 [A147]
   };
   // [label, icon, group] for an aura key; 'dot2:corruption' = a DoT on extra target 2 (multi-DoT, group 'extra').
   // Round 219: an on-use trinket's effect ('tr:trinket1' / 'tr:trinket2'), named after the trinket of the results shown.
@@ -1883,6 +1888,9 @@
         if (e.type === 'immune') note.push('the boss is immune to stuns');
         if (e.slow) note.push(e.slow + '% slower' + (e.ampSlow ? ' (Amplify Curse)' : ''));
         if (e.resisted) note.push('fully resisted (binary spell: the boss has resistance left)');   // round 239 [A128]
+        if (e.glance) note.push('glancing blow'); if (e.dodge) note.push('dodged');                  // round 332: the dragonling's swings [A147]
+        if (e.fbStacks) note.push('Flame Buffet ×' + e.fbStacks + ' on the boss: +80 × its coefficient a stack');
+        if (e.type === 'debuff' && e.stacks) note.push('Flame Buffet: ' + e.stacks + ' stack' + (e.stacks > 1 ? 's' : '') + ' for 45 s — every Fire hit and tick on the boss +80 × its coefficient a stack');
         if (e.type === 'skip') note.push('not recast: ' + e.left + ' s left, would add ' + fmt(e.value) + ' < ' + fmt(e.cost) + ' from ' + spellName(e.filler));
         return '<tr class="' + cls + '"><td class="n">' + clock(e.t) + '</td><td>' + esc(e.type) + '</td>' +
           '<td><span class="sw" style="background:' + colorOf(e.spell) + '"></span>' + esc(spellName(e.spell) + rankText(e)) + '</td>' +

@@ -345,6 +345,10 @@ window.WL = window.WL || {};
         for (var tk = 2; tk <= NT; tk++) for (var bl = XD[tk].debs, q = 0; q < bl.length; q++) { e = bl[q].until; if (e > from) auraAdd(bl[q].aura, prev, e < t ? e : t); }
       }
       for (i = 0; i < TRK.length; i++) { e = TS[i].until; if (e > from) auraAdd(TRK[i].aura, prev, e < t ? e : t); }   // round 219: an on-use trinket's effect (the timeline)
+      if (DG) {                                                                                   // round 332: the Arcanite Dragonling [A147]
+        e = DG.until; if (e > from) auraAdd(DRG_AU[0], prev, e < t ? e : t);
+        e = DG.stacks > 0 ? DG.stackUntil : -1; if (e > from) auraAdd(DRG_AU[1], prev, e < t ? e : t);
+      }
     }
     function upSort(n0) { var l = upn.splice(n0).sort(function (a, b) { return bo[a] - bo[b]; }); for (var i = 0; i < l.length; i++) upn.push(l[i]); }   // buffs that first count together: in the order they came up
     function dotSet(key, d) { var o = S.dots[key]; S.dots[key] = d; if (o) DL[DL.indexOf(o)] = d; else DL.push(d); }
@@ -744,6 +748,86 @@ window.WL = window.WL || {};
       }
       return false;
     }
+    // ---------- Arcanite Dragonling (round 332, user) [A147] ----------
+    // data/consumables.js arcaniteDragonling (sources and rules in its comment). Used once a fight at the first decision (a
+    // placed time on the custom timeline holds it), 1 s item global cooldown. The guardian (DG) swings, casts Flame Buffet and
+    // Flame Breath at the boss on its own timers and dice (R.drg), and despawns after `duration` s. Its damage: rows
+    // item:arcaniteDragonling (melee) and …:flameBuffet / …:flameBreath; not your demon's, not copied by Bane of Havoc, no
+    // threat of yours (keyInfo grd). Flame Buffet's stacks on the boss (drgStacks, up to 5, 45 s from the last one) add
+    // perStack × the spell's coefficient a stack to every Fire hit and tick on the boss (fbAdd), after its own amount and before
+    // Curse of the Elements, resists and the crit; the Imp's Fire Demonic Brand counts it as spell power (brandProc).
+    var DRG = conList.filter(function (c) { return c.guardian; })[0] || null, DG = null;
+    var DRK = DRG ? 'item:' + DRG.key : null, FBK = DRG ? DRG.guardian.flameBuffet.perStack : 0;
+    if (DRG) R.drg = WL.makeRng(seed0 ^ 0x7FEB352D);                      // its own dice: the rest of the fight keeps its rolls
+    var DRG_AU = DRG ? [auraIx(P0, 'dragonling'), auraIx(P0, 'flameBuffet')] : null;   // uptime / timeline: the dragonling out, its stacks on the boss
+    function drgU(a, b) { return a + (b - a) * R.drg(); }
+    function fbLog(school) { var n = DRG && school === 'fire' ? drgStacks() : 0; return n ? { fbStacks: n } : null; }   // the log: stacks a Fire hit took
+    function drgStacks() { return DG && DG.stacks > 0 && DG.stackUntil > S.t + EPS ? DG.stacks : 0; }
+    function fbAdd(coef) { var n = drgStacks(); return n ? n * FBK * coef * (BU.coe > S.t + EPS ? K.coe : 1) : 0; }   // a Fire hit / tick on the boss
+    function useDragonling() {
+      if (DG || S.t >= dur - EPS || slotGate(DRG.key) === 0) return false;
+      var g = DRG.guardian, xg = cb.minGcd, r = row(DRK);
+      slotUsed(DRG.key);
+      DG = { until: S.t + g.duration, sg: 0, casting: null, stacks: 0, stackUntil: -1,
+             fbDue: S.t + drgU(g.flameBuffet.firstMin, g.flameBuffet.firstMax), brDue: S.t + drgU(g.flameBreath.firstMin, g.flameBreath.firstMax) };
+      r.casts++; r.castTime += xg;
+      S.busyUntil = S.t; S.gcdReady = S.t + xg;
+      L('cast', DRK, { castTime: 0, gcd: xg });
+      drgSwingAt(S.t + g.first);                                             // it walks in: the first swing `first` s after the use (ASSUMED)
+      drgNextCast(false);
+      scheduleDecide(S.gcdReady);
+      return true;
+    }
+    function drgSwingAt(t) { if (t < DG.until - EPS) H.push(new Ev(t, 0, 'drgSwing', null, 0, 0, DG.sg, null)); }
+    // The next cast: Flame Buffet first when both are due; Flame Breath right after a Flame Buffet waits `afterBuffet` s.
+    function drgNextCast(afterFb) {
+      var g = DRG.guardian, t = Math.min(Math.max(S.t, DG.fbDue), Math.max(S.t + (afterFb ? g.flameBreath.afterBuffet : 0), DG.brDue));
+      if (t < DG.until - EPS) H.push(new Ev(t, 0, 'drgCast', null, 0, 0, 0, null));
+    }
+    function drgCast() {                                                     // a cast starts: its swings stop until it ends
+      if (DG.casting || S.t >= DG.until - EPS) return;
+      var fb = DG.fbDue <= S.t + EPS;
+      if (!fb && DG.brDue > S.t + EPS) { drgNextCast(false); return; }
+      var sp = fb ? DRG.guardian.flameBuffet : DRG.guardian.flameBreath;
+      DG.casting = fb ? 'fb' : 'br'; DG.sg++;
+      if (S.t + sp.cast <= DG.until + EPS) H.push(new Ev(S.t + sp.cast, 0, 'drgLand', null, 0, 0, 0, null));   // else it is gone before the cast ends
+    }
+    function drgLand() {                                                     // the cast ends: its hit, then the swing timer starts again
+      var g = DRG.guardian, fb = DG.casting === 'fb', sp = fb ? g.flameBuffet : g.flameBreath, key = DRK + (fb ? ':flameBuffet' : ':flameBreath'), r = row(key);
+      DG.casting = null; r.casts++;
+      if (R.drg() * 100 >= cb.baseHitPct) { r.misses++; L('miss', key); }    // a level-60 creature's spell hit against the boss
+      else {
+        r.landed++;
+        var st = drgStacks(), amt = (fb ? drgU(sp.min, sp.max) : sp.dmg) + st * FBK;   // coefficient 1: + perStack a stack, priced on the stacks before it
+        if (BU.coe > S.t + EPS) amt *= K.coe;
+        var pm = drgResRoll(petRes('fire', 'dragonling')); amt *= pm;       // the boss's resistance after Curse of the Elements, partial resists
+        deal(key, amt, false, false);
+        if (logOn) L('hit', key, Object.assign({ dmg: Math.round(amt), fbStacks: st || undefined }, pm < 1 ? { resistPct: Math.round((1 - pm) * 100) } : {}));
+        if (fb) { DG.stacks = Math.min(sp.maxStacks, st + 1); DG.stackUntil = S.t + sp.stackS; L('debuff', key, { stacks: DG.stacks }); }
+      }
+      if (fb) DG.fbDue = S.t + drgU(sp.waitMin, sp.waitMax); else DG.brDue = S.t + drgU(sp.waitMin, sp.waitMax);
+      drgSwingAt(S.t + g.swing.every);
+      drgNextCast(fb);
+    }
+    function drgSwing(gen) {                                                 // one swing: its own one-roll table, Physical, the boss's armor
+      if (gen !== DG.sg || DG.casting || S.t >= DG.until - EPS) return;
+      var w = DRG.guardian.swing, r = row(DRK), roll = R.drg() * 100;
+      if (roll < w.missPct + w.dodgePct) { r.misses++; L('miss', DRK, { dodge: roll >= w.missPct || undefined }); }
+      else {
+        r.landed++;
+        var amt = w.dmg * (1 - armorRed), glance = roll < w.missPct + w.dodgePct + w.glancePct;
+        if (glance) { amt *= w.glanceDmgPct / 100; r.glances++; }
+        deal(DRK, amt, false, false);
+        if (logOn) L('hit', DRK, { dmg: Math.round(amt), glance: glance || undefined });
+      }
+      drgSwingAt(S.t + w.every);
+    }
+    function drgResRoll(pr) {
+      if (!pr.roll) return 1;
+      var x = R.drg(), i = 0, n = pr.n - 1, c = pr.c;
+      while (i < n && !(x < c[i])) i++;
+      return pr.f[i];
+    }
     // ---------- trinkets (round 166, user) [A105] ----------
     // The gear builder's trinkets with an effect in data/trinkets.js. Use effects follow options.trinketUse[slot]:
     // 'cds' (default) with your other cooldowns ("Pop cooldowns", custom timeline rows trinket1 / trinket2), 'ready' whenever
@@ -1120,6 +1204,7 @@ window.WL = window.WL || {};
       R.hit = WL.makeRng(s ^ 0x1B873593); R.crit = WL.makeRng(s ^ 0x85EBCA6B); R.proc = WL.makeRng(s ^ 0xC2B2AE35); R.vuln = WL.makeRng(s ^ 0x27D4EB2F);
       R.pet = WL.makeRng(s ^ 0x165667B1); R.jow = WL.makeRng(s ^ 0x3C6EF372); R.push = WL.makeRng(s ^ 0x61C88647);
       if (R.cc) R.cc = WL.makeRng(s ^ 0x2545F491);                       // round 330 [A144]
+      if (R.drg) R.drg = WL.makeRng(s ^ 0x7FEB352D);                     // round 332 [A147]
     }
     function ctlLegal(k) {
       if (k === 'lifeTap') return canTap() && S.mana < stats.maxMana - EPS;
@@ -1156,16 +1241,18 @@ window.WL = window.WL || {};
     function keyInfo(key) {
       var pet = key.indexOf('pet:') === 0, bk = key.charAt(0) === 'x' && key.charAt(2) === ':' ? key.slice(3) : key;
       // Touch of the Grave heals its hit × healMult (patch 2026-12-08: × 1.25) × the leech factor, the spells their leech share. [A138]
-      return KI[key] = { pet: pet, item: key.indexOf('trinket:') === 0, threat: pet ? 0 : threatMult(bk), leech: bk === 'touchOfTheGrave' ? (TOG && TOG.healMult || 1) : (SPELLS[bk] && SPELLS[bk].leech) || 0 };
+      // Round 332 [A147]: grd = the Arcanite Dragonling's damage (a guardian: no Bane of Havoc copy, no threat or leech of yours).
+      return KI[key] = { pet: pet, grd: !!DRK && key.indexOf(DRK) === 0, item: key.indexOf('trinket:') === 0, threat: pet ? 0 : threatMult(bk), leech: bk === 'touchOfTheGrave' ? (TOG && TOG.healMult || 1) : (SPELLS[bk] && SPELLS[bk].leech) || 0 };
     }
     function deal(key, amount, crit, isTick, target) {
       var r = row(key), ki = KI[key] || keyInfo(key);
       r.dmg += amount; res.total += amount;
       if (isTick) { r.ticks++; if (crit) r.tickCrits++; } else { r.hits++; if (crit) r.crits++; }
       var copied = 0;
-      if (HAV && !ki.pet && target !== HAV_T && BU.havoc > S.t + EPS) { var h = row('baneOfHavoc'); copied = amount * HAV; h.dmg += copied; h.hits++; res.total += copied; }
+      if (HAV && !ki.pet && !ki.grd && target !== HAV_T && BU.havoc > S.t + EPS) { var h = row('baneOfHavoc'); copied = amount * HAV; h.dmg += copied; h.hits++; res.total += copied; }
       if (S.targetHpPct < cfg.fight.executePct) res.exDmg += amount + copied;       // execute-phase damage (round 44)
-      if (TRD.length && !ki.pet && !ki.item) trOnDamage();   // round 209
+      if (TRD.length && !ki.pet && !ki.item && !ki.grd) trOnDamage();   // round 209
+      if (ki.grd) return;                                                           // round 332: the dragonling's own threat, not yours [A147]
       if (!ki.pet) {                                                                // threat and leeched health (round 119)
         var th = (amount + copied) * ki.threat;
         r.threat += th; res.threat += th;
@@ -1442,6 +1529,7 @@ window.WL = window.WL || {};
     function periodicTick(key, snap, i, isChannel, frac, n, share) {   // frac: part of a tick, n: tick number (sped-up DoTs), share: check version
       var s = SPELLS[key], e = table[key];
       var amt = (s.tickBase + s.tickCoef * spNow(e)) * e.periodicMult * liveMult(key, true) * (snap.castMult || 1);
+      if (DRG && s.school === 'fire') amt += fbAdd(s.tickCoef);             // round 332: Flame Buffet's stacks, read at each tick [A147]
       if (s.ramp) amt *= s.ramp[i];                                                                     // [A15]
       if (frac != null) amt *= frac;
       if (share) amt *= share;
@@ -1450,7 +1538,7 @@ window.WL = window.WL || {};
       var crit = critRoll(key, e.critPct + rvc);                                                         // [A07]
       if (crit) amt *= e.critMult;
       deal(key, amt, crit, true);
-      if (logOn) L('tick', key, Object.assign({ dmg: Math.round(amt), crit: crit, rev: rvc ? true : undefined, n: (n != null ? n : i) + 1, of: n != null ? undefined : e.ticks, part: frac != null ? +frac.toFixed(3) : undefined, rank: s.rankPicked ? s.rank : undefined }, vulnLog(amt)));
+      if (logOn) L('tick', key, Object.assign({ dmg: Math.round(amt), crit: crit, rev: rvc ? true : undefined, n: (n != null ? n : i) + 1, of: n != null ? undefined : e.ticks, part: frac != null ? +frac.toFixed(3) : undefined, rank: s.rankPicked ? s.rank : undefined }, vulnLog(amt), DRG ? fbLog(s.school) : null));
       if (K.nf && P0.NF[key] && R.proc() * 100 < K.nfProc) {                                              // [A21]
         BU.shadowTrance = S.t + 10; bset(B_TRANCE); L('proc', 'shadowTrance');
       }
@@ -1476,12 +1564,13 @@ window.WL = window.WL || {};
         var rk = ti > 1 ? xkey(ti, key) : key, r = row(rk);
         if (missRoll(key)) { r.misses++; if (logOn) L('miss', rk, { n: i + 1, of: e.ticks }); continue; }
         var amt = (s.tickBase + s.tickCoef * spNow(e)) * e.periodicMult * (ti > 1 ? liveMultX(key, ti, true) : liveMult(key, true));
+        if (DRG && ti === 1 && s.school === 'fire') amt += fbAdd(s.tickCoef);   // round 332: on the boss only [A147]
         amt *= vulnMult(s.school, ti, false, key);
         var crit = critRoll(key, e.critPct + rvc, ti);
         if (first === null) first = crit;
         if (crit) amt *= e.critMult;
         deal(rk, amt, crit, true, ti);
-        if (logOn) L('tick', rk, Object.assign({ dmg: Math.round(amt), crit: crit, rev: rvc ? true : undefined, n: i + 1, of: e.ticks, rank: s.rankPicked ? s.rank : undefined }, vulnLog(amt)));
+        if (logOn) L('tick', rk, Object.assign({ dmg: Math.round(amt), crit: crit, rev: rvc ? true : undefined, n: i + 1, of: e.ticks, rank: s.rankPicked ? s.rank : undefined }, vulnLog(amt), DRG && ti === 1 ? fbLog(s.school) : null));
         if (CC_STUN) ccStun(ti, ccStunTick(key));                        // round 330: Pyroclasm, on each target the tick damages [A144]
       }
       if (REV && !rvc && first === false) revRoll(false);                // round 253: one roll per tick, only if its first landing did not crit [A106]
@@ -1521,13 +1610,14 @@ window.WL = window.WL || {};
         if (execute) S.buffs.decimation = S.t + 10;
         if (execute) bset(B_DEC);
       }
+      if (DRG && s.school === 'fire') amt += fbAdd(s.coef);                 // round 332: Flame Buffet's stacks on the boss [A147]
       amt *= vulnMult(s.school, 0, false, key);
       var crit = critRoll(key, e.critPct + (rev ? REV.fx.proc.pct : 0));     // Revelation (round 167; taken at the cast, round 243)
       if (REV && !rev) revRoll(crit);
       if (crit) amt *= e.critMult;
       deal(key, amt, crit, false);
       if (crit && TRK.length) trCritDone();                                  // Weakness Analyzer ends on a direct crit (round 166)
-      if (logOn) L('hit', key, Object.assign({ dmg: Math.round(amt), crit: crit, rev: rev || undefined, rank: s.rankPicked ? s.rank : undefined }, vulnLog(amt)));
+      if (logOn) L('hit', key, Object.assign({ dmg: Math.round(amt), crit: crit, rev: rev || undefined, rank: s.rankPicked ? s.rank : undefined }, vulnLog(amt), DRG ? fbLog(s.school) : null));
       if (crit && K.isb && isSB(key)) { BU.isb = S.t + 12; bset(B_ISB); L('debuff', 'isb'); }
       if (key === 'searingPain' && K.brand && P) {                                                       // [A51] Demonic Brand
         BU.brand = S.t + cfg.demonicBrand.duration; bset(B_BRAND); S.brandCharges = K.brandN;
@@ -1819,11 +1909,12 @@ window.WL = window.WL || {};
       var base = sp.base * (sp.key === 'lashOfPain' ? K.sayaad : 1);
       var amt = (base + sp.coef * petSp()) * petMult(sp.school);
       if (sp.key === 'firebolt') amt *= K.imp;
+      if (DRG && sp.school === 'fire') amt += fbAdd(sp.coef);               // round 332: Flame Buffet's stacks at the spell's coefficient [A147]
       var pm = petResRoll(ppr); amt *= pm;                               // Lash of Pain: partial resists (round 239)
       var cx = R.pet() * 100, crit = !!CHC[key] || cx < petCritPct(false);   // the demon's spell crit (round 244, petCrit; rounds 31–243 your crit) [A26][A95]; cheat mode (round 166)
       if (crit) amt *= cb.critMultiplier;
       deal(key, amt, crit, false);
-      if (logOn) L('pet', key, Object.assign({ dmg: Math.round(amt), crit: crit }, pm < 1 ? { resistPct: Math.round((1 - pm) * 100) } : {}));
+      if (logOn) L('pet', key, Object.assign({ dmg: Math.round(amt), crit: crit }, pm < 1 ? { resistPct: Math.round((1 - pm) * 100) } : {}, DRG ? fbLog(sp.school) : null));
       brandProc();
     }
     // Demonic Brand: a landed pet attack on a branded target spends a charge and adds bonus damage (cannot miss, no crit).
@@ -1838,10 +1929,11 @@ window.WL = window.WL || {};
       // Round 314 (a public combat-log study: Blood Fury raises a single school's spell damage by 10% too) [A32][A51]: Blood Fury
       // multiplies the Shadow-only part as well (rounds 51–313: warlockSpNow() + Shadow spell power, the Shadow part unscaled).
       var bsp = (stats.sp + (stats.schoolSp.shadow || 0) + potSp() + (TRX ? trSp(null) : 0)) * (BU.bloodFury > S.t + EPS ? K.bf : 1);
+      if (DRG && school === 'fire') bsp += drgStacks() * FBK;             // round 332: Flame Buffet's stacks count as spell power of its school [A147]
       var amt = ((db.baseMin + db.baseMax) / 2 + db.shadowSpCoef * bsp) * m;
       var bm = petResRoll(petRes(school, 'brand')); amt *= bm;          // partial resists (round 239) [A128]
       deal('pet:brand', amt, false, false); row('pet:brand').casts++;
-      if (logOn) L('pet', 'pet:brand', Object.assign({ dmg: Math.round(amt) }, bm < 1 ? { resistPct: Math.round((1 - bm) * 100) } : {}));
+      if (logOn) L('pet', 'pet:brand', Object.assign({ dmg: Math.round(amt) }, bm < 1 ? { resistPct: Math.round((1 - bm) * 100) } : {}, DRG ? fbLog(school) : null));
     }
     function petAct() {                                   // spell-casting decision (Firebolt spam / Lash on cooldown)
       if (!P || !P.c.spell || S.t >= dur - EPS) return;   // no new pet actions at/after the end of the fight
@@ -2346,6 +2438,7 @@ window.WL = window.WL || {};
       if (manaItems.length) useManaItems();
       if (TRK.length) { useManaTrinkets(); setLowMana(); }               // round 166; round 210: set bonus
       if (SH && S.t >= SH.next - EPS && !isMoving(S.t) && inRange('drainSoul') && harvestCast()) return;   // round 330: Drain Soul on a dying add (Soul Harvesting) [A140]
+      if (DRG && !DG && useDragonling()) return;                         // round 332: the Arcanite Dragonling at the pull [A147]
       if (explosives.length && useExplosive()) return;
       if (TL && !TL.turn && timelineStep()) return;
       if (PDOWN && resummonStep()) return;                                // round 330e: summon a dead demon again [A142]
@@ -2465,6 +2558,12 @@ window.WL = window.WL || {};
         trHit(TRK[ev.i], TRK[ev.i].u);
       } else if (ev.type === 'trSwing') {                              // round 265: one swing of a summoned fighter (Book of the Dead) [A132]
         trSwing(TRK[ev.i], TRK[ev.i].u);
+      } else if (ev.type === 'drgSwing') {                             // round 332: the Arcanite Dragonling [A147]
+        drgSwing(ev.gen);
+      } else if (ev.type === 'drgCast') {
+        drgCast();
+      } else if (ev.type === 'drgLand') {
+        drgLand();
       } else if (ev.type === 'castEnd') {
         cx = ev.x;
         if (cx.dead) continue;                                // pushed back: a later copy of this event lands it (round 78)
