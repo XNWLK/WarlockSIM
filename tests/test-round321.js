@@ -32,10 +32,12 @@
     T.group('generated gear (data/pre-bis-gear.js)');
     FOUR.concat(['_common']).forEach(function (k) { T.eq(G[k] && G[k].slots.hands, SW, k + ': generated hands = Sandworm Skin Gloves'); });
     T.eq(G.wrack_ds.slots.hands, 18407, 'Wrack DS generated hands = Felcloth Gloves');
-    T.eq(G.demo_pact_succ_sb.sums.sp, 423, 'Shadow Demo spell power from gear 419 → 423');
-    T.eq(G.demo_pact_fire.sums.sp, 471, 'Fire Demo spell power from gear 467 → 471');
-    T.ok(G.destro_incin_succ.sums.sp === 465 && G.destro_incin_ds.sums.sp === 465, 'both Incinerate builds 461 → 465');
-    T.ok(G.demo_pact_fire.sums.int === 97 && G.demo_pact_fire.sums.spi === 39 && G.demo_pact_fire.sums.sta === 101, 'Fire Demo Int 101 → 97, Spirit 47 → 39, Stamina 93 → 101');
+    // 2026-12-10 (user: "since 30sp can be enchanted on everyone it now becomes an option for pre raid bis as well as P1" → "Best 1H
+    // setup"): Sageblade + an off hand for Headmaster's Charge with +65 Spell Power moved the sums again (round 321's numbers in the messages)
+    T.ok(G.demo_pact_succ_sb.sums.sp === 362 && G.demo_pact_succ_sb.sums.shadowSp === 72, 'Shadow Demo spell power from gear 362 + 72 Shadow (2026-12-10: Sageblade, Book of the Dead, Revelation; round 321: 419 → 423)');
+    T.eq(G.demo_pact_fire.sums.sp, 469, 'Fire Demo spell power from gear 469 (2026-12-10: Sageblade + Therazane\'s Touch; round 321: 467 → 471)');
+    T.ok(G.destro_incin_succ.sums.sp === 463 && G.destro_incin_ds.sums.sp === 463, 'both Incinerate builds 463 (2026-12-10; round 321: 461 → 465)');
+    T.ok(G.demo_pact_fire.sums.int === 109 && G.demo_pact_fire.sums.spi === 24 && G.demo_pact_fire.sums.sta === 85, 'Fire Demo Int 109, Spirit 24, Stamina 85 (2026-12-10: no Headmaster\'s Charge; round 321: Int 101 → 97, Spirit 47 → 39, Stamina 93 → 101)');
     T.group('enchants kept');
     T.eq(WL.preRaidBisEnchants('demo_pact_fire').hands, 8492, 'Fire Demo keeps its gloves enchant');
     T.ok(['demo_pact_succ_sb', 'destro_incin_succ', 'destro_incin_ds'].every(function (k) { return WL.preRaidBisEnchants(k).hands === 931; }), 'the other three keep Haste +1%');

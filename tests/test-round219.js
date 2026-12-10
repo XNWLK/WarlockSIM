@@ -4,7 +4,9 @@
 (function () {
   function sd() { return JSON.parse(JSON.stringify(WL.BUILDS.filter(function (b) { return b.key === 'demo_pact_succ_sb'; })[0])); }
   function cfg() { var c = WL.pageDefaultConfig(); c.fight.durationVarPct = c.fight.durationVarSec = 0; c.fight.duration = 180; return c; }
-  function uses(r) { return r.log.filter(function (e) { return e.type === 'trinket'; }).map(function (e) { return e.t; }); }
+  // 2026-12-10 (user: "Best 1H setup"): Shadow Demo's list holds Book of the Dead in the off hand, whose use is a 'trinket' log
+  // entry too; these checks are about Weakness Analyzer, so only its uses count
+  function uses(r) { return r.log.filter(function (e) { return e.type === 'trinket' && e.spell === 'Weakness Analyzer'; }).map(function (e) { return e.t; }); }
   function withAct(b, when) {
     b.rotation = b.rotation.filter(function (a) { return a !== 'activateTrinket'; }); b.rotation.unshift('activateTrinket');
     if (b.actWhen) delete b.actWhen.activateTrinket;

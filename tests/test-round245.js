@@ -1,5 +1,5 @@
 // Round 245 tests — the user's answers of 2026-11-22:
-//  1 "30 spellpower isn't available yet.": the weapon enchant Spell Power +30 (2504) is not Phase 1 (guess: Phase 2);
+//  1 "30 spellpower isn't available yet.": the weapon enchant Spell Power +30 (2504) is not Phase 1 (guess: Phase 2) — 2026-12-10: Phase 1 since the raid release (user: "30 spellpowr on onehanders is now available");
 //  2 "these are the ones that are available" (the Wowhead Forever page of item set 1681, Deathmist Raiment): the pieces
 //    226905–226912 are in, with set 1681's bonuses; the Classic quest Deathmist (22070–22077, set 518) is out;
 //  3 "6min cd is correct.": Weakness Analyzer's cooldown is 360 s (was 90).
@@ -10,14 +10,16 @@
     return { on: true, slots: s, manual: {}, enchants: {} };
   }
 
-  T.run('round 245: Spell Power +30 is not Phase 1', function () {
+  T.run('round 245: Spell Power +30 (Phase 1 since the raid release)', function () {
     T.group('enchant phase');
     T.ok(WL.ENCHANTS[2504] && WL.ENCHANTS[2504].stats.sp === 30, 'enchant 2504 is the weapon\'s Spell Power +30');
     T.ok(WL.ENCHANT_PHASE_SET[2504] == null, 'no review of it in WL.ENCHANT_PHASE_SET');
-    T.eq(WL.ENCHANT_PHASE_GUESS[2504], 2, 'phase guess 2 (user: "30 spellpower isn\'t available yet.")');
-    T.eq(WL.enchantPhase(2504), 2, 'WL.enchantPhase(2504) = 2: the gear builder\'s Phase 1 leaves it out');
-    // round 247: Wrack DS wielded Intellect +22 (2568); round 251: every list wields a staff with +65 Spell Power (7662)
-    T.ok(WL.BUILDS.every(function (b) { return !WL.PRE_RAID_BIS[b.key] || WL.preRaidBisEnchants(b.key).mainHand === 7662; }), 'the Pre-BiS lists do not use Spell Power +30 on the weapon (+65 Spell Power on the staff since round 251)');
+    T.eq(WL.ENCHANT_PHASE_GUESS[2504], 1, 'phase 1 (user 2026-12-10: "30 spellpowr on onehanders is now available"; was 2, round 245)');
+    T.eq(WL.enchantPhase(2504), 1, 'WL.enchantPhase(2504) = 1: the gear builder\'s Phase 1 offers it');
+    // round 247: Wrack DS wielded Intellect +22 (2568); round 251: every list wielded a staff with +65 Spell Power (7662);
+    // 2026-12-10 (user: "since 30sp can be enchanted on everyone it now becomes an option for pre raid bis as well as P1" → "Best
+    // 1H setup"): every list wields Sageblade with Spell Power +30, Shadow Demo with Revelation (8217)
+    T.ok(WL.BUILDS.every(function (b) { return !WL.PRE_RAID_BIS[b.key] || WL.preRaidBisEnchants(b.key).mainHand === (b.key === 'demo_pact_succ_sb' ? 8217 : 2504); }), 'the Pre-BiS lists use Spell Power +30 on the weapon now, Shadow Demo Revelation (2026-12-10; +65 Spell Power on the staff in rounds 251 … 332, before that not Phase 1)');
   });
 
   T.run('round 245: Deathmist Raiment is set 1681 (226905–226912)', function () {

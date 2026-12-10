@@ -69,7 +69,17 @@
     var b316 = JSON.parse(JSON.stringify(b)); b316.rotation = b316.rotation.filter(function (a) { return a !== 'curseOfElements'; }); b316.rotation.splice(b316.rotation.indexOf('siphonLife') + 1, 0, 'curseOfElements');
     c20.fight.durationVarMode = 'pct';
     c20.combat.spiritRegenBase = 8;   // round 332b: the Classic Spirit regeneration of then given back (8 + Spirit / 4 per 2 s; now 12.5 + Spirit / 4 above 50 Spirit [A148])
-    try { d20 = dpsList(b316, c20, 20); } finally { if (hm) WL.ITEM_FX[13937] = hm; }
+    // 2026-12-10 (user: "since 30sp can be enchanted on everyone it now becomes an option for pre raid bis as well as P1" → "Best 1H
+    // setup"): Wrack DS's list wields Sageblade + Book of the Dead now; its staff list of then (Headmaster's Charge with +65 Spell
+    // Power, no off hand) is put back for this sum, the sums moved by the items' and enchants' own stats
+    var keep = WL.PRE_BIS_GEAR.wrack_ds, x = JSON.parse(JSON.stringify(keep)), outSt = [WL.ITEMS[keep.slots.mainHand].stats];
+    if (keep.slots.offHand) outSt.push(WL.ITEMS[keep.slots.offHand].stats);
+    ['mainHand', 'offHand'].forEach(function (sl) { var e = keep.enchants[sl] && WL.ENCHANTS[keep.enchants[sl].id]; if (e) outSt.push(e.stats); });
+    x.slots.mainHand = 13937; delete x.slots.offHand; x.enchants.mainHand = { id: 7662 }; delete x.enchants.offHand;
+    outSt.forEach(function (st) { Object.keys(st).forEach(function (k) { x.sums[k] = (x.sums[k] || 0) - st[k]; }); });
+    [WL.ITEMS[13937].stats, WL.ENCHANTS[7662].stats].forEach(function (st) { Object.keys(st).forEach(function (k) { x.sums[k] = (x.sums[k] || 0) + st[k]; }); });
+    WL.PRE_BIS_GEAR.wrack_ds = x;
+    try { d20 = dpsList(b316, c20, 20); } finally { if (hm) WL.ITEM_FX[13937] = hm; WL.PRE_BIS_GEAR.wrack_ds = keep; }
     T.eq(d20.reduce(function (a, x) { return a + x; }, 0).toFixed(6), '18880.849072', 'Wrack DS, page defaults, 20 fights: the same sum of DPS as before round 291');
     ['demo_pact_succ_sb', 'demo_pact_fire', 'destro_incin_succ', 'destro_incin_ds'].forEach(function (k) {
       var bk = sheet(k), a = dpsList(bk, WL.pageDefaultConfig(), 30), z = dpsList(bk, off(WL.pageDefaultConfig()), 30);

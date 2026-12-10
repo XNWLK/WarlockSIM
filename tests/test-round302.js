@@ -2,6 +2,9 @@
 //  * Wrack DS: −1 Improved Corruption +1 Cataclysm (35/11/5 → 34/11/6). Reverted in round 307 (test-round307.js).
 //  * Incinerate DS, Realistic Pre-BiS: Headmaster's Charge (13937) instead of Elemental Mage Staff (944), as Headmaster's Use
 //    (+20 Intellect for the whole fight, round 300) counts now; the Max Pre-BiS list is untouched.
+//    2026-12-10 (user: "since 30sp can be enchanted on everyone it now becomes an option for pre raid bis as well as P1" → "Best
+//    1H setup"): every Realistic list wields Sageblade + an off hand now; the staff fights below rebuild round 302's list (the
+//    staff with +65 Spell Power, no off hand) from it.
 //  * Eureka! (Gnome): under the cooldown settings 'doom' (default) and 'custom' (nothing placed) every use comes right before a
 //    filler cast, not at the Doom explosion (engine/sim.js racialOk); 'pull', 'execute' and placed uses as before. [A31]
 (function () {
@@ -22,20 +25,24 @@
     T.near(t.shadowBolt.cost, WL.SPELLS.shadowBolt.cost * 0.97, 0.01, 'Shadow Bolt costs 3% less');
   });
 
-  T.run('round 302: Incinerate DS wields Headmaster\'s Charge', function () {
+  T.run('round 302: Incinerate DS wields Headmaster\'s Charge (2026-12-10: Sageblade)', function () {
     T.group('round 302: Incinerate DS staff');
-    T.ok(KEYS.every(function (k) { return WL.PRE_RAID_BIS[k].mainHand === 13937 && WL.preRaidBisEnchants(k).mainHand === 7662; }), 'every Realistic list: Headmaster\'s Charge with +65 Spell Power');
+    T.ok(KEYS.every(function (k) { return WL.PRE_RAID_BIS[k].mainHand === 22383 && WL.PRE_RAID_BIS[k].offHand; }), 'every Realistic list: Sageblade and an off hand (2026-12-10, user: "Best 1H setup"; Headmaster\'s Charge with +65 Spell Power from round 302)');
     var g = WL.PRE_BIS_GEAR.destro_incin_ds;
-    T.ok(g.slots.mainHand === 13937 && !g.slots.offHand && g.enchants.mainHand.id === 7662 && !g.sums.fireSp, 'the generated gear follows (no Fire spell power of Elemental Mage Staff left)');
-    T.eq(WL.PRE_BIS_GEAR._common.slots.mainHand, 13937, '_common: Headmaster\'s Charge as before');
-    T.ok(KEYS.every(function (k) { return WL.MAX_PRE_RAID_BIS[k].mainHand === 20220 && WL.MAX_BIS_GEAR[k].slots.mainHand === 20220; }), 'Max Pre-BiS: Ironbark Staff as before');
+    T.ok(g.slots.mainHand === 22383 && g.slots.offHand === 19315 && g.enchants.mainHand.id === 2504 && !g.sums.fireSp, 'the generated gear follows (Sageblade + Therazane\'s Touch, Spell Power +30 since 2026-12-10; no Fire spell power of Elemental Mage Staff left)');
+    T.eq(WL.PRE_BIS_GEAR._common.slots.mainHand, 22383, '_common: Sageblade (2026-12-10; Headmaster\'s Charge from round 251)');
+    T.ok(KEYS.every(function (k) { var w = k === 'demo_pact_succ_sb' ? 22383 : 20220; return WL.MAX_PRE_RAID_BIS[k].mainHand === w && WL.MAX_BIS_GEAR[k].slots.mainHand === w; }), 'Max Pre-BiS: Ironbark Staff as before (2026-12-10: Shadow Demo\'s Max list Sageblade + Book of the Dead)');
     var b = bk('destro_incin_ds'), N = 500;
     var run = function (id) {
       var keep = WL.PRE_BIS_GEAR.destro_incin_ds, c;
-      // the list with the other staff, its sums moved by the two items' own stats
-      var x = JSON.parse(JSON.stringify(keep)), from = WL.ITEMS[13937].stats, to = WL.ITEMS[id].stats;
-      x.slots.mainHand = id;
-      Object.keys(from).concat(Object.keys(to)).filter(function (k, i, a) { return a.indexOf(k) === i; }).forEach(function (k) { x.sums[k] = (x.sums[k] || 0) - (from[k] || 0) + (to[k] || 0); });
+      // the list with the staff, its sums moved by the items' and enchants' own stats (2026-12-10: the list's Sageblade, off hand
+      // and their enchants out; the staff with +65 Spell Power in, no off hand — round 302's list)
+      var x = JSON.parse(JSON.stringify(keep)), to = WL.ITEMS[id].stats, en65 = WL.ENCHANTS[7662].stats, out = [WL.ITEMS[keep.slots.mainHand].stats];
+      if (keep.slots.offHand) out.push(WL.ITEMS[keep.slots.offHand].stats);
+      ['mainHand', 'offHand'].forEach(function (sl) { var e = keep.enchants[sl] && WL.ENCHANTS[keep.enchants[sl].id]; if (e) out.push(e.stats); });
+      x.slots.mainHand = id; delete x.slots.offHand; x.enchants.mainHand = { id: 7662 }; delete x.enchants.offHand;
+      out.forEach(function (st) { Object.keys(st).forEach(function (k) { x.sums[k] = (x.sums[k] || 0) - st[k]; }); });
+      [to, en65].forEach(function (st) { Object.keys(st).forEach(function (k) { x.sums[k] = (x.sums[k] || 0) + st[k]; }); });
       WL.PRE_BIS_GEAR.destro_incin_ds = x;
       try { c = WL.cfgFor(b, WL.pageDefaultConfig()); } finally { WL.PRE_BIS_GEAR.destro_incin_ds = keep; }
       var s = WL.computeStats(b, 'undead', c), t = WL.buildSpellTable(b, s, c), sum = 0;

@@ -217,8 +217,8 @@ window.WL = window.WL || {};
       return { title: it.name, steps: steps, notes: notes, values: values };
     }
     if (bk === 'lifeTap') {
-      var ilt = tv('improvedLifeTap', 'manaPct'), gain = (SPELLS.lifeTap.manaBase + stats.spi) * (1 + ilt / 100);
-      step('Mana gained', (ilt ? '(' : '') + SPELLS.lifeTap.manaBase + ' + ' + f(stats.spi) + ' Spirit' + (ilt ? ') × ' + (1 + ilt / 100).toFixed(2) + ' Improved Life Tap' : ''), f(gain));
+      var ilt = tv('improvedLifeTap', 'manaPct'), stp = WL.gearTapPct ? WL.gearTapPct(cfg) : 0, gain = (SPELLS.lifeTap.manaBase + stats.spi) * (1 + (ilt + stp) / 100);   // round 333: + Demonheart Raiment 5 [A150]
+      step('Mana gained', (ilt || stp ? '(' : '') + SPELLS.lifeTap.manaBase + ' + ' + f(stats.spi) + ' Spirit' + (ilt || stp ? ') × ' + (1 + (ilt + stp) / 100).toFixed(2) + ' ' + [ilt ? 'Improved Life Tap' : '', stp ? 'Demonheart Raiment (5)' : ''].filter(Boolean).join(' + ') : ''), f(gain));
       values.mana = gain;
       step('Cost', SPELLS.lifeTap.healthCost + ' health and one global cooldown', '');
       notes.push('Cast by itself whenever the next spell costs more mana than you have. It does not restart the 5-second rule, and nothing reduces its health cost.');

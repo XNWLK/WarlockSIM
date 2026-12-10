@@ -24,7 +24,7 @@ function table(head, rows) {
 
 // ---------- notes: what the sim does with each talent ----------
 const TALENT_NOTES = {
-  improvedLifeTap: 'Life Tap gives (430 + Spirit) × 1.10 / 1.20 mana. Its health cost stays 430.',
+  improvedLifeTap: 'Life Tap gives (424 + Spirit) × 1.10 / 1.20 mana. Its health cost stays 424.',
   suppression: 'Adds to your hit chance. Your pet\'s spells use your hit chance too, and its melee misses less (see Pets). Also lowers all the threat you cause.',
   improvedCorruption: 'Shortens Corruption\'s 2 s cast (instant at 5 points) and adds to Corruption\'s periodic talent group.',
   grimReach: 'Only matters when "Your distance to the boss" is set (Fight & pets; round 331): your Affliction spells reach 10 / 20% farther (30 yd becomes 33 / 36 yd, Drain Life 20 yd becomes 22 / 24 yd). A spell that does not reach the boss is not cast. At the default distance (0) it changes nothing.',
@@ -130,7 +130,7 @@ const SPELL_NOTES = {
   curseOfElements: 'Has to hit. On the target for 5 minutes: it takes 10% more damage from your spells, your demon\'s spells and your explosives, and its resistance drops by 75 (which removes the level resistance).',
   curseOfExhaustion: 'Talent spell. Has to hit. On the target for 12 s: 30% slower (50% with Amplify Curse, which a landed Curse of Exhaustion takes when a missed Bane of Agony left it up). One curse of yours per target: it replaces your Curse of the Elements and is replaced by it. No damage effect.',
   healthFunnel: 'Round 330e: a 10 s channel that heals your demon 191 a second for 79 health at the start and 61 a second (Improved Health Funnel: more heal, less cost and threat). Only from the priority (Health Funnel below a demon health %); needs a demon below its maximum health (any health with Improved Health Funnel) and your health for the whole channel. Hits push it back; it stops when the demon is full or dead. No spell power, no crit, no damage.',
-  lifeTap: 'Instant, one global cooldown: 430 health become (430 + Spirit) mana, more with Improved Life Tap. It does not restart the 5-second rule.',
+  lifeTap: 'Instant, one global cooldown: 424 health become (424 + Spirit) mana, more with Improved Life Tap and Demonheart Raiment (5). It does not restart the 5-second rule.',
 };
 
 // ---------- notes: when each priority action casts ----------

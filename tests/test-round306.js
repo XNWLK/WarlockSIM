@@ -28,7 +28,7 @@
     T.ok(L.NOT_IN_SIM.every(function (x) { return !WL.ITEMS[x.id]; }), 'the list "the sim does not have" holds no item of the sim');
     T.ok(Object.keys(L.LEFT_OUT).every(function (id) { return byId[id]; }), 'the list "effects the sim leaves out" holds only trinkets of the pool');
     // every trinket without an effect in data/trinkets.js has plain stats
-    T.ok(pool.every(function (r) { return WL.TRINKET_FX[r.id] || Object.keys(WL.ITEMS[r.id].stats || {}).length; }), 'a trinket has an effect in the sim or plain stats (or both)');
+    T.ok(pool.every(function (r) { return WL.TRINKET_FX[r.id] || Object.keys(WL.ITEMS[r.id].stats || {}).length || Object.keys(WL.SET_FX).some(function (k) { return WL.SET_FX[k].pieces.indexOf(+r.id) >= 0; }); }), 'a trinket has an effect in the sim or plain stats (or both), or is a piece of a set with one (round 333: Bark of the Scale)');
   });
 
   T.run('round 306: the ideal enemy / area', function () {

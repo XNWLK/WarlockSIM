@@ -129,7 +129,7 @@
     T.near(WL.healthRegenTick(c0, 'troll', { spi: 40 }).amt, 0.2 * 1.2 * 1.517 * 5 / 39 * 40, 1e-12, 'up to 50 Spirit: 5/39 a point');
 
     T.group('round 318: HP5 of worn items (their tooltips)');
-    T.ok(Object.keys(WL.ITEM_HP5).length === 18 && WL.ITEM_HP5[18353] === 18 && WL.ITEM_HP5[287028] === 14 && WL.ITEM_HP5[284162] === 29, '18 items: Stoneflower Staff 18, Tormented Cuffs 14, Mossflayer Witchdoctor\'s Robe 29 …');
+    T.ok(Object.keys(WL.ITEM_HP5).length === 19 && WL.ITEM_HP5[278476] === 15 && WL.ITEM_HP5[18353] === 18 && WL.ITEM_HP5[287028] === 14 && WL.ITEM_HP5[284162] === 29, '19 items (round 333: + Bark of the Scale 15): Stoneflower Staff 18, Tormented Cuffs 14, Mossflayer Witchdoctor\'s Robe 29 …');
     if (WL.ITEM_TIPS) T.ok(Object.keys(WL.ITEM_HP5).every(function (id) { var m = /Restores \+(\d+) health per 5 sec/.exec(WL.ITEM_TIPS[id] || ''); return m && +m[1] === WL.ITEM_HP5[id]; }), 'each value is its tooltip\'s');
     var g = wear(det(), { mainHand: { id: 18353 }, wrist: { id: 287028 } });
     T.eq(WL.gearHp5(g), 32, 'Stoneflower Staff + Tormented Cuffs: 32 HP5');

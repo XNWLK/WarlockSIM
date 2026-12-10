@@ -32,7 +32,7 @@
     });
     T.eq(P.destro_incin_ds.legs, SKY, 'Incinerate DS: Skyshroud Leggings again since round 263 (round 259: Deathmist Leggings)');
     T.ok(['demo_pact_fire', 'destro_incin_succ'].every(function (k) { return P[k].legs === SKY; }), 'Fire Demo / Incinerate Pandemic keep Skyshroud Leggings (Deathmist −0.67 / −0.77)');
-    T.ok(P.destro_incin_ds.mainHand === 13937 && WL.ITEMS[EMS].name === 'Elemental Mage Staff', 'Incinerate DS: Headmaster\'s Charge since round 302 (round 259 kept Elemental Mage Staff; Staff of Sorrow −0.35 ± 0.06)');
+    T.ok(P.destro_incin_ds.mainHand === 22383 && P.destro_incin_ds.offHand === 19315 && WL.ITEMS[EMS].name === 'Elemental Mage Staff', 'Incinerate DS: Sageblade + Therazane\'s Touch since 2026-12-10 (user: "Best 1H setup"; Headmaster\'s Charge from round 302; round 259 kept Elemental Mage Staff; Staff of Sorrow −0.35 ± 0.06)');
     T.ok(Object.keys(P).every(function (k) { return [P[k].finger1, P[k].finger2].every(function (r) { return WL.ITEMS[r].quality === 'rare'; }) && P[k].finger1 !== P[k].finger2; }), 'every ring blue, two different rings');
     T.ok(Object.keys(P).every(function (k) { var g = { slots: {} }; Object.keys(P[k]).forEach(function (s) { g.slots[s] = { id: P[k][s] }; }); return !WL.gearUniqueOver(g).length; }), 'no unique-equipped rule broken');
     T.ok(Object.keys(P).every(function (k) { return (P[k].finger1 === RUNE) === (k !== 'wrack_ds') && P[k].finger2 !== RUNE; }), 'Rune Band of Wizardry is the main top ring of every build but Wrack DS since round 312 (rounds 259–311: an upgrade, on no Realistic list)');
@@ -57,9 +57,11 @@
     T.ok(N.UP_ONLY && N.UP_ONLY[RUNE], 'notes.js: Rune Band of Wizardry is UP_ONLY (user: "it\'s an upgrade"; since round 312 only Wrack DS doesn\'t wear it)');
     // round 261 (user: "add it for the upgrade"): the Orb pin is back — test-round261.js checks it and its shown loss
     T.ok(!(N.UP_BUILD.demo_pact_fire && N.UP_BUILD.demo_pact_fire.neck === ORB), 'notes.js: no Fire Demo ▲ pin Orb of the Darkmoon (out in round 259, back in round 261, out again in round 264)');
-    // round 289: no ▼ pins; Staff of Sorrow is in Incinerate DS's ▼ list by rule
-    var idsD = D.builds.filter(function (b) { return b.key === 'destro_incin_ds'; })[0];
-    T.ok(!('ALT' in N) && idsD && (idsD.alts.mainHand.alts || []).some(function (x) { return x.id === SORROW; }), 'Elemental Mage Staff\'s ▼ list holds Staff of Sorrow (round 251\'s "whatever comes next"; by rule since round 289)');
+    // round 289: no ▼ pins; the staves are in Incinerate DS's ▼ list by rule. 2026-12-10 (user: "since 30sp can be enchanted on
+    // everyone it now becomes an option for pre raid bis as well as P1" → "Best 1H setup"): Incinerate DS wields Sageblade +
+    // Therazane's Touch; the two-handers (+65 Spell Power) are its ▲ / ▼ by rule (Staff of Sorrow no longer among the closest five)
+    var idsD = D.builds.filter(function (b) { return b.key === 'destro_incin_ds'; })[0], mh = idsD && idsD.alts.mainHand || {};
+    T.ok(!('ALT' in N) && idsD && [mh.up].concat(mh.alts || []).some(function (x) { return x && WL.ITEMS[x.id] && WL.ITEMS[x.id].slot === 'twoHand' && x.ench === '+65 Spell Power'; }), 'Incinerate DS: the staves (+65 Spell Power) among its weapon\'s ▲ / ▼ by rule (2026-12-10, "Best 1H setup"; was: Elemental Mage Staff\'s ▼ list holds Staff of Sorrow, round 251 / 289)');
     T.ok(D.altSeeds >= 20 && D.altFights === 1000, '▲ / ▼ numbers: ' + D.altSeeds + ' paired chunks × ' + D.altFights + ' fights (was 2 × 2,000)');
     var bad = [], runeAlt = [], ties = 0;
     D.builds.forEach(function (b) { Object.keys(b.alts).forEach(function (s) { var a = b.alts[s], L = a.alts || [];   // round 289: up to five ▼

@@ -23,7 +23,9 @@
       T.ok(!it.set, w[0] + ': no set link (set 2100 lists six other ids)');
       T.ok(!it.unique, w[0] + ': no plain "Unique" (the category says it)');
     });
-    T.ok(!(WL.ITEM_SETS || {})[2100], 'set 2100 Demonheart Raiment is not in WL.ITEM_SETS (none of its pieces is on Wowhead yet)');
+    // Item scan 2026-12-10: the set's own six pieces (280882–280889, Hyjal Summit) are on Wowhead now; the crafted four stay outside it.
+    var ds = (WL.ITEM_SETS || {})[2100];
+    T.ok(!ds || (ds.items.every(function (id) { return id >= 280882 && id <= 280889; }) && ds.items.indexOf(273940) < 0), 'set 2100 Demonheart Raiment: only its own pieces (280882–280889), none of the crafted four' + (ds ? ' (' + ds.items.length + ' pieces)' : ''));
 
     T.group('no set bonus from two pieces');
     var two = gbWith({ legs: 273940, hands: 273941 }), r = WL.gearSheet(two, WL.DEFAULT_CONFIG);

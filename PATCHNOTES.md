@@ -3,6 +3,21 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v251
+- **+30 Spell Power on a one-handed weapon is Phase 1 now** (its formula drops in Barrow Deeps), and it changes the pre-raid gear:
+  - **Realistic Pre-BiS:** every build now wields **Sageblade** with +30 Spell Power, plus an off hand with +6 Intellect and +5 Spirit: **Book of the Dead** for Shadow Demo and Wrack DS, **Therazane's Touch** for Fire Demo and both Incinerate builds. It beats Headmaster's Charge by +24.7 DPS for Shadow Demo, +3.7 to +7.7 for the others.
+  - **Max Pre-BiS:** Shadow Demo moves to Sageblade with Book of the Dead (+3.9 over Ironbark Staff); the other builds keep Ironbark Staff.
+  - The built-in results are measured again on the new gear: best is now **963.7** (Wrack DS, Orc; it was 956.0).
+  - Loading a "Pre-raid BiS" list in the gear builder now also sets the off hand and its enchant; your other enchants stay.
+- **The raids' loot is in the gear builder:** Barrow Deeps, Onyxia's Lair and Hyjal Summit, about 65 raid items (Demonheart Raiment among them). The raid filter has the new raids, and **Pending** for raid loot whose raid isn't known yet (Wowhead doesn't say where it drops). All of it counts as Phase 1. 23 new item icons.
+- **What the raid items do in the fight** (with the gear builder on):
+  - **Spell power against one kind of enemy**, now from any gear and from set bonuses, not just trinkets. It counts only with that **Boss type** set in Fight & pets: Gharalis' Nightmare +23, Footwraps of the Fallen Watch +19 and Eventide Blade +12 against Undead; Old Gloomlurker Eye +35 against Elementals; **Demonheart Raiment (4)** +21 against Demons; **Scale of the Gods** (Bark of the Scale and Shard of the Scale together) +53 against Dragonkin.
+  - **Demonheart Raiment (5):** Life Tap gives 20% more mana for the same health, added to Improved Life Tap (× 1.40 with both).
+  - **Soulrip Staff:** 82–114 Shadow damage on your landed spells (three times as much against Undead). **Prism of Duality:** 123–185 Nature or Arcane damage, at random (three times as much against Elves, a new Boss type). The tooltips give no rate, so both use 2 procs a minute on cast time, like similar items.
+- **Phases from new public log studies:** Cenarion Reservist's Pants, Corrupted Blackwood Staff and Black Crystal Dagger are worn in Forever now, so they're Phase 1 (they were Phase 5). The enchants +12 Spell Power (bracer) and +9 Intellect (off hand) are Phase 2: nobody wears them yet. The off-hand enchant people do wear, +6 Intellect and +5 Spirit, stays Phase 1.
+- Grasp of the Old God and Old Gloomlurker Eye were missing from the gear builder; they're in now.
+- The rule book now gives Life Tap's health cost and base mana as 424, the numbers the sim already used.
+
 ## v250
 - **Spirit mana regeneration** now follows a public log study measured on a Warlock: 6.25 + Spirit / 8 mana per second above 50 Spirit (it was 4 + Spirit / 8), Spirit / 4 per second up to 50. Outside the 5-second rule and during Innervate. Built-in DPS moves by less than 0.2 for every build.
 - **Draconic Infused Emblem worn twice:** each copy rolls its own 8%, but they share one +35 spell power buff that refreshes instead of stacking to +70.

@@ -58,6 +58,7 @@ WL.BOSS_TYPES = [
   { key: 'plant', name: 'Plant' }, { key: 'qiraji', name: 'Qiraji' }, { key: 'satyr', name: 'Satyr', is: 'demon' },
   { key: 'silithid', name: 'Silithid' }, { key: 'swine', name: 'Swine' }, { key: 'troll', name: 'Troll', is: 'humanoid' },
   { key: 'worgen', name: 'Worgen', is: 'humanoid' },
+  { key: 'elf', name: 'Elf', is: 'humanoid' },   // round 333: Prism of Duality ("Deals 3 times as much damage to Elves")
 ];
 // Zones (round 209): every kind of area a trinket names ("This effect is doubled in … areas").
 WL.ZONE_TYPES = [
@@ -174,6 +175,16 @@ WL.TRINKET_FX = {
   271905: { name: 'Enriched Seal',                      equip: { mp5: 6, zones: { forest: 1 } }, stats: { mp5: 3, sta: 7 } },
   272061: { name: 'Darkspear Voodoo Seal',              equip: { mp5: 10, zones: { forest: 1 } }, stats: { mp5: 5, sta: 10 } },
   272059: { name: 'Darkspear Voodoo Seal',              equip: { mp5: 6, zones: { forest: 1 } }, stats: { mp5: 3, sta: 7 } },
+  // Round 333 (the raids' loot, Wowhead Forever 2026-12-10; user: "do the engine work") [A150]:
+  // Old Gloomlurker Eye (Hyjal Summit): "Increases damage done to Elementals by magical spells and effects by up to 35"; its
+  // Use (stealth detection) does nothing here, its Nature resistance neither.
+  278419: { name: 'Old Gloomlurker Eye',                equip: { sp: 35, vs: { elemental: 1 } } },
+  // Prism of Duality (Hyjal Summit, + 1.2% spell hit as item stats): "Chance on harmful spellcast to deal 123 to 185 Nature or
+  // Arcane damage. Deals 3 times as much damage to Elves. (100ms cooldown)". No rate is known: 2 a minute on cast time, at
+  // least 1.5 s, is a GUESS (the measured items of this kind run 1.8–2.0: Blade of Eternal Darkness, Kindling Stave, Lord
+  // Sakrasis' Scepter). "On harmful spellcast" as the Draconic Infused Emblem: curses roll too, once per enemy a spell lands
+  // on. Each proc is Nature or Arcane at random (half each): Curse of the Elements only on the Arcane ones.
+  278304: { name: 'Prism of Duality',                   proc: { kind: 'dmg', ppm: 2, minCast: 1.5, icd: 0.1, min: 123, max: 185, school: ['nature', 'arcane'], vs: { elf: 3 }, onCurse: true, perTarget: true } },
 };
 // Not here (no effect on a Warlock's damage in the sim): threat, defence, resistance, movement and utility trinkets, pets of
 // their own (the Mechanical and Mithril dragonlings, Vanquished Tentacle; round 332: the Arcanite Dragonling is simulated, as
@@ -181,9 +192,13 @@ WL.TRINKET_FX = {
 // Eranikus), random ones (Six Demon Bag, Gnomish Death Ray), drawbacks on you rather than the target (Scalding Flamehoof,
 // round 241: use 1309551, +14% Fire damage taken and +14% movement speed on you for 20 s; its stats count).
 // The worn trinkets' equip effects that hold in this fight: [{ name, sp, pierce, spellPen, mp5, petMp5, pet }].
+// Round 333 [A150]: also other worn gear's equip effects (WL.ITEM_FX equip: Eventide Blade, Footwraps of the Fallen Watch,
+// Gharalis' Nightmare) and the set bonuses' (WL.SET_FX equipAt: Demonheart Raiment 4, Scale of the Gods 2).
 WL.trinketEquipFx = function (cfg) {
-  return WL.equippedTrinkets(cfg).filter(function (x) { return x.fx.equip && WL.fxHolds(cfg, x.fx.equip); })
-    .map(function (x) { var e = x.fx.equip; return { name: x.fx.name, sp: e.sp || 0, pierce: e.pierce || 0, spellPen: e.spellPen || 0, mp5: e.mp5 || 0, petMp5: e.petMp5 || 0, pet: e.pet || null }; });
+  var items = WL.equippedItemFx(cfg).filter(function (x) { return x.fx.equip && !x.fx.use; });   // an item with a use is already in equippedTrinkets
+  return WL.equippedTrinkets(cfg).concat(items).map(function (x) { return { name: x.fx.name, equip: x.fx.equip }; }).concat(WL.setEquipFx(cfg))
+    .filter(function (x) { return x.equip && WL.fxHolds(cfg, x.equip); })
+    .map(function (x) { var e = x.equip; return { name: x.name, sp: e.sp || 0, pierce: e.pierce || 0, spellPen: e.spellPen || 0, mp5: e.mp5 || 0, petMp5: e.petMp5 || 0, pet: e.pet || null }; });
 };
 
 // Set bonuses with an effect in the fight (round 210, user: "start implementing the set bonuses for phase 1 items"). [A116]
@@ -208,6 +223,9 @@ WL.trinketEquipFx = function (cfg) {
 // rolls in that study.
 // zones: × in that kind of area (fight.zone), as for trinkets. Not simulated: Violet Sorcerer's 5 (an Arcane elemental that
 // only melees), Dreadmist's / Deathmist's heal (healing), anything defensive.
+// Round 333 [A150]: equipAt = { pieces worn: { sp, vs } } — spell power that counts only against that kind of enemy (like a
+// trinket's equip effect: WL.trinketEquipFx below adds it); tapAt = { pieces worn: pct } — Life Tap gives pct % more mana at
+// the same health cost (WL.gearTapPct). Neither is a proc: WL.equippedSetFx leaves them out.
 WL.SET_FX = {
   // Round 244: 13.9% (13.93% [12.97, 14.89] in 5,793 landings of five wearers, one a Warlock; rounds 210–243: 100%, Wowhead's
   // listed chance). By spell 11–19%, not following cast time. Rain of Fire damage, Bane of Havoc and ticks never roll it.
@@ -223,6 +241,16 @@ WL.SET_FX = {
   // 214 wearers); channel ticks and Hellfire roll nothing; a Rain of Fire cast procs 8.6% (130 of 1,521). Rounds 210–243: 100%.
   2134: { name: "Violet Sorcerer's Vestments", pieces: [273044, 273051, 286987, 286988, 286989],
           at: { 4: { kind: 'castRegen', ppm: 1.0, minCast: 1.5, aoeCastPct: 8.6, perTarget: true, pct: 15, duration: 15, zones: { city: 2 } } } },   // Violet Meditation 1324318
+  // Round 333 (the raids' loot, Wowhead Forever 2026-12-10; user: "do the engine work") [A150]. Demonheart Raiment (Hyjal
+  // Summit, Warlock only): (2) 1% hit and (4) 14 spell power are item-set stats (data/item-db.js); (3) Banish's cast time does
+  // nothing here. (4) "Increases damage done by your spells and effects by up to 21 when fighting Demons" → 21 spell power
+  // against Demons. (5) "Your Life Tap generates 20% more Mana at no additional Health cost" → added to Improved Life Tap's
+  // 10 / 20% (both raise the same mana; how the game combines them is not known — added, not multiplied, is an ASSUMPTION).
+  2100: { name: 'Demonheart Raiment', pieces: [280882, 280883, 280886, 280887, 280888, 280889], at: {},
+          equipAt: { 4: { sp: 21, vs: { demon: 1 } } }, tapAt: { 5: 20 } },
+  // Scale of the Gods (Onyxia's Lair: Bark of the Scale + Shard of the Scale): (2) "Increases damage done to Dragonkin by
+  // magical spells and effects by up to 53" → 53 spell power against Dragonkin; its +10 all resistances does nothing here.
+  241:  { name: 'Scale of the Gods', pieces: [278476, 17064], at: {}, equipAt: { 2: { sp: 53, vs: { dragonkin: 1 } } } },
 };
 // Round 244: the 5-piece's Arcane Elemental (1324322) only melees — a physical swing every 2.0 s for about 20 s, each hit about
 // 0.62 × 2 s of the creature auto-attack DPS for your level before armor, no spell power — after a 0.95-a-minute roll on cast
@@ -237,6 +265,9 @@ WL.procChancePct = function (p, s, castT) {
   return p.ppm * Math.max(p.minCast, castT || 0) / 60 * 100;
 };
 WL.SET_NOT_SIMULATED = { 2134: { 5: 'not simulated: an Arcane elemental that only melees (a swing every 2 s for about 20 s, about 75 a hit at 60 before armor)' } };
+// Round 333: a school list = one of them at random each time (Prism of Duality: Nature or Arcane); its name for the page.
+WL.pickSchool = function (s, r) { return Array.isArray(s) ? s[Math.min(s.length - 1, Math.floor(r * s.length))] : s; };
+WL.schoolName = function (s) { var cap = function (x) { return x ? x.charAt(0).toUpperCase() + x.slice(1) : ''; }; return Array.isArray(s) ? s.map(cap).join(' or ') : cap(s); };
 // The set effects of the gear builder's items that are on: [{ slot, id, fx: { name, proc } }] (shaped like trinkets).
 WL.equippedSetFx = function (cfg) {
   var gb = cfg && cfg.gearBuilder; if (!gb || !gb.on || !gb.slots) return [];
@@ -248,10 +279,33 @@ WL.equippedSetFx = function (cfg) {
   });
   return out;
 };
+// Round 333 [A150]: how many pieces of each set in WL.SET_FX the gear builder wears (on): { set id: n }.
+WL.setPiecesWorn = function (cfg) {
+  var gb = cfg && cfg.gearBuilder, out = {}; if (!gb || !gb.on || !gb.slots) return out;
+  var worn = {}; Object.keys(gb.slots).forEach(function (k) { var e = gb.slots[k], id = e && (e.id != null ? e.id : e.custom && e.custom.id); if (id != null) worn[+id] = 1; });
+  Object.keys(WL.SET_FX).forEach(function (sid) { out[sid] = WL.SET_FX[sid].pieces.filter(function (id) { return worn[id]; }).length; });
+  return out;
+};
+// The set bonuses' spell power against a kind of enemy that you wear: [{ name, equip: { sp, vs } }].
+WL.setEquipFx = function (cfg) {
+  var n = WL.setPiecesWorn(cfg), out = [];
+  Object.keys(n).forEach(function (sid) { var s = WL.SET_FX[sid]; Object.keys(s.equipAt || {}).forEach(function (need) { if (n[sid] >= +need) out.push({ name: s.name + ' (' + need + ')', equip: s.equipAt[need] }); }); });
+  return out;
+};
+// Life Tap's extra mana in % from the sets you wear (Demonheart Raiment 5: 20).
+WL.gearTapPct = function (cfg) {
+  var n = WL.setPiecesWorn(cfg), pct = 0;
+  Object.keys(n).forEach(function (sid) { var t = WL.SET_FX[sid].tapAt || {}; Object.keys(t).forEach(function (need) { if (n[sid] >= +need) pct += t[need]; }); });
+  return pct;
+};
 // What the sim does with a set bonus (for the gear builder's list of sets).
 WL.setBonusNote = function (sid, b) {
   var s = WL.SET_FX[sid], fx = s && s.at[b.n], ns = (WL.SET_NOT_SIMULATED[sid] || {})[b.n];
   if (ns) return ns;
+  // Round 333 [A150]: a bonus against a kind of enemy, Life Tap's mana (the text tells which of a step's bonuses it is)
+  var eq = s && s.equipAt && s.equipAt[b.n], tap = s && s.tapAt && s.tapAt[b.n];
+  if (eq && /when fighting|done to/.test(b.text || '')) return 'in the fight, only with Boss type ' + Object.keys(eq.vs).map(function (k) { var x = WL.BOSS_TYPES.filter(function (y) { return y.key === k; })[0]; return x ? x.name : k; }).join(' / ') + ' (Fight & pets)';
+  if (tap && /Life Tap/.test(b.text || '')) return 'in the fight: Life Tap +' + tap + '% mana';
   if (fx) return 'in the fight' + (fx.chancePct === 100 ? ' (on every landed damaging cast)' : fx.ppm ? ' (' + fx.ppm + ' a minute on cast time)' : fx.onManaCast ? ' (' + fx.chancePct + '% per cast that costs mana)' : fx.chancePct ? ' (' + fx.chancePct + '% per landing)' : '');   // round 244; round 314: onManaCast
   if (b.stats) return '';
   return 'no effect in the sim';
@@ -366,6 +420,17 @@ WL.ITEM_FX = {
   // party members within 30 yards" (in-game tooltip), 15 min, 10 min cooldown. Used before the pull; it stacks with Arcane
   // Intellect, elixirs and everything else in game today (user). Two-handed (main hand).
   13937: { name: "Headmaster's Charge", slot: 'mainHand', prepull: { int: 20, duration: 900, cd: 600 } },
+  // Round 333 (the raids' loot, Wowhead Forever 2026-12-10; user: "do the engine work") [A150]. Soulrip Staff (Hyjal Summit,
+  // two-handed): "Chance on harmful spell cast to deal 82 to 114 Shadow damage to the target and drain 98 Mana. Deals 3 times
+  // as much damage to Undead. (1s cooldown)". No rate is known: 2 a minute on cast time, at least 1.5 s, is a GUESS, as for
+  // Lord Sakrasis' Scepter (the game files' rate of that kind; Blade of Eternal Darkness and Kindling Stave measured 1.8–1.85).
+  // The drained mana is not counted (it is taken from the target; whether it reaches you is not known). about: a guess.
+  278229: { name: 'Soulrip Staff', slot: 'mainHand', about: 3,
+            proc: { kind: 'ppmCast', procsPerMin: 2, minCast: 1.5, icd: 1, min: 82, max: 114, school: 'shadow', vs: { undead: 3 } } },
+  // Spell power against one kind of enemy (equip, like a trinket's; only with that Boss type in Fight & pets):
+  278221: { name: 'Eventide Blade', slot: 'mainHand', equip: { sp: 12, vs: { undead: 1 } } },               // Hyjal Summit, main hand
+  278254: { name: 'Footwraps of the Fallen Watch', slot: 'feet', equip: { sp: 19, vs: { undead: 1 } } },   // Hyjal Summit
+  278504: { name: "Gharalis' Nightmare", slot: 'neck', equip: { sp: 23, vs: { undead: 1 } } },           // Hyjal Summit; + 42 attack power against Undead and Charm resistance do nothing here
 };
 // Round 300: the pre-pull buffs of the worn items: [{ name, int, spi, sta }] (only while the gear builder is on).
 WL.prepullFx = function (cfg) {
@@ -403,7 +468,7 @@ WL.equippedItemFx = function (cfg) {
 // only while the main hand is not a two-hander. Besides them only Demon Armor gives HP5 (round 330, WL.DEMON_ARMOR below);
 // Troll's Blood potions are not in the sim.
 WL.ITEM_HP5 = { 6461: 10, 6910: 5, 7684: 9, 10659: 6, 11922: 8, 13217: 6, 17743: 11, 18353: 18, 18602: 12, 273039: 5, 273053: 8,
-  275740: 9, 279853: 22, 284162: 29, 284668: 5, 285348: 8, 287028: 14, 287038: 18 };
+  275740: 9, 278476: 15, 279853: 22, 284162: 29, 284668: 5, 285348: 8, 287028: 14, 287038: 18 };   // round 333: + Bark of the Scale
 WL.gearHp5 = function (cfg) {
   var gb = cfg && cfg.gearBuilder; if (!gb || !gb.on || !gb.slots) return 0;
   var ohBlocked = WL.gearOffHandBlocked ? WL.gearOffHandBlocked(gb) : false, n = 0;
@@ -438,11 +503,12 @@ WL.itemFxText = function (fx) {
   if (pp) return 'Use: ' + [['int', 'Intellect'], ['spi', 'Spirit'], ['sta', 'Stamina']].filter(function (k) { return pp[k[0]]; }).map(function (k) { return '+' + pp[k[0]] + ' ' + k[1]; }).join(', ') +
     ' for ' + pp.duration / 60 + ' min (' + pp.cd / 60 + ' min cooldown): used before the pull, up the whole fight, stacks with your buffs and elixirs';   // round 300
   var vs = function (o) { return o.vs ? ', ×' + o.vs[Object.keys(o.vs)[0]] + ' against ' + Object.keys(o.vs).map(function (k) { var b = WL.BOSS_TYPES.filter(function (y) { return y.key === k; })[0]; return b ? b.name : k; }).join(' / ') : ''; };
+  if (fx.equip) { var q = fx.equip; return 'Equip: +' + q.sp + ' spell power' + (q.vs ? ' against ' + Object.keys(q.vs).map(function (k) { var b = WL.BOSS_TYPES.filter(function (y) { return y.key === k; })[0]; return b ? b.name : k; }).join(' / ') + ' (only with that Boss type in Fight & pets)' : ''); }   // round 333 [A150]
   if (u && u.kind === 'melee') return 'Use: a fighter for ' + u.duration + ' s (' + (u.cd >= 60 ? u.cd / 60 + ' min' : u.cd + ' s') + ' cooldown, once a fight): a swing every ' + u.every + ' s from ' + u.first +
     ' s after the use, ' + u.min + '–' + u.max + ' ' + cap(u.school) + ' damage less the boss\'s armor; its own attack table (' + u.missPct + '% miss, ' + u.dodgePct + '% dodge, ' + u.glancePct + '% glancing at ' +
     u.glanceDmgPct + '%, no crit) — not your demon (no Demonic Brand, no demon buffs)';
   return p.procsPerMin + ' a minute on your cast time (at least ' + p.minCast + ' s; Rain of Fire\'s cast on ' + WL.AREA_CAST_S + ' s): ' + (p.min === p.max ? p.min : p.min + '–' + p.max) + ' ' +
-    cap(p.school) + ' damage' + (p.mana ? ' and ' + p.mana + ' mana' : '') + vs(p) + ', on any landed spell you cast at an enemy (not on DoT ticks)' +
+    WL.schoolName(p.school) + ' damage' + (p.mana ? ' and ' + p.mana + ' mana' : '') + vs(p) + ', on any landed spell you cast at an enemy (not on DoT ticks)' +
     (p.areaCastPerTarget ? '; Rain of Fire\'s cast rolls on each enemy in its area, its pulses never; one proc per cast' : '');
 };
 

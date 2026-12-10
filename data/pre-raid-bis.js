@@ -4,8 +4,8 @@
 // it's gonna be a case by case basis". The user's picks from the picking page (https://claude.ai/artifact/7DkzkEpdnzt1gyKVho8rYB,
 // saved 2026-11-14): gear search over every Phase 1 item not from a raid, top 3 (+ 5 more) per slot, then picked by hand;
 // the neck (Orb of the Darkmoon) typed in by the user for every build.
-// The gear builder offers each list under its saved gear sets ("Pre-raid BiS · build"): its items and its weapon enchant
-// (+65 Spell Power on the staff, round 252); your other enchants stay.
+// The gear builder offers each list under its saved gear sets ("Pre-raid BiS · build"): its items and its enchants
+// (WL.preRaidBisEnchants, the off hand's too, 2026-12-10; was the list's weapon enchant only, your other enchants stayed, round 252).
 // Format: build key → { gear slot key: item id (data/item-db.js) }.
 // Round 251 (user: "change the bis weapon for every build to https://www.wowhead.com/forever/item=18534/rod-of-the-ogre-magi
 // with 65 spellpower enchant. make that fix in the bis list and the sim. have the upgrade still be ironbark, remove the
@@ -49,7 +49,8 @@ WL.PRE_RAID_BIS = {
     finger2: 272406,    // Channeler's Ring (round 216, user; was Blessed Band of Light)
     trinket1: 18467,    // Royal Seal of Eldre'Thalas
     trinket2: 272438,   // Weakness Analyzer
-    mainHand: 13937,    // Headmaster's Charge (round 251: 2nd best staff after Ironbark)
+    mainHand: 22383,    // Sageblade (2026-12-10, user: "30 sp can be enchanted on everyone it now becomes an option for pre raid bis" → "Best 1H setup": +24.2 ± 0.4 DPS over Headmaster's Charge with +65 Spell Power, 10 × 1,000 paired fights; was Headmaster's Charge, round 251: no one-handers)
+    offHand: 13353,     // Book of the Dead (2026-12-10, with Sageblade)
     ranged: 13938,      // Bonecreeper Stylus
   },
   demo_pact_fire: { // Demonology – Pact, Imp out, Fire
@@ -67,7 +68,8 @@ WL.PRE_RAID_BIS = {
     finger2: 272406,    // Channeler's Ring (round 216, user; was Blessed Band of Light)
     trinket1: 18467,    // Royal Seal of Eldre'Thalas
     trinket2: 272438,   // Weakness Analyzer
-    mainHand: 13937,    // Headmaster's Charge (round 251: 2nd best staff after Ironbark)
+    mainHand: 22383,    // Sageblade (2026-12-10, user: "30 sp can be enchanted on everyone it now becomes an option for pre raid bis" → "Best 1H setup": +4.8 ± 0.2 DPS over Headmaster's Charge with +65 Spell Power, 10 × 1,000 paired fights; was Headmaster's Charge, round 251: no one-handers)
+    offHand: 19315,     // Therazane's Touch (2026-12-10, with Sageblade)
     ranged: 13938,      // Bonecreeper Stylus
   },
   destro_incin_succ: { // Destruction – Incinerate, Succubus out
@@ -85,7 +87,8 @@ WL.PRE_RAID_BIS = {
     finger2: 272406,    // Channeler's Ring (round 216, user; was Blessed Band of Light)
     trinket1: 18467,    // Royal Seal of Eldre'Thalas
     trinket2: 272438,   // Weakness Analyzer
-    mainHand: 13937,    // Headmaster's Charge (round 251: 2nd best staff after Ironbark)
+    mainHand: 22383,    // Sageblade (2026-12-10, user: "30 sp can be enchanted on everyone it now becomes an option for pre raid bis" → "Best 1H setup": +4.0 ± 0.3 DPS over Headmaster's Charge with +65 Spell Power, 10 × 1,000 paired fights; was Headmaster's Charge, round 251: no one-handers)
+    offHand: 19315,     // Therazane's Touch (2026-12-10, with Sageblade)
     ranged: 13938,      // Bonecreeper Stylus
   },
   destro_incin_ds: { // Destruction – Incinerate, Succubus sacrificed
@@ -103,7 +106,8 @@ WL.PRE_RAID_BIS = {
     finger2: 272406,    // Channeler's Ring (round 216, user; was Blessed Band of Light)
     trinket1: 18467,    // Royal Seal of Eldre'Thalas
     trinket2: 272438,   // Weakness Analyzer
-    mainHand: 13937,    // Headmaster's Charge (round 302: Headmaster's Use counts now: +4.25 ± 0.13 DPS over Elemental Mage Staff; was Elemental Mage Staff, round 251: 2nd best staff after Ironbark for Incinerate DS; round 259, user: "it lists elemental mage staff as bis but the alternative is staff of sorrow and that one is a dps increase": no — Staff of Sorrow −0.35 ± 0.06 DPS, 100 × 1,000 paired fights; the page's +0.1 was noise)
+    mainHand: 22383,    // Sageblade (2026-12-10, user: "30 sp can be enchanted on everyone it now becomes an option for pre raid bis" → "Best 1H setup": +5.4 ± 0.3 DPS over Headmaster's Charge with +65 Spell Power, 10 × 1,000 paired fights; was Headmaster's Charge, round 251: no one-handers)
+    offHand: 19315,     // Therazane's Touch (2026-12-10, with Sageblade)
     ranged: 13938,      // Bonecreeper Stylus
   },
   wrack_ds: { // Wrack DS – Affliction (Wrack), Imp sacrificed
@@ -121,7 +125,8 @@ WL.PRE_RAID_BIS = {
     finger2: 22433,     // Don Mauricio's Band of Domination
     trinket1: 18467,    // Royal Seal of Eldre'Thalas
     trinket2: 272438,   // Weakness Analyzer
-    mainHand: 13937,    // Headmaster's Charge (round 251: 2nd best staff after Ironbark)
+    mainHand: 22383,    // Sageblade (2026-12-10, user: "30 sp can be enchanted on everyone it now becomes an option for pre raid bis" → "Best 1H setup": +7.5 ± 0.4 DPS over Headmaster's Charge with +65 Spell Power, 10 × 1,000 paired fights; was Headmaster's Charge, round 251: no one-handers)
+    offHand: 13353,     // Book of the Dead (2026-12-10, with Sageblade)
     ranged: 13396,      // Skul's Ghastly Touch
   },
 };
@@ -139,7 +144,8 @@ WL.PRE_RAID_BIS_ENCHANTS = {
   hands: 931,         // Haste +1% (casting speed)
   legs: 2544,         // Arcanum of Focus: +8 spell damage and healing
   feet: { custom: { name: 'Minor Speed', stats: {}, text: 'Run speed increased slightly (no effect in the sim).' } },
-  mainHand: 7662,     // +65 Spell Power (round 251; was Revelation 8217 on a one-hander, and +9 Intellect 7659 on the off hand)
+  mainHand: 2504,     // Spell Power +30 (2026-12-10: Phase 1 since the raid release, every list wields Sageblade; was +65 Spell Power 7662 on a staff, round 251)
+  offHand: 7661,      // +6 Intellect and +5 Spirit (2026-12-10, the off hand of every list)
 };
 // Round 214 (user: "use mystic rugged armor kits for the available slots … except boots. use 16 spell power on bracers" →
 // "it replaces the enchant. calculate if it's better than the haste. for legs keep 8 spellpower. for boots keep speed"):
@@ -147,8 +153,9 @@ WL.PRE_RAID_BIS_ENCHANTS = {
 // higher on that build's list (page defaults, 4 seeds × 5000 fights, kit − haste: Shadow Demo −1.7, Fire Demo +6.2,
 // Incinerate −0.7, Incinerate DS −4.2, Wrack DS +2.4).
 WL.PRE_RAID_BIS_ENCHANTS_BY_BUILD = {
+  demo_pact_succ_sb: { mainHand: 8217 },   // 2026-12-10: Revelation beats Spell Power +30 on Shadow Demo's Sageblade (real fights)
   demo_pact_fire: { hands: 8492 },
-  // Round 247 had Wrack DS's one-hander on Intellect +22 (2568); round 251: every build's staff wears +65 Spell Power.
+  // Round 247 had Wrack DS's one-hander on Intellect +22 (2568); round 251: every build's staff wore +65 Spell Power; 2026-12-10: Sageblade with +30 (Shadow Demo: Revelation).
   wrack_ds: { hands: 8492 },
 };
 WL.preRaidBisEnchants = function (buildKey) {
@@ -194,7 +201,8 @@ WL.MAX_PRE_RAID_BIS = {
     finger2: 272406,    // Channeler's Ring
     trinket1: 13968,    // Eye of the Beast (round 258, Zarla's Snack Pouch from a combat log: +1.4 ± 0.2 DPS over the pouch, 100 × 1,000 paired fights; was the pouch, +7.6 over Royal Seal of Eldre'Thalas)
     trinket2: 272438,   // Weakness Analyzer
-    mainHand: 20220,    // Ironbark Staff (round 251, no one-handers: +17.4 DPS over Rod of the Ogre Magi, 4 seeds × 3,000; was Sageblade + Therazane's Touch)
+    mainHand: 22383,    // Sageblade (2026-12-10, user: "30 sp can be enchanted on everyone it now becomes an option for pre raid bis": the enchant search picks Revelation on it, +3.9 ± 0.36 DPS over Ironbark Staff with +65 Spell Power, real fights; was Ironbark Staff, round 251: no one-handers, +17.4 DPS over Rod of the Ogre Magi)
+    offHand: 13353,     // Book of the Dead (2026-12-10, with Sageblade)
     ranged: 13938,      // Bonecreeper Stylus
   },
   demo_pact_fire: { // Demonology – Pact, Imp out, Fire
@@ -272,7 +280,7 @@ WL.MAX_PRE_RAID_BIS = {
 };
 // The enchants of each Max list (Phase 1, data/enchant-phases.js): the best of each slot in the same fights.
 WL.MAX_PRE_RAID_BIS_ENCHANTS = {
-  demo_pact_succ_sb: { head: 2544, neck: 8218, chest: 8492, wrist: 7665, hands: 931, legs: 2544, feet: 8492, mainHand: 7662 },   // round 251: was Revelation + off hand +9 Intellect
+  demo_pact_succ_sb: { head: 2544, neck: 8218, chest: 8492, wrist: 7665, hands: 931, legs: 2544, feet: 8492, mainHand: 8217, offHand: 7661 },   // 2026-12-10: Revelation on Sageblade, +6 Intellect and +5 Spirit on Book of the Dead (round 251: +65 Spell Power on Ironbark Staff; before that Revelation + off hand +9 Intellect)
   demo_pact_fire: { head: 2544, neck: 8218, chest: 8492, wrist: 7665, hands: 8492, legs: 2544, feet: 8492, mainHand: 7662 },
   destro_incin_succ: { head: 2544, neck: 8218, chest: 8492, wrist: 7665, hands: 931, legs: 2544, feet: 8492, mainHand: 7662 },
   destro_incin_ds: { head: 2544, neck: 8218, chest: 8492, wrist: 7665, hands: 931, legs: 2544, feet: 8492, mainHand: 7662 },

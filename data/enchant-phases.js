@@ -41,7 +41,7 @@ WL.ENCHANT_PHASE_GUESS = {
   1901: 1,  // Intellect +9 (wrist) — Phase 1: user (round 225: "put +8 arcanums ins, +4 stats, bracers 9 int")
   1903: 1,  // Spirit +9 (mainHand) — classic enchanting, guess
   1904: 1,  // Intellect +9 (mainHand) — classic enchanting, guess
-  2504: 2,  // Spell Power +30 (mainHand) — not Phase 1: user (round 245: "30 spellpower isn't available yet.")
+  2504: 1,  // Spell Power +30 (mainHand) — Phase 1 since the raid release: user 2026-12-10 ("30 spellpowr on onehanders is now available"; its formula drops in Barrow Deeps). Was 2 (round 245: "30 spellpower isn't available yet.")
   2505: 1,  // Healing Spells +55 (mainHand) — classic enchanting, guess
   2544: 1,  // Healing and Spell Damage +8 (head, legs) — user: head and legs 8 spell power in Phase 1
   2565: 5,  // Mana Regen 4 per 5 sec. (wrist) — bracer Mana Regeneration: Cenarion Circle
@@ -57,8 +57,8 @@ WL.ENCHANT_PHASE_GUESS = {
   2716: 6,  // Stamina +16 and Armor +100 (shoulder) — Fortitude of the Scourge: Naxxramas
   2721: 6,  // Spell Damage +15 and +1% Spell Critical Strike (shoulder) — Power of the Scourge: Naxxramas
   7645: 2,  // Living Stats (chest) — Living Stats (+4): the user has +3 in Phase 1, so this comes later
-  7655: 1,  // +12 Spell Power (wrist) — the lower rank of +16 Spell Power, which the user has in Phase 1 (round 214): guess
-  7659: 1,  // +9 Intellect (offHand) — Phase 1: the user put it on every off hand (round 216)
+  7655: 2,  // +12 Spell Power (wrist) — was 1 (guess, round 214); 2026-12-10: no wearer in Phase 1 (public evidence notes, Forever, 2026-12; user: "all of them")
+  7659: 2,  // +9 Intellect (offHand) — was 1 (round 216); 2026-12-10: no wearer in Phase 1, the worn off-hand enchant is 7661 (public evidence notes, Forever, 2026-12; user: "all of them")
   7660: 1,  // +12 Spirit (offHand) — round 225: the same recipe set as +9 Intellect and +65 Spell Power (spells 1219577–1219580), guess
   7661: 1,  // +6 Intellect and +5 Spirit (offHand) — round 225: the same recipe set as +9 Intellect and +65 Spell Power (spells 1219577–1219580), guess
   7662: 1,  // +65 Spell Power (mainHand) — Phase 1: user (round 225: "i think the 65sp 2h enchant is missing in the sim")

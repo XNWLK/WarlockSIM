@@ -33,11 +33,11 @@ the fights.
 
 | Build | Spell power | Hit | Crit | Intellect | Spirit | Stamina | Spell Pierce |
 |---|---|---|---|---|---|---|---|
-| Shadow Demo | 423 + 56 Shadow | 7.8% | 6.05% | 91 | 33 | 100 | 0 |
-| Fire Demo | 471 | 7.8% | 6.15% | 97 | 39 | 101 | 0 |
-| Incinerate Pandemic | 465 | 7.8% | 6.15% | 97 | 39 | 101 | 0 |
-| Incinerate DS | 465 | 7.8% | 6.15% | 97 | 39 | 101 | 0 |
-| Wrack DS | 336 + 203 Shadow | 4% | 6.72% | 71 | 33 | 72 | 0 |
+| Shadow Demo | 362 + 72 Shadow | 8.8% | 6.5% | 118 | 28 | 92 | 0 |
+| Fire Demo | 469 | 8.8% | 6.35% | 109 | 24 | 85 | 0 |
+| Incinerate Pandemic | 463 | 8.8% | 6.35% | 109 | 24 | 85 | 0 |
+| Incinerate DS | 463 | 8.8% | 6.35% | 109 | 24 | 85 | 0 |
+| Wrack DS | 305 + 219 Shadow | 5% | 7.17% | 98 | 28 | 64 | 0 |
 
 - **Fight:** 180 s ±5 s, 1,000 fights per build and race, 1 target, execute phase below 35% boss health, healing on you 1,000 every 10 s.
 - **Custom** (the other gear button): your own gear, starting naked — every gear value 0; the level-60 base Intellect, Spirit, Stamina and crit stay.
@@ -272,55 +272,55 @@ Pandemic names. No spell gets both: Ruin covers Destruction spells, Pandemic cov
 The examples use the build **Shadow Demo** as an Undead in its Pre-BiS gear with the default raid buffs and boss debuffs. Every number below is checked against the sim's own value when this document is generated.
 
 #### 1. The character's stats
-- Intellect: (110 base − 2 Undead + 91 gear + 31 Arcane Intellect / Brilliance (replaces Elixir of the Owl) + 16 Mark / Gift of the Wild + 20 Headmaster's Charge (Use before the pull)) × 1.10 Blessing of Kings = **292.6**
-- Spirit: (115 base + 5 Undead + 33 gear + 16 Mark / Gift of the Wild + 40 Divine Spirit / Prayer of Spirit (replaces Elixir of Sages)) × 1.10 Blessing of Kings = **229.9**
-- Stamina: (65 base + 1 Undead + 100 gear + 16 Mark / Gift of the Wild + 70 Power Word: Fortitude) × 1.09 Demonic Embrace × 1.10 Blessing of Kings = **302.1**
-- Maximum mana: (1,373 + 20 + 15 × (292.6 − 20)) × 1.15 Fel Vitality = **6,304.3**
-- Maximum health: 1,414 + 20 + 15 × (302.1 − 20) = **5,666.2**
-- Spell power: 423 gear + 150 Flask of Supreme Power + 35 Greater Arcane Elixir + 28 Baked Salmon / Lobster Stew + 24 Wizard Oil + 60 Demonic Knowledge = **720**; Shadow spells: + 56 gear + 21 Major Spellstone + 40 Elixir of Shadow Power = **837**
-- Hit: 83 base against a level-63 boss + 1 Suppression + 7.8 gear = **91.8%**
-- Crit: 6.05 sheet + 1.56 from 93.6 Intellect above the sheet ÷ 60 + 3 Moonkin Form aura + 2 Elixir of the Owl (does not stack with Elixir of Sages) − 0.03 from the Undead's −2 Intellect ÷ 60 = **12.58%**
+- Intellect: (110 base − 2 Undead + 118 gear + 31 Arcane Intellect / Brilliance (replaces Elixir of the Owl) + 16 Mark / Gift of the Wild) × 1.10 Blessing of Kings = **300.3**
+- Spirit: (115 base + 5 Undead + 28 gear + 16 Mark / Gift of the Wild + 40 Divine Spirit / Prayer of Spirit (replaces Elixir of Sages)) × 1.10 Blessing of Kings = **224.4**
+- Stamina: (65 base + 1 Undead + 92 gear + 16 Mark / Gift of the Wild + 70 Power Word: Fortitude) × 1.09 Demonic Embrace × 1.10 Blessing of Kings = **292.6**
+- Maximum mana: (1,373 + 20 + 15 × (300.3 − 20)) × 1.15 Fel Vitality = **6,437.1**
+- Maximum health: 1,414 + 20 + 15 × (292.6 − 20) = **5,522.3**
+- Spell power: 362 gear + 150 Flask of Supreme Power + 35 Greater Arcane Elixir + 28 Baked Salmon / Lobster Stew + 24 Wizard Oil + 60 Demonic Knowledge = **659**; Shadow spells: + 72 gear + 21 Major Spellstone + 40 Elixir of Shadow Power = **792**
+- Hit: 83 base against a level-63 boss + 1 Suppression + 8.8 gear = **92.8%**
+- Crit: 6.5 sheet + 1.24 from 74.3 Intellect above the sheet ÷ 60 + 3 Moonkin Form aura + 2 Elixir of the Owl (does not stack with Elixir of Sages) − 0.03 from the Undead's −2 Intellect ÷ 60 = **12.71%**
 - Haste: **3%** (Major Spellstone + Wizard Oil).
 
 #### 2. Shadow Bolt
-1. Base hit: 251 + 0.857 × 837 = 968.3
+1. Base hit: 251 + 0.857 × 792 = 929.7
 2. Direct talent group (these add up): Agonizing Flames +10% → × 1.10
 3. Auras (each multiplies): 1.15 Demonic Sacrifice (Imp) × 1.10 Master Demonologist (Succubus) × 1.03 Soul Link = × 1.3029
-4. Hit before the boss's debuffs: 968.3 × 1.10 × 1.3029 = **1,387.8**
-5. With Curse of the Elements (× 1.10) and Improved Shadow Bolt (× 1.20) on the boss: **1,831.9**
-6. A crit (chance 12.58%) deals × 2 with Ruin: **3,663.9**
-7. Cast time: 3 s − 0.5 s Bane = 2.5 s, ÷ 1.03 haste = 2.43 s. It misses 8.2% of the time.
+4. Hit before the boss's debuffs: 929.7 × 1.10 × 1.3029 = **1,332.6**
+5. With Curse of the Elements (× 1.10) and Improved Shadow Bolt (× 1.20) on the boss: **1,759**
+6. A crit (chance 12.71%) deals × 2 with Ruin: **3,517.9**
+7. Cast time: 3 s − 0.5 s Bane = 2.5 s, ÷ 1.03 haste = 2.43 s. It misses 7.2% of the time.
 
 #### 3. Corruption
-1. Base tick: 57 + 0.2 × 837 = 224.4
+1. Base tick: 57 + 0.2 × 792 = 215.4
 2. Periodic talent group: Improved Corruption +2% → × 1.02
-3. Auras: × 1.3029 as above → **298.2** per tick
-4. With the curse and Improved Shadow Bolt on the boss: **393.7** per tick, 6 ticks = 2,362 before crits
-5. Every tick rolls its own crit (12.58%, × 1.5). The spell power is read at each tick, so a potion or Blood Fury that starts later still counts for the ticks after it.
+3. Auras: × 1.3029 as above → **286.3** per tick
+4. With the curse and Improved Shadow Bolt on the boss: **377.9** per tick, 6 ticks = 2,267.2 before crits
+5. Every tick rolls its own crit (12.71%, × 1.5). The spell power is read at each tick, so a potion or Blood Fury that starts later still counts for the ticks after it.
 
 #### 4. Bane of Doom
-(1,742 + 4 × 837) × 1.3029 auras = **6,632**; with the curse and Improved Shadow Bolt on the boss **8,754.3**; a crit deals × 1.5.
+(1,742 + 4 × 792) × 1.3029 auras = **6,397.5**; with the curse and Improved Shadow Bolt on the boss **8,444.7**; a crit deals × 1.5.
 
 #### 5. Touch of the Grave
-5,666.2 health × 4% = **226.6**. Nothing multiplies it: no aura, no curse, no Improved Shadow Bolt, no Power Infusion. No spell power, no crit, no resist roll. 30% chance per landed damaging cast, then nothing for 15 s. It heals you for 226.6 × 1.25 × the leech factor 1 = **283.3**.
+5,522.3 health × 4% = **220.9**. Nothing multiplies it: no aura, no curse, no Improved Shadow Bolt, no Power Infusion. No spell power, no crit, no resist roll. 30% chance per landed damaging cast, then nothing for 15 s. It heals you for 220.9 × 1.25 × the leech factor 1 = **276.1**.
 
 #### 6. The Succubus
-- Attack table of one swing: her melee hit = 8/17 × your spell hit 8.8% = 4.14%; miss 8% − 4.14% = **3.86%**, dodge **6.5%**, glancing blow **40%** (at 65% damage), crit your spell crit 12.58 − 4.8 = **7.78%** (× 2), normal hit the remaining **41.86%**.
-- Attack power from you: 837 spell power (generic + your better school) ÷ 6 = 139.5. Damage per second: 73.5 + 139.5 ÷ 14 = 83.47.
+- Attack table of one swing: her melee hit = 8/17 × your spell hit 9.8% = 4.61%; miss 8% − 4.61% = **3.39%**, dodge **6.5%**, glancing blow **40%** (at 65% damage), crit your spell crit 12.71 − 4.8 = **7.91%** (× 2), normal hit the remaining **42.21%**.
+- Attack power from you: 792 spell power (generic + your better school) ÷ 6 = 132. Damage per second: 73.5 + 132 ÷ 14 = 82.93.
 - Boss armor: 3,731 − armor debuffs = 976 → 976 ÷ (976 + 5,500) = 15.07% less physical damage.
-- One normal swing: 83.47 × 2 s × (1 − 0.1507) × 1.10 Unholy Power × 1.03 Soul Link = **160.6**. Master Demonologist and Curse of the Elements do not apply to melee.
-- Her spell power: 10% of 837 (generic + your better school) + 60 Demonic Knowledge = 143.7.
-- Lash of Pain: (50 × 1.30 Improved Sayaad + 0.429 × 143.7) × 1.10 × 1.03 × 1.10 Master Demonologist × 1.10 curse = **173.6**; it crits with your spell crit (12.58%) for × 1.5.
-- Demonic Brand hit: (66.5 + 0.078 × 837 Shadow spell power) × the same four multipliers = **180.7**. It cannot miss or crit.
+- One normal swing: 82.93 × 2 s × (1 − 0.1507) × 1.10 Unholy Power × 1.03 Soul Link = **159.6**. Master Demonologist and Curse of the Elements do not apply to melee.
+- Her spell power: 10% of 792 (generic + your better school) + 60 Demonic Knowledge = 139.2.
+- Lash of Pain: (50 × 1.30 Improved Sayaad + 0.429 × 139.2) × 1.10 × 1.03 × 1.10 Master Demonologist × 1.10 curse = **171**; it crits with your spell crit (12.71%) for × 1.5.
+- Demonic Brand hit: (66.5 + 0.078 × 792 Shadow spell power) × the same four multipliers = **175.9**. It cannot miss or crit.
 
 #### 7. Life Tap
-424 + 229.9 Spirit = **653.9 mana** for 424 health and one global cooldown (this build has no Improved Life Tap; with 2/2 it would be 784.7).
+424 + 224.4 Spirit = **648.4 mana** for 424 health and one global cooldown (this build has no Improved Life Tap; with 2/2 it would be 778.1).
 
 #### 8. Talents of one group add up: Immolate and Incinerate
-Build **Incinerate Pandemic**, Undead, default settings; Fire spell power 702 + 31 Major Firestone + Wizard Oil = 733. No auras: this build has no Demonology points.
-- Immolate's hit: (146 + 0.2 × 733) × (1 + 10% Agonizing Flames + 50% Aftermath) = 292.6 × 1.60 = **468.2**. The two talents add to 60%; they do not multiply to 65%.
-- Immolate's burn, per tick: (52 + 0.13 × 733) × (1 + 10% Agonizing Flames) = **162**; 5 ticks.
-- Incinerate: (217 + 0.714 × 733) × 1.10 Agonizing Flames = 814.4; × 1.25 with Immolate on the boss × 1.10 curse × 1.20 Shadow and Flame (after a Shadowburn) = **1,343.8**; a crit (14.69%) deals × 2.
+Build **Incinerate Pandemic**, Undead, default settings; Fire spell power 700 + 31 Major Firestone + Wizard Oil = 731. No auras: this build has no Demonology points.
+- Immolate's hit: (146 + 0.2 × 731) × (1 + 10% Agonizing Flames + 50% Aftermath) = 292.2 × 1.60 = **467.5**. The two talents add to 60%; they do not multiply to 65%.
+- Immolate's burn, per tick: (52 + 0.13 × 731) × (1 + 10% Agonizing Flames) = **161.7**; 5 ticks.
+- Incinerate: (217 + 0.714 × 731) × 1.10 Agonizing Flames = 812.8; × 1.25 with Immolate on the boss × 1.10 curse × 1.20 Shadow and Flame (after a Shadowburn) = **1,341.2**; a crit (14.54%) deals × 2.
 
 #### 9. Resistance before the curse, and Spell Pierce
 - Before Curse of the Elements is up the boss has 24 level resistance: on average 4.59% of each direct hit is resisted - 65.6% of them lose 0%, 22.9% of them lose 10%, 11.5% of them lose 20%. A DoT or channel tick rolls a tenth of that (0.46%); so does a Rain of Fire tick (round 241), while Hellfire's ticks roll like hits.
@@ -388,7 +388,7 @@ tooltip says 246 to 274). A spell's "family" decides which talents count it as a
 - **Death Coil.** Heals you for the damage it deals × the leech factor. Projectile.
 - **Curse of the Elements.** Has to hit. On the target for 5 minutes: it takes 10% more damage from your spells, your demon's spells and your explosives, and its resistance drops by 75 (which removes the level resistance).
 - **Curse of Exhaustion.** Talent spell. Has to hit. On the target for 12 s: 30% slower (50% with Amplify Curse, which a landed Curse of Exhaustion takes when a missed Bane of Agony left it up). One curse of yours per target: it replaces your Curse of the Elements and is replaced by it. No damage effect.
-- **Life Tap.** Instant, one global cooldown: 430 health become (430 + Spirit) mana, more with Improved Life Tap. It does not restart the 5-second rule.
+- **Life Tap.** Instant, one global cooldown: 424 health become (424 + Spirit) mana, more with Improved Life Tap and Demonheart Raiment (5). It does not restart the 5-second rule.
 - **Health Funnel.** Round 330e: a 10 s channel that heals your demon 191 a second for 79 health at the start and 61 a second (Improved Health Funnel: more heal, less cost and threat). Only from the priority (Health Funnel below a demon health %); needs a demon below its maximum health (any health with Improved Health Funnel) and your health for the whole channel. Hits push it back; it stops when the demon is full or dead. No spell power, no crit, no damage.
 <!-- /gen:spells -->
 
@@ -421,7 +421,7 @@ Every talent of the three trees. "Talent group" and "aura" are explained in sect
 <!-- gen:talents-affliction -->
 | Talent | Points | Value per point | What it does in the sim |
 |---|---|---|---|
-| Improved Life Tap | 2 | Life Tap mana +10 / 20% | Life Tap gives (430 + Spirit) × 1.10 / 1.20 mana. Its health cost stays 430. |
+| Improved Life Tap | 2 | Life Tap mana +10 / 20% | Life Tap gives (424 + Spirit) × 1.10 / 1.20 mana. Its health cost stays 424. |
 | Suppression | 5 | hit +1 / 2 / 3 / 4 / 5%; threat −4 / 8 / 12 / 16 / 20% | Adds to your hit chance. Your pet's spells use your hit chance too, and its melee misses less (see Pets). Also lowers all the threat you cause. |
 | Improved Corruption | 5 | Corruption cast −0.4 / 0.8 / 1.2 / 1.6 / 2 s; Corruption damage +2 / 4 / 6 / 8 / 10% | Shortens Corruption's 2 s cast (instant at 5 points) and adds to Corruption's periodic talent group. |
 | Grim Reach | 2 | range +10 / 20% | Only matters when "Your distance to the boss" is set (Fight & pets; round 331): your Affliction spells reach 10 / 20% farther (30 yd becomes 33 / 36 yd, Drain Life 20 yd becomes 22 / 24 yd). A spell that does not reach the boss is not cast. At the default distance (0) it changes nothing. |
@@ -498,10 +498,10 @@ Demons are simulated as their own actors: they cast, swing, miss, crit and run o
 <!-- gen:pets -->
 | Demon | Spell | Melee | Mana |
 |---|---|---|---|
-| Imp | Firebolt: 45.2 + 0.571 × demon SP, Fire, 2 s cast, 115 mana | — | 2,000, 30% of your Intellect as MP5 (17.7 a second at 295 Intellect: Shadow Demo in its Pre-BiS gear, Human, the page buffs) |
-| Succubus | Lash of Pain: 50 + 0.429 × demon SP, Shadow, instant, 12 s cooldown, 160 mana | 73.5 base DPS, one swing every 2 s, crit = your spell crit, 5 yd range | 2,000, 10% of your Intellect as MP5 (5.9 a second at 295 Intellect: Shadow Demo in its Pre-BiS gear, Human, the page buffs) |
+| Imp | Firebolt: 45.2 + 0.571 × demon SP, Fire, 2 s cast, 115 mana | — | 2,000, 30% of your Intellect as MP5 (18.2 a second at 303 Intellect: Shadow Demo in its Pre-BiS gear, Human, the page buffs) |
+| Succubus | Lash of Pain: 50 + 0.429 × demon SP, Shadow, instant, 12 s cooldown, 160 mana | 73.5 base DPS, one swing every 2 s, crit = your spell crit, 5 yd range | 2,000, 10% of your Intellect as MP5 (6.1 a second at 303 Intellect: Shadow Demo in its Pre-BiS gear, Human, the page buffs) |
 | Felhunter | — | 40 base DPS, one swing every 2 s, crit = your spell crit | 2,000, +8 per second |
-| Voidwalker | — | 43.2 base DPS, one swing every 2 s, all of it × 50%, crit = your spell crit | 2,000, 10% of your Intellect as MP5 (5.9 a second at 295 Intellect: Shadow Demo in its Pre-BiS gear, Human, the page buffs) |
+| Voidwalker | — | 43.2 base DPS, one swing every 2 s, all of it × 50%, crit = your spell crit | 2,000, 10% of your Intellect as MP5 (6.1 a second at 303 Intellect: Shadow Demo in its Pre-BiS gear, Human, the page buffs) |
 <!-- /gen:pets -->
 
 **What a demon gets from you** (measured in Forever)
@@ -676,7 +676,7 @@ does damage - never before a curse or a Life Tap.
 
 You start at full mana.
 
-**Life Tap.** `mana gained = (430 + Spirit) × (1 + Improved Life Tap 10 / 20%)`, for 430 health and one global cooldown.
+**Life Tap.** `mana gained = (424 + Spirit) × (1 + Improved Life Tap 10 / 20% + Demonheart Raiment (5) 20%)`, for 424 health and one global cooldown.
 The sim taps by itself whenever the spell it wants to cast costs more than you have. A build can also tap early (the
 priority action "Life Tap when mana is below …%"), or to feed the demon (Demonic Energies).
 
@@ -721,7 +721,7 @@ Your health is simulated so that Life Tap and Hellfire cannot be used without li
 
 | Costs you health | Amount |
 |---|---|
-| Life Tap | 430. Not reduced by anything. |
+| Life Tap | 424. Not reduced by anything. |
 | Hellfire | Each tick hits you for the tick's value before talents. |
 | Demonic Rune | 800 |
 | Goblin Sapper Charge | 500 on average (375 to 625) |
@@ -1101,8 +1101,8 @@ or never. Trinkets are off the global cooldown. A mana trinket is used when its 
 
 **Boss type and zone** (Fight & pets → Encounter, not set by default): some trinkets do more against a kind of enemy or
 in a kind of area. Boss type lists the creature types (Beast, Demon, Dragonkin, Elemental, Giant, Humanoid, Mechanical,
-Undead) and every kind of enemy a trinket names (a Satyr counts as a Demon too, a Murloc as a Humanoid, a Dinosaur as a
-Beast). Zone lists every kind of area a trinket names: Forest / Grassland, Marsh / Swamp, Mountainous, Snowy, Volcanic,
+Undead) and every kind of enemy a trinket names (a Satyr counts as a Demon too, a Murloc or an Elf as a Humanoid, a Dinosaur
+as a Beast). Other gear and set bonuses with spell power against a kind of enemy use it too (below). Zone lists every kind of area a trinket names: Forest / Grassland, Marsh / Swamp, Mountainous, Snowy, Volcanic,
 Desert, Wasteland, Haunted, Stronghold / City. Nothing else in the sim depends on them. A few effects work only against
 one kind of enemy (Scented Runewood Brooch, Dismantle): with any other boss type, or none set, they do nothing.
 
@@ -1139,6 +1139,8 @@ one kind of enemy (Scented Runewood Brooch, Dismantle): with any other boss type
 | Blackhand's Breadth | Marks the boss: +5% crit for your spells on it for 20 s (10% against Orcs and Ogres), 5 min cooldown. Not for your demon, not on extra targets. |
 | Everlook Pathcarver | 607 Physical damage (split between up to 4 enemies; one boss takes it all), like a trinket hit above but less the boss's armor after Sunder Armor and the like (as for your demon's melee) and without Curse of the Elements; twice against Plants. Its range is 8 yards: the sim assumes you are that close. 5 min cooldown. |
 | Zarla's Snack Pouch | A Black Dragon Whelp for 15 s: 4 Fireballs of 213–254 Fire damage (3 s casts with short gaps, from a combat log: the first cast 1 s after the summon, so they land at about 4.0, 7.3, 10.6 and 13.9 s; a 5th is cut off when the whelp leaves), each like a trinket hit above with your hit and crit. 15 min cooldown. |
+| Old Gloomlurker Eye | +35 spell power against Elementals (its Use does nothing here). |
+| Prism of Duality (+1.2% spell hit) | Like Scented Runewood Brooch below, each spell you cast that lands on an enemy rolls (curses too; once per enemy; never a tick): 2 procs a minute on cast time, at least 1.5 s (a guess: the tooltip gives no rate; similar items measure 1.8 to 2). Each proc deals 123–185 damage, Nature or Arcane at random (half each): no spell power, your spell hit and crit (× 1.5), Curse of the Elements only on the Arcane ones. Three times as much against Elves. 100 ms cooldown. |
 | Scented Runewood Brooch | Only against Furbolg (nothing otherwise): 84–126 Nature damage (no spell power; your spell hit and crit ×1.5; no Curse of the Elements). 1.6 procs a minute on the cast time of the cast that launched each landing, at least 1.5 s: 1.6 × max(1.5 s, cast time) / 60 — 4% on an instant, a DoT or curse cast, a drain or Wrack, 8% on a 3 s Shadow Bolt, 6.7% on a 2.5 s one; Rain of Fire's cast 2.7% (priced on 1 s). A landing is a landed hit or a debuff applied: direct spells, DoTs and channels when they land, curses too (Curse of the Elements, Bane of Havoc's cast), once on each enemy it lands on; never a tick, Life Tap or Hellfire. Public evidence notes (Forever, 2026-11-12 to 12-02): 289 procs on 5,120 rolling hits of 45 wearers against Furbolg, 1.60 a minute (1.35–1.88), observed. Rounds 306–317: a 20% placeholder per damaging cast; before that 100%. |
 
 Other trinkets (threat, defence, resistance, movement, melee-range and random effects, a summoned fighter such as Abyss
@@ -1165,6 +1167,8 @@ not as a gear-builder trinket; the Mechanical and Mithril dragonlings are not.
 | Kindling Stave (two-handed, +60 spell power, +1% crit, +12 Intellect) | Ignition: like Blade of Eternal Darkness, each spell you cast that lands on an enemy rolls once per enemy (curses too: Curse of the Elements 4.65% in game), never a DoT tick, a Hellfire Effect tick, a Rain of Fire pulse, a spell fired by a proc or a killing blow; Rain of Fire's cast rolls on each enemy in its area, priced on 1 s (3.1% each; a public combat-log study, round 314 — rounds 265–313: 1.5 s). 1.85 procs a minute on cast time, so 1.85 × max(1.5 s, cast time) / 60 — 4.6% on an instant, a drain or Wrack or a 1.5 s cast, 7.7% on a 2.5 s Shadow Bolt; then 10 ms without a proc, so at most one proc per cast. A proc deals 60–81 Fire damage (no spell power; your spell hit and crit ×1.5; Curse of the Elements), three times as much against Plants; no mana. Public evidence notes of live-realm combat logs (Forever 70888–71139, 2026-11-11 to 11-26, 397 wearers): a fit of 1.837 a minute (1.810–1.865), Warlocks alone 1.800. |
 | Lord Sakrasis' Scepter (off hand, +6 Intellect) | Like Kindling Stave, each spell you cast that lands on an enemy rolls (curses, DoT and channel casts too; never a tick, Life Tap or Hellfire): 2 procs a minute on cast time, at least 1.5 s — 2 × max(1.5 s, cast time) / 60: 5% on an instant, a drain or Wrack, 10% on a 3 s Shadow Bolt; Rain of Fire's cast rolls on the boss only (on 1 s). A proc deals 56 Holy damage: no spell power, your spell hit and crit (×1.5), no Curse of the Elements, and the boss's Shadow and Fire resistance does not touch it. Public evidence notes (Forever, 2026-11-12 to 12-02): 40 procs on 702 lone landings of 2 wearers, 1.94 a minute on a Mage, 2.12 on a Warlock — the game files' 2 a minute. +0.3 to +3.9 DPS by build and race (about +1.9), against the same off hand slot empty. |
 | Book of the Dead (off hand, +16 Shadow spell power, +15 Intellect) | Use (15 min cooldown, so once a fight; the trinket use rules: with your other cooldowns by default, the off hand's own Use setting, "Activate trinket"): a Summoned Skeleton for 60 s. It walks in from beside you (about 7 yd/s; the sim assumes 3 s, about 20 yards) and then swings every 2.0 s, 29 swings: 104–137.8 Physical damage (120.9 ± 14%), less the boss's armor after Sunder Armor and the like (as for your demon's melee), on its own attack table against a level-63 boss: 8.0% miss, 5.1% dodge, 36.2% glancing blows (at 65% damage, as for your demon), 50.7% hits, never a crit. Not your spell hit or crit, no spell power, no buffs. It is not your demon: no Demonic Brand charges, no Master Demonologist, Soul Link, Unholy Power or other demon bonus. Public evidence notes of live-realm combat logs (Forever 70938–71139, 2026-11-14 to 11-26): 240 summons of 37 owners, 4,162 swings in 65 reports, and 11 summons / 215 swings in combat logs. |
+| Soulrip Staff (two-handed, +94 spell power, +15 Intellect, +31 Spirit) | Like Lord Sakrasis' Scepter, each spell you cast that lands on an enemy rolls (curses, DoT and channel casts too; never a tick, Life Tap or Hellfire): 2 procs a minute on cast time, at least 1.5 s (a guess: the tooltip gives no rate), at most one a second. Each deals 82–114 Shadow damage like a trinket hit (no spell power; your spell hit and crit × 1.5; Curse of the Elements), three times as much against Undead. The 98 mana it drains from the target is not counted. |
+| Eventide Blade (main hand) / Footwraps of the Fallen Watch / Gharalis' Nightmare (neck) | +12 / +19 / +23 spell power against Undead, only with Boss type Undead (their other stats always). Gharalis' Nightmare's attack power and Charm resistance do nothing here. |
 | Headmaster's Charge (two-handed, +90 spell power, +30 Stamina, +20 Spirit) | Use (15 min, 10 min cooldown): +20 Intellect to your party. Used before the pull and up the whole fight: +20 Intellect for you, counted once, added with your raid buffs like Arcane Intellect (Blessing of Kings multiplies it; crit, mana and your demon's mana regeneration follow). It stacks with Arcane Intellect, elixirs and everything else (user, as it is in game today). No global cooldown, no cast in the fight, no setting, no cooldown shared with trinkets. It is a buff, so it is not in the sheet (gear) values. Source: the in-game tooltip. |
 
 **Set bonuses with an effect** (the gear builder's items; their plain stat bonuses count like item stats):
@@ -1175,6 +1179,8 @@ not as a gear-builder trinket; the Mechanical and Mithril dragonlings are not.
 | Violet Sorcerer's Vestments (4) | 1.0 a minute on cast time, so max(cast time, 1.5 s) ÷ 60 per landing on each target (2.5% on an instant, 5% on a 3 s cast), 8.6% on Rain of Fire's cast, nothing on ticks or Hellfire: 15% of your Spirit regeneration also while casting, for 15 s. (5): an Arcane elemental that only melees, not simulated. |
 | Magister's Regalia (5), Vestments of the Devout (5) | 5% per cast that costs mana: 200 mana. It rolls when you cast, whether the spell deals damage, lands or misses (curses, Hellfire, summons, Bane of Havoc), never on Life Tap or another cast that costs nothing. A public combat-log study (round 314; before, 5% per landed damaging spell). |
 | Rotmender's Raiment (4) | Below 15% mana: 200 mana, once every 5 min. |
+| Demonheart Raiment (4), (5) | (4) +21 spell power against Demons, only with Boss type Demon (or Satyr). (5) Life Tap gives 20% more mana for the same health, added to Improved Life Tap's 10 / 20% (so × 1.40 with both; whether the game adds or multiplies them is not known). Its (2) hit and (4) +14 spell power are plain stats; (3) Banish does nothing here. |
+| Scale of the Gods (2) | Bark of the Scale and Shard of the Scale together: +53 spell power against Dragonkin, only with Boss type Dragonkin. Bark of the Scale's 15 health per 5 s counts like other gear's. |
 | Deathmist Raiment | The pieces available in the game (set 1681) and its bonuses: (3) 8 MP5, (6) +23 spell power (the others: resistances, a heal, a fear). |
 
 **Cheat mode** (Fight & pets): ticked spells always hit and / or always crit, your demon's attacks too (its melee: no miss

@@ -4320,7 +4320,7 @@
   var gbFav = gbLoadJson('wfs.gbFav', {});
   var gbSets = gbLoadJson('wfs.gbSets', []);
   var GB_SRC = [['crafted', 'Crafted'], ['quest', 'Quest'], ['vendor', 'Vendor'], ['drop', 'Drop'], ['pvp', 'PvP']];
-  var GB_RAIDS = ['Molten Core', "Onyxia's Lair", 'Blackwing Lair', "Zul'Gurub", "Ruins of Ahn'Qiraj", "Temple of Ahn'Qiraj", 'Naxxramas'];
+  var GB_RAIDS = ['Molten Core', "Onyxia's Lair", 'Barrow Deeps', 'Hyjal Summit', 'Pending', 'Blackwing Lair', "Zul'Gurub", "Ruins of Ahn'Qiraj", "Temple of Ahn'Qiraj", 'Naxxramas'];   // round 333: + the Forever raids; 'Pending' = their loot whose raid is not known yet
   function gbPasses(id, it) {                            // the filters, for the item list only
     var f = gbFilt, lv = it.ilvl || 0;
     if (f.min !== '' && lv < +f.min) return false;
@@ -4610,7 +4610,7 @@
     var hits = list.filter(function (x) { return (!q || x.it.name.toLowerCase().indexOf(q) >= 0) && (!isItem || gbPasses(x.id, x.it)); }).map(function (x) {
       var v = ctx ? WL.gearValue(isItem ? WL.itemValueStats(x.id, x.it.stats) : x.it.stats, ctx.w, ctx.share) : null;   // round 300: with its pre-pull Use
       if (v && isItem && WL.TRINKET_FX && WL.TRINKET_FX[x.id] && ctx.w.sp > 0) { var tw = WL.trinketSpWorth(WL.TRINKET_FX[x.id], cfg); v.dps += tw * ctx.w.sp; v.sp = (v.sp || 0) + tw; }   // round 166: a use effect, roughly
-      if (v && isItem && WL.ITEM_FX && WL.ITEM_FX[x.id] && ctx.w.sp > 0) { var iw = WL.ITEM_FX[x.id].about || 0; v.dps += iw * ctx.w.sp; v.sp = (v.sp || 0) + iw; }   // round 235: a weapon's proc, roughly
+      if (v && isItem && WL.ITEM_FX && WL.ITEM_FX[x.id] && ctx.w.sp > 0) { var iw = WL.ITEM_FX[x.id].equip ? WL.trinketSpWorth(WL.ITEM_FX[x.id], cfg) : WL.ITEM_FX[x.id].about || 0; v.dps += iw * ctx.w.sp; v.sp = (v.sp || 0) + iw; }   // round 235: a weapon's proc, roughly
       if (v && !isItem && WL.ENCHANT_FX && WL.ENCHANT_FX[x.id] && ctx.w.sp > 0) { var ew = WL.ENCHANT_FX[x.id].about || 0; v.dps += ew * ctx.w.sp; v.sp = (v.sp || 0) + ew; }   // round 167: a weapon enchant's effect, roughly
       return { x: x, v: v };
     }).sort(function (a, b) {
@@ -4733,7 +4733,7 @@
       if (p.ppm) on = ' a minute on your cast time (at least ' + p.minCast + ' s), per landed spell' + (p.onCurse ? ' (curses too)' : '') + (p.perTarget ? ' on each enemy it lands on' : '');
       return (p.ppm || p.chancePct) + on + ': ' + (p.kind === 'spi' ? '+' + p.spi + ' Spirit for ' + p.duration + ' s'
         : p.kind === 'sp' ? '+' + p.sp + ' spell power for ' + p.duration + ' s'
-        : (p.min === p.max ? p.min : p.min + '–' + p.max) + ' ' + cap1(p.school) + ' damage' + (p.selfPct ? ' (' + p.selfPct + '% of the time to you)' : '')) + cond(p);
+        : (p.min === p.max ? p.min : p.min + '–' + p.max) + ' ' + WL.schoolName(p.school) + ' damage' + (p.selfPct ? ' (' + p.selfPct + '% of the time to you)' : '')) + cond(p);
     }
     var d = ' for ' + u.duration + ' s', c = ' (' + (u.cd >= 60 && u.cd % 60 === 0 ? u.cd / 60 + ' min' : u.cd + ' s') + ' cooldown)';
     return (u.kind === 'sp' ? '+' + u.sp + (u.school ? ' ' + u.school : '') + ' spell power' + (u.pierce ? ' and −' + u.pierce + ' boss resistances' : '') + d
@@ -5049,11 +5049,15 @@
     if (bis) {                                                // round 211: a pre-raid BiS list — its items; your enchants stay
       var bb = WL.BUILDS.filter(function (b) { return b.key === v.slice(4); })[0], sl = {};
       Object.keys(bis).forEach(function (k) { sl[k] = { id: bis[k] }; });
-      // Round 252 (user: "make the gear builder load the +65 enchant with the staff"): except the weapon's — the list's own
-      // (+65 Spell Power on its staff), and no off-hand enchant when the list has no off hand.
-      var be = JSON.parse(JSON.stringify(gb().enchants || {})), lw = WL.preRaidBisEnchants ? WL.preRaidBisEnchants(v.slice(4)).mainHand : null;
-      if (bis.mainHand && lw != null) be.mainHand = typeof lw === 'object' ? JSON.parse(JSON.stringify(lw)) : { id: lw };
-      if (!bis.offHand) delete be.offHand;
+      // Round 252 (user: "make the gear builder load the +65 enchant with the staff"): except the weapons' — the list's own.
+      // 2026-12-10 (user: "since 30sp can be enchanted on everyone it now becomes an option for pre raid bis as well as P1" →
+      // "Best 1H setup"): the lists wield a one-hander + off hand, so the main hand's AND the off hand's enchant come from
+      // WL.preRaidBisEnchants (Spell Power +30 or Revelation, +6 Intellect +5 Spirit); no off-hand enchant when a list has no off hand.
+      var be = JSON.parse(JSON.stringify(gb().enchants || {})), le = WL.preRaidBisEnchants ? WL.preRaidBisEnchants(v.slice(4)) : {};
+      ['mainHand', 'offHand'].forEach(function (k) {
+        if (bis[k] && le[k] != null) be[k] = typeof le[k] === 'object' ? JSON.parse(JSON.stringify(le[k])) : { id: le[k] };
+        else delete be[k];
+      });
       s = { name: 'Pre-raid BiS · ' + (bb ? bb.short : v.slice(4)), slots: sl, enchants: be };
     } else if (/^max:/.test(v) && (WL.MAX_BIS_GEAR || {})[v.slice(4)]) {   // round 248: a Max Pre-BiS list — its items and its enchants
       var mb = WL.BUILDS.filter(function (b) { return b.key === v.slice(4); })[0], mg = WL.MAX_BIS_GEAR[v.slice(4)], ms = {};

@@ -21,6 +21,7 @@ WL.PHASE_RULES = {
     1977: 4,                                               // Zul'Gurub
     3429: 5, 3428: 5, 1377: 5,                             // Ruins / Temple of Ahn'Qiraj, Silithus (Cenarion Circle)
     3456: 6,                                               // Naxxramas
+    2159: 1, 16597: 1, 16871: 1,                           // Onyxia's Lair, Hyjal Summit, Barrow Deeps: the Forever raids, open since 2026-12-10
   },
   npcs: { 'Azuregos': 2, 'Lord Kazzak': 2, 'Ysondre': 4, 'Lethon': 4, 'Emeriss': 4, 'Taerar': 4 },   // world bosses
   pvpRank: 2,                                              // PvP rank gear (the honor system)
@@ -67,8 +68,8 @@ WL.ITEM_PHASE_SET = {
   18396: 1,   // Mind Carver
   18397: 1,   // Elder Magus Pendant
   18398: 9,   // Tidal Loop
-  18403: 2,   // Dragonslayer's Signet
-  18404: 2,   // Onyxia Tooth Pendant
+  18403: 1,   // Dragonslayer's Signet (2026-12-10: a reward of the Head of Onyxia quests, Onyxia's Lair open; first review 2)
+  18404: 1,   // Onyxia Tooth Pendant (2026-12-10: a reward of the Head of Onyxia quests, Onyxia's Lair open; first review 2)
   18425: 1,   // Kreeg's Mug
   18450: 1,   // Robe of Combustion
   18467: 1,   // Royal Seal of Eldre'Thalas
@@ -103,7 +104,10 @@ WL.ITEM_PHASE_SET = {
   20538: 5,   // Runed Stygian Leggings
   20539: 5,   // Runed Stygian Belt
   20641: 5,   // Southsea Mojo Boots
+  20647: 1,   // Black Crystal Dagger (2026-12-10: worn in Forever now, public evidence notes; user: "all of them"; first guess 5)
+  20705: 1,   // Cenarion Reservist's Pants (2026-12-10: worn in Forever now, public evidence notes; user: "all of them"; first guess 5)
   20716: 1,   // Sandworm Skin Gloves (round 321, user: "sandworm skin gloves are in the game btw")
+  20724: 1,   // Corrupted Blackwood Staff (2026-12-10: worn in Forever now, public evidence notes; user: "all of them"; first guess 5)
   21201: 5,   // Signet Ring of the Bronze Dragonflight
   21202: 5,   // Signet Ring of the Bronze Dragonflight
   21203: 5,   // Signet Ring of the Bronze Dragonflight

@@ -6,20 +6,24 @@
 //    two-hander; WL.gearSwapDelta (Compare) puts a new main-hand weapon on the same way.
 //  * app/app.js (gbWield): picking a weapon, typing one in, loading a saved set, "Pre-raid BiS · build" (the list's own
 //    +65 Spell Power, your other enchants stay), "Max Pre-BiS · build" (its enchants) and "Wear this" of Best combination.
+//  * 2026-12-10 (user: "since 30sp can be enchanted on everyone it now becomes an option for pre raid bis as well as P1" → "Best
+//    1H setup"): the Realistic lists wield Sageblade + an off hand, so "Pre-raid BiS · build" loads the list's items, its main
+//    hand's AND off hand's enchant (WL.preRaidBisEnchants: Spell Power +30 or Revelation, +6 Intellect +5 Spirit); your other
+//    enchants stay (round 211); the two-hander rule above is unchanged.
 //  * The BiS page (private/bis-page, local only): no "expensive enchant (+65 Spell Power)" / "two-hander: no off hand".
 (function () {
   function src(path) { try { var x = new XMLHttpRequest(); x.open('GET', path, false); x.send(); return x.status === 200 || x.status === 0 ? x.responseText : ''; } catch (e) { return ''; } }
-  var SP65 = 7662, REVELATION = 8217, SP30 = 2504, SP55 = 8211, ARCANIST = 7941, INT9_OH = 7659;
-  var HEADMASTER = 13937, IRONBARK = 20220, WITCHBLADE = 13964, TOME = 22253;
+  var SP65 = 7662, REVELATION = 8217, SP30 = 2504, SP55 = 8211, ARCANIST = 7941, INT9_OH = 7659, OH_INT_SPI = 7661;
+  var HEADMASTER = 13937, IRONBARK = 20220, WITCHBLADE = 13964, TOME = 22253, SAGEBLADE = 22383;
   var KEYS = ['demo_pact_succ_sb', 'demo_pact_fire', 'destro_incin_succ', 'destro_incin_ds', 'wrack_ds'];
   function id(e) { return e ? (e.custom ? 'custom' : e.id) : null; }
-  // what the gear builder holds after "Pre-raid BiS · build" (app.js gbSetLoad): the list's items, your enchants except the
-  // weapon's (the list's own) and no off-hand enchant when the list has no off hand; then gbWield (WL.gearFixWeapon)
+  // what the gear builder holds after "Pre-raid BiS · build" (app.js gbSetLoad): the list's items; your enchants (`mine`) stay
+  // (round 211) but the weapons' — the list's main hand and off hand enchant (WL.preRaidBisEnchants; 2026-12-10, the off hand's
+  // too; round 252: the main hand's only), none on a hand the list leaves empty; then gbWield (WL.gearFixWeapon)
   function bisLoad(k, mine) {
-    var L = WL.PRE_RAID_BIS[k], sl = {}, be = JSON.parse(JSON.stringify(mine)), lw = WL.preRaidBisEnchants(k).mainHand;
+    var L = WL.PRE_RAID_BIS[k], sl = {}, be = JSON.parse(JSON.stringify(mine || {})), le = WL.preRaidBisEnchants(k);
     Object.keys(L).forEach(function (s) { sl[s] = { id: L[s] }; });
-    if (L.mainHand && lw != null) be.mainHand = typeof lw === 'object' ? lw : { id: lw };
-    if (!L.offHand) delete be.offHand;
+    ['mainHand', 'offHand'].forEach(function (s) { if (L[s] && le[s] != null) be[s] = typeof le[s] === 'object' ? JSON.parse(JSON.stringify(le[s])) : { id: le[s] }; else delete be[s]; });
     return WL.gearFixWeapon({ on: true, slots: sl, enchants: be, manual: {} });
   }
   function maxLoad(k) {                                   // "Max Pre-BiS · build": its items and its enchants
@@ -77,20 +81,24 @@
     var s2 = { on: true, slots: { mainHand: { id: HEADMASTER } }, enchants: { mainHand: { id: REVELATION } }, manual: {} };
     T.eq(WL.gearSwapDelta(s2, 'mainHand', { id: HEADMASTER }, c).delta.sp, 0, 'comparing the weapon you wear with itself: no change');
 
-    T.group('loading a Pre-raid BiS list (your Revelation and off-hand +9 Intellect before)');
+    T.group('loading a Pre-raid BiS list (your Revelation and off-hand +9 Intellect before; 2026-12-10: "Best 1H setup")');
     KEYS.forEach(function (k) {
-      var b = bisLoad(k, MINE), it = WL.gearItem(b.slots.mainHand);
-      T.ok(it && it.slot === 'twoHand' && id(b.enchants.mainHand) === SP65 && !b.slots.offHand && !b.enchants.offHand && id(b.enchants.head) === 2544,
-        k + ': ' + (it && it.name) + ' with +65 Spell Power, no off hand or off-hand enchant, your head enchant stays');
-    });
-    KEYS.forEach(function (k) {
-      var b = bisLoad(k, {});
-      T.eq(id(b.enchants.mainHand), SP65, k + ': with no enchants of your own: +65 Spell Power on the staff');
+      var b = bisLoad(k, MINE), it = WL.gearItem(b.slots.mainHand), oh = WL.gearItem(b.slots.offHand), we = k === 'demo_pact_succ_sb' ? REVELATION : SP30;
+      T.ok(it && id(b.slots.mainHand) === SAGEBLADE && it.slot !== 'twoHand' && id(b.enchants.mainHand) === we && oh && id(b.slots.offHand) === WL.PRE_RAID_BIS[k].offHand && id(b.enchants.offHand) === OH_INT_SPI,
+        k + ': ' + (it && it.name) + ' with ' + (WL.ENCHANTS[we] || {}).name + ', ' + (oh && oh.name) + ' with +6 Intellect +5 Spirit (2026-12-10; round 252: a staff with +65 Spell Power, no off hand)');
+      T.ok(id(b.enchants.head) === 2544 && Object.keys(b.enchants).length === 3, k + ': your head enchant stays, nothing else of yours is added (round 211)');
+      var G = WL.PRE_BIS_GEAR[k], gs = {}; Object.keys(G.slots).forEach(function (s) { gs[s] = { id: G.slots[s] }; });
+      T.ok(JSON.stringify(b.slots) === JSON.stringify(gs) && ['mainHand', 'offHand'].every(function (s) { return JSON.stringify(G.enchants[s]) === JSON.stringify(b.enchants[s]); }),
+        k + ': the same items and weapon enchants as the quick setup\'s Realistic Pre-BiS (data/pre-bis-gear.js)');
     });
 
     T.group('loading a Max Pre-BiS list');
     KEYS.forEach(function (k) {
-      var b = maxLoad(k), it = WL.gearItem(b.slots.mainHand);
+      var b = maxLoad(k), it = WL.gearItem(b.slots.mainHand), M = WL.MAX_BIS_GEAR[k];
+      if (k === 'demo_pact_succ_sb') {   // 2026-12-10: Shadow Demo's Max list wields Sageblade with Revelation + Book of the Dead with +6 Intellect +5 Spirit
+        T.ok(id(b.slots.mainHand) === SAGEBLADE && id(b.enchants.mainHand) === REVELATION && id(b.slots.offHand) === M.slots.offHand && id(b.enchants.offHand) === OH_INT_SPI, k + ': ' + (it && it.name) + ' with Revelation, the off hand and its enchant stay (2026-12-10; was Ironbark Staff with +65 Spell Power)');
+        return;
+      }
       T.ok(it && it.slot === 'twoHand' && id(b.enchants.mainHand) === SP65 && !b.slots.offHand && !b.enchants.offHand, k + ': ' + (it && it.name) + ' with +65 Spell Power, no off hand');
     });
 
@@ -115,7 +123,8 @@
     T.ok(/round 252/.test(app) && app.indexOf("65 spellpower isn't expensive") >= 0, 'a round 252 comment quotes the user');
     T.ok(/WL\.gearFixWeapon\(g\)/.test(fn('gbWield')), 'gbWield puts the weapon\'s enchant on (WL.gearFixWeapon)');
     var load = fn('gbSetLoad');
-    T.ok(/preRaidBisEnchants\(v\.slice\(4\)\)\.mainHand/.test(load) && /delete be\.offHand/.test(load), 'Pre-raid BiS · build: the list\'s weapon enchant, no off-hand enchant');
+    T.ok(/preRaidBisEnchants\(v\.slice\(4\)\)/.test(load) && /gb\(\)\.enchants/.test(load) && /\['mainHand', 'offHand'\]/.test(load) && /delete be\[k\]/.test(load),
+      'Pre-raid BiS · build: your enchants stay but the main hand\'s and off hand\'s, which are the list\'s (2026-12-10, "Best 1H setup"; round 252: the main hand\'s only, no off-hand enchant)');
     T.ok(/gbWield\(g\)/.test(load), 'every loaded set (saved, Pre-raid BiS, Max Pre-BiS) goes through gbWield');
     T.ok(/slot === 'mainHand' \? gbWield\(g\)/.test(app), 'picking a weapon from the list goes through gbWield (gbPutOn since round 297)');
     T.ok(/s\.key === 'mainHand' \? gbWield\(gb\(\)\)/.test(fn('gbEquip')), 'a weapon typed in goes through gbWield');

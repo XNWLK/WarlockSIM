@@ -54,13 +54,16 @@
     T.ok(['demo_pact_succ_sb', 'demo_pact_fire', 'destro_incin_succ', 'destro_incin_ds'].every(function (k) { return P[k].neck === 22403; }), 'the other builds: Nacreous Shell Necklace (round 216, user)');
     // round 218: the user's two green Shadow Wrath pieces for Wrack DS (Master's Boots / Belt of Shadow Wrath) are the exception
     // round 251 (user: "make the actual equipped item whatever the 2nd best after ironbark is"): the staff is the other exception
-    // — Headmaster's Charge / Elemental Mage Staff are epics
+    // — Headmaster's Charge / Elemental Mage Staff are epics; 2026-12-10 ("Best 1H setup"): Sageblade and its off hand, epics too
     var GREEN_OK = { 10247: 1, 10255: 1 };
-    T.ok(Object.keys(P).every(function (k) { return Object.keys(P[k]).every(function (s) { return WL.ITEMS[P[k][s]].quality === 'rare' || (k === 'wrack_ds' && GREEN_OK[P[k][s]]) || s === 'mainHand'; }); }), 'round 216: every item of every main list is blue (user; round 218: but the two Wrack DS Shadow Wrath greens; round 251: but the staff)');
+    T.ok(Object.keys(P).every(function (k) { return Object.keys(P[k]).every(function (s) { return WL.ITEMS[P[k][s]].quality === 'rare' || (k === 'wrack_ds' && GREEN_OK[P[k][s]]) || s === 'mainHand' || s === 'offHand'; }); }), 'round 216: every item of every main list is blue (user; round 218: but the two Wrack DS Shadow Wrath greens; round 251: but the staff; 2026-12-10: but the weapon and its off hand)');
     T.ok(Object.keys(P).every(function (k) { return P[k].finger1 !== 272407 && P[k].finger2 !== 272407; }) && P.demo_pact_fire.finger2 === 272406 && Object.keys(P).every(function (k) { return P[k].finger2 !== 12543; }), 'round 216: Songstone of Ironforge in the top ring slot where it is worn (round 259: only Incinerate DS still wore it; round 312: no list does, Rune Band of Wizardry); Channeler\'s Ring instead of Blessed Band of Light (user)');
     // round 251 (user: "basically we're dropping all 1 handers from the list" → "make the actual equipped item whatever the 2nd best
-    // after ironbark is"): a staff, no off hand, replaces round 216's one-handers with Obsidian Bauble / Spirit of Aquementas
-    T.ok(Object.keys(P).every(function (k) { return P[k].mainHand === 13937 && !P[k].offHand; }), 'round 251: every list wields Headmaster\'s Charge (round 302: Incinerate DS too, was Elemental Mage Staff), no off hand (user; was a one-hander + Obsidian Bauble / Spirit of Aquementas)');
+    // after ironbark is"): a staff, no off hand, replaced round 216's one-handers with Obsidian Bauble / Spirit of Aquementas.
+    // 2026-12-10 (user: "since 30sp can be enchanted on everyone it now becomes an option for pre raid bis as well as P1" → "Best
+    // 1H setup"): one-handers again — Sageblade with Book of the Dead (Shadow Demo, Wrack DS) or Therazane's Touch (the others)
+    var BOOK_OH = { demo_pact_succ_sb: 1, wrack_ds: 1 };
+    T.ok(Object.keys(P).every(function (k) { return P[k].mainHand === 22383 && P[k].offHand === (BOOK_OH[k] ? 13353 : 19315); }), '2026-12-10: every list wields Sageblade with Book of the Dead (Shadow Demo, Wrack DS) or Therazane\'s Touch (user: "Best 1H setup"; was Headmaster\'s Charge and no off hand, round 251 / 302)');
     T.eq(WL.ITEMS[19426].phase || 1, 1, 'Orb of the Darkmoon is Phase 1 (the user\'s pick)');
   });
 })();
@@ -89,13 +92,16 @@
     });
     T.group('Phase 1 enchants (round 213)');
     var E = WL.PRE_RAID_BIS_ENCHANTS, ce = WL.cfgFor(WL.BUILDS[0], c);
-    T.ok(E.head === 2544 && E.legs === 2544 && E.neck === 8218 && E.chest === 8492 && E.hands === 931 && E.mainHand === 7662 && E.wrist === 7665 && !('offHand' in E) && E.feet.custom, 'head / legs 8 SP, neck 6 SP, chest Mystic Rugged Armor Kit (round 214), gloves haste, +65 Spell Power on the staff (round 251; was Revelation), wrist +16 Spell Power (round 214), no off hand (round 251), boots run speed');
+    T.ok(E.head === 2544 && E.legs === 2544 && E.neck === 8218 && E.chest === 8492 && E.hands === 931 && E.mainHand === 2504 && E.wrist === 7665 && E.offHand === 7661 && E.feet.custom, 'head / legs 8 SP, neck 6 SP, chest Mystic Rugged Armor Kit (round 214), gloves haste, Spell Power +30 on Sageblade (2026-12-10; round 251–: +65 Spell Power on the staff; before: Revelation), wrist +16 Spell Power (round 214), off hand +6 Intellect +5 Spirit (2026-12-10; none round 251–), boots run speed');
     var gl = {}; WL.BUILDS.forEach(function (x) { if (WL.PRE_RAID_BIS[x.key]) gl[x.key] = WL.preRaidBisEnchants(x.key).hands; });
     T.ok(gl.demo_pact_fire === 8492 && gl.wrack_ds === 8492 && gl.demo_pact_succ_sb === 931 && gl.destro_incin_succ === 931 && gl.destro_incin_ds === 931, 'gloves per build (round 214): the armor kit for Fire Demo and Wrack DS, haste for the others (whichever simmed higher)');
     T.eq(WL.PRE_BIS_GEAR.wrack_ds.enchants.hands.id, 8492, 'the generated Pre-BiS gear has the per-build gloves');
-    T.ok(ce.gearBuilder.enchants.mainHand.id === 7662 && !WL.equippedEnchantFx(ce).length, 'round 251: +65 Spell Power is on the main hand in the fight, no weapon effect (Revelation was until round 250)');
+    // 2026-12-10: WL.BUILDS[0] is Shadow Demo, whose Sageblade wears Revelation (WL.PRE_RAID_BIS_ENCHANTS_BY_BUILD); round 251–: +65 Spell Power, no weapon effect
+    var cw = WL.cfgFor(WL.BUILDS.filter(function (x) { return x.key === 'demo_pact_fire'; })[0], c);
+    T.ok(ce.gearBuilder.enchants.mainHand.id === 8217 && WL.equippedEnchantFx(ce).length === 1 && cw.gearBuilder.enchants.mainHand.id === 2504 && !WL.equippedEnchantFx(cw).length && cw.gearBuilder.enchants.offHand.id === 7661,
+      '2026-12-10: in the fight Shadow Demo\'s Sageblade wears Revelation (its weapon effect), Fire Demo\'s Spell Power +30 (no effect), the off hand +6 Intellect +5 Spirit (round 251–: +65 Spell Power, no weapon effect)');
     T.eq(WL.cfgFor(WL.BUILDS[0], c).gear.hastePct, 1, '+1% haste from the gloves (' + WL.BUILDS[0].key + ')');
-    T.ok([2544, 8218, 8492, 931, 7662, 7665, 7655].every(function (id) { return WL.enchantPhase(id) === 1; }) && WL.enchantPhase(2721) === 6 && WL.enchantPhase(2605) === 4 && WL.enchantPhase(7645) > 1, 'enchant phases: the lists\' enchants Phase 1; Scourge 6, Zandalar 4, Living Stats later');
+    T.ok([2544, 8218, 8492, 931, 2504, 8217, 7665, 7661].every(function (id) { return WL.enchantPhase(id) === 1; }) && WL.enchantPhase(7655) === 2 && WL.enchantPhase(7659) === 2 && WL.enchantPhase(2721) === 6 && WL.enchantPhase(2605) === 4 && WL.enchantPhase(7645) > 1, 'enchant phases: the lists\' enchants Phase 1 (Spell Power +30 since 2026-12-10, was +65 Spell Power; +12 SP wrist and +9 Int off-hand Phase 2 since 2026-12-10); Scourge 6, Zandalar 4, Living Stats later');
     T.ok(Object.keys(WL.ENCHANTS).every(function (id) { return WL.ENCHANT_PHASE_GUESS[id] != null; }), 'every enchant has a phase guess (data/enchant-phases.js)');
     var custom = { key: 'my_build_x', talents: {} };
     T.eq(JSON.stringify(WL.cfgFor(custom, c).gearBuilder.slots.head), JSON.stringify({ id: P._common.slots.head }), 'a build without a list (your own) wears the items most builds wear');

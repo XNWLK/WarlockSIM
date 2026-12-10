@@ -109,7 +109,7 @@ WL.nextGearValuer = function (a) {                        // a = { build, race, 
     var pp = WL.gearPrepull(gb); Object.keys(pp).forEach(function (k) { s[k] += pp[k]; });   // round 300: Headmaster's Charge's Use
     v = WL.gearValue(s, a.w, a.share).dps;
     ['trinket1', 'trinket2'].forEach(function (k) { var id = WL.nextGearEntryId(gb.slots[k]), fx = id != null && WL.TRINKET_FX[id]; if (fx) v += WL.trinketSpWorth(fx, a.cfg) * sp; });
-    WL.equippedItemFx({ gearBuilder: Object.assign({}, gb, { on: true }) }).forEach(function (x) { v += (x.fx.about || 0) * sp; });
+    WL.equippedItemFx({ gearBuilder: Object.assign({}, gb, { on: true }) }).forEach(function (x) { v += (x.fx.equip ? WL.trinketSpWorth(x.fx, a.cfg) : x.fx.about || 0) * sp; });   // round 333: an equip effect against a kind of enemy
     WL.equippedEnchantFx({ gearBuilder: Object.assign({}, gb, { on: true }) }).forEach(function (x) { v += (x.fx.about || 0) * sp; });
     return v;
   };

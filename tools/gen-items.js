@@ -101,6 +101,10 @@ EXTRA.forEach(x => { if (!raw.items.some(y => y.id === x.id)) raw.items.push(x);
 // Round 218: Master's Boots are a world drop (109 creatures on its Wowhead Forever page, 2026-11-15); the list names only
 // Gahz'ranka (Zul'Gurub), which would mark it as a raid item.
 const FROM_FIX = { 227808: 'Vendor: Meilosh', 10247: 'World drop', 10255: 'World drop', 10252: 'World drop', 10251: 'World drop', 13001: 'World drop' };   // Maiden's Circle (round 310, user: "maiden's circle is a world drop, not a specific one")   // Master's Belt: 112 creatures; Master's Leggings (round 261): no creature named on Wowhead, a random-suffix world drop like its set-mates; Master's Gloves (round 309): the list names only Aspect of Shadow
+// Item scan 2026-12-10 (2nd): The Watchers' rings (the reputation at the Barrow Deeps entrance, quartermaster Nelanna Keeneye in
+// Winterspring; Wowhead's reputation guide); Wowhead names no source for the Honored and higher ones.
+[[275972, 'Honored'], [275973, 'Honored'], [275974, 'Honored'], [275975, 'Honored'], [275976, 'Revered'], [275977, 'Revered'], [275979, 'Revered'], [275980, 'Revered'],
+ [275981, 'Exalted'], [275982, 'Exalted'], [275983, 'Exalted'], [275984, 'Exalted']].forEach(([id, st]) => { FROM_FIX[id] = 'Vendor: Nelanna Keeneye (The Watchers, ' + st + ')'; });
 const WORLD_DROP = { 10247: 1, 10255: 1, 10252: 1, 10251: 1, 13001: 1 };
 raw.items.forEach(x => { if (WORLD_DROP[x.id]) x.sm = []; });
 const WARLOCK_BIT = 256;                                   // class mask bit of the Warlock (class 9)
@@ -109,7 +113,7 @@ const SLOT = { 1: 'head', 2: 'neck', 3: 'shoulder', 4: 'shirt', 5: 'chest', 20: 
   11: 'finger', 12: 'trinket', 16: 'back', 13: 'oneHand', 21: 'mainHand', 17: 'twoHand', 23: 'offHand', 15: 'ranged', 26: 'ranged', 19: 'tabard' };
 const QUALITY = ['poor', 'common', 'uncommon', 'rare', 'epic', 'legendary', 'artifact', 'heirloom'];
 const WEAPON = { 'weapons/daggers': 'dagger', 'weapons/staves': 'staff', 'weapons/one-handed-swords': 'sword', 'weapons/wands': 'wand' };
-const TEST_NAME = /\(TEST\)|^Test\b|\bTEST\b|Deprecated|\bDEP\b|\(old\)|\bOLD\b|zzOLD|^QA /i;
+const TEST_NAME = { test: n => /\(TEST\)|^Test\b|\bTEST\b|Deprecated|\bDEP\b|\(old\)|^QA /i.test(n) || /\bOLD\b|zzOLD/.test(n) };   // round 333: OLD only in capitals (Old Gloomlurker Eye, Grasp of the Old God were left out as test items)
 const r2 = x => Math.round(x * 100) / 100;
 const decode = t => String(t || '').replace(/ (?:Always up to date|A spell(?: from [^.]+)?)\.$/, '').replace(/&apos;|&#039;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 
@@ -135,6 +139,8 @@ const TIP = {}, TIPH = {};
 try { const tt = JSON.parse(fs.readFileSync(path.join(ROOT, 'research/raw/forever-tooltips.json'), 'utf8')).tips || {}; Object.keys(tt).forEach(id => { TIP[id] = String(tt[id].h || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '); TIPH[id] = String(tt[id].h || ''); }); } catch (e) { /* no tooltips yet */ }
 const PEN_TIP = /Equip: Decreases the magical resistances of your spell targets by \d+/;
 const USEFUL = ['sp', 'shadowSp', 'fireSp', 'hitPct', 'critPct', 'hastePct', 'pierce', 'spellPen', 'int', 'spi', 'mp5'];
+// Round 333: the pieces of a set with an effect in the fight (data/trinkets.js WL.SET_FX) stay without a stat of their own (Bark of the Scale)
+const SET_PIECE = {}; Object.keys(WL.SET_FX || {}).forEach(s => WL.SET_FX[s].pieces.forEach(id => { SET_PIECE[id] = 1; }));
 function from(x) {                                         // a short "where it comes from", when Wowhead knows it
   const m = (x.sm || [])[0], src = x.src || [];
   if (src.indexOf(1) >= 0) return 'Crafted';
@@ -148,7 +154,8 @@ function from(x) {                                         // a short "where it 
 }
 
 // Round 157 (item filters): what kind of source, and which raid (from the drop's zone, or a quest's zone).
-const RAIDS = { 2717: 'Molten Core', 2159: "Onyxia's Lair", 2677: 'Blackwing Lair', 1977: "Zul'Gurub", 3429: "Ruins of Ahn'Qiraj", 3428: "Temple of Ahn'Qiraj", 3456: 'Naxxramas' };
+const RAIDS = { 2717: 'Molten Core', 2159: "Onyxia's Lair", 2677: 'Blackwing Lair', 1977: "Zul'Gurub", 3429: "Ruins of Ahn'Qiraj", 3428: "Temple of Ahn'Qiraj", 3456: 'Naxxramas',
+  16597: 'Hyjal Summit', 16871: 'Barrow Deeps' };   // item scan 2026-12-10 (2nd): Wowhead now gives the new raids' drops these zone ids
 const PVP_NAME = /\b(Marshal|Warlord|General|Legionnaire|Knight-Lieutenant|Knight-Captain|Blood Guard|Champion|Lieutenant Commander|Sergeant|Stone Guard|Premier)\b/;   // PvP gear by its rank names
 function srcKind(x) {
   const src = x.src || [];
@@ -173,7 +180,37 @@ function phaseOf(id, x, kind) {
   if (/Darkmoon/.test(x.n) && PR.darkmoon > p) { p = PR.darkmoon; why = 'Darkmoon Faire'; }
   return { p, why };
 }
-function raidOf(x) { const m = (x.sm || []).map(y => RAIDS[y.z] || RAIDS[y.c]).filter(Boolean)[0]; return m || ''; }
+// Item scan of 2026-12-10 (the Forever raids opened: Barrow Deeps, Onyxia's Lair, Hyjal Summit): Wowhead names no source for
+// the raid loot found so far, so the raid also comes from (1) the raid's own art in the icon name ("…_raidwarlockhyjalc60_…",
+// "…_raidbarrowc60_…"), (2) the boss in the item's Forever tooltip ("Dropped by: Onyxia"), (3) Wowhead's raid loot guides
+// (RAID_GUIDE, read 2026-12-10). Add the two new raids' zone ids to RAIDS once Wowhead shows their drops' zones.
+const RAID_ART = [[/_raid\w*hyjal/i, 'Hyjal Summit'], [/_raid\w*barrow/i, 'Barrow Deeps']];
+const RAID_BOSS = { 'Onyxia': "Onyxia's Lair",
+  'Chillhowl': 'Barrow Deeps', 'Khalith the Dreadspinner': 'Barrow Deeps', 'Amethrax': 'Barrow Deeps', 'Ravus': 'Barrow Deeps', 'Darlissa': 'Barrow Deeps',
+  'Elder Tangleclaw': 'Barrow Deeps', 'Well of Sorrow': 'Barrow Deeps', "Del'lynar Songwood": 'Barrow Deeps', 'Sonya Darkhallow': 'Barrow Deeps',
+  'Bandalar': 'Hyjal Summit', 'Time-Lost Battalion': 'Hyjal Summit', 'Old Gloomlurker': 'Hyjal Summit', 'Kathris the Haunted': 'Hyjal Summit',
+  'Elder Minderel': 'Hyjal Summit', 'Council of Thorns': 'Hyjal Summit', 'The Wild King': 'Hyjal Summit', 'Ancient of Decay': 'Hyjal Summit',
+  'Sylvestris Dusksong': 'Hyjal Summit', 'Gharalis the Abyssal': 'Hyjal Summit', 'Anara Chillwind': 'Hyjal Summit', 'Tracker Stillwind': 'Hyjal Summit',
+  'Nythus the Dreambound': 'Hyjal Summit', 'Bandalar, Summit Guardian': 'Hyjal Summit', 'Kathris': 'Hyjal Summit', 'Vaelorian': 'Hyjal Summit',
+  'Time-Lost Battalion Controller': 'Hyjal Summit' };
+const RAID_GUIDE = { 278299: 'Anara Chillwind', 278305: 'Anara Chillwind', 278514: 'Old Gloomlurker', 278419: 'Old Gloomlurker', 278240: 'Ancient of Decay',
+  272403: 'Ancient of Decay', 278509: 'Bandalar', 278211: 'Bandalar',
+  278504: 'Gharalis the Abyssal', 278476: 'Onyxia' };   // round 333: Gharalis' Nightmare (the boss of its name), Bark of the Scale (its set's other piece drops from Onyxia)
+// Item scan 2026-12-10 (2nd): items that come from a raid by way of something it drops (Wowhead's loot guides and quest pages):
+// the Onyxia head quests ("For All To See" / "Celebrating Good Times", Wowhead quests 7491 / 7496) and the tier tokens.
+const RAID_LINKED = {
+  18403: ["Onyxia's Lair", 'Quest: Head of Onyxia'], 18404: ["Onyxia's Lair", 'Quest: Head of Onyxia'], 18406: ["Onyxia's Lair", 'Quest: Head of Onyxia'],
+  280882: ['Hyjal Summit', 'Token: Corrupted Pauldrons of the Harbinger (Kathris)'], 280889: ['Hyjal Summit', 'Token: Corrupted Boots of the Harbinger (Tracker Stillwind)'] };
+// The Watchers' rings (275968–275984): the reputation of the Barrow Deeps (its trash drops the Unsullied Owl Statuette that raises it);
+// round 226 (user): they come from the raid, so they carry its raid tag (out of the pre-raid lists, in the gear builder's raid filter).
+for (let w = 275968; w <= 275984; w++) if (w !== 275978) RAID_LINKED[w] = ['Barrow Deeps', ''];
+const droppedBy = x => { const m = String(TIP[x.id] || '').match(/Dropped by:\s*([^<]+?)\s*(?:Drop Chance|$)/); return m ? m[1].trim() : ''; };
+function raidOf(x) {
+  const m = (x.sm || []).map(y => RAIDS[y.z] || RAIDS[y.c] || (y.t === 1 && RAID_BOSS[y.n]) || '').filter(Boolean)[0]; if (m) return m;   // a drop from a raid boss (Onyxia drops carry no zone)
+  if ((x.src || []).length) return '';                       // a known source that is no raid (the crafted Demonheart pieces share the raid art)
+  const a = RAID_ART.find(r => r[0].test(x.ic || '')); if (a) return a[1];
+  const b = droppedBy(x) || RAID_GUIDE[x.id]; return (b && RAID_BOSS[b]) || '';
+}
 
 // Item sets for other classes: their pieces are out
 const otherClassSet = {}, otherClassPiece = {};
@@ -228,7 +265,7 @@ raw.items.slice().sort((a, b) => a.id - b.id).forEach(x => {
   const tfx = WL.TRINKET_FX && WL.TRINKET_FX[x.id];
   if (st.pierce && TIP[x.id] && PEN_TIP.test(TIP[x.id]) && !/Your spells pierce/.test(TIP[x.id])) { st.spellPen = st.pierce; delete st.pierce; }   // round 210
   if (tfx && tfx.stats) st = Object.assign({}, tfx.stats);   // round 209: a trinket's own stats where Wowhead's list counts a zone bonus always
-  if (!USEFUL.some(k => st[k]) && !(WL.TRINKET_FX && WL.TRINKET_FX[x.id])) { dropped.noStat++; return; }   // round 166: a trinket with an effect in data/trinkets.js stays
+  if (!USEFUL.some(k => st[k]) && !(WL.TRINKET_FX && WL.TRINKET_FX[x.id]) && !(WL.ITEM_FX && WL.ITEM_FX[x.id]) && !SET_PIECE[x.id]) { dropped.noStat++; return; }   // round 333: other gear with an effect, a piece of a set with one   // round 166: a trinket with an effect in data/trinkets.js stays
   const it = { name: (STATS_FIX[x.id] && STATS_FIX[x.id].name) || x.n, slot, quality: QUALITY[x.q] || 'common', ilvl: x.l || 0, req: x.r || 0, stats: st, icon: iconOf(x.ic) };
   if (WEAPON[x.cat]) it.weapon = WEAPON[x.cat];
   if (x.set && setHas(x.set, x.id)) it.set = x.set; else if (x.set) unlinked.push(x.id + ' ' + x.n + ' (set ' + x.set + ')');   // round 241, item sync
@@ -237,9 +274,13 @@ raw.items.slice().sort((a, b) => a.id - b.id).forEach(x => {
   if (UNIQUE_FIX[x.id] && !uc) { it.uniqueCat = UNIQUE_FIX[x.id]; it.uniqueMax = 1; }   // round 313
   const side = x.rr && !(x.rr & HORDE) ? 'Alliance' : x.rr && !(x.rr & ALLIANCE) ? 'Horde' : '';
   if (side) it.side = side;
-  const f = FROM_FIX[x.id] || from(x); if (f) it.from = f;
-  const sc = srcKind(x); if (sc) it.src = sc;
-  const rd = raidOf(x); if (rd) it.raid = rd;
+  const db = !(x.src || []).length && droppedBy(x);           // item scan 2026-12-10: no source on Wowhead, a boss in the tooltip
+  const f = FROM_FIX[x.id] || (RAID_LINKED[x.id] || [])[1] || from(x) || (db ? 'Drop: ' + db : ''); if (f) it.from = f;
+  const sc = srcKind(x) || (db ? 'drop' : ''); if (sc) it.src = sc;
+  // Round 333 (user: "have the raid tag be pending"): the raids' loot without a boss or art to tell its raid (an epic of the new
+  // raids' item ids, 278000–279999, with no source on Wowhead) is raid loot all the same: raid 'Pending' until its raid is known.
+  const rd = (RAID_LINKED[x.id] || [])[0] || raidOf(x) || (!sc && x.q === 4 && x.id >= 278000 && x.id < 280000 ? 'Pending' : ''); if (rd) it.raid = rd;
+  if (it.from === 'Drop' && rd && rd !== 'Pending') it.from = 'Drop: ' + rd;   // item scan 2026-12-10 (2nd): the raid's zone, no boss named
   const ph = phaseOf(x.id, x, sc); if (ph.p !== 1) it.phase = ph.p;   // round 210
   items[x.id] = it;
 });

@@ -65,7 +65,8 @@ const FIX = { 272406: [['<br><span>+8 Spirit</span>', ''], ['Improves your chanc
   272393: [['class="c8">Mage</a></div>', 'class="c8">Mage</a>, Warlock</div>']],
   // Round 313 (patch of 2026-12-01: "Don Rodrigo's Band is no longer class restricted"): Wowhead's tooltip (read 2026-11-14)
   // still has the class line. Rounds 313–318 removed it by hand in data/item-tips.js; since round 319 here, so a rebuild keeps it out.
-  21563: [['<div class="wowhead-tooltip-item-classes">Classes: <a href="/forever/class=5/priest" class="c5">Priest</a>, <a href="/forever/class=8/mage" class="c8">Mage</a>, <a href="/forever/class=9/warlock" class="c9">Warlock</a></div>', '']] };
+  // Item scan 2026-12-10: Wowhead's tooltip no longer has the class line (and names the category "Band of Don"): fix retired.
+};
 
 // Round 217: items we have no Wowhead tooltip for (tools/gen-items.js EXTRA / a random suffix kept as one roll), written from
 // their Wowhead Forever pages (read 2026-11-15); the Shadow Wrath line as the game shows a random suffix.

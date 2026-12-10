@@ -10,7 +10,9 @@
   function gbOf(slots, ench) { var g = { on: true, slots: {}, enchants: {}, manual: {} }; Object.keys(slots).forEach(function (k) { g.slots[k] = { id: slots[k] }; }); Object.keys(ench || {}).forEach(function (k) { g.enchants[k] = { id: ench[k] }; }); return g; }
   var DEF = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG)); delete DEF.gearMode;
   var P1 = { phase: 1, raid: false, faction: 'Horde' };
-  var KEY = 'wrack_ds', BIS = WL.PRE_RAID_BIS[KEY], GB = gbOf(BIS, { mainHand: 7662 });
+  // 2026-12-10 (user: "Best 1H setup"): the list's Sageblade wears Spell Power +30 and its off hand +6 Intellect +5 Spirit (was +65 Spell Power on the staff)
+  var LE = { mainHand: WL.preRaidBisEnchants('wrack_ds').mainHand, offHand: WL.preRaidBisEnchants('wrack_ds').offHand };
+  var KEY = 'wrack_ds', BIS = WL.PRE_RAID_BIS[KEY], GB = gbOf(BIS, LE);
   var B = WL.BUILDS.filter(function (b) { return b.key === KEY; })[0];
   var W = { sp: 1, hitPct: 8, critPct: 7, hastePct: 8, int: 0.3, pierce: 0.3 }, SHARE = { shadow: 1, fire: 0 };
   function args(gb, o) { return { build: B, race: 'orc', cfg: DEF, gb: gb, w: W, share: SHARE, o: o || P1 }; }
@@ -27,7 +29,7 @@
     T.ok(!WL.nextGearListed(1, { name: 'A', slot: 'head' }, P1) && WL.nextGearListed(1, { name: 'A', slot: 'head', src: 'pvp' }, P1), 'no known source: not listed (PvP without a vendor: listed)');
     T.ok(!WL.nextGearListed(1, w({ req: 61 }), P1), 'above level 60: not listed');
     T.ok(!WL.nextGearListed(273940, w({}), P1) && !WL.nextGearListed(272407, w({}), P1), 'the items the user left out of the lists');
-    T.ok(byName("Watcher's Signet of Brilliance").every(function (id) { return !WL.nextGearListed(id, WL.ITEMS[id], P1); }), 'the Watchers\' rings (from the raid, no source in the data) are not listed');
+    T.ok(byName("Watcher's Signet of Brilliance").every(function (id) { return !WL.nextGearListed(id, WL.ITEMS[id], P1); }), 'the Watchers\' rings (from the raid: raid tag Barrow Deeps) are not listed');
     T.eq(WL.nextGearSide({ name: "Highlander's Cloth Boots" }) + WL.nextGearSide({ name: "Outrider's Silk Leggings" }) + WL.nextGearSide({ name: 'Ironbark Staff', from: 'Vendor: Samuel Hawke' }) + WL.nextGearSide({ name: 'Ironbark Staff', from: 'Vendor: Rutherford Twing' }) + '|' + WL.nextGearSide({ name: 'Staff of Sorrow', from: 'Drop: X' }), 'AllianceHordeAllianceHorde|', 'the side of an item, by name or vendor');
     T.ok(!WL.nextGearListed(1, w({ name: "Sentinel's Silk Leggings" }), P1) && WL.nextGearListed(1, w({ name: "Sentinel's Silk Leggings" }), { phase: 1, faction: 'Alliance' }) && WL.nextGearListed(1, w({ name: "Sentinel's Silk Leggings" }), { phase: 1, faction: '' }), 'the other side\'s items are out; no side known: both');
     var pool = WL.nextGearPool(GB, grp('head'), P1);
@@ -76,7 +78,7 @@
     T.ok(c.every(function (x) { return x.must || x.est >= -N.margin; }), 'nothing far below what is worn (by weights)');
     var seen = {}, dup = []; c.forEach(function (x) { var k = x.group.key + x.it.name; if (seen[k]) dup.push(x.it.name); seen[k] = 1; });
     T.eq(dup.join(), '', 'one item per name and slot');
-    var bare = gbOf(BIS, { mainHand: 7662 }); delete bare.slots.waist; delete bare.slots.finger2;
+    var bare = gbOf(BIS, LE); delete bare.slots.waist; delete bare.slots.finger2;
     var c2 = WL.nextGearCands(args(bare)), waist = c2.filter(function (x) { return x.group.key === 'waist'; });
     T.ok(waist.some(function (x) { return x.id === BIS.waist; }) && waist.every(function (x) { return x.est > 0; }), 'a missing waist: the list\'s own waist is among the candidates');
     T.ok(c2.filter(function (x) { return x.group.key === 'finger1'; }).every(function (x) { return x.slot === 'finger2'; }), 'an empty ring slot is filled first');
@@ -118,7 +120,7 @@
     var jobs0 = 0, seeds = {}, fake = { run: function (jobs, res, done) { jobs.forEach(function (j) {
       jobs0++; seeds[j.cfg.fight.seed] = 1; var id = j.cfg.gearBuilder.slots.waist ? j.cfg.gearBuilder.slots.waist.id : 0;
       res(j, { dps: 500 + j.cfg.gear.sp + (j.cfg.fight.seed % 97) * 5 + ((id + j.cfg.fight.seed) % 7) / 20 }); }); done(); return { stop: function () {} }; } };
-    var bare = gbOf(BIS, { mainHand: 7662 }); delete bare.slots.waist;
+    var bare = gbOf(BIS, LE); delete bare.slots.waist;
     var upd = 0, out = null;
     WL.nextGearRun(Object.assign(args(bare), { pool: fake }), function () { upd++; }, function (S) { out = S; });
     T.ok(out && out.finished && upd >= 2, 'runs to the end, with updates');

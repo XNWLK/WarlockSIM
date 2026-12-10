@@ -90,7 +90,7 @@ window.WL = window.WL || {};
       snf: tv('shadowAndFlame'), snfF: 1 + tv('shadowAndFlame', 'schoolPct') / 100, snfProc: tv('shadowAndFlame', 'procPct'),
       nf: tv('nightfall'), nfProc: tv('nightfall', 'procPct'), dec: tv('decimation'), decDmg: tv('decimation', 'dmgPct'), decCast: 1 - tv('decimation', 'sfCastRedPct') / 100,
       ss: tv('soulSiphon'), ssPer: tv('soulSiphon', 'perEffectPct'), ssMax: tv('soulSiphon', 'maxPct'), amp: tv('amplifyCurse'), ampF: 1 + tv('amplifyCurse', 'boaPct') / 100,
-      brand: tv('demonicBrand'), brandN: tv('demonicBrand', 'charges'), tap: 1 + tv('improvedLifeTap', 'manaPct') / 100,
+      brand: tv('demonicBrand'), brandN: tv('demonicBrand', 'charges'), tap: 1 + (tv('improvedLifeTap', 'manaPct') + (WL.gearTapPct ? WL.gearTapPct(cfg) : 0)) / 100,   // round 333: + Demonheart Raiment 5 (added to the talent) [A150]
       unholy: 1 + tv('unholyPower', 'petDmgPct') / 100, md: 1 + tv('masterDemonologist', 'schoolPct') / 100,
       sayaad: 1 + tv('improvedSayaad', 'lashPct') / 100, imp: 1 + tv('improvedImp', 'firebolt') / 100,
       energies: tv('demonicEnergies'), energiesPct: tv('demonicEnergies', 'tapPct'),
@@ -929,8 +929,9 @@ window.WL = window.WL || {};
       if (R.hit() * 100 >= hitNow()) { r.misses++; L('miss', key); return; }
       r.landed++;
       var amt = (u.min + (u.max - u.min) * R.proc()) * trMult(u);            // round 209: × boss type / zone
-      if ((ti > 1 ? S.xDebLeft(ti, 'coe') > 0 : S.buff('coe')) && COE_SCHOOLS[u.school || 'fire']) amt *= 1 + SPELLS.curseOfElements.dmgTakenPct / 100;   // round 209: not on Holy / Nature
-      if (u.school === 'physical') amt *= 1 - armorRed;                       // round 241 (user: "implement everything"): Everlook Pathcarver — the boss's armor after debuffs, as for your demon's melee [A129]
+      var sc = Array.isArray(u.school) ? WL.pickSchool(u.school, R.proc()) : u.school;   // round 333: Prism of Duality — Nature or Arcane at random [A150]
+      if ((ti > 1 ? S.xDebLeft(ti, 'coe') > 0 : S.buff('coe')) && COE_SCHOOLS[sc || 'fire']) amt *= 1 + SPELLS.curseOfElements.dmgTakenPct / 100;   // round 209: not on Holy / Nature
+      if (sc === 'physical') amt *= 1 - armorRed;                       // round 241 (user: "implement everything"): Everlook Pathcarver — the boss's armor after debuffs, as for your demon's melee [A129]
       var crit = R.crit() * 100 < stats.critPct; if (crit) amt *= cb.critMultiplier;
       deal(key, amt, crit, false, ti > 1 ? ti : undefined);
       if (logOn) L('hit', key, { dmg: Math.round(amt), crit: crit });

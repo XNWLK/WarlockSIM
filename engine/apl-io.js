@@ -351,7 +351,7 @@ window.WL = window.WL || {};
         if (n.act === 'lifeTapPet') {            // round 281: the demon's mana < 2 of its spells, and room for a whole tap
           var pk = this.b.pet, pc = pk && this.conf().pets && this.conf().pets[pk], ps = pc && pc.spell;
           if (!this.b.talents || !this.b.talents.demonicEnergies || !ps || PET_INDEX[pk] == null) { this.warn('"' + WL.APL_CHECKS[n.act] + '" never holds for this build (Demonic Energies and a demon that casts) — left out'); return null; }
-          var st = this.stats(), gain = (WL.spellsFor(this.conf(), this.b).lifeTap.manaBase + st.spi) * (1 + WL.talentValue(this.b, 'improvedLifeTap', 'manaPct') / 100);
+          var st = this.stats(), gain = (WL.spellsFor(this.conf(), this.b).lifeTap.manaBase + st.spi) * (1 + (WL.talentValue(this.b, 'improvedLifeTap', 'manaPct') + (WL.gearTapPct ? WL.gearTapPct(this.conf()) : 0)) / 100);   // round 333: + Demonheart Raiment 5
           this.warn('"' + WL.APL_CHECKS[n.act] + '" is exported as "' + pc.name + '\'s mana < ' + 2 * ps.cost + ' (2 × ' + ps.name + ') and max mana − mana ≥ ' + Math.round(gain) + ' (a Life Tap with this build\'s Spirit here)"');
           return AND([cmpV('<', { currentMana: { sourceUnit: petUnit(pk) } }, C(2 * ps.cost)),
             cmpV('>=', { math: { op: 'OpSub', lhs: { maxMana: {} }, rhs: { currentMana: {} } } }, C(Math.round(gain)))]);

@@ -29,7 +29,7 @@
     T.eq(JSON.stringify(b.actWhen), JSON.stringify({ lifeTapNeed: { t: 'fsr', op: '>=', v: 6 }, shadowTrance: { t: 'any', c: [{ t: 'aura', aura: 'shadowTrance', op: '<=', v: 6 }].concat(FREE) } }), 'its conditions');
     T.eq(JSON.stringify(b.params), '{"lifeTapNeed":{"pct":40,"sec":25}}', 'Life Tap\'s numbers');
     T.ok(b.pet === null && b.sacrifice === 'imp' && b.oil === 'spellstone', 'Imp sacrificed, Spellstone');
-    T.eq(WL.PRE_RAID_BIS.wrack_ds.mainHand, 13937, 'Headmaster\'s Charge');
+    T.eq(WL.PRE_RAID_BIS.wrack_ds.mainHand, 22383, 'Sageblade (2026-12-10, user: "Best 1H setup"; Headmaster\'s Charge in round 307)');
 
     T.group('round 307: the files made from it');
     var md = src('../MECHANICS.md');

@@ -45,7 +45,9 @@ const COLLECT = `(async () => {
   let cache = {}; try { cache = JSON.parse(localStorage.getItem('__wlx_cache') || '{}'); } catch (e) { cache = {}; }
   const keep = () => { try { localStorage.setItem('__wlx_cache', JSON.stringify(cache)); } catch (e) { /* storage full: no cache */ } };
   async function get(p) {
-    const t = await page('/forever/items/' + p), b = t.indexOf('var listviewitems = '), lv = b >= 0 ? arr(t, b) : [];
+    // 2026-12-10 (first scan after the raids opened): a plain list page is an old cached copy without the items found since
+    // (the raid loot); the same list with a filter is current. "id > 1" lets every item through.
+    const t = await page('/forever/items/' + p + '?filter=151;2;1'), b = t.indexOf('var listviewitems = '), lv = b >= 0 ? arr(t, b) : [];
     const g = {}, re = /WH\\.Gatherer\\.addData\\(3, 16, /g; let m;
     while ((m = re.exec(t))) { const s = m.index + m[0].length; let d = 0, e = s; for (; e < t.length; e++) { const c = t[e]; if (c === '{') d++; else if (c === '}') { d--; if (!d) break; } } Object.assign(g, JSON.parse(t.slice(s, e + 1))); }
     return { lv, g };
