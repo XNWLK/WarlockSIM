@@ -9,8 +9,11 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const WL = require('./load-wl.js').load(ROOT);
 const FILE = path.join(ROOT, 'MECHANICS.md');
-// Round 211: the page's default settings — WL.DEFAULT_CONFIG with the page's gear mode (Pre-BiS: each build its own list).
+// Round 211: the page's default settings — WL.DEFAULT_CONFIG with the page's gear mode (each build its own list; round 334, user:
+// "now have a p1 bis gear preset in the sim as well and make that the default": Phase 1 BiS, was Realistic Pre-BiS).
 const cfg = WL.applyPageDefaults(JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG)));   // round 212: + the page's raid buffs and consumables
+// Round 334: the name of the page's default gear in the text (GEAR_NAME) and how it reads in a sentence (gear name + " gear")
+const GEAR_NAME = { p1Bis: 'Phase 1 BiS', preBis: 'Pre-BiS', maxBis: 'Max Pre-BiS' }[cfg.gearMode] || 'default';
 
 // ---------- small helpers ----------
 const n = (x, d) => Number(x).toLocaleString('en-US', { maximumFractionDigits: d == null ? 1 : d });
@@ -236,15 +239,17 @@ B.races = (function () {
 })();
 
 B.gear = (function () {
-  // Round 211: Pre-BiS — each build its own list (the page's default gear); Custom = naked.
+  // Round 211: Pre-BiS — each build its own list (the page's default gear); Custom = naked. Round 334: Phase 1 BiS (raid loot included).
   const f = cfg.fight, rows = WL.BUILDS.filter(b => !b.custom).map(b => { const g = WL.cfgFor(b, cfg).gear;
     return [b.short, n(g.sp, 0) + (g.shadowSp ? ' + ' + g.shadowSp + ' Shadow' : '') + (g.fireSp ? ' + ' + g.fireSp + ' Fire' : ''), g.hitPct + '%', g.critPct + '%', g.int, g.spi, g.sta, g.pierce]; });
-  return '- **Gear: Pre-BiS** — every build fights in its own pre-raid best-in-slot list (Phase 1, no raid items), its items and set bonuses ' +
+  const what = cfg.gearMode === 'p1Bis' ? 'Phase 1 best-in-slot list, raid loot included (Barrow Deeps, Onyxia\'s Lair, Hyjal Summit)' : cfg.gearMode === 'maxBis' ? 'Max Pre-BiS list (Phase 1, no raid items)' : 'pre-raid best-in-slot list (Phase 1, no raid items)';
+  return '- **Gear: ' + GEAR_NAME + '** — every build fights in its own ' + what + ', its items and set bonuses ' +
     'counted as in the gear builder (character sheet, before talents, racials and weapon stone):\n\n' +
     table(['Build', 'Spell power', 'Hit', 'Crit', 'Intellect', 'Spirit', 'Stamina', 'Spell Pierce'], rows) + '\n\n' +
     '- **Fight:** ' + f.duration + ' s ' + (WL.durVarText(f) || '(fixed length)') + ', ' + n(f.iterations, 0) + ' fights per build and race, ' + f.targets + ' target, execute phase below ' + f.executePct +
     '% boss health, healing on you ' + n(f.healAmount, 0) + ' every ' + f.healEvery + ' s.\n' +
-    '- **Custom** (the other gear button): your own gear, starting naked — every gear value 0; the level-60 base Intellect, Spirit, Stamina and crit stay.';
+    '- **Realistic Pre-BiS** and **Max Pre-BiS** (the other list buttons, round 334: no longer the default): every build in its own pre-raid list, no raid items.\n' +
+    '- **Custom** (the last gear button): your own gear, starting naked — every gear value 0; the level-60 base Intellect, Spirit, Stamina and crit stay.';
 })();
 
 // Round 244: the demon's crit (cfg.petCrit) and your Intellect for the pets' regen (Demo Pact Shadow Bolt, Human, the engine's default gear).
@@ -255,7 +260,7 @@ B.pets = table(['Demon', 'Spell', 'Melee', 'Mana'], Object.keys(cfg.pets).map(k 
   return [p.name,
     s ? s.name + ': ' + s.base + ' + ' + s.coef + ' × demon SP, ' + cap(s.school) + ', ' + (s.cast ? s.cast + ' s cast' : 'instant') + (s.cd ? ', ' + s.cd + ' s cooldown' : '') + ', ' + s.cost + ' mana' : '—',
     m ? m.baseDps + ' base DPS, one swing every ' + m.swing + ' s' + (m.dmgPct != null ? ', all of it × ' + m.dmgPct + '%' : '') + ', crit = ' + petCritWord(true) + (m.range ? ', ' + m.range + ' yd range' : '') : '—',
-    n(p.mana, 0) + ', ' + (p.mp5PerOwnerInt != null ? (p.mp5PerOwnerInt * 100).toFixed(0) + '% of your Intellect as MP5 (' + n(p.mp5PerOwnerInt * mechSt.int / 5, 1) + ' a second at ' + n(mechSt.int, 0) + ' Intellect: ' + WL.BUILDS[0].short + ' in its Pre-BiS gear, Human, the page buffs)' : '+' + p.manaRegen + ' per second')];   // round 244 [A45]
+    n(p.mana, 0) + ', ' + (p.mp5PerOwnerInt != null ? (p.mp5PerOwnerInt * 100).toFixed(0) + '% of your Intellect as MP5 (' + n(p.mp5PerOwnerInt * mechSt.int / 5, 1) + ' a second at ' + n(mechSt.int, 0) + ' Intellect: ' + WL.BUILDS[0].short + ' in its ' + GEAR_NAME + ' gear, Human, the page buffs)' : '+' + p.manaRegen + ' per second')];   // round 244 [A45]
 }));
 
 function onOff(x) { return x.on ? 'on' : 'off'; }
@@ -292,7 +297,7 @@ Object.keys(ACTION_NOTES).forEach(k => { if (!WL.ACTIONS[k]) throw new Error('no
 B.examples = (function () {
   const out = [], P = s => out.push(s);
   const build = WL.BUILDS.filter(b => b.key === 'demo_pact_succ_sb')[0], race = 'undead';
-  const st = WL.computeStats(build, race, cfg), tb = WL.buildSpellTable(build, st, cfg), cb = cfg.combat, g = WL.cfgFor(build, cfg).gear;   // round 211: the build's Pre-BiS gear
+  const st = WL.computeStats(build, race, cfg), tb = WL.buildSpellTable(build, st, cfg), cb = cfg.combat, g = WL.cfgFor(build, cfg).gear;   // round 211: the build's Pre-BiS gear (round 334: Phase 1 BiS)
   const coe = 1 + SP.curseOfElements.dmgTakenPct / 100, isb = 1 + tv(build, 'improvedShadowBolt', 'debuffPct') / 100;
   const bd = stat => st.breakdown.filter(e => e.stat === stat);
   const src = e => clean(e.source).replace(/^Base \(L60 Warlock\)$/, 'base').replace(/ offset$/, '').replace(/^Gear$/, 'gear');
@@ -312,7 +317,7 @@ B.examples = (function () {
   const auraText = auras.map(e => (1 + e.value / 100).toFixed(2) + ' ' + src(e)).join(' × ');
   near(auraMult, st.mult.shadow * st.mult.all, 'Shadow auras');
 
-  P('The examples use the build **' + build.short + '** as an Undead in its Pre-BiS gear with the default raid buffs and boss debuffs. Every number below is checked against the sim\'s own value when this document is generated.');
+  P('The examples use the build **' + build.short + '** as an Undead in its ' + GEAR_NAME + ' gear with the default raid buffs and boss debuffs. Every number below is checked against the sim\'s own value when this document is generated.');
   P('');
   P('#### 1. The character\'s stats');
   P('- Intellect: ' + statLine('int', st.int));

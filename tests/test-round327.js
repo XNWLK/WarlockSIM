@@ -99,7 +99,10 @@
       if (!wN) return;
       checkPage(wN, 'new.html');
       T.group('round 327 (new.html): the "Stats used" chips');
-      var A = wN.WL.APP, chips = Array.prototype.slice.call(wN.document.querySelectorAll('.uchips .uchip'));
+      var A = wN.WL.APP;
+      // round 334: the top row is no longer Wrack DS (Phase 1 BiS: Shadow Demo leads) — its row is selected for the chips
+      var wrMain = A.mainRow && A.mainRow('wrack_ds'); if (wrMain && wN.WL.NEWUI.sel !== A.id(wrMain)) { wN.WL.NEWUI.select(A.id(wrMain)); await sleep(600); }
+      var chips = Array.prototype.slice.call(wN.document.querySelectorAll('.uchips .uchip'));
       var crit = chips.filter(function (c) { return /^\s*Crit/i.test(c.textContent); })[0], hit = chips.filter(function (c) { return /^\s*Hit/i.test(c.textContent); })[0];
       T.ok(crit && hit, 'the Hit and Crit chips are shown');
       if (!crit || !hit) return;

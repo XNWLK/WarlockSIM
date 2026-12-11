@@ -218,7 +218,7 @@
   var OPT_LABEL = { cheat: 'Cheat mode', weightStats: 'Stat weights for', activesTimeline: 'Cooldown timeline', activesRacialSplit: 'Cooldown timeline: one per race',
     activesAmpLeft: 'Pop cooldowns: Amplify Curse seconds left', trinketUse: 'Trinket use', alwaysShowBestTrees: 'Best build of each tree always shown' };
   var TOP_IDS = { petSpPct: 'p_spPct', bossArmor: 'bossArmor', levelResist: 'o_levelRes', 'succ.apPerSp': 'p_succAp', 'succ.baseDps': 'p_succBase', 'resist.shadow': 'resShadow', 'resist.fire': 'resFire' };
-  var GM = { preBis: 'Realistic Pre-BiS', maxBis: 'Max Pre-BiS', custom: 'Custom' }, LIST_MODES = { preBis: 1, maxBis: 1 };
+  var GM = { p1Bis: 'Phase 1 BiS', preBis: 'Realistic Pre-BiS', maxBis: 'Max Pre-BiS', custom: 'Custom' }, LIST_MODES = { p1Bis: 1, preBis: 1, maxBis: 1 };   // round 334: + Phase 1 BiS
   var GEAR_STATS = WL.GEAR_STAT_KEYS || ['sp', 'shadowSp', 'fireSp', 'hitPct', 'critPct', 'hastePct', 'pierce', 'spellPen', 'int', 'spi', 'sta', 'mp5'];
   // the build whose Pre-BiS list (of that gear mode) has exactly the items of this gear builder, or null
   function listKeyOf(mode, gb) {
@@ -281,7 +281,7 @@
       var id = k === 'critIncludesAll' ? 'o_critAll' : 'g_' + k;
       add('gear.' + k, labelText(id), 'stats', valOf(id, a.gear[k]), valOf(id, b.gear[k]));
     });
-    // A Pre-BiS list (Realistic / Max) became your own gear. Its items unchanged = a value typed in the Stats card did it
+    // A gear list (Phase 1 BiS / Realistic / Max) became your own gear. Its items unchanged = a value typed in the Stats card did it
     // (app.js turns the list into Custom gear): the sheet values that differ from the list's are Stats changes. Items
     // changed too (the Gear tab): the values you typed on top of them are.
     var listKey = LIST_MODES[a.gm] && b.gm === 'custom' ? listKeyOf(a.gm, b.gb) : null;

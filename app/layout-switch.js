@@ -22,7 +22,7 @@
       if (A.readSettings) A.readSettings();                     // values typed but not yet read
       var d = WL.settingsDiff(JSON.parse(A.snapshot()));
       if (!Object.keys(d).length) return Promise.resolve('');
-      return WL.encodeShare({ v: 1, d: d, f: WL.defaultsMark() }).then(function (code) { return '#share=' + code; }, function () { return ''; });
+      return WL.encodeShare({ v: 1, d: d, f: WL.defaultsMark(), g: WL.PAGE_GEAR_MODE }).then(function (code) { return '#share=' + code; }, function () { return ''; });
     } catch (e) { return Promise.resolve(''); }
   }
   function go(btn) {

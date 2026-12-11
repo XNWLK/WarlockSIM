@@ -41,7 +41,8 @@ Click a build for:
 
 ### Your setup
 - **Stats:** spell power (also Shadow / Fire only), hit, crit, haste, Intellect, Spirit, Stamina, MP5, Spell Pierce;
-  a **quick setup** bar above the build list switches between Pre-BiS gear (every build in its own pre-raid list; the default) and
+  a **quick setup** bar above the build list switches between Phase 1 BiS gear (every build in its own Phase 1 best-in-slot list,
+  raid loot included; the default), Realistic Pre-BiS and Max Pre-BiS (every build in its own pre-raid list, no raid items) and
   Custom (your own gear, starting naked), and between the default and the
   maximum set of buffs and consumables; **presets** (one "Presets ▾" list: load, save, delete) and **Restore all defaults** sit next to
   "Your character and the fight". Buffs are a compact grid; consumables one slot per group.

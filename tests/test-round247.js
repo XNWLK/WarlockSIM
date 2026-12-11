@@ -36,11 +36,12 @@
     T.eq(G.wrack_ds.sums.int, 98, 'Wrack DS: 98 Intellect from gear and enchants (2026-12-10: Sageblade 6, Book of the Dead 15, off-hand enchant 6; 71 from round 259: Channeler\'s Ring 14 for Songstone of Ironforge 7; 64 in rounds 251–258, Headmaster\'s Charge has none, no Intellect enchant; 104 in rounds 247–250)');
 
     T.group('the gear sheet');
-    var c = WL.pageDefaultConfig(), now = WL.gearSheet(preBisGb('wrack_ds'), c), i22 = WL.gearSheet(preBisGb('wrack_ds', 2568), c);
+    var c = WL.pageDefaultConfig(); c.gearMode = 'preBis';   // round 334: the page starts on Phase 1 BiS; this checks the Realistic list
+    var now = WL.gearSheet(preBisGb('wrack_ds'), c), i22 = WL.gearSheet(preBisGb('wrack_ds', 2568), c);
     T.near(now.enchants.sp - i22.enchants.sp, 30, 1e-9, 'Wrack DS\'s Pre-BiS sheet: +30 Spell Power from the weapon enchant (2026-12-10; +65 from round 251; enchants ' + now.enchants.sp + ' SP vs ' + i22.enchants.sp + ' with Intellect +22)');
     T.near(i22.sheet.int - now.sheet.int, 22, 1e-9, '… and Intellect +22 in its place would still give +22 on the sheet\'s Intellect');
     var g = WL.cfgFor(bk('wrack_ds'), c);
-    T.eq(g.gearBuilder.enchants.mainHand.id, 2504, 'WL.cfgFor (the page\'s default gear): Wrack DS wields Spell Power +30 (2026-12-10; +65 Spell Power from round 251)');
+    T.eq(g.gearBuilder.enchants.mainHand.id, 2504, 'WL.cfgFor (Realistic Pre-BiS, the page\'s default gear rounds 211–333): Wrack DS wields Spell Power +30 (2026-12-10; +65 Spell Power from round 251)');
     T.near(g.gear.int, now.sheet.int, 1e-9, 'WL.cfgFor\'s Intellect = the gear builder\'s (' + g.gear.int + ')');
     T.ok(!WL.equippedEnchantFx(g).length, 'no weapon enchant effect on Wrack DS');
     T.eq(WL.equippedEnchantFx(WL.cfgFor(bk('demo_pact_succ_sb'), c)).length, 1, '2026-12-10: Shadow Demo has Revelation in the fight again, on its Sageblade (rounds 251 … 332: none, +65 Spell Power on its staff)');

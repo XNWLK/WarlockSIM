@@ -373,7 +373,9 @@ WL.DEFAULT_CONFIG = {
 // the page's gear mode. 'preBis' = every build fights in its own Pre-BiS gear (data/pre-bis-gear.js, engine/stats.js
 // WL.cfgFor). WL.DEFAULT_CONFIG itself has no gear mode, so the engine's own default stays the gear above (the tests use it);
 // the page, the shipped results and share links start from WL.pageDefaultConfig() (engine/settings-code.js).
-WL.PAGE_GEAR_MODE = 'preBis';
+// Round 334 (user: "now have a p1 bis gear preset in the sim as well and make that the default"): 'p1Bis' = every build in its
+// own Phase 1 BiS list, raid loot included (data/pre-bis-gear.js WL.P1_BIS_GEAR); rounds 211–333: 'preBis' (Realistic Pre-BiS).
+WL.PAGE_GEAR_MODE = 'p1Bis';
 
 // Round 212 (user: "change the default buffs & consumables to everything you'd have in an ideal phase 1 scenario"; the
 // user's answers: Mana Spring Totem on, Wizard Oil instead of Brilliant Wizard Oil — "brilliant wizard oil is phase 4, add

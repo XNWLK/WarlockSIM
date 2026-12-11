@@ -44,7 +44,7 @@
       out.forEach(function (st) { Object.keys(st).forEach(function (k) { x.sums[k] = (x.sums[k] || 0) - st[k]; }); });
       [to, en65].forEach(function (st) { Object.keys(st).forEach(function (k) { x.sums[k] = (x.sums[k] || 0) + st[k]; }); });
       WL.PRE_BIS_GEAR.destro_incin_ds = x;
-      try { c = WL.cfgFor(b, WL.pageDefaultConfig()); } finally { WL.PRE_BIS_GEAR.destro_incin_ds = keep; }
+      try { var pc = WL.pageDefaultConfig(); pc.gearMode = 'preBis'; c = WL.cfgFor(b, pc); } finally { WL.PRE_BIS_GEAR.destro_incin_ds = keep; }   // round 334: the Realistic list (the page starts on Phase 1 BiS)
       var s = WL.computeStats(b, 'undead', c), t = WL.buildSpellTable(b, s, c), sum = 0;
       for (var i = 0; i < N; i++) { var fp = WL.fightParams(c, i); sum += WL.simulateOnce(b, 'undead', c, { stats: s, table: t, seed: fp.seed, duration: fp.duration, log: false }).dps; }
       return sum / N;

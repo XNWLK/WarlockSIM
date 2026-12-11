@@ -73,7 +73,7 @@
     first.concat(all.filter(function (k) { return first.indexOf(k) < 0; })).forEach(function (k) { p[k] = 1; });
     A.savePins();
   }
-  function listMode() { var g = (A.runCfg || {}).gearMode; return g === 'preBis' || g === 'maxBis'; }
+  function listMode() { var g = (A.runCfg || {}).gearMode; return g === 'p1Bis' || g === 'preBis' || g === 'maxBis'; }   // round 334: + Phase 1 BiS
   // a column's race: 'best' (the build's best race) or a race key; the row it means
   var colRace = {};
   function raceRow(key, rv) { return rv && rv !== 'best' ? rowAt(key, rv) || A.bestRow(key) : A.bestRow(key); }
@@ -617,7 +617,7 @@
       stl.filter(function (s) { return !s[3] || C.some(function (c) { var v = s[1](c.r.stats || {}); return v && Math.abs(v) > 1e-9; }); }).map(function (s) {
         var va = s[1](a.r.stats || {});
         return '<tr><td class="dxc-txt">' + s[0] + '</td>' + C.map(function (c, j) { return dcell(s[1](c.r.stats || {}), va, s[2], 1, j); }).join('') + '</tr>';   // labels may wrap (four pins)
-      }).join('') + '</tbody></table></div><p class="note">' + (listMode() ? 'Same buffs and consumables for all; each build wears its own Pre-BiS list, so the gear differs too. The other differences come from talents, race, pet and weapon stone.'
+      }).join('') + '</tbody></table></div><p class="note">' + (listMode() ? 'Same buffs and consumables for all; each build wears its own gear list, so the gear differs too. The other differences come from talents, race, pet and weapon stone.'
       : 'Same gear, buffs and consumables for all: the differences come from talents, race, pet and weapon stone.') + '</p></div>';
     // ---- Where the time goes: seconds per fight on each spell (cast, channel or GCD), Life Tap, idle ----
     var tk = {}; C.forEach(function (c) { Object.keys(c.r.bySpell || {}).forEach(function (k) { if (c.r.bySpell[k].castTime > 0.05 && k.indexOf('pet:') !== 0) tk[k] = 1; }); });

@@ -44,7 +44,7 @@
         x.slots.finger1 = id;                              // the list with the other ring, its sums moved by the two rings' own stats
         Object.keys(from).concat(Object.keys(to)).filter(function (s, i, a) { return a.indexOf(s) === i; }).forEach(function (s) { x.sums[s] = (x.sums[s] || 0) - (from[s] || 0) + (to[s] || 0); });
         WL.PRE_BIS_GEAR[k] = x;
-        try { c = WL.cfgFor(b, WL.pageDefaultConfig()); } finally { WL.PRE_BIS_GEAR[k] = keep; }
+        try { var pc = WL.pageDefaultConfig(); pc.gearMode = 'preBis'; c = WL.cfgFor(b, pc); } finally { WL.PRE_BIS_GEAR[k] = keep; }   // round 334: the Realistic list (the page starts on Phase 1 BiS)
         var s = WL.computeStats(b, race, c), t = WL.buildSpellTable(b, s, c);
         for (var i = 0; i < N; i++) { var fp = WL.fightParams(c, i); n += WL.simulateOnce(b, race, c, { stats: s, table: t, seed: fp.seed, duration: fp.duration, log: false }).dps; }
         return n / N;

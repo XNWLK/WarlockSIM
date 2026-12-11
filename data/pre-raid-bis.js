@@ -287,3 +287,113 @@ WL.MAX_PRE_RAID_BIS_ENCHANTS = {
   wrack_ds: { head: 2544, neck: 8218, chest: 8492, wrist: 7665, hands: 8492, legs: 2544, feet: 8492, mainHand: 7662 },
 };
 // ---- end Max Pre-BiS ----
+// ---- Phase 1 BiS (round 334) ----
+// Round 334 (user: "now have a p1 bis gear preset in the sim as well and make that the default"): per build its Phase 1 best-in-slot
+// list, raid loot included (Barrow Deeps, Onyxia's Lair, Hyjal Summit): the BiS page's Phase 1 lists of 2026-12-11 (searched
+// from the Max Pre-BiS lists with the Phase 1 raid items in the pool, then real fights, page defaults; items and enchants as
+// the page shows them). tools/gen-pre-bis.js → data/pre-bis-gear.js WL.P1_BIS_GEAR; the quick setup's "Phase 1 BiS"
+// (cfg.gearMode 'p1Bis', the page's default gear since round 334). Their effects reach the fight through the gear builder's
+// items, as in the other lists: Demonheart Raiment 4 (+21 spell power, only with Boss type Demon) and 5 (Life Tap +20% mana),
+// Prism of Duality's proc, Revelation, Book of the Dead.
+WL.P1_BIS = {
+  demo_pact_succ_sb: { // Demonology – Pact, Succubus out, Shadow Bolt
+    head: 280887,       // Demonheart Skullcap (Hyjal Summit)
+    neck: 278495,       // King's Covenant (raid, boss not yet known)
+    shoulder: 280882,   // Demonheart Spaulders (Hyjal Summit)
+    back: 278539,       // Astral Veil (Hyjal Summit)
+    chest: 280883,      // Demonheart Robes (Hyjal Summit)
+    wrist: 19595,       // Dryad's Wrist Bindings
+    hands: 280888,      // Demonheart Gloves (Hyjal Summit)
+    waist: 18405,       // Belt of the Archmage
+    legs: 280886,       // Demonheart Leggings (Hyjal Summit)
+    feet: 278463,       // Shriekstep Slippers (raid, boss not yet known)
+    finger1: 278395,    // Band of the Bound Wyrm (raid, boss not yet known)
+    finger2: 272406,    // Channeler's Ring
+    trinket1: 278304,   // Prism of Duality (Hyjal Summit)
+    trinket2: 272438,   // Weakness Analyzer
+    mainHand: 22383,    // Sageblade
+    offHand: 13353,     // Book of the Dead
+    ranged: 278226,     // Wand of Forgotten Wails (Hyjal Summit)
+  },
+  demo_pact_fire: { // Demonology – Pact, Imp out, Fire
+    head: 280887,       // Demonheart Skullcap (Hyjal Summit)
+    neck: 278495,       // King's Covenant (raid, boss not yet known)
+    shoulder: 280882,   // Demonheart Spaulders (Hyjal Summit)
+    back: 278539,       // Astral Veil (Hyjal Summit)
+    chest: 280883,      // Demonheart Robes (Hyjal Summit)
+    wrist: 279047,      // Black Court Bindings (Onyxia's Lair)
+    hands: 280888,      // Demonheart Gloves (Hyjal Summit)
+    waist: 18405,       // Belt of the Archmage
+    legs: 278389,       // Wildweave Pants (Hyjal Summit)
+    feet: 280889,       // Demonheart Boots (Hyjal Summit)
+    finger1: 278395,    // Band of the Bound Wyrm (raid, boss not yet known)
+    finger2: 12543,     // Songstone of Ironforge
+    trinket1: 278304,   // Prism of Duality (Hyjal Summit)
+    trinket2: 272438,   // Weakness Analyzer
+    mainHand: 20220,    // Ironbark Staff
+    ranged: 278226,     // Wand of Forgotten Wails (Hyjal Summit)
+  },
+  destro_incin_succ: { // Destruction – Incinerate, Succubus out
+    head: 280887,       // Demonheart Skullcap (Hyjal Summit)
+    neck: 278495,       // King's Covenant (raid, boss not yet known)
+    shoulder: 280882,   // Demonheart Spaulders (Hyjal Summit)
+    back: 278539,       // Astral Veil (Hyjal Summit)
+    chest: 280883,      // Demonheart Robes (Hyjal Summit)
+    wrist: 279047,      // Black Court Bindings (Onyxia's Lair)
+    hands: 280888,      // Demonheart Gloves (Hyjal Summit)
+    waist: 18405,       // Belt of the Archmage
+    legs: 280886,       // Demonheart Leggings (Hyjal Summit)
+    feet: 11822,        // Omnicast Boots
+    finger1: 12543,     // Songstone of Ironforge
+    finger2: 278395,    // Band of the Bound Wyrm (raid, boss not yet known)
+    trinket1: 278304,   // Prism of Duality (Hyjal Summit)
+    trinket2: 272438,   // Weakness Analyzer
+    mainHand: 20220,    // Ironbark Staff
+    ranged: 278226,     // Wand of Forgotten Wails (Hyjal Summit)
+  },
+  destro_incin_ds: { // Destruction – Incinerate, Succubus sacrificed
+    head: 280887,       // Demonheart Skullcap (Hyjal Summit)
+    neck: 278495,       // King's Covenant (raid, boss not yet known)
+    shoulder: 280882,   // Demonheart Spaulders (Hyjal Summit)
+    back: 278539,       // Astral Veil (Hyjal Summit)
+    chest: 280883,      // Demonheart Robes (Hyjal Summit)
+    wrist: 279047,      // Black Court Bindings (Onyxia's Lair)
+    hands: 280888,      // Demonheart Gloves (Hyjal Summit)
+    waist: 18405,       // Belt of the Archmage
+    legs: 280886,       // Demonheart Leggings (Hyjal Summit)
+    feet: 11822,        // Omnicast Boots
+    finger1: 12543,     // Songstone of Ironforge
+    finger2: 278395,    // Band of the Bound Wyrm (raid, boss not yet known)
+    trinket1: 278304,   // Prism of Duality (Hyjal Summit)
+    trinket2: 272438,   // Weakness Analyzer
+    mainHand: 20220,    // Ironbark Staff
+    ranged: 278226,     // Wand of Forgotten Wails (Hyjal Summit)
+  },
+  wrack_ds: { // Wrack DS – Affliction (Wrack), Imp sacrificed
+    head: 279484,       // Shawl of the Seventh Vision (Hyjal Summit)
+    neck: 278495,       // King's Covenant (raid, boss not yet known)
+    shoulder: 280882,   // Demonheart Spaulders (Hyjal Summit)
+    back: 278539,       // Astral Veil (Hyjal Summit)
+    chest: 14153,       // Robe of the Void
+    wrist: 19595,       // Dryad's Wrist Bindings
+    hands: 280888,      // Demonheart Gloves (Hyjal Summit)
+    waist: 18405,       // Belt of the Archmage
+    legs: 279495,       // Leggings of Overwhelming Power (raid, boss not yet known)
+    feet: 278463,       // Shriekstep Slippers (raid, boss not yet known)
+    finger1: 278395,    // Band of the Bound Wyrm (raid, boss not yet known)
+    finger2: 22433,     // Don Mauricio's Band of Domination
+    trinket1: 18467,    // Royal Seal of Eldre'Thalas
+    trinket2: 272438,   // Weakness Analyzer
+    mainHand: 20220,    // Ironbark Staff
+    ranged: 278226,     // Wand of Forgotten Wails (Hyjal Summit)
+  },
+};
+// The enchants of each Phase 1 list (the BiS page's, 2026-12-11).
+WL.P1_BIS_ENCHANTS = {
+  demo_pact_succ_sb: { head: 2544, neck: 8218, chest: 8492, wrist: 7665, hands: 8492, legs: 2544, feet: 8492, mainHand: 8217, offHand: 7661 },
+  demo_pact_fire: { head: 2544, neck: 8218, chest: 8492, wrist: 7665, hands: 8492, legs: 2544, feet: 8492, mainHand: 7662 },
+  destro_incin_succ: { head: 2544, neck: 8218, chest: 8492, wrist: 7665, hands: 931, legs: 2544, feet: 8492, mainHand: 7662 },
+  destro_incin_ds: { head: 2544, neck: 8218, chest: 8492, wrist: 7665, hands: 931, legs: 2544, feet: 8492, mainHand: 7662 },
+  wrack_ds: { head: 2544, neck: 8218, chest: 8492, wrist: 7665, hands: 8492, legs: 2544, feet: 8492, mainHand: 7662 },
+};
+// ---- end Phase 1 BiS ----

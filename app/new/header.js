@@ -83,9 +83,9 @@
     var pre = WL.PRECAST_SPELLS && WL.PRECAST_SPELLS.indexOf(f.precast) >= 0 ? ((WL.SPELLS[f.precast] || {}).name || f.precast) + ' precast' : '';
     return [f.duration + ' s' + (v ? ' ' + v : ''), t > 1 ? t + ' targets' : '', pre, fmt(f.iterations) + ' fights'].filter(Boolean).join(' · ');
   }
-  function gearShort(c) { return c && c.gearMode === 'maxBis' ? 'Max Pre-BiS' : c && c.gearMode === 'preBis' ? 'Realistic Pre-BiS' : 'your gear'; }
+  function gearShort(c) { return c && c.gearMode === 'p1Bis' ? 'Phase 1 BiS' : c && c.gearMode === 'maxBis' ? 'Max Pre-BiS' : c && c.gearMode === 'preBis' ? 'Realistic Pre-BiS' : 'your gear'; }   // round 334: + Phase 1 BiS
   function gearLong(c) {
-    if (c && (c.gearMode === 'preBis' || c.gearMode === 'maxBis')) return gearShort(c) + ' gear: each build in its own list';
+    if (c && (c.gearMode === 'p1Bis' || c.gearMode === 'preBis' || c.gearMode === 'maxBis')) return gearShort(c) + ' gear: each build in its own list';
     var g = (c && c.gear) || {};
     return 'Your own gear: ' + fmt(g.sp) + ' spell power, ' + pct(g.hitPct) + '% hit, ' + pct(g.critPct) + '% crit (the sheet)';
   }

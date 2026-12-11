@@ -29,18 +29,19 @@ the fights.
 **Default settings**
 
 <!-- gen:gear -->
-- **Gear: Pre-BiS** — every build fights in its own pre-raid best-in-slot list (Phase 1, no raid items), its items and set bonuses counted as in the gear builder (character sheet, before talents, racials and weapon stone):
+- **Gear: Phase 1 BiS** — every build fights in its own Phase 1 best-in-slot list, raid loot included (Barrow Deeps, Onyxia's Lair, Hyjal Summit), its items and set bonuses counted as in the gear builder (character sheet, before talents, racials and weapon stone):
 
 | Build | Spell power | Hit | Crit | Intellect | Spirit | Stamina | Spell Pierce |
 |---|---|---|---|---|---|---|---|
-| Shadow Demo | 362 + 72 Shadow | 8.8% | 6.5% | 118 | 28 | 92 | 0 |
-| Fire Demo | 469 | 8.8% | 6.35% | 109 | 24 | 85 | 0 |
-| Incinerate Pandemic | 463 | 8.8% | 6.35% | 109 | 24 | 85 | 0 |
-| Incinerate DS | 463 | 8.8% | 6.35% | 109 | 24 | 85 | 0 |
-| Wrack DS | 305 + 219 Shadow | 5% | 7.17% | 98 | 28 | 64 | 0 |
+| Shadow Demo | 393 + 50 Shadow | 13.6% | 9.42% | 173 | 51 | 158 | 4 |
+| Fire Demo | 462 + 33 Fire | 11.2% | 11.28% | 165 | 0 | 178 | 6 |
+| Incinerate Pandemic | 453 + 33 Fire | 11.4% | 11.17% | 158 | 11 | 164 | 6 |
+| Incinerate DS | 453 + 33 Fire | 11.4% | 11.17% | 158 | 11 | 164 | 6 |
+| Wrack DS | 442 + 125 Shadow | 7.1% | 11.55% | 121 | 40 | 157 | 0 |
 
 - **Fight:** 180 s ±5 s, 1,000 fights per build and race, 1 target, execute phase below 35% boss health, healing on you 1,000 every 10 s.
-- **Custom** (the other gear button): your own gear, starting naked — every gear value 0; the level-60 base Intellect, Spirit, Stamina and crit stay.
+- **Realistic Pre-BiS** and **Max Pre-BiS** (the other list buttons, round 334: no longer the default): every build in its own pre-raid list, no raid items.
+- **Custom** (the last gear button): your own gear, starting naked — every gear value 0; the level-60 base Intellect, Spirit, Stamina and crit stay.
 <!-- /gen:gear -->
 
 **Length.** Each fight lasts the set duration plus or minus up to the variation, drawn evenly per fight. That keeps a
@@ -269,58 +270,58 @@ Pandemic names. No spell gets both: Ruin covers Destruction spells, Pandemic cov
 ## 4. Worked examples
 
 <!-- gen:examples -->
-The examples use the build **Shadow Demo** as an Undead in its Pre-BiS gear with the default raid buffs and boss debuffs. Every number below is checked against the sim's own value when this document is generated.
+The examples use the build **Shadow Demo** as an Undead in its Phase 1 BiS gear with the default raid buffs and boss debuffs. Every number below is checked against the sim's own value when this document is generated.
 
 #### 1. The character's stats
-- Intellect: (110 base − 2 Undead + 118 gear + 31 Arcane Intellect / Brilliance (replaces Elixir of the Owl) + 16 Mark / Gift of the Wild) × 1.10 Blessing of Kings = **300.3**
-- Spirit: (115 base + 5 Undead + 28 gear + 16 Mark / Gift of the Wild + 40 Divine Spirit / Prayer of Spirit (replaces Elixir of Sages)) × 1.10 Blessing of Kings = **224.4**
-- Stamina: (65 base + 1 Undead + 92 gear + 16 Mark / Gift of the Wild + 70 Power Word: Fortitude) × 1.09 Demonic Embrace × 1.10 Blessing of Kings = **292.6**
-- Maximum mana: (1,373 + 20 + 15 × (300.3 − 20)) × 1.15 Fel Vitality = **6,437.1**
-- Maximum health: 1,414 + 20 + 15 × (292.6 − 20) = **5,522.3**
-- Spell power: 362 gear + 150 Flask of Supreme Power + 35 Greater Arcane Elixir + 28 Baked Salmon / Lobster Stew + 24 Wizard Oil + 60 Demonic Knowledge = **659**; Shadow spells: + 72 gear + 21 Major Spellstone + 40 Elixir of Shadow Power = **792**
-- Hit: 83 base against a level-63 boss + 1 Suppression + 8.8 gear = **92.8%**
-- Crit: 6.5 sheet + 1.24 from 74.3 Intellect above the sheet ÷ 60 + 3 Moonkin Form aura + 2 Elixir of the Owl (does not stack with Elixir of Sages) − 0.03 from the Undead's −2 Intellect ÷ 60 = **12.71%**
-- Haste: **3%** (Major Spellstone + Wizard Oil).
+- Intellect: (110 base − 2 Undead + 173 gear + 31 Arcane Intellect / Brilliance (replaces Elixir of the Owl) + 16 Mark / Gift of the Wild) × 1.10 Blessing of Kings = **360.8**
+- Spirit: (115 base + 5 Undead + 51 gear + 16 Mark / Gift of the Wild + 40 Divine Spirit / Prayer of Spirit (replaces Elixir of Sages)) × 1.10 Blessing of Kings = **249.7**
+- Stamina: (65 base + 1 Undead + 158 gear + 16 Mark / Gift of the Wild + 70 Power Word: Fortitude) × 1.09 Demonic Embrace × 1.10 Blessing of Kings = **371.7**
+- Maximum mana: (1,373 + 20 + 15 × (360.8 − 20)) × 1.15 Fel Vitality = **7,480.7**
+- Maximum health: 1,414 + 20 + 15 × (371.7 − 20) = **6,709.4**
+- Spell power: 393 gear + 150 Flask of Supreme Power + 35 Greater Arcane Elixir + 28 Baked Salmon / Lobster Stew + 24 Wizard Oil + 60 Demonic Knowledge = **690**; Shadow spells: + 50 gear + 21 Major Spellstone + 40 Elixir of Shadow Power = **801**
+- Hit: 83 base against a level-63 boss + 1 Suppression + 13.6 gear = **97.6%**
+- Crit: 9.42 sheet + 1.33 from 79.8 Intellect above the sheet ÷ 60 + 3 Moonkin Form aura + 2 Elixir of the Owl (does not stack with Elixir of Sages) − 0.03 from the Undead's −2 Intellect ÷ 60 = **15.72%**
+- Haste: **2%** (Major Spellstone + Wizard Oil).
 
 #### 2. Shadow Bolt
-1. Base hit: 251 + 0.857 × 792 = 929.7
+1. Base hit: 251 + 0.857 × 801 = 937.5
 2. Direct talent group (these add up): Agonizing Flames +10% → × 1.10
 3. Auras (each multiplies): 1.15 Demonic Sacrifice (Imp) × 1.10 Master Demonologist (Succubus) × 1.03 Soul Link = × 1.3029
-4. Hit before the boss's debuffs: 929.7 × 1.10 × 1.3029 = **1,332.6**
-5. With Curse of the Elements (× 1.10) and Improved Shadow Bolt (× 1.20) on the boss: **1,759**
-6. A crit (chance 12.71%) deals × 2 with Ruin: **3,517.9**
-7. Cast time: 3 s − 0.5 s Bane = 2.5 s, ÷ 1.03 haste = 2.43 s. It misses 7.2% of the time.
+4. Hit before the boss's debuffs: 937.5 × 1.10 × 1.3029 = **1,343.6**
+5. With Curse of the Elements (× 1.10) and Improved Shadow Bolt (× 1.20) on the boss: **1,773.6**
+6. A crit (chance 15.72%) deals × 2 with Ruin: **3,547.1**
+7. Cast time: 3 s − 0.5 s Bane = 2.5 s, ÷ 1.02 haste = 2.45 s. It misses 2.4% of the time.
 
 #### 3. Corruption
-1. Base tick: 57 + 0.2 × 792 = 215.4
+1. Base tick: 57 + 0.2 × 801 = 217.2
 2. Periodic talent group: Improved Corruption +2% → × 1.02
-3. Auras: × 1.3029 as above → **286.3** per tick
-4. With the curse and Improved Shadow Bolt on the boss: **377.9** per tick, 6 ticks = 2,267.2 before crits
-5. Every tick rolls its own crit (12.71%, × 1.5). The spell power is read at each tick, so a potion or Blood Fury that starts later still counts for the ticks after it.
+3. Auras: × 1.3029 as above → **288.7** per tick
+4. With the curse and Improved Shadow Bolt on the boss: **381** per tick, 6 ticks = 2,286.2 before crits
+5. Every tick rolls its own crit (15.72%, × 1.5). The spell power is read at each tick, so a potion or Blood Fury that starts later still counts for the ticks after it.
 
 #### 4. Bane of Doom
-(1,742 + 4 × 792) × 1.3029 auras = **6,397.5**; with the curse and Improved Shadow Bolt on the boss **8,444.7**; a crit deals × 1.5.
+(1,742 + 4 × 801) × 1.3029 auras = **6,444.4**; with the curse and Improved Shadow Bolt on the boss **8,506.6**; a crit deals × 1.5.
 
 #### 5. Touch of the Grave
-5,522.3 health × 4% = **220.9**. Nothing multiplies it: no aura, no curse, no Improved Shadow Bolt, no Power Infusion. No spell power, no crit, no resist roll. 30% chance per landed damaging cast, then nothing for 15 s. It heals you for 220.9 × 1.25 × the leech factor 1 = **276.1**.
+6,709.4 health × 4% = **268.4**. Nothing multiplies it: no aura, no curse, no Improved Shadow Bolt, no Power Infusion. No spell power, no crit, no resist roll. 30% chance per landed damaging cast, then nothing for 15 s. It heals you for 268.4 × 1.25 × the leech factor 1 = **335.5**.
 
 #### 6. The Succubus
-- Attack table of one swing: her melee hit = 8/17 × your spell hit 9.8% = 4.61%; miss 8% − 4.61% = **3.39%**, dodge **6.5%**, glancing blow **40%** (at 65% damage), crit your spell crit 12.71 − 4.8 = **7.91%** (× 2), normal hit the remaining **42.21%**.
-- Attack power from you: 792 spell power (generic + your better school) ÷ 6 = 132. Damage per second: 73.5 + 132 ÷ 14 = 82.93.
+- Attack table of one swing: her melee hit = 8/17 × your spell hit 14.6% = 6.87%; miss 8% − 6.87% = **1.13%**, dodge **6.5%**, glancing blow **40%** (at 65% damage), crit your spell crit 15.72 − 4.8 = **10.92%** (× 2), normal hit the remaining **41.45%**.
+- Attack power from you: 801 spell power (generic + your better school) ÷ 6 = 133.5. Damage per second: 73.5 + 133.5 ÷ 14 = 83.04.
 - Boss armor: 3,731 − armor debuffs = 976 → 976 ÷ (976 + 5,500) = 15.07% less physical damage.
-- One normal swing: 82.93 × 2 s × (1 − 0.1507) × 1.10 Unholy Power × 1.03 Soul Link = **159.6**. Master Demonologist and Curse of the Elements do not apply to melee.
-- Her spell power: 10% of 792 (generic + your better school) + 60 Demonic Knowledge = 139.2.
-- Lash of Pain: (50 × 1.30 Improved Sayaad + 0.429 × 139.2) × 1.10 × 1.03 × 1.10 Master Demonologist × 1.10 curse = **171**; it crits with your spell crit (12.71%) for × 1.5.
-- Demonic Brand hit: (66.5 + 0.078 × 792 Shadow spell power) × the same four multipliers = **175.9**. It cannot miss or crit.
+- One normal swing: 83.04 × 2 s × (1 − 0.1507) × 1.10 Unholy Power × 1.03 Soul Link = **159.8**. Master Demonologist and Curse of the Elements do not apply to melee.
+- Her spell power: 10% of 801 (generic + your better school) + 60 Demonic Knowledge = 140.1.
+- Lash of Pain: (50 × 1.30 Improved Sayaad + 0.429 × 140.1) × 1.10 × 1.03 × 1.10 Master Demonologist × 1.10 curse = **171.5**; it crits with your spell crit (15.72%) for × 1.5.
+- Demonic Brand hit: (66.5 + 0.078 × 801 Shadow spell power) × the same four multipliers = **176.8**. It cannot miss or crit.
 
 #### 7. Life Tap
-424 + 224.4 Spirit = **648.4 mana** for 424 health and one global cooldown (this build has no Improved Life Tap; with 2/2 it would be 778.1).
+424 + 249.7 Spirit = **673.7 mana** for 424 health and one global cooldown (this build has no Improved Life Tap; with 2/2 it would be 808.4).
 
 #### 8. Talents of one group add up: Immolate and Incinerate
-Build **Incinerate Pandemic**, Undead, default settings; Fire spell power 700 + 31 Major Firestone + Wizard Oil = 731. No auras: this build has no Demonology points.
-- Immolate's hit: (146 + 0.2 × 731) × (1 + 10% Agonizing Flames + 50% Aftermath) = 292.2 × 1.60 = **467.5**. The two talents add to 60%; they do not multiply to 65%.
-- Immolate's burn, per tick: (52 + 0.13 × 731) × (1 + 10% Agonizing Flames) = **161.7**; 5 ticks.
-- Incinerate: (217 + 0.714 × 731) × 1.10 Agonizing Flames = 812.8; × 1.25 with Immolate on the boss × 1.10 curse × 1.20 Shadow and Flame (after a Shadowburn) = **1,341.2**; a crit (14.54%) deals × 2.
+Build **Incinerate Pandemic**, Undead, default settings; Fire spell power 690 + 64 Major Firestone + Wizard Oil = 754. No auras: this build has no Demonology points.
+- Immolate's hit: (146 + 0.2 × 754) × (1 + 10% Agonizing Flames + 50% Aftermath) = 296.8 × 1.60 = **474.9**. The two talents add to 60%; they do not multiply to 65%.
+- Immolate's burn, per tick: (52 + 0.13 × 754) × (1 + 10% Agonizing Flames) = **165**; 5 ticks.
+- Incinerate: (217 + 0.714 × 754) × 1.10 Agonizing Flames = 830.9; × 1.25 with Immolate on the boss × 1.10 curse × 1.20 Shadow and Flame (after a Shadowburn) = **1,371**; a crit (19.44%) deals × 2.
 
 #### 9. Resistance before the curse, and Spell Pierce
 - Before Curse of the Elements is up the boss has 24 level resistance: on average 4.59% of each direct hit is resisted - 65.6% of them lose 0%, 22.9% of them lose 10%, 11.5% of them lose 20%. A DoT or channel tick rolls a tenth of that (0.46%); so does a Rain of Fire tick (round 241), while Hellfire's ticks roll like hits.
@@ -498,10 +499,10 @@ Demons are simulated as their own actors: they cast, swing, miss, crit and run o
 <!-- gen:pets -->
 | Demon | Spell | Melee | Mana |
 |---|---|---|---|
-| Imp | Firebolt: 45.2 + 0.571 × demon SP, Fire, 2 s cast, 115 mana | — | 2,000, 30% of your Intellect as MP5 (18.2 a second at 303 Intellect: Shadow Demo in its Pre-BiS gear, Human, the page buffs) |
-| Succubus | Lash of Pain: 50 + 0.429 × demon SP, Shadow, instant, 12 s cooldown, 160 mana | 73.5 base DPS, one swing every 2 s, crit = your spell crit, 5 yd range | 2,000, 10% of your Intellect as MP5 (6.1 a second at 303 Intellect: Shadow Demo in its Pre-BiS gear, Human, the page buffs) |
+| Imp | Firebolt: 45.2 + 0.571 × demon SP, Fire, 2 s cast, 115 mana | — | 2,000, 30% of your Intellect as MP5 (21.8 a second at 363 Intellect: Shadow Demo in its Phase 1 BiS gear, Human, the page buffs) |
+| Succubus | Lash of Pain: 50 + 0.429 × demon SP, Shadow, instant, 12 s cooldown, 160 mana | 73.5 base DPS, one swing every 2 s, crit = your spell crit, 5 yd range | 2,000, 10% of your Intellect as MP5 (7.3 a second at 363 Intellect: Shadow Demo in its Phase 1 BiS gear, Human, the page buffs) |
 | Felhunter | — | 40 base DPS, one swing every 2 s, crit = your spell crit | 2,000, +8 per second |
-| Voidwalker | — | 43.2 base DPS, one swing every 2 s, all of it × 50%, crit = your spell crit | 2,000, 10% of your Intellect as MP5 (6.1 a second at 303 Intellect: Shadow Demo in its Pre-BiS gear, Human, the page buffs) |
+| Voidwalker | — | 43.2 base DPS, one swing every 2 s, all of it × 50%, crit = your spell crit | 2,000, 10% of your Intellect as MP5 (7.3 a second at 363 Intellect: Shadow Demo in its Phase 1 BiS gear, Human, the page buffs) |
 <!-- /gen:pets -->
 
 **What a demon gets from you** (measured in Forever)
@@ -566,7 +567,7 @@ Each swing is one roll on this table, in this order:
 | Miss | 8% − her melee hit, not below 0. Her melee hit = 8/17 of your spell hit above the 83% base, so 17% spell hit → 8% → she never misses. |
 | Dodge | 6.5% |
 | Glancing blow | 40%, deals 65% damage, cannot crit |
-| Crit | her own 0.7% + your gear's crit − 4.8% (at Pre-BiS gear usually 0); deals × 2 |
+| Crit | her own 0.7% + your gear's crit − 4.8% (in the default Phase 1 BiS gear 0 for Shadow Demo, about 0.9% for Incinerate Pandemic); deals × 2 |
 | Normal hit | the rest |
 
 *Her base damage of 73.5 per second is a Season of Discovery value (assumed).* The table is the
@@ -824,7 +825,8 @@ hotfix 114309, live 2026-11-19):
 - **The 1% cut** (round 249, public evidence notes, Forever, 2026-11-23: about 150,000 hits of casters with gear
   piercing): Spell Pierce past 0 gives no bonus at all while its share is under 1%; from 1% the bonus follows the share
   as above (the share is not rounded). At level 60, 5 Spell Pierce make 0.99% (no bonus) and 6 make 1.19% (a bonus).
-  Wrack DS's Pre-BiS gear has 2 Spell Pierce, so it gets none; the other builds' 6 do count.
+  In the default Phase 1 BiS gear (round 334) Shadow Demo has 4 Spell Pierce and Wrack DS none, so neither gets a bonus;
+  Fire Demo's and the Incinerate builds' 6 do count.
 - So 15 Spell Pierce adds +2.92% to every direct hit and nothing to ticks; 24 level resistance before the curse is up
   takes 4.59% off hits, resists 4.59% of binary casts and takes 0.46% off ticks. Spell Pierce gives less per point the
   more you have (100 → +16.7%).

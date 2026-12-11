@@ -85,7 +85,7 @@
     });
 
     T.group('the fights (WL.cfgFor)');
-    var c = WL.pageDefaultConfig(), m = WL.pageDefaultConfig(); m.gearMode = 'maxBis';
+    var c = WL.pageDefaultConfig(), m = WL.pageDefaultConfig(); m.gearMode = 'maxBis'; c.gearMode = 'preBis';   // round 334: the page starts on Phase 1 BiS; c = Realistic
     KEYS.forEach(function (k) {
       [['Max', m]].filter(function () { return k !== MAX_1H; }).forEach(function (x) {   // 2026-12-10: Shadow Demo's Max list is one-handed (checked above)
         var g = WL.cfgFor(bk(k), x[1]), gb = g.gearBuilder, sh = WL.gearSheet(gb, x[1]);

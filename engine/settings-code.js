@@ -17,6 +17,10 @@ WL.RETIRED_SETTINGS = ['options.eurekaPolicy',    // round 88: Eureka! follows t
 // +20 Intellect foods Runn Tum Tuber Surprise.
 WL.RENAMED_SETTINGS = { 'cons.nightfinSoup': 'bakedSalmon', 'cons.runnTumTuber': 'soaringPamplona' };
 
+// Round 334 (user: "now have a p1 bis gear preset in the sim as well and make that the default"): the gear modes in which every
+// build fights in its own list — Phase 1 BiS (the page's default since round 334), Realistic Pre-BiS (rounds 211–333), Max Pre-BiS.
+var LIST_GM = { p1Bis: 1, preBis: 1, maxBis: 1 };
+WL.SETTINGS_LIST_MODES = Object.keys(LIST_GM);
 WL.settingsSnapshot = function (c) {
   var on = function (o) { return Object.keys(o || {}).filter(function (k) { return o[k].on; }); };
   var snap = {
@@ -36,8 +40,8 @@ WL.settingsSnapshot = function (c) {
   if (gb && gb.on) snap.gb = { slots: gb.slots || {}, manual: gb.manual || {}, enchants: gb.enchants || {} };   // enchants: round 148
   // Round 211: the gear mode — 'preBis' (every build in its own Pre-BiS gear: the gear values and the gear builder's items
   // follow from it, so they are not part of the settings) or 'custom' (your own gear: the values, and the builder if on).
-  // Round 248: 'maxBis' — every build in its own Max Pre-BiS gear, the same way.
-  snap.gm = c.gearMode === 'preBis' || c.gearMode === 'maxBis' ? c.gearMode : 'custom';
+  // Round 248: 'maxBis' — every build in its own Max Pre-BiS gear, the same way. Round 334: + 'p1Bis' (Phase 1 BiS).
+  snap.gm = LIST_GM[c.gearMode] ? c.gearMode : 'custom';
   if (snap.gm !== 'custom') { delete snap.gear; delete snap.gb; }
   return snap;
 };
@@ -108,7 +112,7 @@ WL.applySettings = function (c, o) {
   // the items you had (they no longer count).
   Object.keys(c.buffs || {}).forEach(function (k) { if (c.buffs[k].count != null) { var n = (o.counts || {})[k]; c.buffs[k].count = n > 0 ? Math.min(c.buffs[k].maxCount || 5, Math.round(n)) : 1; } });   // round 157
   // Round 211: gear mode. A code without one is your own gear (codes made before Pre-BiS existed).
-  c.gearMode = o.gm === 'preBis' || o.gm === 'maxBis' ? o.gm : null;   // round 248: + Max Pre-BiS
+  c.gearMode = LIST_GM[o.gm] ? o.gm : null;   // round 248: + Max Pre-BiS; round 334: + Phase 1 BiS (an old code's preBis / maxBis stays)
   if (c.gearMode) return unknown;                                       // the page shows the Pre-BiS items itself
   if (o.gb && typeof o.gb === 'object') c.gearBuilder = { on: true, slots: o.gb.slots || {}, manual: o.gb.manual || {}, enchants: o.gb.enchants || {} };
   else if (c.gearBuilder) c.gearBuilder.on = false;
@@ -118,7 +122,7 @@ WL.applySettings = function (c, o) {
 // Short human-readable summary of a snapshot (batch-compare list).
 WL.describeSettings = function (o) {
   var g = o.gear || {};
-  return (o.gm === 'preBis' ? 'Pre-BiS gear (each build its own)' : o.gm === 'maxBis' ? 'Max Pre-BiS gear (each build its own)' : g.sp + ' SP · ' + g.hitPct + '% hit · ' + g.critPct + '% crit · ' + g.hastePct + '% haste') + ' · ' +   // round 211
+  return (o.gm === 'p1Bis' ? 'Phase 1 BiS gear (each build its own)' : o.gm === 'preBis' ? 'Pre-BiS gear (each build its own)' : o.gm === 'maxBis' ? 'Max Pre-BiS gear (each build its own)' : g.sp + ' SP · ' + g.hitPct + '% hit · ' + g.critPct + '% crit · ' + g.hastePct + '% haste') + ' · ' +   // round 211
     (o.buffs || []).length + ' buffs · ' + (o.cons || []).length + ' consumables' + ((o.prof || {}).engineering ? ' · Engineering' : '') +
     ' · ' + (o.fight || {}).duration + ' s · ' + (o.fight || {}).iterations + ' fights';
 };
@@ -197,7 +201,26 @@ WL.describeSettings = function (o) {
     WHOLE.forEach(function (k) { if (d && k in d) s[k] = d[k]; });
     // round 211: in the order of a snapshot (a Pre-BiS base has no gear section, so a merged one would come last)
     var o = {}; ['v', 'fight', 'gear', 'options'].concat(Object.keys(s)).forEach(function (k) { if (k in s && !(k in o)) o[k] = s[k]; });
-    if (o.gm === 'preBis' || o.gm === 'maxBis') { delete o.gear; delete o.gb; }   // round 248: + Max Pre-BiS
+    if (LIST_GM[o.gm]) { delete o.gear; delete o.gb; }   // round 248: + Max Pre-BiS; round 334: + Phase 1 BiS
+    return o;
+  };
+  // Round 334 (user: "now have a p1 bis gear preset in the sim as well and make that the default"): the settings of a decoded share
+  // link. A link carries only what differs from the defaults of the page that made it, and a link from rounds 211–333 left its gear
+  // mode out when it was that page's default, Realistic Pre-BiS. Links made since round 334 say which gear mode was the default
+  // then (payload g = WL.PAGE_GEAR_MODE, WL.sharePayload); a difference without gm gets that one, from an older link 'preBis' —
+  // so an old link still opens in the gear it was made with, not in today's default.
+  WL.sharePayload = function (snap, extra) {
+    var p = { v: 1, d: WL.settingsDiff(snap), f: WL.defaultsMark(), g: WL.PAGE_GEAR_MODE || 'preBis' };
+    Object.keys(extra || {}).forEach(function (k) { p[k] = extra[k]; });
+    return p;
+  };
+  WL.shareSnapshot = function (p) {
+    if (p && p.s) return p.s;
+    var d = (p && p.d) || {}, o = WL.settingsMerge(d);
+    if (!('gm' in d)) {
+      var was = p && (LIST_GM[p.g] || p.g === 'custom') ? p.g : 'preBis';
+      if (was !== o.gm) { var d2 = JSON.parse(JSON.stringify(d)); d2.gm = was; o = WL.settingsMerge(d2); }
+    }
     return o;
   };
   // A short mark of the default settings (FNV-1a of their snapshot): a link made with other defaults has another mark.

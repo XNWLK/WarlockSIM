@@ -1,7 +1,7 @@
 // app/new/gear.js (P6): the Gear tab (#pane_gear > #gearTop > #gear) in layout M's look. Markup: app/new/html/55-gear.html;
 // look: app/new/gear.css. app/app.js still renders and runs every part of the gear builder (its #gear listeners are
 // untouched); this module only adds M's extras around them, by after-hooks and its own small listeners:
-//  - the top row's gear mode buttons (Realistic Pre-BiS / Max Pre-BiS / Custom, data-gmode): a click clicks #quickbar's
+//  - the top row's gear mode buttons (Phase 1 BiS (round 334) / Realistic Pre-BiS / Max Pre-BiS / Custom, data-gmode): a click clicks #quickbar's
 //    matching data-qgear button (app.js's quick setup, the same as the Builds toolbar); their pressed state and help text
 //    follow those buttons (after:renderSetupBar, after:renderGear);
 //  - the gear mode in words at the start of the intro line (span.gbmode);
@@ -24,7 +24,7 @@
   function each(sel, fn) { Array.prototype.forEach.call(document.querySelectorAll(sel), fn); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function qgear(v) { return document.querySelector('#quickbar button[data-qgear="' + v + '"]'); }
-  function listMode(c) { return !!(c && (c.gearMode === 'preBis' || c.gearMode === 'maxBis')); }
+  function listMode(c) { return !!(c && (c.gearMode === 'p1Bis' || c.gearMode === 'preBis' || c.gearMode === 'maxBis')); }   // round 334: + Phase 1 BiS
   var QCLASS = { '#9d9d9d': 'gbq0', '#1eff00': 'q2', '#0070dd': 'q3', '#a335ee': 'q4', '#ff8000': 'q5' };   // app.js GB_QUALITY -> base.css's theme colours
   function entryKey(e) { return e ? (e.id != null && !e.custom ? 'i' + e.id : 'c' + JSON.stringify(e.custom)) : 'none'; }   // app.js gbEntryKey
 
@@ -37,7 +37,7 @@
       b.disabled = !!q.disabled;
     });
   }
-  // ----- the gear mode in words (M: "Realistic Pre-BiS: Wrack DS's own list. Click a slot …") -----
+  // ----- the gear mode in words (M: "Phase 1 BiS: Wrack DS's own list. Click a slot …") -----
   function buildShown() {                                   // whose list the gear builder shows (app.js preBisKey, from outside)
     var vs = $('gbValFor'), c = A.cfg, G = (WL.gearListsFor && WL.gearListsFor(c.gearMode)) || WL.PRE_BIS_GEAR || {};
     if (!vs || vs.disabled || !vs.value) return '';
@@ -48,7 +48,8 @@
   function modeText() {
     var el = document.querySelector('#gear .gbmode'); if (!el) return;
     var c = A.cfg, who = listMode(c) ? buildShown() : '';
-    var t = c.gearMode === 'preBis' ? 'Realistic Pre-BiS: every build in its own list' + (who ? '; this is ' + who + '\'s' : '')
+    var t = c.gearMode === 'p1Bis' ? 'Phase 1 BiS: every build in its own list, raid loot included' + (who ? '; this is ' + who + '\'s' : '')   // round 334
+      : c.gearMode === 'preBis' ? 'Realistic Pre-BiS: every build in its own list' + (who ? '; this is ' + who + '\'s' : '')
       : c.gearMode === 'maxBis' ? 'Max Pre-BiS: every build in its own list of the strongest Phase 1 pieces' + (who ? '; this is ' + who + '\'s' : '')
       : 'Custom: your own gear';
     el.textContent = t + '. ';

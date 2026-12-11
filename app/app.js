@@ -701,8 +701,11 @@
   // Round 248 (user: "add a gear preset to realistic pre-bis and custom, called Max Pre-BiS … the maximum power available right
   // now, regardless of reputation or money constraints"): cfg.gearMode 'maxBis' — every build in its own Max Pre-BiS list
   // (data/pre-raid-bis.js WL.MAX_PRE_RAID_BIS → data/pre-bis-gear.js WL.MAX_BIS_GEAR), shown and handled like Realistic Pre-BiS.
-  function listMode(c) { return c && (c.gearMode === 'preBis' || c.gearMode === 'maxBis') ? c.gearMode : null; }
-  function listName(mode) { return mode === 'maxBis' ? 'Max Pre-BiS' : 'Realistic Pre-BiS'; }
+  // Round 334 (user: "now have a p1 bis gear preset in the sim as well and make that the default"): cfg.gearMode 'p1Bis' — every
+  // build in its own Phase 1 BiS list, raid loot included (data/pre-raid-bis.js WL.P1_BIS → WL.P1_BIS_GEAR); the page's default
+  // gear (data/config.js WL.PAGE_GEAR_MODE), first in the quick setup.
+  function listMode(c) { return c && (c.gearMode === 'p1Bis' || c.gearMode === 'preBis' || c.gearMode === 'maxBis') ? c.gearMode : null; }
+  function listName(mode) { return mode === 'p1Bis' ? 'Phase 1 BiS' : mode === 'maxBis' ? 'Max Pre-BiS' : 'Realistic Pre-BiS'; }
   function listGear(mode) { return WL.gearListsFor(mode || 'preBis') || WL.PRE_BIS_GEAR; }
   function gearLabel(c) { return listMode(c) ? listName(c.gearMode) + ' gear (each build its own)' : gearText(c.gear); }   // round 211
   function gearText(g) { return g.sp + ' SP / ' + g.hitPct + '% hit / ' + g.critPct + '% crit / Int ' + g.int + ' / Spirit ' + g.spi + ' / Stamina ' + g.sta; }
@@ -722,11 +725,12 @@
   function setupState() {                                  // which button of each switch matches the current settings
     var onList = function (c) { return JSON.stringify(SIDE_GROUPS.map(function (g) { return Object.keys(c[g]).filter(function (k) { return c[g][k].on; }); })); };
     var sideIs = function (which) { var p = JSON.parse(JSON.stringify({ buffs: cfg.buffs, debuffs: cfg.debuffs, consumables: cfg.consumables })); applySidePreset(p, which); return onList(p) === onList(cfg); };
-    return { gear: cfg.gearMode === 'preBis' ? 'prebis' : cfg.gearMode === 'maxBis' ? 'maxbis' : 'custom', side: sideIs('default') ? 'default' : sideIs('max') ? 'max' : null };
+    return { gear: cfg.gearMode === 'p1Bis' ? 'p1bis' : cfg.gearMode === 'preBis' ? 'prebis' : cfg.gearMode === 'maxBis' ? 'maxbis' : 'custom', side: sideIs('default') ? 'default' : sideIs('max') ? 'max' : null };
   }
   function renderSetupBar() {
     var st = setupState();
-    var tips = { 'qgear:prebis': 'Every build in its own pre-raid best-in-slot gear (Phase 1, no raid items). The gear builder shows the list of the build under "Value for"; change anything there and it becomes your own gear (Custom).',
+    var tips = { 'qgear:p1bis': 'Every build in its own Phase 1 best-in-slot gear, raid loot included (Barrow Deeps, Onyxia\'s Lair, Hyjal Summit): the default. The gear builder shows the list of the build under "Value for"; change anything there and it becomes your own gear (Custom).',   // round 334
+      'qgear:prebis': 'Every build in its own pre-raid best-in-slot gear (Phase 1, no raid items). The gear builder shows the list of the build under "Value for"; change anything there and it becomes your own gear (Custom).',
       'qgear:maxbis': 'Every build in its own Max Pre-BiS gear: the strongest Phase 1 pieces and enchants (no raid items), whatever the reputation, cost or effort. The gear builder shows the list of the build under "Value for"; change anything there and it becomes your own gear (Custom).',   // round 248
       'qgear:custom': 'Your own gear. Clicking it starts naked: every gear stat 0 (the level-60 base Intellect, Spirit, Stamina and crit stay). Put items in the gear builder or type numbers in the Stats panel.',
       'qside:default': 'An ideal Phase 1 raid (round 212): the raid buffs of a full raid (Shaman and Paladin ones too), Sunder Armor, Faerie Fire, Judgement of Wisdom, and every Phase 1 consumable — flask, elixirs, Nightfin Soup, Wizard Oil, Major Spellblasting Potion, Demonic Rune.',
@@ -740,11 +744,11 @@
   function quickSetup(kind, which) {
     readSettings();
     var race = $('t_race').value;
-    if (kind === 'gear' && (which === 'prebis' || which === 'maxbis')) { cfg.gearMode = which === 'maxbis' ? 'maxBis' : 'preBis'; preBisShow(true); }   // round 248: + Max Pre-BiS
+    if (kind === 'gear' && (which === 'p1bis' || which === 'prebis' || which === 'maxbis')) { cfg.gearMode = which === 'p1bis' ? 'p1Bis' : which === 'maxbis' ? 'maxBis' : 'preBis'; preBisShow(true); }   // round 248: + Max Pre-BiS; round 334: + Phase 1 BiS
     else if (kind === 'gear') { cfg.gearMode = null; cfg.gearBuilder = { on: true, slots: {}, enchants: {}, manual: {} }; preBisShown = null; gbSync(); gbSave(); }
     else applySidePreset(cfg, which);
     initSettings(); $('t_race').value = race; renderTotals(); markDirty(); renderGear();
-    $('quickMsg').textContent = (kind === 'gear' ? (which === 'prebis' ? 'Realistic Pre-BiS gear: every build in its own list' : which === 'maxbis' ? 'Max Pre-BiS gear: every build in its own list of the strongest Phase 1 pieces' : 'Custom gear: naked — put items in the gear builder or type your numbers')
+    $('quickMsg').textContent = (kind === 'gear' ? (which === 'p1bis' ? 'Phase 1 BiS gear: every build in its own list, raid loot included' : which === 'prebis' ? 'Realistic Pre-BiS gear: every build in its own list' : which === 'maxbis' ? 'Max Pre-BiS gear: every build in its own list of the strongest Phase 1 pieces' : 'Custom gear: naked — put items in the gear builder or type your numbers')
       : which === 'max' ? 'Max buffs & consumables: ' + WL.activeBuffs(cfg).length + ' raid buffs, ' + WL.activeConsumables(cfg).length + ' consumables'
       : 'Default buffs & consumables') + ' — press Sim!';
   }
@@ -3852,7 +3856,7 @@
   function buildFromRaw(o) { return WL.decodeBuild(WL.BUILD_CODE_PREFIX + btoa(unescape(encodeURIComponent(JSON.stringify(o))))); }
   function shareUrl(r, ofRun) {                 // r: a result row to open, or null; ofRun: the settings the table was made with
     if (!r && !ofRun) readSettings();
-    var c = r || ofRun || !dirty ? (results.length ? runCfg : cfg) : cfg, p = { v: 1, d: WL.settingsDiff(WL.settingsSnapshot(c)), f: WL.defaultsMark() };
+    var c = r || ofRun || !dirty ? (results.length ? runCfg : cfg) : cfg, p = WL.sharePayload(WL.settingsSnapshot(c));   // round 334: + g, the default gear mode of this page
     if (r) { p.r = r.race; p.b = r.build.custom ? buildRaw(r.build) : r.build.key; }
     return WL.encodeShare(p).then(function (code) { return shareBase() + '#share=' + code; });
   }
@@ -3895,7 +3899,7 @@
     for (var i = 0; i < rows.length; i++) if (rows[i].getAttribute('data-id') === sh.key + '|' + race) { rows[i].scrollIntoView({ block: 'start' }); break; }
   }
   function applyShare(p) {                       // a decoded share link: settings first, then what to open
-    var snap = p.s || WL.settingsMerge(p.d), unknown = WL.applySettings(cfg, snap);
+    var snap = WL.shareSnapshot(p), unknown = WL.applySettings(cfg, snap);   // round 334: a link from before round 334 keeps its Realistic Pre-BiS
     initSettings();
     var what = '', older = p.d && p.f !== WL.defaultsMark();           // made with other default settings than this page has
     p.s = snap;
@@ -3909,7 +3913,7 @@
       } catch (e) { what = ' Its build could not be read.'; }
     } else if (p.b) what = ' The build it names is not on this page\'s sheet.';
     shareNote('Opened from a shared link: ' + WL.describeSettings(p.s) + '.' + what + (unknown.length ? ' Ignored (not in this version): ' + unknown.join(', ') + '.' : '') +
-      (older ? ' The link was made with another version of the sim: settings that were at their default then are at the current defaults.' : ''));
+      (older ? ' The link was made with another version of the sim: settings that were at their default then are at the current defaults (its gear preset excepted: it keeps the one it was made with).' : ''));
   }
 
   // ---------- charts (round 139, user): DPS by a stat, DPS by fight length ----------
@@ -5024,14 +5028,16 @@
     // Round 211 (user: the pre-raid BiS lists): the lists of data/pre-raid-bis.js come first, as fixed sets ("bis:<build key>").
     var B = WL.PRE_RAID_BIS || {}, bk = WL.BUILDS.filter(function (b) { return B[b.key]; });
     var M = WL.MAX_BIS_GEAR || {}, mk = WL.BUILDS.filter(function (b) { return M[b.key]; });   // round 248: the Max Pre-BiS lists (items and enchants)
+    var P1 = WL.P1_BIS_GEAR || {}, pk = WL.BUILDS.filter(function (b) { return P1[b.key]; });   // round 334: the Phase 1 BiS lists (items and enchants), first
     var own = gbSets.length ? gbSets.map(function (s, i) { return '<option value="' + i + '">' + esc(s.name) + ' (' + Object.keys(s.slots || {}).length + (Object.keys(s.slots || {}).length === 1 ? ' item' : ' items') + ')</option>'; }).join('') : '<option value="">No saved sets yet</option>';
-    sel.innerHTML = bk.length ? '<optgroup label="Pre-raid BiS (Phase ' + (WL.PRE_RAID_BIS_PHASE || 1) + ')">' + bk.map(function (b) { return '<option value="bis:' + b.key + '">Pre-raid BiS · ' + esc(b.short) + '</option>'; }).join('') + '</optgroup>' +
+    sel.innerHTML = bk.length || pk.length ? (pk.length ? '<optgroup label="Phase 1 BiS (raid loot included)">' + pk.map(function (b) { return '<option value="p1:' + b.key + '">Phase 1 BiS · ' + esc(b.short) + '</option>'; }).join('') + '</optgroup>' : '') +
+      '<optgroup label="Pre-raid BiS (Phase ' + (WL.PRE_RAID_BIS_PHASE || 1) + ')">' + bk.map(function (b) { return '<option value="bis:' + b.key + '">Pre-raid BiS · ' + esc(b.short) + '</option>'; }).join('') + '</optgroup>' +
       (mk.length ? '<optgroup label="Max Pre-BiS (Phase ' + (WL.PRE_RAID_BIS_PHASE || 1) + ')">' + mk.map(function (b) { return '<option value="max:' + b.key + '">Max Pre-BiS · ' + esc(b.short) + '</option>'; }).join('') + '</optgroup>' : '') +
       '<optgroup label="Your saved sets">' + own + '</optgroup>' : own;
-    if (cur !== '' && (gbSets[+cur] || (/^bis:/.test(cur) && B[cur.slice(4)]) || (/^max:/.test(cur) && M[cur.slice(4)]))) sel.value = cur;
+    if (cur !== '' && (gbSets[+cur] || (/^bis:/.test(cur) && B[cur.slice(4)]) || (/^max:/.test(cur) && M[cur.slice(4)]) || (/^p1:/.test(cur) && P1[cur.slice(3)]))) sel.value = cur;
     else if (gbSets.length) sel.value = '0';
-    var isBis = /^(bis|max):/.test(sel.value);
-    sel.disabled = !gbSets.length && !bk.length; $('gbSetLoad').disabled = !gbSets.length && !isBis; $('gbSetDel').disabled = isBis || !gbSets.length;
+    var isBis = /^(bis|max|p1):/.test(sel.value);
+    sel.disabled = !gbSets.length && !bk.length && !pk.length; $('gbSetLoad').disabled = !gbSets.length && !isBis; $('gbSetDel').disabled = isBis || !gbSets.length;
   }
   function gbSetSave() {
     var g = gb(), name = $('gbSetName').value.trim();
@@ -5063,6 +5069,10 @@
       var mb = WL.BUILDS.filter(function (b) { return b.key === v.slice(4); })[0], mg = WL.MAX_BIS_GEAR[v.slice(4)], ms = {};
       Object.keys(mg.slots).forEach(function (k) { ms[k] = { id: mg.slots[k] }; });
       s = { name: 'Max Pre-BiS · ' + (mb ? mb.short : v.slice(4)), slots: ms, enchants: JSON.parse(JSON.stringify(mg.enchants || {})) };
+    } else if (/^p1:/.test(v) && (WL.P1_BIS_GEAR || {})[v.slice(3)]) {   // round 334: a Phase 1 BiS list — its items and its enchants
+      var pb = WL.BUILDS.filter(function (b) { return b.key === v.slice(3); })[0], pg = WL.P1_BIS_GEAR[v.slice(3)], ps = {};
+      Object.keys(pg.slots).forEach(function (k) { ps[k] = { id: pg.slots[k] }; });
+      s = { name: 'Phase 1 BiS · ' + (pb ? pb.short : v.slice(3)), slots: ps, enchants: JSON.parse(JSON.stringify(pg.enchants || {})) };
     } else s = gbSets[+v];
     if (!s) return;
     readSettings();

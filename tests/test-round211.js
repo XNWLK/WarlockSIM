@@ -71,10 +71,13 @@
 // Round 211: gear modes (user: "change the quick gear setups from default & hit capped to Pre-BiS and Custom … have Pre-BiS
 // be the items and stats straight from that artifact"; each build its own list; the page starts on Pre-BiS).
 (function () {
+  // Round 334 (user: "now have a p1 bis gear preset in the sim as well and make that the default"): the page starts on Phase 1
+  // BiS; these checks of the Realistic Pre-BiS lists put that gear mode on themselves.
+  function preCfg() { var c = WL.pageDefaultConfig(); c.gearMode = 'preBis'; return c; }
   T.run('round 211: Pre-BiS gear per build', function () {
     var D = WL.DEFAULT_CONFIG, P = WL.PRE_BIS_GEAR;
     T.group('data and defaults');
-    T.ok(WL.PAGE_GEAR_MODE === 'preBis' && WL.pageDefaultConfig().gearMode === 'preBis', 'the page starts on Pre-BiS');
+    T.ok(WL.PAGE_GEAR_MODE === 'p1Bis' && WL.pageDefaultConfig().gearMode === 'p1Bis', 'the page starts on Phase 1 BiS (round 334; Realistic Pre-BiS rounds 211–333)');
     T.ok(!('gearMode' in D), 'WL.DEFAULT_CONFIG has no gear mode: the engine\'s own default gear is unchanged (500 SP)');
     T.eq(Object.keys(WL.PRE_RAID_BIS).filter(function (k) { return P[k]; }).length, 5, 'data/pre-bis-gear.js has every list');
     T.ok(Object.keys(WL.PRE_RAID_BIS).every(function (k) { return JSON.stringify(P[k].slots) === JSON.stringify(WL.PRE_RAID_BIS[k]); }), 'its items = the lists of data/pre-raid-bis.js (else run node tools/gen-pre-bis.js)');
@@ -82,7 +85,7 @@
     T.ok(!WL.ITEMS[260212].stats.shadowSp && WL.ITEMS[260212].stats.sp === 12, 'Bad Hat: no Shadow damage any more (user), 12 spell power');
 
     T.group('WL.cfgFor = the gear builder');
-    var c = WL.pageDefaultConfig();
+    var c = preCfg();
     WL.BUILDS.filter(function (b) { return WL.PRE_RAID_BIS[b.key]; }).forEach(function (b) {
       var L = WL.PRE_RAID_BIS[b.key], gb = { on: true, slots: {}, enchants: {}, manual: {} };
       Object.keys(L).forEach(function (s) { gb.slots[s] = { id: L[s] }; });
@@ -110,13 +113,13 @@
 
     T.group('in a fight');
     var b = WL.BUILDS.filter(function (x) { return x.key === 'wrack_ds'; })[0], n = 30;
-    var c1 = WL.pageDefaultConfig(); c1.fight.iterations = n;
+    var c1 = preCfg(); c1.fight.iterations = n;
     var c2 = JSON.parse(JSON.stringify(c1)); delete c2.gearMode; var ap = WL.cfgFor(b, c1); c2.gear = JSON.parse(JSON.stringify(ap.gear)); c2.gearBuilder = JSON.parse(JSON.stringify(ap.gearBuilder));
     T.eq(WL.simulate(b, 'undead', c1).dps, WL.simulate(b, 'undead', c2).dps, 'Pre-BiS = the same fights with that gear typed in and its items in the gear builder');
     T.eq(JSON.stringify(WL.computeStats(b, 'undead', c1)), JSON.stringify(WL.computeStats(b, 'undead', c2)), 'and the same character stats (the detail views)');
 
     T.group('settings code and share links');
-    var sp = WL.settingsSnapshot(WL.pageDefaultConfig());
+    var sp = WL.settingsSnapshot(preCfg());
     T.ok(sp.gm === 'preBis' && !sp.gear && !sp.gb, 'Pre-BiS: the code says so; the gear values and items are not in it');
     var cc = WL.pageDefaultConfig(); cc.gearMode = null; cc.gear.sp = 123; var sc = WL.settingsSnapshot(cc);
     T.ok(sc.gm === 'custom' && sc.gear.sp === 123, 'Custom: the gear values are in it');
@@ -126,6 +129,6 @@
     var old = JSON.parse(JSON.stringify(sc)); delete old.gm; var back3 = WL.pageDefaultConfig(); WL.applySettings(back3, old); T.ok(!back3.gearMode, 'an older code (no gear mode) = your own gear');
     var d = WL.settingsDiff(sc), m = WL.settingsMerge(d);
     T.ok(d.gm === 'custom' && m.gm === 'custom' && m.gear.sp === 123, 'a share link of Custom gear: only the differences, merged back right');
-    T.eq(JSON.stringify(WL.settingsDiff(sp)), '{}', 'a share link of the default settings carries nothing');
+    T.eq(JSON.stringify(WL.settingsDiff(WL.settingsSnapshot(WL.pageDefaultConfig()))), '{}', 'a share link of the default settings carries nothing');
   });
 })();

@@ -1,0 +1,233 @@
+// Round 334 tests — the user: "now have a p1 bis gear preset in the sim as well and make that the default".
+//  * data/pre-raid-bis.js WL.P1_BIS + WL.P1_BIS_ENCHANTS: the BiS page's Phase 1 lists of 2026-12-11 (raid loot included:
+//    Barrow Deeps, Onyxia's Lair, Hyjal Summit) → tools/gen-pre-bis.js → data/pre-bis-gear.js WL.P1_BIS_GEAR (written last).
+//  * cfg.gearMode 'p1Bis' ("Phase 1 BiS"): every build in its own list (engine/stats.js WL.gearListsFor / WL.cfgFor), the
+//    page's default gear (data/config.js WL.PAGE_GEAR_MODE; Realistic Pre-BiS rounds 211–333), the first quick-setup gear
+//    button in both layouts, and in the gear builder's list loader (p1:<build>, items and enchants).
+//  * Settings codes keep their gear mode (an old preBis / maxBis code still loads as it was); a share link from before round
+//    334 without a gear mode opens in Realistic Pre-BiS (WL.shareSnapshot), newer links carry the page's default (g).
+//  * The lists' effects reach the fight as on the BiS page (gear builder items + sheet): Demonheart Raiment 4 / 5, Prism of
+//    Duality, Revelation, Book of the Dead — the same fights bit for bit.
+(function () {
+  function bk(k) { return WL.BUILDS.filter(function (b) { return b.key === k; })[0]; }
+  function src(path) { try { var x = new XMLHttpRequest(); x.open('GET', path, false); x.send(); return x.status === 200 || x.status === 0 ? x.responseText : ''; } catch (e) { return ''; } }
+  function gbOf(slots, ench) {
+    var gb = { on: true, slots: {}, enchants: {}, manual: {} };
+    Object.keys(slots).forEach(function (s) { gb.slots[s] = { id: slots[s] }; });
+    Object.keys(ench || {}).forEach(function (s) { if (slots[s]) gb.enchants[s] = typeof ench[s] === 'number' ? { id: ench[s] } : ench[s]; });
+    return gb;
+  }
+  function modeCfg(mode) { var c = WL.pageDefaultConfig(); c.gearMode = mode; return c; }
+  var KEYS = ['demo_pact_succ_sb', 'demo_pact_fire', 'destro_incin_succ', 'destro_incin_ds', 'wrack_ds'];
+  // The BiS page's Phase 1 DPS of 2026-12-11 (1,000 fights, page defaults, each build at the page's race)
+  var PAGE = { demo_pact_succ_sb: ['orc', 1058.1], demo_pact_fire: ['orc', 1038.4], destro_incin_succ: ['orc', 1008.4], destro_incin_ds: ['gnome', 989.2], wrack_ds: ['orc', 1040.9] };
+
+  T.run('round 334: Phase 1 BiS lists and gear', function () {
+    var P = WL.P1_BIS, PE = WL.P1_BIS_ENCHANTS, G = WL.P1_BIS_GEAR;
+    T.group('round 334: the lists (data/pre-raid-bis.js)');
+    T.ok(P && PE && G, 'WL.P1_BIS, WL.P1_BIS_ENCHANTS and WL.P1_BIS_GEAR are loaded');
+    if (!P || !PE || !G) return;
+    T.eq(Object.keys(P).join(','), KEYS.join(','), 'a Phase 1 list for each built-in build');
+    T.eq(Object.keys(PE).join(','), KEYS.join(','), '… each with its enchants');
+    KEYS.forEach(function (k) {
+      var L = P[k], bad = [], two = WL.ITEMS[L.mainHand] && WL.ITEMS[L.mainHand].slot === 'twoHand';
+      Object.keys(L).forEach(function (s) { var it = WL.ITEMS[L[s]]; if (!it || !WL.gearFits(s, it) || (it.phase || 1) > 1) bad.push(s + ' ' + L[s]); });
+      T.ok(!bad.length, k + ': ' + Object.keys(L).length + ' items, each in the item list, fits its slot, Phase 1', bad.join(', '));
+      T.ok(!(two && L.offHand) && !WL.gearUniqueOver(gbOf(L)).length, k + ': no off hand with a two-hander, no unique-equipped category worn too often');
+      var eb = Object.keys(PE[k]).filter(function (s) { var en = WL.ENCHANTS[PE[k][s]]; return !L[s] || !en || (en.slots || []).indexOf(s) < 0 || WL.enchantPhase(PE[k][s]) !== 1 || (en.twoHand && !two); });
+      T.ok(!eb.length, k + ': ' + Object.keys(PE[k]).length + ' enchants, each Phase 1, for a worn slot', eb.join(', '));
+      T.ok(Object.keys(L).some(function (s) { return WL.ITEMS[L[s]].raid; }), k + ': raid loot in it (' + Object.keys(L).filter(function (s) { return WL.ITEMS[L[s]].raid; }).length + ' pieces)');
+    });
+    T.ok(P.demo_pact_succ_sb.mainHand === 22383 && P.demo_pact_succ_sb.offHand === 13353 && PE.demo_pact_succ_sb.mainHand === 8217 && PE.demo_pact_succ_sb.offHand === 7661,
+      'Shadow Demo: Sageblade with Revelation + Book of the Dead with +6 Intellect +5 Spirit');
+    T.ok(KEYS.slice(1).every(function (k) { return P[k].mainHand === 20220 && PE[k].mainHand === 7662 && !P[k].offHand; }), 'the others: Ironbark Staff with +65 Spell Power');
+    T.ok(KEYS.slice(0, 4).every(function (k) { return P[k].trinket1 === 278304; }) && P.wrack_ds.trinket1 === 18467, 'Prism of Duality in four lists (Wrack DS: Royal Seal of Eldre\'Thalas)');
+    var dh = [280882, 280883, 280886, 280887, 280888, 280889], pieces = function (k) { return Object.keys(P[k]).filter(function (s) { return dh.indexOf(P[k][s]) >= 0; }).length; };
+    T.eq(KEYS.map(pieces).join(','), '5,5,5,5,2', 'Demonheart Raiment pieces: 5 in the four Demonology / Destruction lists, 2 for Wrack DS');
+
+    // the lists = the BiS page's (private/bis-page/data.json, local only: the live page's data)
+    var dj = src('../private/bis-page/data.json'), D = null;
+    try { D = dj ? JSON.parse(dj) : null; } catch (e) { D = null; }
+    if (!D || !D.p1) T.warn('private/bis-page/data.json not readable (local only): the lists are not compared with the page');
+    else {
+      T.group('round 334: = the BiS page\'s Phase 1 lists (data.json)');
+      T.eq(D.p1.builds.map(function (b) { return b.key; }).join(','), KEYS.join(','), 'the page lists the same builds');
+      D.p1.builds.forEach(function (b) {
+        var srt = function (o) { var r = {}; Object.keys(o).sort().forEach(function (s) { r[s] = o[s]; }); return JSON.stringify(r); };
+        T.eq(srt(P[b.key]), srt(b.slots), b.short + ': the same items in the same slots');
+        var e = {}; Object.keys(b.ench).forEach(function (s) { e[s] = D.enchants[b.ench[s]] && D.enchants[b.ench[s]].id; });
+        T.eq(srt(PE[b.key]), srt(e), b.short + ': the same enchants');
+        T.ok(PAGE[b.key] && PAGE[b.key][1] === b.dps && WL.RACES[PAGE[b.key][0]].name === b.race, b.short + ': the page\'s DPS ' + b.dps + ' (' + b.race + ') as this test pins it');
+      });
+    }
+
+    T.group('round 334: the generated gear (data/pre-bis-gear.js WL.P1_BIS_GEAR)');
+    T.eq(Object.keys(G).join(','), KEYS.concat(['_common']).join(','), 'every list + _common');
+    var c0 = WL.pageDefaultConfig();
+    KEYS.forEach(function (k) {
+      T.eq(JSON.stringify(G[k].slots), JSON.stringify(P[k]), k + ': the items of the list');
+      var en = {}; Object.keys(PE[k]).forEach(function (s) { en[s] = { id: PE[k][s] }; });
+      T.eq(JSON.stringify(G[k].enchants), JSON.stringify(en), k + ': the enchants of the list');
+      var sh = WL.gearSheet(gbOf(P[k], PE[k]), c0), ok = WL.GEAR_STAT_KEYS.every(function (st) { return Math.abs((G[k].sums[st] || 0) - Math.round((sh.items[st] + sh.sets[st] + sh.enchants[st]) * 100) / 100) < 1e-9; });
+      T.ok(ok, k + ': the stat sums are the gear builder\'s (items, set bonuses, enchants): ' + JSON.stringify(G[k].sums));
+      T.ok(G[k].sums.sp + (G[k].sums.shadowSp || 0) + (G[k].sums.fireSp || 0) > WL.PRE_BIS_GEAR[k].sums.sp + (WL.PRE_BIS_GEAR[k].sums.shadowSp || 0), k + ': more spell power than the Realistic list');
+    });
+    var cm = G._common, cmTwo = WL.ITEMS[cm.slots.mainHand] && WL.ITEMS[cm.slots.mainHand].slot === 'twoHand';
+    T.ok(!(cmTwo && cm.slots.offHand) && Object.keys(cm.enchants).every(function (s) { return cm.slots[s]; }), '_common: a whole list (no off hand with a two-hander, enchants only on worn slots)');
+    var gtxt = src('../data/pre-bis-gear.js'), gen = src('../tools/gen-pre-bis.js');
+    if (!gtxt || !gen) T.warn('data/pre-bis-gear.js / tools/gen-pre-bis.js not readable (file://)');
+    else {
+      var iPre = gtxt.indexOf('WL.PRE_BIS_GEAR = {'), iMax = gtxt.indexOf('WL.MAX_BIS_GEAR = {'), iP1 = gtxt.indexOf('WL.P1_BIS_GEAR = {');
+      T.ok(iPre > 0 && iMax > iPre && iP1 > iMax, 'the file: Realistic, Max, then Phase 1 BiS (written last, the parts before as they were)');
+      T.ok(/cfg\.gearMode is 'p1Bis'/.test(gtxt) && /genList\('Phase 1 BiS', P1, WL\.P1_BIS_ENCHANTS/.test(gen), 'tools/gen-pre-bis.js writes it from WL.P1_BIS (genList, as the Max lists)');
+    }
+  });
+
+  T.run('round 334: the gear mode and the fights', function () {
+    var G = WL.P1_BIS_GEAR; if (!G) return;
+    T.group('round 334: the page\'s default gear');
+    T.eq(WL.PAGE_GEAR_MODE, 'p1Bis', 'WL.PAGE_GEAR_MODE = p1Bis (Realistic Pre-BiS rounds 211–333)');
+    T.eq(WL.pageDefaultConfig().gearMode, 'p1Bis', 'the page\'s default settings start on Phase 1 BiS');
+    T.ok(!('gearMode' in WL.DEFAULT_CONFIG), 'WL.DEFAULT_CONFIG still has no gear mode (the engine\'s own default gear)');
+    T.ok(WL.gearListsFor('p1Bis') === G && WL.gearListsFor('preBis') === WL.PRE_BIS_GEAR && WL.gearListsFor('maxBis') === WL.MAX_BIS_GEAR && WL.gearListsFor(null) === null, 'WL.gearListsFor: p1Bis → WL.P1_BIS_GEAR (the other two as before, Custom none)');
+    T.eq((WL.GEAR_LIST_MODES || []).join(','), 'p1Bis,preBis,maxBis', 'WL.GEAR_LIST_MODES in the quick setup\'s order');
+    var c = WL.pageDefaultConfig();
+    KEYS.forEach(function (k) {
+      var g = WL.cfgFor(bk(k), c), ids = {};
+      Object.keys(g.gearBuilder.slots).forEach(function (s) { ids[s] = g.gearBuilder.slots[s].id; });
+      T.ok(g.gearMode === 'p1Bis:applied' && JSON.stringify(ids) === JSON.stringify(WL.P1_BIS[k]) && g.gear.sp === G[k].sums.sp, k + ': WL.cfgFor wears its Phase 1 list (' + g.gear.sp + ' SP)');
+    });
+    T.eq(WL.cfgFor({ key: 'mine_334', talents: {}, pet: null, sacrifice: null, oil: 'none', rotation: [] }, c).gearBuilder.slots.head.id, G._common.slots.head, 'a build without a list wears the Phase 1 _common list');
+
+    T.group('round 334: the effects reach the fight (as the BiS page measures them)');
+    var sd = WL.cfgFor(bk('demo_pact_succ_sb'), c), wr = WL.cfgFor(bk('wrack_ds'), c);
+    T.eq(WL.gearTapPct(sd), 20, 'Shadow Demo: Demonheart Raiment (5): Life Tap +20% mana');
+    T.eq(WL.gearTapPct(wr), 0, 'Wrack DS (2 pieces): none');
+    T.eq(WL.trinketEquipFx(sd).length, 0, 'Demonheart Raiment (4): no spell power without a Boss type (the default: not set)');
+    var sdD = JSON.parse(JSON.stringify(sd)); sdD.fight.bossType = 'demon';
+    T.ok(WL.trinketEquipFx(sdD).some(function (x) { return /Demonheart Raiment \(4\)/.test(x.name) && x.sp === 21; }), '… +21 spell power with Boss type Demon');
+    T.ok(WL.equippedTrinkets(sd).some(function (x) { return x.fx && x.fx.proc && /Prism of Duality/.test(x.fx.name); }), 'Prism of Duality\'s proc is worn');
+    T.ok(WL.equippedEnchantFx(sd).length === 1 && WL.equippedItemFx(sd).some(function (x) { return /Book of the Dead/.test(x.fx.name); }), 'Shadow Demo: Revelation on Sageblade and Book of the Dead in the fight');
+    // the BiS page's way (private/bis-page alts-lib cfgOf): page defaults without a gear mode, the list in the gear builder,
+    // the sheet from WL.gearSheet — the same fights, bit for bit
+    KEYS.forEach(function (k) {
+      var b = bk(k), race = PAGE[k][0], a = WL.pageDefaultConfig(), p = WL.pageDefaultConfig(); delete p.gearMode;
+      var gb = gbOf(WL.P1_BIS[k], WL.P1_BIS_ENCHANTS[k]), sh = WL.gearSheet(gb, p);
+      WL.GEAR_STAT_KEYS.forEach(function (s) { p.gear[s] = sh.sheet[s]; }); p.gear.critIncludesAll = false; p.gearBuilder = gb;
+      a.fight.iterations = p.fight.iterations = 60;
+      var ra = WL.simulate(b, race, a, { log: false }), rp = WL.simulate(b, race, p, { log: false });
+      T.eq(ra.dps, rp.dps, b.short + ' (' + race + '): Phase 1 BiS mode = the BiS page\'s gear builder fights (60 fights, ' + ra.dps.toFixed(1) + ' DPS)');
+    });
+    var DR = WL.DEFAULT_RESULTS;
+    if (DR && DR.keys) KEYS.forEach(function (k) {
+      var r = DR.results.filter(function (x, i) { return DR.keys[i] === k && x.race === PAGE[k][0]; })[0];
+      T.ok(r && Math.abs(r.dps - PAGE[k][1]) < 0.05, bk(k).short + ': the shipped results (1,000 fights, ' + PAGE[k][0] + ') = the BiS page\'s ' + PAGE[k][1] + ' DPS', r ? r.dps.toFixed(2) : 'no row');
+    });
+  });
+
+  T.run('round 334: settings codes and share links', function () {
+    T.group('round 334: settings codes');
+    ['p1Bis', 'preBis', 'maxBis'].forEach(function (m) {
+      var s = WL.settingsSnapshot(modeCfg(m));
+      T.ok(s.gm === m && !s.gear && !s.gb, m + ': the code says so; no gear values or items in it');
+      ['p1Bis', 'preBis', 'maxBis', null].forEach(function (into) {
+        var back = modeCfg(into); WL.applySettings(back, WL.decodeSettings(WL.encodeSettings(modeCfg(m))));
+        T.eq(back.gearMode, m, m + ' code into ' + (into || 'Custom') + ' settings: loads as ' + m);
+      });
+    });
+    // a code of round 333 (Realistic Pre-BiS, the default then): the same format, gm 'preBis'
+    var old = WL.settingsSnapshot(modeCfg('preBis')), oldCode = WL.SETTINGS_CODE_PREFIX + btoa(unescape(encodeURIComponent(JSON.stringify(old))));
+    var oc = WL.pageDefaultConfig(); WL.applySettings(oc, WL.decodeSettings(oldCode));
+    T.eq(oc.gearMode, 'preBis', 'a settings code from before round 334 (Realistic Pre-BiS) still loads as Realistic Pre-BiS, not the new default');
+    var cu = modeCfg(null); cu.gear.sp = 345; var cc = WL.pageDefaultConfig(); WL.applySettings(cc, WL.decodeSettings(WL.encodeSettings(cu)));
+    T.ok(cc.gearMode === null && cc.gear.sp === 345, 'a Custom code: your own gear');
+    T.ok(/^Phase 1 BiS gear/.test(WL.describeSettings(WL.settingsSnapshot(WL.pageDefaultConfig()))), 'the batch list names it: ' + WL.describeSettings(WL.settingsSnapshot(WL.pageDefaultConfig())).split(' · ')[0]);
+
+    T.group('round 334: share links');
+    T.ok(WL.sharePayload && WL.shareSnapshot, 'WL.sharePayload and WL.shareSnapshot exist');
+    if (!WL.sharePayload || !WL.shareSnapshot) return;
+    T.eq(JSON.stringify(WL.settingsDiff(WL.settingsSnapshot(WL.pageDefaultConfig()))), '{}', 'the default settings differ in nothing');
+    var p0 = WL.sharePayload(WL.settingsSnapshot(WL.pageDefaultConfig()));
+    T.ok(p0.v === 1 && p0.g === 'p1Bis' && p0.f === WL.defaultsMark() && JSON.stringify(p0.d) === '{}', 'a new link carries the page\'s default gear mode (g: p1Bis)');
+    T.eq(WL.shareSnapshot(p0).gm, 'p1Bis', '… and opens in Phase 1 BiS');
+    ['preBis', 'maxBis'].forEach(function (m) {
+      var p = WL.sharePayload(WL.settingsSnapshot(modeCfg(m)));
+      T.ok(p.d.gm === m && WL.shareSnapshot(p).gm === m && !WL.shareSnapshot(p).gear, 'a new link of ' + m + ': gm in the differences, opens in it');
+    });
+    var c120 = WL.pageDefaultConfig(); c120.fight.duration = 120; c120.gearMode = 'preBis';
+    var dOld = WL.settingsDiff(WL.settingsSnapshot(c120), (function () { var b = WL.defaultSnapshot(); b.gm = 'preBis'; return b; })());   // as a round-333 page made it: gm was its default, not carried
+    T.ok(!('gm' in dOld) && dOld.fight.duration === 120, 'an old link (rounds 211–333) left out its default gear mode');
+    var sOld = WL.shareSnapshot({ v: 1, d: dOld, f: 'old' });
+    T.ok(sOld.gm === 'preBis' && sOld.fight.duration === 120 && !sOld.gear, 'it still opens in Realistic Pre-BiS (and its 120 s), not in today\'s default');
+    var sOldMax = WL.shareSnapshot({ v: 1, d: { gm: 'maxBis' }, f: 'old' }), sOldCu = WL.shareSnapshot({ v: 1, d: { gm: 'custom', gear: { sp: 222 } }, f: 'old' });
+    T.ok(sOldMax.gm === 'maxBis' && sOldCu.gm === 'custom' && sOldCu.gear.sp === 222, 'an old link that named its gear mode keeps it (Max Pre-BiS, Custom)');
+    var full = WL.settingsSnapshot(modeCfg('maxBis'));
+    T.eq(WL.shareSnapshot({ v: 1, s: full }).gm, 'maxBis', 'a full snapshot (s) is taken as it is');
+    var app = src('../app/app.js'), ls = src('../app/layout-switch.js');
+    if (app && ls) T.ok(/p = WL\.sharePayload\(WL\.settingsSnapshot\(c\)\)/.test(app) && /var snap = WL\.shareSnapshot\(p\)/.test(app) && /g: WL\.PAGE_GEAR_MODE/.test(ls), 'the page makes and opens links with them (app.js; layout-switch.js carries g too)');
+  });
+
+  T.run('round 334: the labels (both layouts)', function () {
+    var html = src('../index.html'), nhtml = src('../new.html'), app = src('../app/app.js');
+    var col = src('../app/new/column.js'), gear = src('../app/new/gear.js'), head = src('../app/new/header.js'), dx = src('../app/new/dock-extra.js');
+    if (!html || !nhtml || !app) { T.warn('the page files are not readable (file://)'); return; }
+    T.group('round 334: index.html');
+    var order = function (t, attr) { var bar = (t.match(new RegExp('aria-label="Gear(?: preset)?">((?:(?!</span>)[\\s\\S])*?' + attr + '=[\\s\\S]*?)</span>')) || [])[1] || ''; return (bar.match(new RegExp(attr + '="(\\w+)"', 'g')) || []).map(function (s) { return s.replace(/.*="|"/g, ''); }).join(','); };
+    T.eq(order(html, 'data-qgear'), 'p1bis,prebis,maxbis,custom', 'quick setup: Phase 1 BiS first, then Realistic Pre-BiS, Max Pre-BiS, Custom');
+    T.ok(/data-qgear="p1bis"[^>]*>Phase 1 BiS</.test(html), 'the button reads "Phase 1 BiS"');
+    T.ok(/Default gear: Phase 1 BiS — every build in its own Phase 1 best-in-slot list, raid loot included/.test(html) && !/Default gear: Realistic Pre-BiS/.test(html), 'the Stats panel\'s help: the default gear is Phase 1 BiS');
+    T.group('round 334: new.html (generated by tools/build-new-html.js)');
+    T.eq(order(nhtml, 'data-qgear'), 'p1bis,prebis,maxbis,custom', 'Builds toolbar: Phase 1 BiS first');
+    T.eq(order(nhtml, 'data-gmode'), 'p1bis,prebis,maxbis,custom', 'Gear tab\'s mode buttons: Phase 1 BiS first');
+    T.ok(/Default gear: Phase 1 BiS/.test(nhtml) && !/Default gear: Realistic Pre-BiS/.test(nhtml), 'its help: the default gear is Phase 1 BiS');
+    T.group('round 334: the scripts');
+    T.ok(/function listName\(mode\) \{ return mode === 'p1Bis' \? 'Phase 1 BiS'/.test(app) && /c\.gearMode === 'p1Bis' \|\| c\.gearMode === 'preBis' \|\| c\.gearMode === 'maxBis'/.test(app), 'app.js: listMode / listName know Phase 1 BiS');
+    T.ok(/'qgear:p1bis':/.test(app) && /which === 'p1bis' \? 'p1Bis'/.test(app) && /cfg\.gearMode === 'p1Bis' \? 'p1bis'/.test(app), 'app.js: its tooltip, the button sets p1Bis, the button lights up');
+    T.ok(/p1Bis: 'Phase 1 BiS'/.test(col) && /LIST_MODES = \{ p1Bis: 1/.test(col), 'new/column.js: the gear mode names and list modes');
+    T.ok(/c\.gearMode === 'p1Bis' \? 'Phase 1 BiS: every build in its own list, raid loot included'/.test(gear), 'new/gear.js: the gear mode in words');
+    T.ok(/c\.gearMode === 'p1Bis' \? 'Phase 1 BiS'/.test(head) && /g === 'p1Bis' \|\| g === 'preBis'/.test(dx), 'new/header.js and new/dock-extra.js');
+    T.group('round 334: the gear builder\'s list loader (app.js renderGbSets / gbSetLoad)');
+    T.ok(/<optgroup label="Phase 1 BiS \(raid loot included\)">/.test(app) && /'<option value="p1:' \+ b\.key \+ '">Phase 1 BiS · '/.test(app), 'the menu: a Phase 1 BiS group first (p1:<build>)');
+    T.ok(/\/\^p1:\/\.test\(v\) && \(WL\.P1_BIS_GEAR \|\| \{\}\)\[v\.slice\(3\)\]/.test(app), 'loading one puts on its items and its enchants');
+  });
+
+  // Live: index.html in a frame — the quick setup lights Phase 1 BiS, and the loader's Phase 1 list puts on its items and enchants.
+  var SITE = (function () { try { return new URL('../', document.currentScript.src).href; } catch (e) { return '../'; } })();
+  T.async('round 334: live (index.html)', function (done) {
+    if (location.protocol === 'file:') { T.warn('round 334 live: needs a web server'); done(); return; }
+    var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+    var f = document.createElement('iframe');
+    f.style.cssText = 'position:absolute;left:-9999px;top:0;width:1400px;height:900px;border:0'; f.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(f);
+    (async function () {
+      f.src = SITE + 'index.html';
+      var w = null, t0 = Date.now();
+      while (Date.now() - t0 < 45000) {
+        await sleep(100);
+        try { var x = f.contentWindow; if (x.document.readyState === 'complete' && x.WL && x.WL.APP && x.WL.APP.results.length && !x.WL.APP.running) { x.Storage.prototype.setItem = function () { }; await sleep(500); w = x; break; } } catch (e) { /* loading */ }
+      }
+      T.group('round 334 (live): index.html');
+      T.ok(!!w, 'index.html opens in a frame and gets ready');
+      if (!w) return;
+      var d = w.document, q = d.querySelector('#quickbar button[data-qgear="p1bis"]');
+      T.ok(q && q.getAttribute('aria-pressed') === 'true', 'the page starts with Phase 1 BiS lit');
+      T.ok(q && /Phase 1 best-in-slot gear, raid loot included/.test(q.title), 'its tooltip', q && q.title);
+      var sel = d.getElementById('gbSetSel'), opts = sel ? Array.prototype.map.call(sel.options, function (o) { return o.value; }) : [];
+      T.eq(opts.filter(function (v) { return /^p1:/.test(v); }).join(','), KEYS.map(function (k) { return 'p1:' + k; }).join(','), 'the loader offers every Phase 1 list');
+      T.ok(opts.indexOf('p1:demo_pact_succ_sb') >= 0 && opts.indexOf('p1:demo_pact_succ_sb') < opts.indexOf('bis:demo_pact_succ_sb'), '… before the Pre-raid BiS lists');
+      sel.value = 'p1:wrack_ds'; sel.dispatchEvent(new w.Event('change', { bubbles: true }));
+      var ld = d.getElementById('gbSetLoad'); if (ld) ld.click();
+      await sleep(300);
+      var g = w.WL.APP.cfg.gearBuilder, ids = {}, en = {};
+      Object.keys(g.slots || {}).forEach(function (s) { if (g.slots[s]) ids[s] = g.slots[s].id; });
+      Object.keys(g.enchants || {}).forEach(function (s) { if (g.enchants[s] && ids[s]) en[s] = g.enchants[s].id; });
+      var want = {}; Object.keys(WL.P1_BIS.wrack_ds).forEach(function (s) { want[s] = WL.P1_BIS.wrack_ds[s]; });
+      var same = function (a, b) { return Object.keys(a).sort().join() === Object.keys(b).sort().join() && Object.keys(a).every(function (k) { return a[k] === b[k]; }); };
+      T.ok(g.on && same(ids, want), 'loading "Phase 1 BiS · Wrack DS" puts on its items', JSON.stringify(ids));
+      T.ok(same(en, WL.P1_BIS_ENCHANTS.wrack_ds), '… and its enchants', JSON.stringify(en));
+    })().catch(function (e) { T.ok(false, 'round 334 live test stopped', String(e && e.stack || e)); }).then(function () {
+      if (f.parentNode) f.parentNode.removeChild(f);
+      done();
+    });
+  });
+})();

@@ -3,6 +3,11 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v252
+- **Phase 1 BiS gear, now the default:** a new gear preset where every build wears its Phase 1 best-in-slot list from the BiS page, raid loot included (Barrow Deeps, Onyxia's Lair, Hyjal Summit), with its enchants. It's first in Quick setup and in the gear builder's list menu ("Phase 1 BiS · build"), in both layouts. Realistic Pre-BiS and Max Pre-BiS are still there.
+- The built-in results are measured on the new default gear and match the BiS page: Shadow Demo 1,058.1 (Orc, now the best build), Wrack DS 1,040.9, Fire Demo 1,038.4, Incinerate Pandemic 1,008.4, Incinerate DS 990.3 (best race now Undead, 1.1 over Gnome).
+- Your saved settings and shared links keep their gear preset. Older links with no preset in them open on Realistic Pre-BiS, as before.
+
 ## v251
 - **+30 Spell Power on a one-handed weapon is Phase 1 now** (its formula drops in Barrow Deeps), and it changes the pre-raid gear:
   - **Realistic Pre-BiS:** every build now wields **Sageblade** with +30 Spell Power, plus an off hand with +6 Intellect and +5 Spirit: **Book of the Dead** for Shadow Demo and Wrack DS, **Therazane's Touch** for Fire Demo and both Incinerate builds. It beats Headmaster's Charge by +24.7 DPS for Shadow Demo, +3.7 to +7.7 for the others.

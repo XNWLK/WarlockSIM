@@ -118,7 +118,7 @@
     var noCoe = WL.spellResist(c, 5, 'shadow', false, 0, 'shadowBolt', false);
     T.ok(noCoe.R === 19 && noCoe.mean < 0, 'resistance left (no curse): still resisted as before');
     T.group('the builds\' Pre-BiS gear');
-    var pc = WL.pageDefaultConfig();
+    var pc = WL.pageDefaultConfig(); pc.gearMode = 'preBis';   // round 334: the page starts on Phase 1 BiS; this checks the Realistic lists
     var w = WL.computeStats(bk('wrack_ds'), 'orc', pc);
     // round 259: Songstone of Ironforge (its 2 Spell Pierce) left the Wrack DS and Shadow Demo lists — 0 now
     T.eq(w.pierce, 0, 'Wrack DS: no Spell Pierce on its Pre-BiS gear (round 259: Channeler\'s Ring for Songstone of Ironforge; was 2)');

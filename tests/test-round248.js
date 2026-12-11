@@ -65,8 +65,8 @@
 
     T.group('the fights (engine/stats.js WL.cfgFor)');
     var c = WL.pageDefaultConfig();
-    T.eq(c.gearMode, 'preBis', 'the page still starts on Realistic Pre-BiS');
-    T.eq(WL.PAGE_GEAR_MODE, 'preBis', 'WL.PAGE_GEAR_MODE stays preBis');
+    T.eq(c.gearMode, 'p1Bis', 'the page starts on Phase 1 BiS (round 334; Realistic Pre-BiS rounds 211–333)');
+    T.eq(WL.PAGE_GEAR_MODE, 'p1Bis', 'WL.PAGE_GEAR_MODE p1Bis (round 334; preBis before)');
     c.gearMode = 'maxBis';
     Object.keys(M).forEach(function (k) {
       var g = WL.cfgFor(bk(k), c), ids = {};
@@ -75,12 +75,12 @@
     });
     var own = { key: 'mine_x', talents: {}, pet: null, sacrifice: null, oil: 'none', rotation: [] };
     T.eq(WL.cfgFor(own, c).gearBuilder.slots.head.id, G._common.slots.head, 'a build without a list wears the Max _common list');
-    var cp = WL.pageDefaultConfig();
+    var cp = WL.pageDefaultConfig(); cp.gearMode = 'preBis';   // round 334: Realistic Pre-BiS put on (the page starts on Phase 1 BiS)
     T.eq(WL.cfgFor(bk('wrack_ds'), cp).gearBuilder.slots.mainHand.id, 22383, 'Realistic Pre-BiS wears its own list (Wrack DS: Sageblade since 2026-12-10; Headmaster\'s Charge from round 251)');
     T.ok(WL.cfgFor(bk('wrack_ds'), cp).gearMode === 'preBis:applied', '… marked preBis:applied');
     var cc = WL.pageDefaultConfig(); cc.gearMode = null; T.ok(WL.cfgFor(bk('wrack_ds'), cc) === cc, 'Custom: the settings as they are');
     ['demo_pact_fire', 'wrack_ds'].forEach(function (k) {
-      var a = WL.pageDefaultConfig(), b = WL.pageDefaultConfig(); b.gearMode = 'maxBis';
+      var a = WL.pageDefaultConfig(), b = WL.pageDefaultConfig(); b.gearMode = 'maxBis'; a.gearMode = 'preBis';   // round 334: a = Realistic
       a.fight.iterations = b.fight.iterations = 200; a.fight.seed = b.fight.seed = 4242;
       var ra = WL.simulate(bk(k), 'orc', a, { log: false }), rb = WL.simulate(bk(k), 'orc', b, { log: false });
       T.ok(rb.dps > ra.dps + 15, bk(k).short + ': Max Pre-BiS hits harder than Realistic (' + rb.dps.toFixed(1) + ' vs ' + ra.dps.toFixed(1) + ' DPS, 200 fights)');
@@ -92,7 +92,7 @@
     T.ok(sm.gm === 'maxBis' && !sm.gear && !sm.gb, 'Max Pre-BiS: the code says so; the gear values and items are not in it');
     var back = WL.pageDefaultConfig(); back.gearMode = null; WL.applySettings(back, WL.decodeSettings(WL.encodeSettings(m)));
     T.eq(back.gearMode, 'maxBis', 'a Max Pre-BiS code loads as Max Pre-BiS');
-    var pre = WL.pageDefaultConfig(), x = WL.pageDefaultConfig(); x.gearMode = 'maxBis'; WL.applySettings(x, WL.decodeSettings(WL.encodeSettings(pre)));
+    var pre = WL.pageDefaultConfig(), x = WL.pageDefaultConfig(); x.gearMode = 'maxBis'; pre.gearMode = 'preBis'; WL.applySettings(x, WL.decodeSettings(WL.encodeSettings(pre)));   // round 334: pre = Realistic Pre-BiS
     T.eq(x.gearMode, 'preBis', 'a Realistic Pre-BiS code still loads as Realistic Pre-BiS');
     var cu = WL.pageDefaultConfig(); cu.gearMode = null; cu.gear.sp = 321; var y = WL.pageDefaultConfig(); y.gearMode = 'maxBis'; WL.applySettings(y, WL.decodeSettings(WL.encodeSettings(cu)));
     T.ok(y.gearMode === null && y.gear.sp === 321, 'a Custom code still loads as your own gear');
@@ -109,11 +109,11 @@
     if (!html || !app) { T.warn('index.html / app/app.js not readable (file://)'); return; }
     var bar = (html.match(/aria-label="Gear preset">([\s\S]*?)<\/span>/) || [])[1] || '';
     var order = (bar.match(/data-qgear="(\w+)"/g) || []).map(function (s) { return s.replace(/.*="|"/g, ''); });
-    T.eq(order.join(','), 'prebis,maxbis,custom', 'the quick setup\'s gear buttons: Realistic Pre-BiS, Max Pre-BiS, Custom');
+    T.eq(order.join(','), 'p1bis,prebis,maxbis,custom', 'the quick setup\'s gear buttons: Phase 1 BiS (round 334), Realistic Pre-BiS, Max Pre-BiS, Custom');
     T.ok(/data-qgear="maxbis"[^>]*>Max Pre-BiS</.test(html), 'the button reads "Max Pre-BiS"');
     T.ok(/Max Pre-BiS — every build in its own list/.test(html), 'the Stats panel\'s help text explains Max Pre-BiS');
     T.ok(/'qgear:maxbis':/.test(app) && /which === 'maxbis' \? 'Max Pre-BiS gear/.test(app), 'its tooltip and quick-setup message');
-    T.ok(/cfg\.gearMode = which === 'maxbis' \? 'maxBis' : 'preBis'/.test(app), 'the button sets gearMode maxBis');
+    T.ok(/which === 'maxbis' \? 'maxBis' : 'preBis'/.test(app), 'the button sets gearMode maxBis');
     T.ok(/listName\(G\.mode\) \+ ' · '/.test(app), 'the Gear tab names the list ("Max Pre-BiS · <build>")');
     T.ok(/listMode\(runCfg\) \? chip\('--c-sp', listName\(runCfg\.gearMode\)/.test(app), 'the run chip names the gear mode');
     T.ok(/kind !== 'len' && listMode\(c\)/.test(app), 'stat charts: each build\'s own Max list too');

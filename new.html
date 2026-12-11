@@ -89,7 +89,7 @@
       <h2 id="buildsTitle">Builds</h2>
       <div class="nqbar" id="quickbar" aria-label="Quick setup">
         <span class="grp"><span class="lbl">Gear</span>
-          <span class="seg" role="group" aria-label="Gear preset"><button type="button" data-qgear="prebis" aria-pressed="false">Realistic Pre-BiS</button><button type="button" data-qgear="maxbis" aria-pressed="false">Max Pre-BiS</button><button type="button" data-qgear="custom" aria-pressed="false">Custom</button></span></span>
+          <span class="seg" role="group" aria-label="Gear preset"><button type="button" data-qgear="p1bis" aria-pressed="false">Phase 1 BiS</button><button type="button" data-qgear="prebis" aria-pressed="false">Realistic Pre-BiS</button><button type="button" data-qgear="maxbis" aria-pressed="false">Max Pre-BiS</button><button type="button" data-qgear="custom" aria-pressed="false">Custom</button></span></span>
         <span class="grp"><span class="lbl">Buffs &amp; consumables</span>
           <span class="seg" role="group" aria-label="Buffs and consumables preset"><button type="button" data-qside="default" aria-pressed="false">Default</button><button type="button" data-qside="max" aria-pressed="false">Max</button></span></span>
         <span class="meta qmsg" id="quickMsg" role="status"></span>
@@ -327,7 +327,8 @@
         consumables + weapon oil + passive racials (read-only; the per-build Spellstone / Firestone is not included).</p>
       <p class="meta">Talents differ per build and are shown in each build's details.
         Timed effects (potions, Power Infusion, Blood Fury, Berserking, Eureka) are applied in the fight when used.
-        Default gear: Realistic Pre-BiS — every build in its own pre-raid list (the gear builder shows the list of the build under "Value for").
+        Default gear: Phase 1 BiS — every build in its own Phase 1 best-in-slot list, raid loot included (Barrow Deeps, Onyxia's Lair, Hyjal Summit; the gear builder shows the list of the build under "Value for").
+        Realistic Pre-BiS — every build in its own pre-raid list (no raid items).
         Max Pre-BiS — every build in its own list of the strongest Phase 1 pieces and enchants (no raid items), whatever the reputation, cost or effort. Custom starts naked.</p></details>
     </div>
 
@@ -481,13 +482,13 @@
 <!-- 55-gear.html (P6): the gear builder card #gear in layout M's Gear tab look (app/new/gear.js, app/new/gear.css). It lives
      in #pane_gear > #gearTop (50-column.html). Every id, title, option and data-* of index.html's #gear is here unchanged and
      app.js's #gear listeners stay; #gbNext (What should I get next?) moved to 45-dock-extra.html (P4).
-     New here (no ids): the top row .gbtools (Realistic Pre-BiS / Max Pre-BiS / Custom: data-gmode buttons that click
+     New here (no ids): the top row .gbtools (Phase 1 BiS (round 334) / Realistic Pre-BiS / Max Pre-BiS / Custom: data-gmode buttons that click
      #quickbar's data-qgear buttons; the tab's Undo link), span.gbmode (the gear mode in words), and the link to the dock's
      Upgrades tab (data-gbnext). #gbMid (the gear sums) sits under the slot editor, as in M (on index.html it is inside
      .gbdoll, between the two slot columns). -->
   <section class="card gearcard" id="gear" aria-labelledby="gearTitle">
     <div class="gbtools">
-      <span class="seg gbmodes" role="group" aria-label="Gear"><button type="button" data-gmode="prebis" aria-pressed="false">Realistic Pre-BiS</button><button type="button" data-gmode="maxbis" aria-pressed="false">Max Pre-BiS</button><button type="button" data-gmode="custom" aria-pressed="false">Custom</button></span>
+      <span class="seg gbmodes" role="group" aria-label="Gear"><button type="button" data-gmode="p1bis" aria-pressed="false">Phase 1 BiS</button><button type="button" data-gmode="prebis" aria-pressed="false">Realistic Pre-BiS</button><button type="button" data-gmode="maxbis" aria-pressed="false">Max Pre-BiS</button><button type="button" data-gmode="custom" aria-pressed="false">Custom</button></span>
       <span class="grow"></span>
       <span class="gbundo"></span>
     </div>

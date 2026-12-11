@@ -1,13 +1,13 @@
 <!-- 55-gear.html (P6): the gear builder card #gear in layout M's Gear tab look (app/new/gear.js, app/new/gear.css). It lives
      in #pane_gear > #gearTop (50-column.html). Every id, title, option and data-* of index.html's #gear is here unchanged and
      app.js's #gear listeners stay; #gbNext (What should I get next?) moved to 45-dock-extra.html (P4).
-     New here (no ids): the top row .gbtools (Realistic Pre-BiS / Max Pre-BiS / Custom: data-gmode buttons that click
+     New here (no ids): the top row .gbtools (Phase 1 BiS (round 334) / Realistic Pre-BiS / Max Pre-BiS / Custom: data-gmode buttons that click
      #quickbar's data-qgear buttons; the tab's Undo link), span.gbmode (the gear mode in words), and the link to the dock's
      Upgrades tab (data-gbnext). #gbMid (the gear sums) sits under the slot editor, as in M (on index.html it is inside
      .gbdoll, between the two slot columns). -->
   <section class="card gearcard" id="gear" aria-labelledby="gearTitle">
     <div class="gbtools">
-      <span class="seg gbmodes" role="group" aria-label="Gear"><button type="button" data-gmode="prebis" aria-pressed="false">Realistic Pre-BiS</button><button type="button" data-gmode="maxbis" aria-pressed="false">Max Pre-BiS</button><button type="button" data-gmode="custom" aria-pressed="false">Custom</button></span>
+      <span class="seg gbmodes" role="group" aria-label="Gear"><button type="button" data-gmode="p1bis" aria-pressed="false">Phase 1 BiS</button><button type="button" data-gmode="prebis" aria-pressed="false">Realistic Pre-BiS</button><button type="button" data-gmode="maxbis" aria-pressed="false">Max Pre-BiS</button><button type="button" data-gmode="custom" aria-pressed="false">Custom</button></span>
       <span class="grow"></span>
       <span class="gbundo"></span>
     </div>

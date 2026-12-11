@@ -68,6 +68,7 @@
     // fights): with both the pinned sum is reproduced exactly
     var b316 = JSON.parse(JSON.stringify(b)); b316.rotation = b316.rotation.filter(function (a) { return a !== 'curseOfElements'; }); b316.rotation.splice(b316.rotation.indexOf('siphonLife') + 1, 0, 'curseOfElements');
     c20.fight.durationVarMode = 'pct';
+    c20.gearMode = 'preBis';   // round 334: the page starts on Phase 1 BiS; the sum was made in Realistic Pre-BiS, given back here
     c20.combat.spiritRegenBase = 8;   // round 332b: the Classic Spirit regeneration of then given back (8 + Spirit / 4 per 2 s; now 12.5 + Spirit / 4 above 50 Spirit [A148])
     // 2026-12-10 (user: "since 30sp can be enchanted on everyone it now becomes an option for pre raid bis as well as P1" → "Best 1H
     // setup"): Wrack DS's list wields Sageblade + Book of the Dead now; its staff list of then (Headmaster's Charge with +65 Spell
