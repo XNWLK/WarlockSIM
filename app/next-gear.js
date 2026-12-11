@@ -111,10 +111,18 @@ WL.nextGearValuer = function (a) {                        // a = { build, race, 
     ['trinket1', 'trinket2'].forEach(function (k) { var id = WL.nextGearEntryId(gb.slots[k]), fx = id != null && WL.TRINKET_FX[id]; if (fx) v += WL.trinketSpWorth(fx, a.cfg) * sp; });
     WL.equippedItemFx({ gearBuilder: Object.assign({}, gb, { on: true }) }).forEach(function (x) { v += (x.fx.equip ? WL.trinketSpWorth(x.fx, a.cfg) : x.fx.about || 0) * sp; });   // round 333: an equip effect against a kind of enemy
     WL.equippedEnchantFx({ gearBuilder: Object.assign({}, gb, { on: true }) }).forEach(function (x) { v += (x.fx.about || 0) * sp; });
+    // Round 335: a set bonus's spell power against a kind of enemy (Demonheart Raiment 4, Scale of the Gods 2), when it holds in this fight
+    (WL.setEquipFx ? WL.setEquipFx({ gearBuilder: Object.assign({}, gb, { on: true }) }) : []).forEach(function (x) { v += WL.trinketSpWorth({ equip: x.equip }, a.cfg) * sp; });
     return v;
   };
 };
-WL.nextGearSetFx = function (gb) { return WL.equippedSetFx({ gearBuilder: Object.assign({}, gb, { on: true }) }).map(function (x) { return x.slot; }); };
+// The set effects the weights cannot see, worn with gb: the procs (WL.equippedSetFx) and, round 335, Life Tap's extra mana
+// (WL.SET_FX tapAt: Demonheart Raiment 5) — a candidate that turns one on is always fought.
+WL.nextGearSetFx = function (gb) {
+  var c = { gearBuilder: Object.assign({}, gb, { on: true }) }, n = WL.setPiecesWorn ? WL.setPiecesWorn(c) : {}, out = WL.equippedSetFx(c).map(function (x) { return x.slot; });
+  Object.keys(n).forEach(function (sid) { Object.keys(WL.SET_FX[sid].tapAt || {}).forEach(function (need) { if (n[sid] >= +need) out.push('set' + sid + '_tap' + need); }); });
+  return out;
+};
 
 // The slot of a pair (rings, trinkets) the new item goes into: an empty one, else the one whose item is worth less — `weak`
 // (measured: { group key: slot }) or by the weights.

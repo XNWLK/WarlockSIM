@@ -8,6 +8,9 @@
 //    334 without a gear mode opens in Realistic Pre-BiS (WL.shareSnapshot), newer links carry the page's default (g).
 //  * The lists' effects reach the fight as on the BiS page (gear builder items + sheet): Demonheart Raiment 4 / 5, Prism of
 //    Duality, Revelation, Book of the Dead — the same fights bit for bit.
+//  * Round 337 (user: "try to run the bis setup again to see if there's any improvements in gear we can make"): the lists and
+//    the pinned DPS follow the BiS page's deep rerun of 2026-12-11 (four lists changed, Wrack DS as it was; Incinerate DS now
+//    wields Key to the Kingdom and is measured as Undead).
 (function () {
   function bk(k) { return WL.BUILDS.filter(function (b) { return b.key === k; })[0]; }
   function src(path) { try { var x = new XMLHttpRequest(); x.open('GET', path, false); x.send(); return x.status === 200 || x.status === 0 ? x.responseText : ''; } catch (e) { return ''; } }
@@ -19,8 +22,9 @@
   }
   function modeCfg(mode) { var c = WL.pageDefaultConfig(); c.gearMode = mode; return c; }
   var KEYS = ['demo_pact_succ_sb', 'demo_pact_fire', 'destro_incin_succ', 'destro_incin_ds', 'wrack_ds'];
-  // The BiS page's Phase 1 DPS of 2026-12-11 (1,000 fights, page defaults, each build at the page's race)
-  var PAGE = { demo_pact_succ_sb: ['orc', 1058.1], demo_pact_fire: ['orc', 1038.4], destro_incin_succ: ['orc', 1008.4], destro_incin_ds: ['gnome', 989.2], wrack_ds: ['orc', 1040.9] };
+  // The BiS page's Phase 1 DPS (1,000 fights, page defaults, each build at the page's race): the deep rerun of 2026-12-11
+  // (round 337; round 334: 1058.1 / 1038.4 / 1008.4 / 989.2 Gnome / 1040.9)
+  var PAGE = { demo_pact_succ_sb: ['orc', 1060.9], demo_pact_fire: ['orc', 1039.3], destro_incin_succ: ['orc', 1009.2], destro_incin_ds: ['undead', 993.5], wrack_ds: ['orc', 1040.9] };
 
   T.run('round 334: Phase 1 BiS lists and gear', function () {
     var P = WL.P1_BIS, PE = WL.P1_BIS_ENCHANTS, G = WL.P1_BIS_GEAR;
@@ -40,7 +44,11 @@
     });
     T.ok(P.demo_pact_succ_sb.mainHand === 22383 && P.demo_pact_succ_sb.offHand === 13353 && PE.demo_pact_succ_sb.mainHand === 8217 && PE.demo_pact_succ_sb.offHand === 7661,
       'Shadow Demo: Sageblade with Revelation + Book of the Dead with +6 Intellect +5 Spirit');
-    T.ok(KEYS.slice(1).every(function (k) { return P[k].mainHand === 20220 && PE[k].mainHand === 7662 && !P[k].offHand; }), 'the others: Ironbark Staff with +65 Spell Power');
+    T.ok(['demo_pact_fire', 'destro_incin_succ', 'wrack_ds'].every(function (k) { return P[k].mainHand === 20220 && PE[k].mainHand === 7662 && !P[k].offHand; }), 'Fire Demo, Incinerate Pandemic, Wrack DS: Ironbark Staff with +65 Spell Power');
+    T.ok(P.destro_incin_ds.mainHand === 228166 && PE.destro_incin_ds.mainHand === 7662 && !P.destro_incin_ds.offHand, 'Incinerate DS: Key to the Kingdom with +65 Spell Power (round 337; Ironbark Staff before)');
+    T.ok(P.demo_pact_succ_sb.finger2 === 12543 && P.demo_pact_fire.head === 22267 && P.demo_pact_fire.legs === 280886 && P.demo_pact_fire.finger2 === 272406 &&
+      ['destro_incin_succ', 'destro_incin_ds'].every(function (k) { return P[k].legs === 278389 && P[k].feet === 280889; }),
+      'round 337: Shadow Demo Songstone of Ironforge; Fire Demo Spellweaver\'s Turban, Demonheart Leggings, Channeler\'s Ring; the Incinerate lists Wildweave Pants + Demonheart Boots');
     T.ok(KEYS.slice(0, 4).every(function (k) { return P[k].trinket1 === 278304; }) && P.wrack_ds.trinket1 === 18467, 'Prism of Duality in four lists (Wrack DS: Royal Seal of Eldre\'Thalas)');
     var dh = [280882, 280883, 280886, 280887, 280888, 280889], pieces = function (k) { return Object.keys(P[k]).filter(function (s) { return dh.indexOf(P[k][s]) >= 0; }).length; };
     T.eq(KEYS.map(pieces).join(','), '5,5,5,5,2', 'Demonheart Raiment pieces: 5 in the four Demonology / Destruction lists, 2 for Wrack DS');

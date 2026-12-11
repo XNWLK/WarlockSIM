@@ -111,9 +111,12 @@ WL.DEFAULT_CONFIG = {
     // Resistance & Spell Pierce [A43][A44]
     targetResist: { shadow: 0, fire: 0 },   // boss resistance before reductions (rolled as partial resists since round 39)
     // Level-based resistance: +8 per level the boss is above you = +24 vs a level-63 boss. Round 118 (user): it exists in
-    // Forever and Curse of the Elements can take it to 0 — so it is on, and counts as part of the resistance the curse
-    // reduces (rounds 39–117: off by default, and added after the curse as in Classic). [A43]
-    levelResist: { on: true, perLevel: 8, levelDiff: 3 },
+    // Forever and Curse of the Elements can take it to 0 — so it counts as part of the resistance the curse reduces
+    // (rounds 39–117: added after the curse as in Classic). Round 336 (user: "this needs to be off by default"): off by
+    // default (rounds 118–335: on; rounds 39–117: off); the Fight setting turns it on. Old settings codes say on or off
+    // themselves; share links from before round 336 that left it out (it was their default) open with it on
+    // (engine/settings-code.js WL.shareSnapshot). [A43]
+    levelResist: { on: false, perLevel: 8, levelDiff: 3 },
     coeResistReduction: 75,                  // Curse of the Elements R4 (cannot go below 0)
     // Round 210 (user: "play around with [a Spell Piercing calculator] to get the math on spell pierce"): 'fitted' = the share
     // R / (|R| + 8 × your level + 19) fitted to Forever combat logs, rolled in tenths, a DoT tick a tenth of it [A115];

@@ -204,6 +204,7 @@ const RAID_LINKED = {
 // The Watchers' rings (275968–275984): the reputation of the Barrow Deeps (its trash drops the Unsullied Owl Statuette that raises it);
 // round 226 (user): they come from the raid, so they carry its raid tag (out of the pre-raid lists, in the gear builder's raid filter).
 for (let w = 275968; w <= 275984; w++) if (w !== 275978) RAID_LINKED[w] = ['Barrow Deeps', ''];
+FROM_FIX[278254] = 'Drop: Time-Lost Battalion';   // item scan 2026-12-11: Footwraps of the Fallen Watch (Wowhead's Hyjal loot guide; Wowhead's own drop list names no boss)
 const droppedBy = x => { const m = String(TIP[x.id] || '').match(/Dropped by:\s*([^<]+?)\s*(?:Drop Chance|$)/); return m ? m[1].trim() : ''; };
 function raidOf(x) {
   const m = (x.sm || []).map(y => RAIDS[y.z] || RAIDS[y.c] || (y.t === 1 && RAID_BOSS[y.n]) || '').filter(Boolean)[0]; if (m) return m;   // a drop from a raid boss (Onyxia drops carry no zone)

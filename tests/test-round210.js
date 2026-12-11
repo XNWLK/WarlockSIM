@@ -11,7 +11,7 @@
     T.ok(WL.TRINKET_FX[21565].equip.pierce === 7 && !WL.TRINKET_FX[21565].equip.spellPen, 'Rune of Perfection: +7 Spell Piercing in Forest areas');
 
     T.group('combat-log resist model [A115]');
-    var D = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG));
+    var D = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG)); D.combat.levelResist.on = true;   // round 336: off by default; the 24 level resistance below
     T.eq(D.combat.resistModel, 'fitted', 'the default model since round 210');
     var p15 = WL.resistProfile(D, 15, 'shadow', true);
     T.near(p15.mean, 15 / (15 + 8 * 60 + 19), 1e-12, '15 Spell Pierce at level 60 → +' + (p15.mean * 100).toFixed(2) + '% on average (15 / 514)');

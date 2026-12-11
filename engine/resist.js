@@ -48,9 +48,10 @@ WL.partialResistDist = function (m) {
   return weights((lo + hi) / 2).map(function (p, k) { return { pct: -k * 25, p: p }; }).filter(function (o) { return o.p > 1e-12; });
 };
 
-// Level-based resistance: +8 per level the target is above you; a level-63 boss = +24. On by default since round 118
-// (user: it exists in Forever and Curse of the Elements can reduce it to 0), so it is part of the resistance the curse
-// reduces. Rounds 39–117: optional, off, and added after the curse (Classic: it cannot be reduced).
+// Level-based resistance: +8 per level the target is above you; a level-63 boss = +24. Since round 118 (user: it exists in
+// Forever and Curse of the Elements can reduce it to 0) it is part of the resistance the curse reduces. Off by default since
+// round 336 (user: "this needs to be off by default"; rounds 118–335 on). Rounds 39–117: optional, off, and added after the
+// curse (Classic: it cannot be reduced).
 WL.levelResist = function (cfg) {
   var lr = cfg.combat.levelResist;
   return lr && lr.on ? lr.perLevel * lr.levelDiff : 0;

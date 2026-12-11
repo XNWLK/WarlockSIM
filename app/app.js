@@ -2237,7 +2237,7 @@
       '<div class="btnrow"><button type="button" class="resetbtn" data-pawn="' + esc(r.build.key) + '" title="Copies these weights as a Pawn scale (spell power = 1; hit, crit and haste per rating point), to paste into the Pawn addon">Copy as Pawn scale</button></div>' +
       '<p class="meta">Computed on the build\'s best race with ' + fmt(runCfg.fight.weightIterations) + ' fights per stat' + (w.batches > 1 ? ', ' + w.batches + ' runs of them with new fights (± = 95%)' : '') + ' (common random numbers). ' +
       'The table shows hit / crit / haste / Int as spell power: "1% hit = 12 SP" means 1% hit adds as much DPS as 12 spell power. ' +
-      'How Spell Pierce works in Forever is not confirmed yet, so its weight is only listed here.</p></div>';
+      'Spell Pierce is measured the same way (+' + fmt((runCfg.weightDeltas || {}).pierce || 20) + ' in real fights): it only adds bonus damage to direct hits once the resistance is below 0, and none while its share is under 1% (5 Spell Pierce or fewer past 0), so its worth per point is not even.</p></div>';   // round 336 (was: "not confirmed yet", from before rounds 210–249)
   }
 
   // Round 157 (idea 10): a Pawn scale of a build's weights. Pawn counts ratings, so hit / crit / haste are per rating point
@@ -3899,7 +3899,7 @@
     for (var i = 0; i < rows.length; i++) if (rows[i].getAttribute('data-id') === sh.key + '|' + race) { rows[i].scrollIntoView({ block: 'start' }); break; }
   }
   function applyShare(p) {                       // a decoded share link: settings first, then what to open
-    var snap = WL.shareSnapshot(p), unknown = WL.applySettings(cfg, snap);   // round 334: a link from before round 334 keeps its Realistic Pre-BiS
+    var snap = WL.shareSnapshot(p), unknown = WL.applySettings(cfg, snap);   // round 334: a link from before round 334 keeps its Realistic Pre-BiS; round 336: one from before round 336 its level resistance (on)
     initSettings();
     var what = '', older = p.d && p.f !== WL.defaultsMark();           // made with other default settings than this page has
     p.s = snap;
@@ -3913,7 +3913,7 @@
       } catch (e) { what = ' Its build could not be read.'; }
     } else if (p.b) what = ' The build it names is not on this page\'s sheet.';
     shareNote('Opened from a shared link: ' + WL.describeSettings(p.s) + '.' + what + (unknown.length ? ' Ignored (not in this version): ' + unknown.join(', ') + '.' : '') +
-      (older ? ' The link was made with another version of the sim: settings that were at their default then are at the current defaults (its gear preset excepted: it keeps the one it was made with).' : ''));
+      (older ? ' The link was made with another version of the sim: settings that were at their default then are at the current defaults (its gear preset and level resistance excepted: they stay as the link was made).' : ''));
   }
 
   // ---------- charts (round 139, user): DPS by a stat, DPS by fight length ----------

@@ -404,11 +404,13 @@ B.examples = (function () {
   P('');
 
   // Life Tap
-  const tap = (SP.lifeTap.manaBase + st.spi) * (1 + tv(build, 'improvedLifeTap', 'manaPct') / 100);
+  // Round 335: + Demonheart Raiment (5) of the build's gear (added to Improved Life Tap, as engine/sim.js K.tap and engine/explain.js)
+  const ilt = tv(build, 'improvedLifeTap', 'manaPct'), stp = WL.gearTapPct ? WL.gearTapPct(WL.cfgFor(build, cfg)) : 0;
+  const tapBase = SP.lifeTap.manaBase + st.spi, tap = tapBase * (1 + (ilt + stp) / 100);
   P('#### 7. Life Tap');
-  const ilt = tv(build, 'improvedLifeTap', 'manaPct');
-  P((ilt ? '(' : '') + SP.lifeTap.manaBase + ' + ' + n(st.spi) + ' Spirit' + (ilt ? ') × ' + (1 + ilt / 100).toFixed(2) + ' Improved Life Tap' : '') + ' = **' + n(tap) + ' mana** for ' + SP.lifeTap.healthCost +
-    ' health and one global cooldown' + (ilt ? '.' : ' (this build has no Improved Life Tap; with 2/2 it would be ' + n(tap * 1.2) + ').'));
+  P((ilt || stp ? '(' : '') + SP.lifeTap.manaBase + ' + ' + n(st.spi) + ' Spirit' + (ilt || stp ? ') × ' + (1 + (ilt + stp) / 100).toFixed(2) + ' ' + [ilt ? 'Improved Life Tap' : '', stp ? 'Demonheart Raiment (5)' : ''].filter(Boolean).join(' + ') : '') +
+    ' = **' + n(tap) + ' mana** for ' + SP.lifeTap.healthCost + ' health and one global cooldown' +
+    (ilt ? '.' : ' (this build has no Improved Life Tap; with 2/2 it would be ' + n(tapBase * (1 + (20 + stp) / 100)) + ').'));
   P('');
 
   // Destruction: additive talent group
@@ -428,13 +430,16 @@ B.examples = (function () {
   P('');
 
   // Resistance
-  const lr = WL.levelResist(cfg), pr = WL.spellResist(cfg, 0, 'shadow', false, 0, 'shadowBolt', false), pt = WL.spellResist(cfg, 0, 'shadow', false, 0, 'corruption', true),
-    pb = WL.spellResist(cfg, 0, 'fire', false, 0, 'immolate', false), pv = WL.spellResist(cfg, 15, 'shadow', true, 0, 'shadowBolt', false);
+  // Round 336 (user: "this needs to be off by default"): level resistance is off by default; the example turns it on.
+  const lcfg = JSON.parse(JSON.stringify(cfg)); lcfg.combat.levelResist.on = true;
+  if (WL.levelResist(cfg) !== 0) throw new Error('worked example: level resistance is expected off by default (round 336)');
+  const lr = WL.levelResist(lcfg), pr = WL.spellResist(lcfg, 0, 'shadow', false, 0, 'shadowBolt', false), pt = WL.spellResist(lcfg, 0, 'shadow', false, 0, 'corruption', true),
+    pb = WL.spellResist(lcfg, 0, 'fire', false, 0, 'immolate', false), pv = WL.spellResist(cfg, 15, 'shadow', true, 0, 'shadowBolt', false);
   P('#### 9. Resistance before the curse, and Spell Pierce');
-  P('- Before Curse of the Elements is up the boss has ' + lr + ' level resistance: on average ' + n(-pr.mean * 100, 2) + '% of each direct hit is resisted - ' +
+  P('- Level resistance is off by default (round 336): the boss resists nothing, with or without the curse. With it on (Fight & pets → Advanced), before Curse of the Elements is up the boss has ' + lr + ' level resistance: on average ' + n(-pr.mean * 100, 2) + '% of each direct hit is resisted - ' +
     pr.dist.map(d => n(d.p * 100) + '% of them lose ' + (-d.pct) + '%').join(', ') + '. A DoT or channel tick rolls a tenth of that (' + n(-pt.mean * 100, 2) + '%); so does a Rain of Fire tick (round 241), while Hellfire\'s ticks roll like hits.');
   P('- Binary spells (Immolate, Incinerate, Shadowburn, Death Coil, Bane of Agony, Drain Soul) land fully or are fully resisted: ' + n((1 - pb.landP) * 100, 2) + '% of their casts are resisted, and their hits and ticks roll no partial resists. Your demon is resisted the same way (Imp Firebolt binary, Lash of Pain and Demonic Brand partial) and gets none of your Spell Pierce.');
-  P('- With the curse the resistance is 0 and nothing is resisted. With 15 Spell Pierce on top it is −15: direct hits gain on average +' + n(pv.mean * 100, 2) + '% - ' +
+  P('- With the curse (or with level resistance off) the resistance is 0 and nothing is resisted. With 15 Spell Pierce on top it is −15: direct hits gain on average +' + n(pv.mean * 100, 2) + '% - ' +
     pv.dist.map(d => n(d.p * 100) + '% of hits gain ' + n(d.pct, 0) + '%').join(', ') + '. Ticks and Rain of Fire gain nothing (Spell Piercing hotfix of 2026-11-19).');
   // Round 249: the 1% cut (engine/resist.js WL.pierceBonusOn).
   const p5 = WL.spellResist(cfg, 5, 'shadow', true, 0, 'shadowBolt', false), p6 = WL.spellResist(cfg, 6, 'shadow', true, 0, 'shadowBolt', false);

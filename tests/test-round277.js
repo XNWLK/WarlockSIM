@@ -49,7 +49,7 @@
       });
       return o;
     }
-    var noCoe = count(function (c) { c.options.useCurseOfElements = false; }), coe = count(null);
+    var noCoe = count(function (c) { c.options.useCurseOfElements = false; c.combat.levelResist.on = true; }), coe = count(function (c) { c.combat.levelResist.on = true; });   // round 336: level resistance switched on (off by default)
     var share = 24 / (24 + 8 * 60 + 19);
     T.ok(noCoe.res > 0 && Math.abs(noCoe.res / (noCoe.res + noCoe.hit) - share) < 0.03, 'no Curse of the Elements (24 level resistance left): ' + noCoe.res + ' of ' + (noCoe.res + noCoe.hit) + ' fully resisted (share ' + (share * 100).toFixed(1) + '%)');
     T.eq(coe.res, 0, 'with Curse of the Elements (resistance 0): none resisted');

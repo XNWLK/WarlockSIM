@@ -71,7 +71,7 @@
     T.ok(!rz.bySpell['pet:fireShield'] && !rz.fireShieldCasts, 'every 0 s = no hits on the tank, no shield');
 
     T.group('round 330: resistance');
-    var cR = conf(true); cR.options.useCurseOfElements = false; cR.debuffs.coeOther && (cR.debuffs.coeOther.on = false);
+    var cR = conf(true); cR.options.useCurseOfElements = false; cR.combat.levelResist.on = true;   // round 336: switched on (off by default) cR.debuffs.coeOther && (cR.debuffs.coeOther.on = false);
     var bR = fireDemo(); bR.rotation = bR.rotation.filter(function (k) { return k !== 'curseOfElements'; });
     var rR = WL.simulateOnce(bR, 'orc', cR, { seed: 9, duration: 150, log: true });
     var hR = rR.log.filter(function (e) { return e.type === 'pet' && e.spell === 'pet:fireShield'; });

@@ -7,6 +7,7 @@
   function det(f) {
     var c = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG));
     c.combat.baseHitPct = 100; c.combat.maxHitPct = 100; c.fight.durationVarPct = c.fight.durationVarSec = 0; c.options.useCurseOfElements = false;
+    c.combat.levelResist.on = true;   // round 336: off by default; the pinned numbers were made with it on
     if (f) f(c); return c;
   }
   function sheet(k) { return JSON.parse(JSON.stringify(WL.BUILDS.concat(WL.RETIRED_BUILDS || []).filter(function (b) { return b.key === k; })[0])); }
@@ -68,6 +69,7 @@
     // fights): with both the pinned sum is reproduced exactly
     var b316 = JSON.parse(JSON.stringify(b)); b316.rotation = b316.rotation.filter(function (a) { return a !== 'curseOfElements'; }); b316.rotation.splice(b316.rotation.indexOf('siphonLife') + 1, 0, 'curseOfElements');
     c20.fight.durationVarMode = 'pct';
+    c20.combat.levelResist.on = true;   // round 336: level resistance was on by default then (off since round 336), given back here
     c20.gearMode = 'preBis';   // round 334: the page starts on Phase 1 BiS; the sum was made in Realistic Pre-BiS, given back here
     c20.combat.spiritRegenBase = 8;   // round 332b: the Classic Spirit regeneration of then given back (8 + Spirit / 4 per 2 s; now 12.5 + Spirit / 4 above 50 Spirit [A148])
     // 2026-12-10 (user: "since 30sp can be enchanted on everyone it now becomes an option for pre raid bis as well as P1" → "Best 1H

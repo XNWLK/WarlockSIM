@@ -95,6 +95,7 @@
 
   T.run('round 249: Spell Pierce gives no bonus under a 1% share', function () {
     var c = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG));   // level 60, 24 level resistance, Curse of the Elements removes it → R = −pierce
+    c.combat.levelResist.on = true;   // round 336: off by default; these numbers are with the 24 level resistance
     var sb = function (p, cfg) { return WL.spellResist(cfg || c, p, 'shadow', true, 0, 'shadowBolt', false); };
     T.group('the cut');
     T.near(WL.fittedShare(5, 60), 5 / 504, 1e-12, '5 Spell Pierce at level 60: share 5 / 504');

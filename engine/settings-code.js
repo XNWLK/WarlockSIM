@@ -209,19 +209,31 @@ WL.describeSettings = function (o) {
   // mode out when it was that page's default, Realistic Pre-BiS. Links made since round 334 say which gear mode was the default
   // then (payload g = WL.PAGE_GEAR_MODE, WL.sharePayload); a difference without gm gets that one, from an older link 'preBis' —
   // so an old link still opens in the gear it was made with, not in today's default.
+  // Round 336 (user: "this needs to be off by default"): level resistance, on by default in rounds 118–335, is off. The same
+  // way: links made since round 336 say which it was then (payload l = the default's on / off, WL.shareDefaults); a link
+  // without l and without levelResist in its differences had it on (the default then), so it opens with it on.
+  WL.shareDefaults = function () {
+    var lr = WL.DEFAULT_CONFIG && WL.DEFAULT_CONFIG.combat.levelResist;
+    return { g: WL.PAGE_GEAR_MODE || 'preBis', l: !!(lr && lr.on) };
+  };
   WL.sharePayload = function (snap, extra) {
-    var p = { v: 1, d: WL.settingsDiff(snap), f: WL.defaultsMark(), g: WL.PAGE_GEAR_MODE || 'preBis' };
+    var p = { v: 1, d: WL.settingsDiff(snap), f: WL.defaultsMark() }, sd = WL.shareDefaults();
+    p.g = sd.g; p.l = sd.l;
     Object.keys(extra || {}).forEach(function (k) { p[k] = extra[k]; });
     return p;
   };
   WL.shareSnapshot = function (p) {
     if (p && p.s) return p.s;
-    var d = (p && p.d) || {}, o = WL.settingsMerge(d);
+    var d = (p && p.d) || {}, o = WL.settingsMerge(d), d2 = null;
     if (!('gm' in d)) {
       var was = p && (LIST_GM[p.g] || p.g === 'custom') ? p.g : 'preBis';
-      if (was !== o.gm) { var d2 = JSON.parse(JSON.stringify(d)); d2.gm = was; o = WL.settingsMerge(d2); }
+      if (was !== o.gm) { d2 = JSON.parse(JSON.stringify(d)); d2.gm = was; }
     }
-    return o;
+    if (!('levelResist' in d)) {                                         // round 336: a link from before it had level resistance on
+      var lrWas = p && typeof p.l === 'boolean' ? p.l : true;
+      if (lrWas !== o.levelResist) { d2 = d2 || JSON.parse(JSON.stringify(d)); d2.levelResist = lrWas; }
+    }
+    return d2 ? WL.settingsMerge(d2) : o;
   };
   // A short mark of the default settings (FNV-1a of their snapshot): a link made with other defaults has another mark.
   WL.defaultsMark = function () {

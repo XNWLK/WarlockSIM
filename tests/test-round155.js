@@ -3,7 +3,8 @@
 (function () {
   T.run('round 155: Spell Penetration; the enchant list', function () {
     T.group('Spell Penetration: resistance down to 0, not below');
-    var D = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG));             // level resistance 24 by default
+    var D = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG));             // level resistance 24 (switched on: off by default since round 336)
+    D.combat.levelResist.on = true;
     T.eq(WL.effectiveResist(D, 0, 'shadow', false, 10), 14, 'no curse: 24 − 10 Spell Penetration = 14');
     T.eq(WL.effectiveResist(D, 0, 'shadow', false, 40), 0, '40 Spell Penetration: 0, not −16');
     T.eq(WL.effectiveResist(D, 0, 'shadow', true, 20), 0, 'with Curse of the Elements nothing is left to lower: 0');

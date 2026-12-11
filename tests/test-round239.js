@@ -4,6 +4,7 @@
 (function () {
   function base(f) {
     var c = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG));
+    c.combat.levelResist.on = true;   // round 336: off by default; these numbers are with the 24 level resistance
     c.fight.durationVarPct = c.fight.durationVarSec = 0; c.combat.baseHitPct = 100; c.combat.maxHitPct = 100; c.gear.hitPct = 0;
     if (f) f(c);
     return c;

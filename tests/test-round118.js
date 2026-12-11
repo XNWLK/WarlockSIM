@@ -26,7 +26,8 @@
 
     T.group('level resistance: on, and Curse of the Elements removes it');
     var D = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG)); D.combat.resistModel = 'classic';   // round 210: the classic model's own numbers (the default is the combat-log fit, test-round210)
-    T.eq(WL.levelResist(D), 24, '+24 against a level-63 boss by default');
+    D.combat.levelResist.on = true;                                   // round 336: off by default (test-round336); switched on here
+    T.eq(WL.levelResist(D), 24, '+24 against a level-63 boss when switched on (on by default in rounds 118–335)');
     T.eq(WL.effectiveResist(D, 0, 'shadow', false), 24, 'without the curse: 24 resistance');
     T.eq(WL.effectiveResist(D, 0, 'shadow', true), 0, 'with Curse of the Elements (−75): 0');
     T.eq(WL.effectiveResist(D, 10, 'fire', true), -10, 'Spell Pierce then goes below 0 (vulnerable damage)');

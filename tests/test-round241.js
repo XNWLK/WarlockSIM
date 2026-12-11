@@ -142,7 +142,8 @@
   // combat logs and Warcraft Logs reports (Forever 1.60.1.70862–71037, 2026-09-27 to 2026-11-22)) [A130].
   T.run('round 241: Rain of Fire ticks and the 75% partial cap', function () {
     var D = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG)), A = 24 / 523;
-    function hi(res, f) { var c = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG)); c.combat.targetResist.fire = res; c.combat.targetResist.shadow = res; if (f) f(c); return c; }
+    D.combat.levelResist.on = true;   // round 336: off by default; this block is about the 24 level resistance (and 150 + 24 below)
+    function hi(res, f) { var c = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG)); c.combat.levelResist.on = true; c.combat.targetResist.fire = res; c.combat.targetResist.shadow = res; if (f) f(c); return c; }
     function avg(p) { return p.dist.reduce(function (s, d) { return s + d.p * d.pct / 100; }, 0); }
     T.group('Rain of Fire: a tenth of the share, Hellfire the full share');
     T.eq(WL.RESIST_RULES.rainOfFire.tickShare, 1, 'rainOfFire: { noBonus, tickShare }');

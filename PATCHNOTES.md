@@ -3,6 +3,20 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v253
+- **Phase 1 BiS gear, searched again** (every Demonheart piece combination, one-hander + off hand against staves, the new dagger included). Small gains for four builds:
+  - **Shadow Demo:** Songstone of Ironforge replaces Channeler's Ring (+1.2). It takes the list to 6 Spell Pierce, where Pierce starts to count.
+  - **Fire Demo:** the five Demonheart pieces now include the legs instead of the helm, with Spellweaver's Turban on the head, and Channeler's Ring in place of Songstone of Ironforge (+1.5).
+  - **Incinerate Pandemic and Incinerate DS:** Demonheart boots instead of the legs, with Wildweave Pants on the legs (+0.8 and +1.1). **Incinerate DS** also moves to **Key to the Kingdom** (Onyxia's Lair) from Ironbark Staff (+1.5).
+  - **Wrack DS:** no change.
+  - Five Demonheart pieces stay best for every build except Wrack DS (two). Staves stay ahead of every one-hander + off hand except for Shadow Demo, which keeps Sageblade and Book of the Dead. The Astralthorn Dagger loses 6 to 15 DPS in every build.
+  - The built-in results match the BiS page again: Shadow Demo **1,060.9** (best), Wrack DS 1,040.9, Fire Demo 1,039.3, Incinerate Pandemic 1,009.2, Incinerate DS 993.5 (Undead).
+- **"Level resistance" is off by default now** (Fight & pets). Your saved presets keep what they had, and shared links from before v253 open with it on, as they were made.
+- **Set bonuses in "Next gear upgrades":** an item that completes Demonheart Raiment (5), Life Tap's extra mana, is now always fought instead of guessed from stat weights. Spell power a set gives against one kind of enemy (Demonheart Raiment (4) against Demons) now counts when that Boss type is set.
+- The stat weights card now explains Spell Pierce correctly: it does nothing below 6 points, and from there each point is worth a little less.
+- **New items:** Astralthorn Dagger (Hyjal Summit: 94 Spell Power, 5 Spell Pierce) and Cloak of Wild Majesty (source not known yet). Known sources now: Astral Veil (Vaelorian), Nighthunt Signet (Sylvestris Dusksong) and Footwraps of the Fallen Watch (Time-Lost Battalion) in Hyjal Summit, Purified Loop (Well of Sorrow) in Barrow Deeps.
+- The rule book's Life Tap example now includes Demonheart Raiment (5).
+
 ## v252
 - **Phase 1 BiS gear, now the default:** a new gear preset where every build wears its Phase 1 best-in-slot list from the BiS page, raid loot included (Barrow Deeps, Onyxia's Lair, Hyjal Summit), with its enchants. It's first in Quick setup and in the gear builder's list menu ("Phase 1 BiS · build"), in both layouts. Realistic Pre-BiS and Max Pre-BiS are still there.
 - The built-in results are measured on the new default gear and match the BiS page: Shadow Demo 1,058.1 (Orc, now the best build), Wrack DS 1,040.9, Fire Demo 1,038.4, Incinerate Pandemic 1,008.4, Incinerate DS 990.3 (best race now Undead, 1.1 over Gnome).
