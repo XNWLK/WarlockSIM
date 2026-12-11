@@ -246,7 +246,11 @@ WL.SET_FX = {
   // nothing here. (4) "Increases damage done by your spells and effects by up to 21 when fighting Demons" → 21 spell power
   // against Demons. (5) "Your Life Tap generates 20% more Mana at no additional Health cost" → added to Improved Life Tap's
   // 10 / 20% (both raise the same mana; how the game combines them is not known — added, not multiplied, is an ASSUMPTION).
-  2100: { name: 'Demonheart Raiment', pieces: [280882, 280883, 280886, 280887, 280888, 280889], at: {},
+  // Round 338 (the user, in game 2026-12-11: "does a crafted Demonheart piece count toward the set?" → "yes it does"): the
+  // crafted Leggings / Gloves / Spaulders / Boots (273940–273943, ilvl 60, Artisan's Tier) count like the raid piece of their
+  // slot (rounds 241–337: toward nothing). Two pieces of one slot cannot both be worn; each distinct worn id counts once. The
+  // crafted four come first: a script that wears every listed piece in its slot ends up with the raid pieces, as before.
+  2100: { name: 'Demonheart Raiment', pieces: [273940, 273941, 273942, 273943, 280882, 280883, 280886, 280887, 280888, 280889], at: {},
           equipAt: { 4: { sp: 21, vs: { demon: 1 } } }, tapAt: { 5: 20 } },
   // Scale of the Gods (Onyxia's Lair: Bark of the Scale + Shard of the Scale): (2) "Increases damage done to Dragonkin by
   // magical spells and effects by up to 53" → 53 spell power against Dragonkin; its +10 all resistances does nothing here.

@@ -219,13 +219,18 @@ const otherClassSet = {}, otherClassPiece = {};
 
 // Round 241 (item sync of 2026-11-22): an item counts toward a set only when the set's piece list names it. The crafted
 // Demonheart Leggings / Gloves / Spaulders / Boots (273940–273943) carry set 2100 "Demonheart Raiment", but its tooltip lists
-// six other ids (280882–280889, not on Wowhead yet): wearing them gives no set bonus. Set 345 "Champion's Threads" keeps its
+// six other ids (280882–280889, not on Wowhead yet): rounds 241–337 counted them toward nothing (round 338: they count,
+// below). Set 345 "Champion's Threads" keeps its
 // Robe and Gloves (272548, 272553) as before: Wowhead lists 4 pieces without them yet gives a (6) bonus, so they look like
 // pieces in the game (not checked in game).
 // Round 245 (user: "these are the ones that are available", the Wowhead Forever page of set 1681): that page lists
 // 226905–226912 as Deathmist Raiment's pieces; our data's piece list (and the pieces' tooltips) name 226921–226928, ids
 // without any source (left out, round 233) — so 226905–226912 count toward set 1681.
-const SET_KEEP = { 345: [272548, 272553], 1681: [226905, 226906, 226907, 226908, 226909, 226910, 226911, 226912] };
+// Round 338 (the user, in game 2026-12-11: "does a crafted Demonheart piece count toward the set?" → "yes it does"): the crafted
+// Demonheart Leggings / Gloves / Spaulders / Boots (273940–273943) count toward set 2100 Demonheart Raiment like the raid piece
+// of their slot (rounds 241–337: toward nothing). The set's tooltip names its pieces by name, so "(n/6)" counts them too.
+const SET_KEEP = { 345: [272548, 272553], 1681: [226905, 226906, 226907, 226908, 226909, 226910, 226911, 226912],
+  2100: [273940, 273941, 273942, 273943] };
 const setPieces = {}; (raw.sets || []).forEach(s => { if (s.p && s.p.length) setPieces[s.id] = s.p; });
 const setHas = (sid, id) => !setPieces[sid] || setPieces[sid].indexOf(id) >= 0 || (SET_KEEP[sid] || []).indexOf(id) >= 0;
 const unlinked = [];

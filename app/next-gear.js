@@ -26,9 +26,12 @@ WL.NEXT_GEAR_GROUPS = [['head'], ['neck'], ['shoulder'], ['back'], ['chest'], ['
 WL.nextGearGroupName = function (g) { return g.name || (WL.gearSlot(g.key) || { name: g.key }).name; };
 
 // Items left out although their data says Phase 1 (the user's calls for the pre-raid lists): the Demonheart pieces (round 241, "they
-// will be part of the next bis list later") and Blessed Band of Light. Items without any known source are left out by rule
+// will be part of the next bis list later") and Blessed Band of Light. Round 338: a worn crafted Demonheart piece counts toward
+// Demonheart Raiment like the raid piece of its slot (WL.gearSets, WL.setPiecesWorn), so the weights and WL.nextGearSetFx see the
+// bonuses it helps turn on. Round 338 (the user: "yes suggest them"): the four are proposed again (one at a time: Unique-Equipped
+// Artisan's Tier (1), see below). Items without any known source are left out by rule
 // (that covers the Watchers' rings, round 226: they come from the raid).
-WL.NEXT_GEAR_SKIP = { 272407: 1, 273940: 1, 273941: 1, 273942: 1, 273943: 1 };
+WL.NEXT_GEAR_SKIP = { 272407: 1 };
 // Items that cannot be worn together although no unique category says so (round 216): rewards of the same quest.
 WL.NEXT_GEAR_PAIRS = [[12545, 12543]];
 // The item list carries no side, so it is read from the name and the vendor (honor and reputation gear of one side).

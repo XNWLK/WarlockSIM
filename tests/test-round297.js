@@ -28,7 +28,8 @@
     T.ok(!WL.nextGearListed(1, w({ raid: 'Molten Core' }), P1) && WL.nextGearListed(1, w({ raid: 'Molten Core' }), { phase: 0, raid: true }), 'raid drops only when asked for');
     T.ok(!WL.nextGearListed(1, { name: 'A', slot: 'head' }, P1) && WL.nextGearListed(1, { name: 'A', slot: 'head', src: 'pvp' }, P1), 'no known source: not listed (PvP without a vendor: listed)');
     T.ok(!WL.nextGearListed(1, w({ req: 61 }), P1), 'above level 60: not listed');
-    T.ok(!WL.nextGearListed(273940, w({}), P1) && !WL.nextGearListed(272407, w({}), P1), 'the items the user left out of the lists');
+    T.ok(!WL.nextGearListed(272407, w({}), P1), 'the items the user left out of the lists');
+    T.ok(WL.nextGearListed(273940, w({}), P1), 'round 338 (the user: "yes suggest them"): the crafted Demonheart pieces are proposed again');
     T.ok(byName("Watcher's Signet of Brilliance").every(function (id) { return !WL.nextGearListed(id, WL.ITEMS[id], P1); }), 'the Watchers\' rings (from the raid: raid tag Barrow Deeps) are not listed');
     T.eq(WL.nextGearSide({ name: "Highlander's Cloth Boots" }) + WL.nextGearSide({ name: "Outrider's Silk Leggings" }) + WL.nextGearSide({ name: 'Ironbark Staff', from: 'Vendor: Samuel Hawke' }) + WL.nextGearSide({ name: 'Ironbark Staff', from: 'Vendor: Rutherford Twing' }) + '|' + WL.nextGearSide({ name: 'Staff of Sorrow', from: 'Drop: X' }), 'AllianceHordeAllianceHorde|', 'the side of an item, by name or vendor');
     T.ok(!WL.nextGearListed(1, w({ name: "Sentinel's Silk Leggings" }), P1) && WL.nextGearListed(1, w({ name: "Sentinel's Silk Leggings" }), { phase: 1, faction: 'Alliance' }) && WL.nextGearListed(1, w({ name: "Sentinel's Silk Leggings" }), { phase: 1, faction: '' }), 'the other side\'s items are out; no side known: both');

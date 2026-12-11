@@ -3,7 +3,7 @@
 //  1. The data: every set's bonus lines (WL.ITEM_SETS) = the bonus lines of each piece's tooltip (data/item-tips.js); the pieces'
 //     set ids = the set's piece list; the effect sets (WL.SET_FX) name the same pieces; Demonheart Raiment's six pieces, one per
 //     slot, and its bonuses: (2) 1% hit and (4) 14 spell power are stats, (3) Banish, (4) 21 against Demons and (5) Life Tap are
-//     not. The crafted Demonheart pieces (273940–273943) count toward nothing (round 241).
+//     not. The crafted Demonheart pieces (273940–273943) count toward it too (round 338, checked in game; rounds 241–337: nothing).
 //  2. Counting: per distinct piece worn, each bonus on from exactly its count — the gear builder (WL.gearSets / WL.gearSheet)
 //     and the engine's count (WL.setPiecesWorn: item ids only, no item list, as in the Web Workers) agree for 0–6 pieces; the
 //     same item in two slots counts once.
@@ -43,13 +43,13 @@
     var fxBad = Object.keys(WL.SET_FX).filter(function (sid) { return !WL.ITEM_SETS[sid] || WL.SET_FX[sid].pieces.slice().sort().join() !== WL.ITEM_SETS[sid].items.slice().sort().join(); });
     T.ok(!fxBad.length, 'the effect sets (WL.SET_FX) name the same pieces as the item list', fxBad.join());
     var S = WL.ITEM_SETS[2100];
-    T.eq(S.items.map(function (id) { return WL.ITEMS[id].slot; }).sort().join(), 'chest,feet,hands,head,legs,shoulder', 'Demonheart Raiment: six pieces, one per slot');
+    T.eq(S.items.filter(function (id) { return !WL.ITEMS[id].uniqueCat; }).map(function (id) { return WL.ITEMS[id].slot; }).sort().join(), 'chest,feet,hands,head,legs,shoulder', 'Demonheart Raiment: six raid pieces, one per slot');
     T.eq(S.size, 6, 'Demonheart Raiment: size 6');
     T.eq(JSON.stringify(S.bonuses.map(function (b) { return [b.n, b.stats || null]; })), JSON.stringify([[2, { hitPct: 1 }], [3, null], [4, null], [4, { sp: 14 }], [5, null]]),
       'Demonheart Raiment: (2) 1% hit and (4) 14 spell power are stats; (3) Banish, (4) against Demons and (5) Life Tap are not');
     T.ok(/up to 21 when fighting Demons/.test(S.bonuses[2].text) && /Life Tap generates 20% more Mana/.test(S.bonuses[4].text), 'Demonheart Raiment: the texts of (4) Demons and (5) Life Tap');
-    T.ok([273940, 273941, 273942, 273943].every(function (id) { return WL.ITEMS[id] && !WL.ITEMS[id].set && S.items.indexOf(id) < 0 && WL.SET_FX[2100].pieces.indexOf(id) < 0; }),
-      'the crafted Demonheart pieces (273940–273943) count toward no set (round 241: the set\'s piece list names the raid pieces)');
+    T.ok([273940, 273941, 273942, 273943].every(function (id) { return WL.ITEMS[id] && WL.ITEMS[id].set === 2100 && S.items.indexOf(id) >= 0 && WL.SET_FX[2100].pieces.indexOf(id) >= 0; }),
+      'the crafted Demonheart pieces (273940–273943) count toward Demonheart Raiment (round 338, checked in game; rounds 241–337: no set)');
   });
 
   T.run('round 335: counting the pieces', function () {

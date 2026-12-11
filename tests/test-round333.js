@@ -40,7 +40,7 @@
       var f = WL.ITEM_FX[x[0]]; T.ok(f && f.slot === x[1] && f.equip.sp === x[2] && f.equip.vs.undead === 1, f.name + ': +' + x[2] + ' against Undead (' + x[1] + ')');
     });
     var d = WL.SET_FX[2100], sg = WL.SET_FX[241];
-    T.ok(d && d.pieces.join() === '280882,280883,280886,280887,280888,280889' && d.equipAt[4].sp === 21 && d.equipAt[4].vs.demon === 1 && d.tapAt[5] === 20, 'Demonheart Raiment: (4) +21 against Demons, (5) Life Tap +20% mana');
+    T.ok(d && d.pieces.join() === '273940,273941,273942,273943,280882,280883,280886,280887,280888,280889' && d.equipAt[4].sp === 21 && d.equipAt[4].vs.demon === 1 && d.tapAt[5] === 20, 'Demonheart Raiment (with the crafted four, round 338): (4) +21 against Demons, (5) Life Tap +20% mana');
     T.ok(sg && sg.pieces.join() === '278476,17064' && sg.equipAt[2].sp === 53 && sg.equipAt[2].vs.dragonkin === 1, 'Scale of the Gods: (2) +53 against Dragonkin');
     T.ok(WL.ITEM_HP5[278476] === 15, 'Bark of the Scale: 15 HP5');
     T.group('round 333: the item list');

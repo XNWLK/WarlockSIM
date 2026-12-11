@@ -1,5 +1,6 @@
-// Round 241 tests (item sync of 2026-11-22): the crafted Demonheart pieces (273940–273943) are no set pieces (set 2100's
-// tooltip lists six other ids), they share "Unique-Equipped: Artisan's Tier (1)", and the gear builder warns when two of
+// Round 241 tests (item sync of 2026-11-22): the crafted Demonheart pieces (273940–273943) — rounds 241–337 no set pieces (set
+// 2100's tooltip lists six other ids); round 338 (the user, in game: "yes it does") they count toward Demonheart Raiment. They
+// share "Unique-Equipped: Artisan's Tier (1)", and the gear builder warns when two of
 // one unique-equipped category are worn. The new items' tooltips are in data/item-tips.js.
 (function () {
   var NAKED = { on: true, slots: {}, enchants: {}, manual: {} };
@@ -20,17 +21,17 @@
       T.eq(it.quality, 'epic', w[0] + ': epic'); T.eq(it.ilvl, 60, w[0] + ': item level 60'); T.eq(it.from, 'Crafted', w[0] + ': crafted');
       T.eq(JSON.stringify(it.stats), JSON.stringify(w[2]), w[0] + ': stats ' + JSON.stringify(w[2]));
       T.eq(it.uniqueCat, "Artisan's Tier", w[0] + ": Unique-Equipped: Artisan's Tier"); T.eq(it.uniqueMax, 1, w[0] + ': … (1)');
-      T.ok(!it.set, w[0] + ': no set link (set 2100 lists six other ids)');
+      T.eq(it.set, 2100, w[0] + ': set 2100 Demonheart Raiment (round 338, checked in game; rounds 241–337: no set link)');
       T.ok(!it.unique, w[0] + ': no plain "Unique" (the category says it)');
     });
-    // Item scan 2026-12-10: the set's own six pieces (280882–280889, Hyjal Summit) are on Wowhead now; the crafted four stay outside it.
+    // Item scan 2026-12-10: the set's own six pieces (280882–280889, Hyjal Summit) are on Wowhead now; round 338: the crafted four count too.
     var ds = (WL.ITEM_SETS || {})[2100];
-    T.ok(!ds || (ds.items.every(function (id) { return id >= 280882 && id <= 280889; }) && ds.items.indexOf(273940) < 0), 'set 2100 Demonheart Raiment: only its own pieces (280882–280889), none of the crafted four' + (ds ? ' (' + ds.items.length + ' pieces)' : ''));
+    T.ok(!!ds && ds.items.slice().sort().join() === '273940,273941,273942,273943,280882,280883,280886,280887,280888,280889', 'set 2100 Demonheart Raiment: its six raid pieces (280882–280889) and the crafted four (round 338)' + (ds ? ' (' + ds.items.length + ' pieces)' : ''));
 
-    T.group('no set bonus from two pieces');
+    T.group('two crafted pieces: Demonheart Raiment (2) (round 338; rounds 241–337: no set bonus)');
     var two = gbWith({ legs: 273940, hands: 273941 }), r = WL.gearSheet(two, WL.DEFAULT_CONFIG);
-    T.eq(WL.gearSets(two).length, 0, 'Leggings + Gloves: no set');
-    T.eq(r.sets.hitPct, 0, '… no +1% spell hit from a (2) bonus');
+    T.eq(WL.gearSets(two).length === 1 && WL.gearSets(two)[0].id === 2100 ? WL.gearSets(two)[0].worn : -1, 2, 'Leggings + Gloves: Demonheart Raiment, 2 pieces');
+    T.near(r.sets.hitPct, 1, 1e-9, '… +1% spell hit from its (2) bonus');
     T.near(r.items.hitPct, 1.1, 1e-9, '… the Leggings\' own 1.1% hit counts');
     T.eq(r.items.sp, 33, '… spell power 20 + 13');
 

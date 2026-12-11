@@ -3,6 +3,9 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v254
+- **Crafted Demonheart pieces now count toward Demonheart Raiment** (checked in game): the crafted Leggings, Gloves, Spaulders and Boots count as set pieces, like the raid pieces. For example, four raid pieces and a crafted one give the 5-piece bonus. "What should I get next?" now suggests them too (one at a time: you can wear only one). The built-in results don't change: no default list wears a crafted piece.
+
 ## v253
 - **Phase 1 BiS gear, searched again** (every Demonheart piece combination, one-hander + off hand against staves, the new dagger included). Small gains for four builds:
   - **Shadow Demo:** Songstone of Ironforge replaces Channeler's Ring (+1.2). It takes the list to 6 Spell Pierce, where Pierce starts to count.
