@@ -310,7 +310,7 @@ WL.P1_BIS = {
     hands: 280888,      // Demonheart Gloves (Hyjal Summit)
     waist: 18405,       // Belt of the Archmage
     legs: 280886,       // Demonheart Leggings (Hyjal Summit)
-    feet: 278463,       // Shriekstep Slippers (raid, boss not yet known)
+    feet: 278463,       // Shriekstep Slippers (Hyjal Summit, Kathris; Xn 2026-12-12)
     finger1: 278395,    // Band of the Bound Wyrm (raid, boss not yet known)
     finger2: 12543,     // Songstone of Ironforge
     trinket1: 278304,   // Prism of Duality (Hyjal Summit)
@@ -383,7 +383,7 @@ WL.P1_BIS = {
     hands: 280888,      // Demonheart Gloves (Hyjal Summit)
     waist: 18405,       // Belt of the Archmage
     legs: 279495,       // Leggings of Overwhelming Power (Barrow Deeps, Well of Sorrow)
-    feet: 278463,       // Shriekstep Slippers (raid, boss not yet known)
+    feet: 278463,       // Shriekstep Slippers (Hyjal Summit, Kathris; Xn 2026-12-12)
     finger1: 278395,    // Band of the Bound Wyrm (raid, boss not yet known)
     finger2: 22433,     // Don Mauricio's Band of Domination
     trinket1: 18467,    // Royal Seal of Eldre'Thalas

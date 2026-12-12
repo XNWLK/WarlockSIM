@@ -195,7 +195,8 @@ const RAID_BOSS = { 'Onyxia': "Onyxia's Lair",
   'Time-Lost Battalion Controller': 'Hyjal Summit' };
 const RAID_GUIDE = { 278299: 'Anara Chillwind', 278305: 'Anara Chillwind', 278514: 'Old Gloomlurker', 278419: 'Old Gloomlurker', 278240: 'Ancient of Decay',
   272403: 'Ancient of Decay', 278509: 'Bandalar', 278211: 'Bandalar',
-  278504: 'Gharalis the Abyssal', 278476: 'Onyxia' };   // round 333: Gharalis' Nightmare (the boss of its name), Bark of the Scale (its set's other piece drops from Onyxia)
+  278504: 'Gharalis the Abyssal', 278476: 'Onyxia',
+  278463: 'Kathris' };   // 2026-12-12, Xn: "shriekstep slippers ... they're from kathris" (Wowhead had no source yet). Round 333: Gharalis' Nightmare (the boss of its name), Bark of the Scale (its set's other piece drops from Onyxia)
 // Item scan 2026-12-10 (2nd): items that come from a raid by way of something it drops (Wowhead's loot guides and quest pages):
 // the Onyxia head quests ("For All To See" / "Celebrating Good Times", Wowhead quests 7491 / 7496) and the tier tokens.
 const RAID_LINKED = {
@@ -207,6 +208,7 @@ const RAID_LINKED = {
 // round 226 (user): they come from the raid, so they carry its raid tag (out of the pre-raid lists, in the gear builder's raid filter).
 for (let w = 275968; w <= 275984; w++) if (w !== 275978) RAID_LINKED[w] = ['Barrow Deeps', ''];
 FROM_FIX[278254] = 'Drop: Time-Lost Battalion';   // item scan 2026-12-11: Footwraps of the Fallen Watch (Wowhead's Hyjal loot guide; Wowhead's own drop list names no boss)
+FROM_FIX[278463] = 'Drop: Kathris';          // 2026-12-12, Xn: Shriekstep Slippers are from Kathris (see RAID_GUIDE)
 // Item scan 2026-12-12 (the BiS page showed a bare "Drop"): where Wowhead's "Dropped by" / "Contained in" tabs of the item pages
 // put them. Many droppers at tiny rates = a world drop; one boss or one chest = that one.
 Object.assign(FROM_FIX, {
@@ -300,7 +302,7 @@ raw.items.slice().sort((a, b) => a.id - b.id).forEach(x => {
   if (side) it.side = side;
   const db = !(x.src || []).length && droppedBy(x);           // item scan 2026-12-10: no source on Wowhead, a boss in the tooltip
   const f = FROM_FIX[x.id] || (RAID_LINKED[x.id] || [])[1] || from(x) || (db ? 'Drop: ' + db : ''); if (f) it.from = f;
-  const sc = srcKind(x) || (db ? 'drop' : ''); if (sc) it.src = sc;
+  const sc = srcKind(x) || ((db || /^Drop: /.test(FROM_FIX[x.id] || '')) ? 'drop' : ''); if (sc) it.src = sc;
   // Round 333 (user: "have the raid tag be pending"): the raids' loot without a boss or art to tell its raid (an epic of the new
   // raids' item ids, 278000–279999, with no source on Wowhead) is raid loot all the same: raid 'Pending' until its raid is known.
   const rd = (RAID_LINKED[x.id] || [])[0] || raidOf(x) || (!sc && x.q === 4 && x.id >= 278000 && x.id < 280000 ? 'Pending' : ''); if (rd) it.raid = rd;

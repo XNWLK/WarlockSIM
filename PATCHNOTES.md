@@ -3,6 +3,9 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v256
+- **Shriekstep Slippers** now show their source: they drop from Kathris in Hyjal Summit (checked in game). No DPS changes.
+
 ## v255
 - **More item sources:** nine raid items now show their boss: Leggings of Overwhelming Power, Manaflow Bracers and Sorrow's Reflection (Well of Sorrow, Barrow Deeps); Spritewing Mantle (Vaelorian), Skywarden Pendant (Sylvestris Dusksong), Gloves of Flourishing Grace (Mave Whisperwind), Loop of Lingering Echoes (Gharalis the Abyssal), Blackthorne Boots (Elder Minderel) and Shackles of Lost Sisters (Kathris) in Hyjal Summit.
 - **Demonheart Raiment:** the Skullcap's token drops from Onyxia, so the Skullcap now counts as Onyxia's Lair loot. The Robes' token drops from The Wild King (Hyjal Summit).

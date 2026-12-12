@@ -2265,7 +2265,7 @@ WL.ITEMS = {
   278454: {"name":"Astralthorn Dagger","slot":"mainHand","quality":"epic","ilvl":65,"req":60,"stats":{"sp":94,"pierce":5,"sta":6},"icon":687,"weapon":"dagger","raid":"Hyjal Summit"},
   278455: {"name":"Footwraps of Serenity","slot":"feet","quality":"epic","ilvl":65,"req":60,"stats":{"sp":7,"critPct":1,"spi":17,"sta":21},"icon":458,"raid":"Pending"},
   278461: {"name":"Secare'alas, Edge of Shattering Skies","slot":"oneHand","quality":"epic","ilvl":65,"req":60,"stats":{"hitPct":1,"sta":8},"icon":683,"weapon":"dagger","raid":"Pending"},
-  278463: {"name":"Shriekstep Slippers","slot":"feet","quality":"epic","ilvl":65,"req":60,"stats":{"shadowSp":34,"hitPct":1.2,"spi":18},"icon":664,"raid":"Pending"},
+  278463: {"name":"Shriekstep Slippers","slot":"feet","quality":"epic","ilvl":65,"req":60,"stats":{"shadowSp":34,"hitPct":1.2,"spi":18},"icon":664,"from":"Drop: Kathris","src":"drop","raid":"Hyjal Summit"},
   278475: {"name":"Gorget of Remorse","slot":"neck","quality":"epic","ilvl":65,"req":60,"stats":{"hitPct":0.5,"spi":5,"sta":13},"icon":408,"from":"Drop: Nythus the Dreambound","src":"drop","raid":"Hyjal Summit"},
   278476: {"name":"Bark of the Scale","slot":"trinket","quality":"epic","ilvl":65,"req":60,"stats":{},"icon":677,"set":241,"raid":"Onyxia's Lair"},
   278477: {"name":"Sorlandris, Branch of a Thousand Shapes","slot":"twoHand","quality":"epic","ilvl":65,"req":60,"stats":{"int":15,"sta":18},"icon":658,"weapon":"staff","from":"Drop: The Wild King","src":"drop","raid":"Hyjal Summit"},

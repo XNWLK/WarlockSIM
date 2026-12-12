@@ -25,8 +25,10 @@
     var D = JSON.parse(dj), IT = D.items, m = /function srcOf\(id\) \{[^\n]*\}/.exec(tp), srcOf = m && new Function('IT', 'NOSRC', m[0] + '; return srcOf;')(IT, NOSRC);
     T.ok(!!srcOf, 'srcOf can be run against data.json');
     if (!srcOf) return;
-    [['278463', "Shriekstep Slippers"], ['278395', 'Band of the Bound Wyrm'], ['278495', "King's Covenant"]].forEach(function (x) {
+    [['278441', 'Dreamless Sky Epaulets'], ['278395', 'Band of the Bound Wyrm'], ['278495', "King's Covenant"]].forEach(function (x) {
       T.ok(IT[x[0]] && srcOf(x[0]) === NOSRC, x[1] + ': "' + NOSRC + '"', IT[x[0]] && srcOf(x[0])); });
+    // 2026-12-12, Xn: "shriekstep slippers ... they're from kathris"
+    T.ok(IT['278463'] && srcOf('278463') === 'Drop: Kathris' && IT['278463'].raid === 'Hyjal Summit', 'Shriekstep Slippers: Drop: Kathris (Hyjal Summit)', IT['278463'] && srcOf('278463'));
     var pend = Object.keys(IT).filter(function (id) { return IT[id].raid === 'Pending'; });
     T.ok(pend.length > 0 && pend.every(function (id) { return srcOf(id) && srcOf(id) !== 'Source not listed'; }), 'every raid "Pending" item on the page shows a source (' + pend.length + ')');
     T.ok(Object.keys(IT).every(function (id) { var it = IT[id]; return !!srcOf(id) && (it.from || (it.raid || it.q === 'epic' ? srcOf(id) === NOSRC : srcOf(id) === 'Source not listed')); }), 'no item on the page has a blank source');
