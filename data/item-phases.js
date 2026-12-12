@@ -207,7 +207,7 @@ WL.ITEM_PHASE_SET = {
   279266: 2,   // Robes of Fiery Devastation
   279267: 2,   // Mana-infused Cord
   279268: 2,   // Rime-encrusted Boots
-  279269: 2,   // Fel Cape
+  279269: 1,   // Fel Cape (Xn 2026-12-12: "fel cape, the crafted cloak, is also in the game")
   281286: 9,   // High Order Pendant
   281288: 9,   // Shen'dorei Signet
   286569: 5,   // Firebird Leggings

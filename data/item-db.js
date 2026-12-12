@@ -2302,7 +2302,7 @@ WL.ITEMS = {
   279266: {"name":"Robes of Fiery Devastation","slot":"chest","quality":"epic","ilvl":65,"req":60,"stats":{"fireSp":26,"int":24,"sta":27},"icon":15,"from":"Crafted","src":"crafted","phase":2},
   279267: {"name":"Mana-infused Cord","slot":"waist","quality":"epic","ilvl":65,"req":60,"stats":{"spi":18,"sta":21},"icon":139,"from":"Crafted","src":"crafted","phase":2},
   279268: {"name":"Rime-encrusted Boots","slot":"feet","quality":"epic","ilvl":65,"req":60,"stats":{"spi":18,"sta":21},"icon":593,"from":"Crafted","src":"crafted","phase":2},
-  279269: {"name":"Fel Cape","slot":"back","quality":"epic","ilvl":65,"req":60,"stats":{"shadowSp":15,"critPct":1,"sta":16},"icon":159,"from":"Crafted","src":"crafted","phase":2},
+  279269: {"name":"Fel Cape","slot":"back","quality":"epic","ilvl":65,"req":60,"stats":{"shadowSp":15,"critPct":1,"sta":16},"icon":159,"from":"Crafted","src":"crafted"},
   279473: {"name":"Makeshift Belt","slot":"waist","quality":"uncommon","ilvl":55,"req":1,"stats":{"sp":6,"int":12,"spi":10},"icon":577,"from":"Quest: Blood Red Bandanas","src":"quest"},
   279484: {"name":"Shawl of the Seventh Vision","slot":"head","quality":"epic","ilvl":65,"req":60,"stats":{"shadowSp":37,"hitPct":1,"spi":15,"sta":26},"icon":268,"from":"Drop: Ancient of Decay","src":"drop","raid":"Hyjal Summit"},
   279487: {"name":"Shoulders of the First Priestess","slot":"shoulder","quality":"epic","ilvl":65,"req":60,"stats":{"sp":12,"spi":24,"sta":16},"icon":153,"raid":"Pending"},
