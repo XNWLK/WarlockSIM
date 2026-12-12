@@ -3,6 +3,9 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v261
+- **Max consumables** (the quick setup's "Max" and the "Full buffs" preset) use only what's in the game now: **Wizard Oil** instead of Brilliant Wizard Oil, and no Spirit of Zanza. Both stay in their drop-downs to pick by hand. No DPS changes to the built-in results.
+
 ## v260
 - **Consumables: one "Crit elixir" slot** in place of "Intellect elixir" and "Spirit elixir". It holds Elixir of the Owl, Elixir of Sages and the new **Elixir of the Mongoose**, one at a time. **Mongoose is the default** (and in the Max preset): under Arcane Intellect and Divine Spirit the Owl's Intellect and the Sages' Spirit add nothing, so all three give the same +2% crit there. No DPS changes.
   - An older link or preset with both Owl and Sages on now counts only the Owl.

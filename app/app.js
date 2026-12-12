@@ -695,9 +695,10 @@
   // Max: every raid buff, every boss debuff that stacks (no second Warlock's Curse of the Elements — that changes your
   // rotation), and the best consumable of every group. Potion: always Major Spellblasting (user, round 111; round 110 had
   // Major Mana Potion, which shares its cooldown — 04_EXPLORATION §44). No Engineering explosives: that is a profession, switched on in the Stats panel.
-  var MAX_CONS = ['flaskSupremePower', 'greaterArcaneElixir', 'shadowPower', 'firePower', 'elixirMongoose', 'greaterMageblood', 'spiritOfZanza',   // 2026-12-12: one crit elixir (Mongoose; Owl / Sages add nothing more with every raid buff up)
-   
-    'cerebralCortex', 'bakedSalmon', 'kreegsStout', 'rumseyRumBlackLabel', 'buildOil', 'brilliantWizardOil', 'majorSpellblasting', 'demonicRune'];
+  var MAX_CONS = ['flaskSupremePower', 'greaterArcaneElixir', 'shadowPower', 'firePower', 'elixirMongoose', 'greaterMageblood',   // 2026-12-12: one crit elixir (Mongoose; Owl / Sages add nothing more with every raid buff up)
+    'cerebralCortex', 'bakedSalmon', 'kreegsStout', 'rumseyRumBlackLabel', 'buildOil', 'wizardOil', 'majorSpellblasting', 'demonicRune'];
+  // 2026-12-12 (Xn: "the max consumables setup uses brilliant wizard oil. that oil isn't in the game yet"): Wizard Oil, the best oil in the game now (Brilliant Wizard Oil is Phase 4; still in the list to pick by hand).
+  // Then (Xn: "spirit of zanza isn't in the game either. kreeg is"): no Spirit of Zanza (Zul'Gurub); Kreeg's Stout Beatdown stays.
   // Round 319 (user: "turn on the best rumsey and cortex for the max preset"): + Rumsey Rum Black Label (+15 Stamina); the Cortex was already in.
   var SIDE_GROUPS = ['buffs', 'debuffs', 'consumables'];
   // Round 248 (user: "add a gear preset to realistic pre-bis and custom, called Max Pre-BiS … the maximum power available right
