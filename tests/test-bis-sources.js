@@ -1,0 +1,41 @@
+// BiS page tests (private/bis-page, local only), 2026-12-12. The user (relayed, "yes rebuild it"): an item whose source is unknown
+// (raid "Pending" or no source text, e.g. Shriekstep Slippers, Band of the Bound Wyrm, King's Covenant) shows "Raid drop, boss not
+// known yet" instead of a blank, in the same style as the other sources, everywhere a source shows.
+//  * template.html srcOf(): the fallback for a raid item / an epic (anything else with no source keeps "Source not listed"); the slot
+//    rows, ▲, ▼, setup off hands and the tooltip all go through it.
+//  * data.js trinketSrc(): the Trinkets tab's sources are read again from the item data (no fights), same fallback.
+(function () {
+  function src(path) { try { var x = new XMLHttpRequest(); x.open('GET', path, false); x.send(); return x.status === 200 || x.status === 0 ? x.responseText : ''; } catch (e) { return ''; } }
+  var B = '../private/bis-page/', dt = src(B + 'data.js'), tp = src(B + 'template.html'), dj = src(B + 'data.json');
+  var NOSRC = 'Raid drop, boss not known yet';
+
+  T.run('BiS sources: unknown sources (private/bis-page, local only)', function () {
+    T.group('BiS sources: "Raid drop, boss not known yet"');
+    if (!dt || !tp) { T.warn('private/bis-page not readable here'); return; }
+    T.ok(tp.indexOf("var NOSRC = '" + NOSRC + "';") >= 0, 'template.html: the text');
+    T.ok(/function srcOf\(id\) \{ var it = IT\[id\]; return \(it && it\.from\) \|\| \(it && \(it\.raid \|\| it\.q === 'epic'\) \? NOSRC : 'Source not listed'\); \}/.test(tp), 'template.html srcOf: no source on a raid item / an epic → the text; anything else → "Source not listed"');
+    T.ok(/'<span class="src">' \+ esc\(srcOf\(id\)\) \+ raidTag\(id\) \+ '<\/span><\/span><\/button>'/.test(tp), 'template.html: the slot rows (main item) use srcOf, same .src style');
+    T.ok(/function src\(id\) \{ return '<span class="src">' \+ esc\(srcOf\(id\)\) \+ raidTag\(id\) \+ '<\/span>'; \}/.test(tp), 'template.html: src() (▲ and the main line) uses srcOf');
+    T.ok(/esc\(x\.src \|\| srcOf\(x\.id\)\) \+ raidTag\(x\.id\)/.test(tp) && /esc\(x\.ohSrc \|\| srcOf\(x\.oh\)\) \+ raidTag\(x\.oh\)/.test(tp), 'template.html: ▼ rows and setup off hands fall back to srcOf');
+    T.ok(/'<div class="tipx">' \+ esc\(srcOf\(a\.getAttribute\('data-id'\)\)\) \+ '<\/div>'/.test(tp), 'template.html: the tooltip shows the source, unknown ones too');
+    T.ok(tp.indexOf("|| 'Source not listed'; }") < 0, 'template.html: the old blanket "Source not listed" fallback is gone');
+    T.ok(/const trinketSrc = it =>/.test(dt) && /m\.src = trinketSrc\(it\);/.test(dt) && /'Raid drop, boss not known yet' : 'Source not listed'/.test(dt), 'data.js: the Trinkets tab sources come from the item data again, same fallback');
+
+    if (!dj) { T.warn('data.json not readable here'); return; }
+    var D = JSON.parse(dj), IT = D.items, m = /function srcOf\(id\) \{[^\n]*\}/.exec(tp), srcOf = m && new Function('IT', 'NOSRC', m[0] + '; return srcOf;')(IT, NOSRC);
+    T.ok(!!srcOf, 'srcOf can be run against data.json');
+    if (!srcOf) return;
+    [['278463', "Shriekstep Slippers"], ['278395', 'Band of the Bound Wyrm'], ['278495', "King's Covenant"]].forEach(function (x) {
+      T.ok(IT[x[0]] && srcOf(x[0]) === NOSRC, x[1] + ': "' + NOSRC + '"', IT[x[0]] && srcOf(x[0])); });
+    var pend = Object.keys(IT).filter(function (id) { return IT[id].raid === 'Pending'; });
+    T.ok(pend.length > 0 && pend.every(function (id) { return srcOf(id) && srcOf(id) !== 'Source not listed'; }), 'every raid "Pending" item on the page shows a source (' + pend.length + ')');
+    T.ok(Object.keys(IT).every(function (id) { var it = IT[id]; return !!srcOf(id) && (it.from || (it.raid || it.q === 'epic' ? srcOf(id) === NOSRC : srcOf(id) === 'Source not listed')); }), 'no item on the page has a blank source');
+    T.ok(IT['280887'] && IT['280887'].raid === "Onyxia's Lair" && /Onyxia/.test(IT['280887'].from), 'Demonheart Skullcap: Onyxia\'s Lair (token from Onyxia)', IT['280887'] && IT['280887'].raid);
+    T.ok(IT['280883'] && /The Wild King/.test(IT['280883'].from), 'Demonheart Robes: The Wild King', IT['280883'] && IT['280883'].from);
+    if (D.trinkets) { var tm = D.trinkets.meta;
+      T.ok(Object.keys(tm).every(function (id) { return tm[id].src && !/Pending/.test(tm[id].src); }), 'Trinkets tab: every trinket has a source, never "Pending"');
+      T.ok(Object.keys(tm).every(function (id) { return ['Drop', 'Vendor', 'Quest'].indexOf(tm[id].src) < 0 || !IT[id] || IT[id].from === tm[id].src; }), 'Trinkets tab: the sources match the item data (no stale "Drop" / "Vendor" / "Quest")'); }
+    if (D.p1 && D.p1.loot) { var L = D.p1.loot;
+      T.ok(D.p1.raids.indexOf('Pending') < 0 && L["Onyxia's Lair"] > 0 && L['Hyjal Summit'] > 0 && L['Barrow Deeps'] > 0, 'Phase 1 raid counters: one per raid, none for "Pending"', D.p1.raids.map(function (r) { return r + ' ' + L[r]; }).join(', ')); }
+  });
+})();

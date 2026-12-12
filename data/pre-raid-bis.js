@@ -301,7 +301,7 @@ WL.MAX_PRE_RAID_BIS_ENCHANTS = {
 // Key to the Kingdom (+65 Spell Power, as before); Wrack DS as it was.
 WL.P1_BIS = {
   demo_pact_succ_sb: { // Demonology – Pact, Succubus out, Shadow Bolt
-    head: 280887,       // Demonheart Skullcap (Hyjal Summit)
+    head: 280887,       // Demonheart Skullcap (Onyxia's Lair, helm token from Onyxia)
     neck: 278495,       // King's Covenant (raid, boss not yet known)
     shoulder: 280882,   // Demonheart Spaulders (Hyjal Summit)
     back: 278539,       // Astral Veil (Hyjal Summit)
@@ -338,7 +338,7 @@ WL.P1_BIS = {
     ranged: 278226,     // Wand of Forgotten Wails (Hyjal Summit)
   },
   destro_incin_succ: { // Destruction – Incinerate, Succubus out
-    head: 280887,       // Demonheart Skullcap (Hyjal Summit)
+    head: 280887,       // Demonheart Skullcap (Onyxia's Lair, helm token from Onyxia)
     neck: 278495,       // King's Covenant (raid, boss not yet known)
     shoulder: 280882,   // Demonheart Spaulders (Hyjal Summit)
     back: 278539,       // Astral Veil (Hyjal Summit)
@@ -356,7 +356,7 @@ WL.P1_BIS = {
     ranged: 278226,     // Wand of Forgotten Wails (Hyjal Summit)
   },
   destro_incin_ds: { // Destruction – Incinerate, Succubus sacrificed
-    head: 280887,       // Demonheart Skullcap (Hyjal Summit)
+    head: 280887,       // Demonheart Skullcap (Onyxia's Lair, helm token from Onyxia)
     neck: 278495,       // King's Covenant (raid, boss not yet known)
     shoulder: 280882,   // Demonheart Spaulders (Hyjal Summit)
     back: 278539,       // Astral Veil (Hyjal Summit)
@@ -382,7 +382,7 @@ WL.P1_BIS = {
     wrist: 19595,       // Dryad's Wrist Bindings
     hands: 280888,      // Demonheart Gloves (Hyjal Summit)
     waist: 18405,       // Belt of the Archmage
-    legs: 279495,       // Leggings of Overwhelming Power (raid, boss not yet known)
+    legs: 279495,       // Leggings of Overwhelming Power (Barrow Deeps, Well of Sorrow)
     feet: 278463,       // Shriekstep Slippers (raid, boss not yet known)
     finger1: 278395,    // Band of the Bound Wyrm (raid, boss not yet known)
     finger2: 22433,     // Don Mauricio's Band of Domination

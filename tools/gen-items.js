@@ -200,11 +200,29 @@ const RAID_GUIDE = { 278299: 'Anara Chillwind', 278305: 'Anara Chillwind', 27851
 // the Onyxia head quests ("For All To See" / "Celebrating Good Times", Wowhead quests 7491 / 7496) and the tier tokens.
 const RAID_LINKED = {
   18403: ["Onyxia's Lair", 'Quest: Head of Onyxia'], 18404: ["Onyxia's Lair", 'Quest: Head of Onyxia'], 18406: ["Onyxia's Lair", 'Quest: Head of Onyxia'],
-  280882: ['Hyjal Summit', 'Token: Corrupted Pauldrons of the Harbinger (Kathris)'], 280889: ['Hyjal Summit', 'Token: Corrupted Boots of the Harbinger (Tracker Stillwind)'] };
+  280882: ['Hyjal Summit', 'Token: Corrupted Pauldrons of the Harbinger (Kathris)'], 280889: ['Hyjal Summit', 'Token: Corrupted Boots of the Harbinger (Tracker Stillwind)'],
+  // item scan 2026-12-12: the helm and chest tokens' tooltips now name their boss (Wowhead tooltips of 279033 / 279026)
+  280887: ["Onyxia's Lair", 'Token: Corrupted Helm of the Harbinger (Onyxia)'], 280883: ['Hyjal Summit', 'Token: Corrupted Chestguard of the Harbinger (The Wild King)'] };
 // The Watchers' rings (275968–275984): the reputation of the Barrow Deeps (its trash drops the Unsullied Owl Statuette that raises it);
 // round 226 (user): they come from the raid, so they carry its raid tag (out of the pre-raid lists, in the gear builder's raid filter).
 for (let w = 275968; w <= 275984; w++) if (w !== 275978) RAID_LINKED[w] = ['Barrow Deeps', ''];
 FROM_FIX[278254] = 'Drop: Time-Lost Battalion';   // item scan 2026-12-11: Footwraps of the Fallen Watch (Wowhead's Hyjal loot guide; Wowhead's own drop list names no boss)
+// Item scan 2026-12-12 (the BiS page showed a bare "Drop"): where Wowhead's "Dropped by" / "Contained in" tabs of the item pages
+// put them. Many droppers at tiny rates = a world drop; one boss or one chest = that one.
+Object.assign(FROM_FIX, {
+  944: 'World drop', 1713: 'World drop', 1716: 'World drop', 3075: 'World drop', 11302: 'World drop', 13007: 'World drop', 14558: 'World drop',
+  12103: 'Drop: Balnazzar (Stratholme)', 13369: 'Drop: Balnazzar (Stratholme)', 18720: 'Drop: Balnazzar (Stratholme)',
+  18497: "Drop: Guard Slip'kik / Guard Mol'dar (Dire Maul)", 18534: 'Gordok Tribute (Dire Maul)',
+  18681: 'Drop: Scholomance bosses (the Barovs, Instructor Malicia, The Ravenian …)', 18709: 'Arena Spoils (Gurubashi Arena)',
+  280032: "Drop: Bolt (The Shaper's Terrace)", 287018: 'Drop: Alcaz Prison (trash)',
+  2565: 'World drop', 2567: 'World drop', 2721: 'World drop',
+  13965: "Quest: General Drakkisath's Demise / For The Horde! (Blackrock Spire)", 13968: "Quest: General Drakkisath's Demise / For The Horde! (Blackrock Spire)",
+  19090: 'Vendor: Frostwolf Supply Officer (Alterac Valley)', 19309: 'Vendor: Stormpike / Frostwolf Supply Officer (Alterac Valley)',
+  19311: 'Vendor: Stormpike / Frostwolf Supply Officer (Alterac Valley)', 19315: 'Vendor: Stormpike / Frostwolf Supply Officer (Alterac Valley)',
+  19325: 'Vendor: Stormpike / Frostwolf Supply Officer (Alterac Valley)', 21563: 'Vendor: Stormpike / Frostwolf Supply Officer (Alterac Valley)',
+  19595: 'Vendor: Silverwing / Warsong Supply Officer (Warsong Gulch)', 21565: 'Vendor: Silverwing / Warsong Supply Officer (Warsong Gulch)',
+  22678: 'Quest: Epic Armaments of Battle (Argent Dawn)', 226909: 'Vendor: Deliana (Ironforge) / Mokvar (Orgrimmar)',
+  226911: 'Vendor: Deliana (Ironforge) / Mokvar (Orgrimmar)', 19957: 'Made from a Punctured Voodoo Doll' });
 const droppedBy = x => { const m = String(TIP[x.id] || '').match(/Dropped by:\s*([^<]+?)\s*(?:Drop Chance|$)/); return m ? m[1].trim() : ''; };
 function raidOf(x) {
   const m = (x.sm || []).map(y => RAIDS[y.z] || RAIDS[y.c] || (y.t === 1 && RAID_BOSS[y.n]) || '').filter(Boolean)[0]; if (m) return m;   // a drop from a raid boss (Onyxia drops carry no zone)
