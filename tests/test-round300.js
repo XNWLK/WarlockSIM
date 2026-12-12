@@ -118,7 +118,7 @@
     T.ok(/WL\.gearPrepull\(g\)/.test(fn('gbSummaryHtml')), 'the summary: all together');
     T.ok(/WL\.gearPrepull\(after\)/.test(fn('gbOptCfg')) && /gbExtraAdd\(c,/.test(fn('gbOptCfg')), 'Best combination fights with the change');
     T.ok(/gbExtraAdd\(c1, pp\)/.test(fn('gbCompare')) && /Use before the pull/.test(fn('renderGbCmp')), 'Compare fights with the change and says so');
-    T.ok(/WL\.equippedItemFx[\s\S]*WL\.itemFxText\(x\.fx\)/.test(fn('renderTrinketUse')), 'the worn items\' effects box lists it');
+    T.ok(/WL\.equippedItemFx[\s\S]*WL\.itemFxText\(x\.fx, cfg\)/.test(fn('renderTrinketUse')), 'the worn items\' effects box lists it');
     T.ok(/c\.extra = Object\.assign\(\{\}, c\.extra\)/.test(fn('gbExtraAdd')) || /function gbExtraAdd\(c, d\) \{ c\.extra = Object\.assign\(\{\}, c\.extra\)/.test(APP), 'the change goes into a copy of the settings');
   });
 })();

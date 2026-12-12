@@ -50,7 +50,7 @@ WL.PRE_RAID_BIS = {
     trinket1: 18467,    // Royal Seal of Eldre'Thalas
     trinket2: 272438,   // Weakness Analyzer
     mainHand: 22383,    // Sageblade (2026-12-10, user: "30 sp can be enchanted on everyone it now becomes an option for pre raid bis" → "Best 1H setup": +24.2 ± 0.4 DPS over Headmaster's Charge with +65 Spell Power, 10 × 1,000 paired fights; was Headmaster's Charge, round 251: no one-handers)
-    offHand: 13353,     // Book of the Dead (2026-12-10, with Sageblade)
+    offHand: 19315,     // Therazane's Touch (round 342, Xn: item summons off by default: "calculate the dps without the pet"): +5.6 ± 0.2 DPS over Book of the Dead without its Skeleton
     ranged: 13938,      // Bonecreeper Stylus
   },
   demo_pact_fire: { // Demonology – Pact, Imp out, Fire
@@ -126,7 +126,7 @@ WL.PRE_RAID_BIS = {
     trinket1: 18467,    // Royal Seal of Eldre'Thalas
     trinket2: 272438,   // Weakness Analyzer
     mainHand: 22383,    // Sageblade (2026-12-10, user: "30 sp can be enchanted on everyone it now becomes an option for pre raid bis" → "Best 1H setup": +7.5 ± 0.4 DPS over Headmaster's Charge with +65 Spell Power, 10 × 1,000 paired fights; was Headmaster's Charge, round 251: no one-handers)
-    offHand: 13353,     // Book of the Dead (2026-12-10, with Sageblade)
+    offHand: 19309,     // Tome of Shadow Force (round 342, Xn: item summons off by default: "calculate the dps without the pet"): +7.4 ± 0.1 DPS over Book of the Dead without its Skeleton
     ranged: 13396,      // Skul's Ghastly Touch
   },
 };
@@ -199,10 +199,9 @@ WL.MAX_PRE_RAID_BIS = {
     feet: 10247,        // Master's Boots of Shadow Wrath (search: +2.6 DPS over Omnicast Boots)
     finger1: 22339,     // Rune Band of Wizardry (▲ upgrade of the pre-raid page)
     finger2: 272406,    // Channeler's Ring
-    trinket1: 13968,    // Eye of the Beast (round 258, Zarla's Snack Pouch from a combat log: +1.4 ± 0.2 DPS over the pouch, 100 × 1,000 paired fights; was the pouch, +7.6 over Royal Seal of Eldre'Thalas)
+    trinket1: 18467,    // Royal Seal of Eldre'Thalas (round 342, Xn: item summons off by default: "calculate the dps without the pet")
     trinket2: 272438,   // Weakness Analyzer
-    mainHand: 22383,    // Sageblade (2026-12-10, user: "30 sp can be enchanted on everyone it now becomes an option for pre raid bis": the enchant search picks Revelation on it, +3.9 ± 0.36 DPS over Ironbark Staff with +65 Spell Power, real fights; was Ironbark Staff, round 251: no one-handers, +17.4 DPS over Rod of the Ogre Magi)
-    offHand: 13353,     // Book of the Dead (2026-12-10, with Sageblade)
+    mainHand: 20220,    // Ironbark Staff (round 342, Xn: item summons off by default: "calculate the dps without the pet"): with Royal Seal, +5.5 ± 0.3 DPS over Sageblade + Book of the Dead without its Skeleton
     ranged: 13938,      // Bonecreeper Stylus
   },
   demo_pact_fire: { // Demonology – Pact, Imp out, Fire
@@ -218,7 +217,7 @@ WL.MAX_PRE_RAID_BIS = {
     feet: 11822,        // Omnicast Boots
     finger1: 22339,     // Rune Band of Wizardry (▲ upgrade of the pre-raid page)
     finger2: 272406,    // Channeler's Ring
-    trinket1: 276744,   // Zarla's Snack Pouch (round 258 rerun: +0.4 ± 0.1 DPS over Royal Seal of Eldre'Thalas, 100 × 1,000 paired fights; was +7.9)
+    trinket1: 18467,    // Royal Seal of Eldre'Thalas (round 342, Xn: item summons off by default: "calculate the dps without the pet"): +5.3 DPS over Zarla's Snack Pouch without its Whelp
     trinket2: 272438,   // Weakness Analyzer
     mainHand: 20220,    // Ironbark Staff (▲ upgrade of the pre-raid page)
     ranged: 13938,      // Bonecreeper Stylus
@@ -254,7 +253,7 @@ WL.MAX_PRE_RAID_BIS = {
     feet: 11822,        // Omnicast Boots
     finger1: 22339,     // Rune Band of Wizardry (▲ upgrade of the pre-raid page)
     finger2: 272406,    // Channeler's Ring
-    trinket1: 276744,   // Zarla's Snack Pouch (round 258 rerun: +0.6 ± 0.1 DPS over Royal Seal of Eldre'Thalas, Eye of the Beast in its place a tie +0.0 ± 0.1, 100 × 1,000 paired fights; was +8.6)
+    trinket1: 18467,    // Royal Seal of Eldre'Thalas (round 342, Xn: item summons off by default: "calculate the dps without the pet"): +5.4 DPS over Zarla's Snack Pouch without its Whelp
     trinket2: 272438,   // Weakness Analyzer
     mainHand: 20220,    // Ironbark Staff (▲ upgrade of the pre-raid page)
     ranged: 13938,      // Bonecreeper Stylus
@@ -280,7 +279,7 @@ WL.MAX_PRE_RAID_BIS = {
 };
 // The enchants of each Max list (Phase 1, data/enchant-phases.js): the best of each slot in the same fights.
 WL.MAX_PRE_RAID_BIS_ENCHANTS = {
-  demo_pact_succ_sb: { head: 2544, neck: 8218, chest: 8492, wrist: 7665, hands: 931, legs: 2544, feet: 8492, mainHand: 8217, offHand: 7661 },   // 2026-12-10: Revelation on Sageblade, +6 Intellect and +5 Spirit on Book of the Dead (round 251: +65 Spell Power on Ironbark Staff; before that Revelation + off hand +9 Intellect)
+  demo_pact_succ_sb: { head: 2544, neck: 8218, chest: 8492, wrist: 7665, hands: 931, legs: 2544, feet: 8492, mainHand: 7662 },   // round 342: Ironbark Staff +65 Spell Power (Book of the Dead without its Skeleton loses). Before: 2026-12-10: Revelation on Sageblade, +6 Intellect and +5 Spirit on Book of the Dead (round 251: +65 Spell Power on Ironbark Staff; before that Revelation + off hand +9 Intellect)
   demo_pact_fire: { head: 2544, neck: 8218, chest: 8492, wrist: 7665, hands: 8492, legs: 2544, feet: 8492, mainHand: 7662 },
   destro_incin_succ: { head: 2544, neck: 8218, chest: 8492, wrist: 7665, hands: 931, legs: 2544, feet: 8492, mainHand: 7662 },
   destro_incin_ds: { head: 2544, neck: 8218, chest: 8492, wrist: 7665, hands: 931, legs: 2544, feet: 8492, mainHand: 7662 },
@@ -316,7 +315,7 @@ WL.P1_BIS = {
     trinket1: 278304,   // Prism of Duality (Hyjal Summit)
     trinket2: 272438,   // Weakness Analyzer
     mainHand: 22383,    // Sageblade
-    offHand: 13353,     // Book of the Dead
+    offHand: 19315,     // Therazane's Touch (round 342, Xn: item summons off by default: "calculate the dps without the pet"): +6.5 ± 0.3 DPS over Book of the Dead without its Skeleton (the search's Haste +1% gloves enchant was noise, −0.27 ± 0.18 alone: 8492 stays)
     ranged: 278226,     // Wand of Forgotten Wails (Hyjal Summit)
   },
   demo_pact_fire: { // Demonology – Pact, Imp out, Fire

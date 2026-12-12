@@ -3,6 +3,21 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v257
+- **Item pets are left out of the DPS by default.** Book of the Dead, Ancient Cornerstone Grimoire, Zarla's Snack Pouch and Cannonball Runner no longer count their summoned creature unless you turn on **"Count item summons"** (Fight & pets → Options). What each creature adds, measured with 20 × 1,000 paired fights:
+  - **Summoned Skeleton** (Book of the Dead, Ancient Cornerstone Grimoire; it's the same Skeleton): about +12 DPS.
+  - **Scarlet Cannon** (Cannonball Runner): about +6 to +7.
+  - **Black Dragon Whelp** (Zarla's Snack Pouch): about +6.
+  - Your saved presets and older shared links keep counting them, as they were made.
+- **Gear lists without the pets:**
+  - **Phase 1 BiS** and **Realistic Pre-BiS**, Shadow Demo: **Therazane's Touch** replaces Book of the Dead.
+  - **Realistic Pre-BiS**, Wrack DS: **Tome of Shadow Force** replaces Book of the Dead.
+  - **Max Pre-BiS:** Shadow Demo moves to **Ironbark Staff**. Shadow Demo, Fire Demo and Incinerate DS wear **Royal Seal of Eldre'Thalas** in place of Zarla's Snack Pouch / Eye of the Beast.
+  - Built-in results: Shadow Demo **1,055.6** (was 1,060.9; still the best build). Wrack DS 1,040.9, Fire Demo 1,039.3, Incinerate Pandemic 1,009.2 and Incinerate DS 993.5 are unchanged.
+- **Drain Life** (patch): ranks 1–4 deal 20% more and rank 5 9% more. Rank 6 is unchanged, so no build's numbers move.
+- **"Rank for" always starts on each build's best race.** Picking a race lasts for that visit only.
+- **New layout, ranking:** "Edit a copy" sits at the end of the build's name line and no longer covers anything. The "Best Demo / Affli / Destro" tags are never cut off.
+
 ## v256
 - **Shriekstep Slippers** now show their source: they drop from Kathris in Hyjal Summit (checked in game). No DPS changes.
 

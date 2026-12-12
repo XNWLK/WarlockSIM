@@ -62,8 +62,10 @@
     // after ironbark is"): a staff, no off hand, replaced round 216's one-handers with Obsidian Bauble / Spirit of Aquementas.
     // 2026-12-10 (user: "since 30sp can be enchanted on everyone it now becomes an option for pre raid bis as well as P1" → "Best
     // 1H setup"): one-handers again — Sageblade with Book of the Dead (Shadow Demo, Wrack DS) or Therazane's Touch (the others)
-    var BOOK_OH = { demo_pact_succ_sb: 1, wrack_ds: 1 };
-    T.ok(Object.keys(P).every(function (k) { return P[k].mainHand === 22383 && P[k].offHand === (BOOK_OH[k] ? 13353 : 19315); }), '2026-12-10: every list wields Sageblade with Book of the Dead (Shadow Demo, Wrack DS) or Therazane\'s Touch (user: "Best 1H setup"; was Headmaster\'s Charge and no off hand, round 251 / 302)');
+    // round 342 (item summons off by default: "calculate the dps without the pet"): Book of the Dead without its Skeleton
+    // loses — Shadow Demo takes Therazane's Touch, Wrack DS Tome of Shadow Force
+    var OH = { wrack_ds: 19309 };
+    T.ok(Object.keys(P).every(function (k) { return P[k].mainHand === 22383 && P[k].offHand === (OH[k] || 19315); }), 'round 342: every list wields Sageblade with Therazane\'s Touch, Wrack DS with Tome of Shadow Force (2026-12-10, user: "Best 1H setup": Book of the Dead for Shadow Demo and Wrack DS; was Headmaster\'s Charge and no off hand, round 251 / 302)');
     T.eq(WL.ITEMS[19426].phase || 1, 1, 'Orb of the Darkmoon is Phase 1 (the user\'s pick)');
   });
 })();

@@ -479,7 +479,7 @@ window.WL = window.WL || {};
     var X = new Exporter(build, cfg, race), items = [], prepull = [], b = build, rot = WL.expandGroups(b), self = X;
     // Round 281: "Activate trinket" with the on-use trinkets the gear builder wears (not the mana ones, which this sim uses
     // by itself): one row per trinket, cast by its item id there, so that racials and potions are not held back with them.
-    var useItems = rot.indexOf('activateTrinket') < 0 ? [] : (WL.equippedTrinkets ? WL.equippedTrinkets(X.conf()) : []).filter(function (x) { return x.fx && x.fx.use && x.fx.use.kind !== 'mana'; });
+    var useItems = rot.indexOf('activateTrinket') < 0 ? [] : (WL.equippedTrinkets ? WL.equippedTrinkets(X.conf()) : []).filter(function (x) { return x.fx && x.fx.use && x.fx.use.kind !== 'mana' && !(WL.itemSummonOff && WL.itemSummonOff(X.conf(), x.fx.use)); });   // round 342: no summon with Count item summons off
     var plain = Object.assign({}, b); delete plain.actWhen;
     var auto = function (item, label) { item.notes = label; return tagged(item, 'auto'); };
     // Bane of Havoc on the second target (automatic here with 2+ targets and the talent)

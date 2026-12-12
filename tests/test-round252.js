@@ -94,11 +94,10 @@
 
     T.group('loading a Max Pre-BiS list');
     KEYS.forEach(function (k) {
-      var b = maxLoad(k), it = WL.gearItem(b.slots.mainHand), M = WL.MAX_BIS_GEAR[k];
-      if (k === 'demo_pact_succ_sb') {   // 2026-12-10: Shadow Demo's Max list wields Sageblade with Revelation + Book of the Dead with +6 Intellect +5 Spirit
-        T.ok(id(b.slots.mainHand) === SAGEBLADE && id(b.enchants.mainHand) === REVELATION && id(b.slots.offHand) === M.slots.offHand && id(b.enchants.offHand) === OH_INT_SPI, k + ': ' + (it && it.name) + ' with Revelation, the off hand and its enchant stay (2026-12-10; was Ironbark Staff with +65 Spell Power)');
-        return;
-      }
+      var b = maxLoad(k), it = WL.gearItem(b.slots.mainHand);
+      // round 342 (item summons off by default): Shadow Demo's Max list is back on Ironbark Staff with +65 Spell Power, so every
+      // Max list takes the check below (2026-12-10 to round 342: Shadow Demo's Max list wielded Sageblade with Revelation + Book
+      // of the Dead with +6 Intellect +5 Spirit, and loading it kept the off hand and its enchant)
       T.ok(it && it.slot === 'twoHand' && id(b.enchants.mainHand) === SP65 && !b.slots.offHand && !b.enchants.offHand, k + ': ' + (it && it.name) + ' with +65 Spell Power, no off hand');
     });
 

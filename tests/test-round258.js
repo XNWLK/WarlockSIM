@@ -8,6 +8,7 @@
   var POUCH = 276744;
   function det(f) {
     var c = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG));
+    c.itemSummons = true;   // round 342: these tests are about the summons themselves (off by default since round 342)
     c.fight.durationVarPct = c.fight.durationVarSec = 0; c.combat.levelResist.on = false;
     if (f) f(c);
     return c;
@@ -70,7 +71,10 @@
   T.run('round 258: the Max Pre-BiS trinkets rerun', function () {
     var EYE = 13968, WA = 272438, SEAL = 18467;
     // round 296: Wrack DS wears the pre-raid page's best, Royal Seal of Eldre'Thalas (a tie with the pouch); was [POUCH, WA]
-    var want = { demo_pact_succ_sb: [EYE, WA], demo_pact_fire: [POUCH, WA], destro_incin_succ: [EYE, WA], destro_incin_ds: [POUCH, WA], wrack_ds: [SEAL, WA] };
+    // round 342 (item summons off by default: "calculate the dps without the pet"): Royal Seal of Eldre'Thalas replaces the
+    // pouch (Fire Demo, Incinerate DS: +5.3 / +5.4 DPS over the pouch without its Whelp) and Shadow Demo's Eye of the Beast
+    // (with Ironbark Staff); was demo_pact_succ_sb [EYE, WA], demo_pact_fire [POUCH, WA], destro_incin_ds [POUCH, WA]
+    var want = { demo_pact_succ_sb: [SEAL, WA], demo_pact_fire: [SEAL, WA], destro_incin_succ: [EYE, WA], destro_incin_ds: [SEAL, WA], wrack_ds: [SEAL, WA] };
     Object.keys(want).forEach(function (k) {
       var M = WL.MAX_PRE_RAID_BIS[k], G = WL.MAX_BIS_GEAR[k], R = WL.PRE_RAID_BIS[k], w = want[k];
       T.ok(M.trinket1 === w[0] && M.trinket2 === w[1], 'Max ' + k + ': ' + WL.ITEMS[w[0]].name + ' + ' + WL.ITEMS[w[1]].name);

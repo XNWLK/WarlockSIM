@@ -29,7 +29,7 @@
     T.ok(/const setupRow = \(k, s, r\) =>/.test(dt) && /if \(r\.setups\) \{ alts\[s\] = setupRow\(k, s, r\); return; \}/.test(dt), 'data.js: setup rows mapped by setupRow');
     T.ok(/a\.oh = x\.oh; a\.ohSrc =/.test(dt) && /a\.ohEnch = x\.ohEnch; if \(whOf\(x\.eo\)\) a\.ohWh = whOf\(x\.eo\)/.test(dt) && /if \(whOf\(x\.em\)\) a\.wh = whOf\(x\.em\)/.test(dt), 'data.js: a setup carries both enchants with their links and where the off hand drops');
     T.ok(/WL\.ITEMS\[x\.oh\]\.name \+ ': ' \+ d/.test(dt), 'data.js: the off hand\'s downsides carry its name');
-    T.ok(/function ohLine\(b, x\)/.test(tp) && /raidTag\(x\.id\) \+ '<\/span>' \+ ohLine\(b, x\) \+ tags\(x\.minus\)/.test(tp) && /src\(up\.id\) \+ ohLine\(b, up\)/.test(tp), 'template.html: a setup\'s ▲ / ▼ shows its off hand (name, enchant, source)');
+    T.ok(/function ohLine\(b, x\)/.test(tp) && /raidTag\(x\.id\) \+ '<\/span>' \+ ohLine\(b, x\) \+ (petTag\(b, x\) \+ )?tags\(x\.minus\)/.test(tp) && /src\(up\.id\) \+ ohLine\(b, up\)/.test(tp), 'template.html: a setup\'s ▲ / ▼ shows its off hand (name, enchant, source)');
     T.ok(/data-id="' \+ x\.oh \+ '" data-b="' \+ b\.key \+ '"/.test(tp), 'template.html: the off hand has its own tooltip and Wowhead link');
     T.ok(/whole weapon setups, ranked together/.test(tp), 'template.html: the caption explains the setups');
     T.ok(/weapon setups/i.test(rd), 'README.md documents the setups');

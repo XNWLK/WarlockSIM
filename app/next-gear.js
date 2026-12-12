@@ -101,7 +101,7 @@ WL.nextGearCfg = function (cfg, gb) {
   return c;
 };
 // DPS worth of a whole gear by the build's stat weights: items + enchants + set bonuses, hit only up to the cap, the rough worth
-// of trinket, weapon and enchant effects.
+// of trinket, weapon and enchant effects. Round 342: a summon (Book of the Dead) is worth nothing with Count item summons off.
 WL.nextGearValuer = function (a) {                        // a = { build, race, cfg, gb, w, share }
   var c = WL.nextGearCfg(a.cfg, a.gb), st = WL.computeStats(a.build, a.race, c), sp = a.w.sp > 0 ? a.w.sp : 0, room = Infinity;
   if (st && isFinite(st.hitPctUncapped) && isFinite(c.combat.maxHitPct)) room = c.combat.maxHitPct - (st.hitPctUncapped - c.gear.hitPct);
@@ -112,7 +112,7 @@ WL.nextGearValuer = function (a) {                        // a = { build, race, 
     var pp = WL.gearPrepull(gb); Object.keys(pp).forEach(function (k) { s[k] += pp[k]; });   // round 300: Headmaster's Charge's Use
     v = WL.gearValue(s, a.w, a.share).dps;
     ['trinket1', 'trinket2'].forEach(function (k) { var id = WL.nextGearEntryId(gb.slots[k]), fx = id != null && WL.TRINKET_FX[id]; if (fx) v += WL.trinketSpWorth(fx, a.cfg) * sp; });
-    WL.equippedItemFx({ gearBuilder: Object.assign({}, gb, { on: true }) }).forEach(function (x) { v += (x.fx.equip ? WL.trinketSpWorth(x.fx, a.cfg) : x.fx.about || 0) * sp; });   // round 333: an equip effect against a kind of enemy
+    WL.equippedItemFx({ gearBuilder: Object.assign({}, gb, { on: true }) }).forEach(function (x) { v += (x.fx.equip ? WL.trinketSpWorth(x.fx, a.cfg) : WL.itemFxAbout(x.fx, a.cfg)) * sp; });   // round 333: an equip effect against a kind of enemy
     WL.equippedEnchantFx({ gearBuilder: Object.assign({}, gb, { on: true }) }).forEach(function (x) { v += (x.fx.about || 0) * sp; });
     // Round 335: a set bonus's spell power against a kind of enemy (Demonheart Raiment 4, Scale of the Gods 2), when it holds in this fight
     (WL.setEquipFx ? WL.setEquipFx({ gearBuilder: Object.assign({}, gb, { on: true }) }) : []).forEach(function (x) { v += WL.trinketSpWorth({ equip: x.equip }, a.cfg) * sp; });

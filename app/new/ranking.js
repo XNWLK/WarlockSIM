@@ -67,8 +67,18 @@
       (b.sacrifice ? '<span class="sac" title="Sacrificed: ' + esc(b.sacrifice) + '">' + A.icon('pet_' + b.sacrifice, 'Sacrificed ' + b.sacrifice) + '</span>' : '');
     return h ? '<span class="pets">' + h + '</span>' : '<span class="nopet" title="No pet">–</span>';
   }
-  // the tree tags ("best Affliction", always shown) are app.js's, with their help text
-  function treeTags(r) { var m = String(A.buildName(r, true)).match(/<span class="ctag t-[a-z]+"[^>]*>[^<]*<\/span>/g); return m ? m.join('') : ''; }
+  // the tree tags ("best Affliction", always shown) are app.js's, with their help text. On the row's second line they say
+  // "best Affli / Demo / Destro" (the full "best Demonology" would not fit beside the race and "+4 races"); the help text
+  // starts with the full words. Never cut: ranking.css lets the name column take the line's whole width.
+  var TREE_SHORT = { affliction: 'Affli', demonology: 'Demo', destruction: 'Destro' };
+  function treeTags(r) {
+    var m = String(A.buildName(r, true)).match(/<span class="ctag t-[a-z]+"[^>]*>[^<]*<\/span>/g); if (!m) return '';
+    return m.map(function (s) {
+      var t = (s.match(/ t-([a-z]+)"/) || [])[1], full = (s.match(/>([^<]*)<\/span>$/) || [])[1] || '', sh = TREE_SHORT[t];
+      if (!sh) return s;
+      return s.replace(/ title="/, ' title="' + full + ': ').replace(/>[^<]*<\/span>$/, '>best ' + sh + '</span>');
+    }).join('');
+  }
   // the reference run's change (app.js's tag and help text; the words "vs ref" are left out: the legend names it). It sits
   // under the DPS number (as index.html shows it next to the DPS), never on the build cell's second line, which is cut.
   function refHtml(r) { return String(A.refTag(r) || '').replace(' vs ref</span>', '</span>'); }
@@ -153,18 +163,20 @@
   function mainRowHtml(r, i, top, ctx) {
     var b = r.build, bk = b.key, key = A.id(r), all = ctx.all, pi = ctx.pinKeys.indexOf(bk), letter = pi >= 0 && pi < 4 ? TAGS[pi] : '';
     var others = all ? [] : A.otherRaces(r), open = !all && A.racesShown(bk), nReal = others.filter(function (x) { return !A.isBase(x); }).length;
-    // the second line, by importance (it is cut at the cell's edge, never wrapped): race, yours, +4 races, the "ref" row
-    // marker, then the tree tags, which shrink first (… and their own help text)
+    // first line: talent split, name, then the row's own "Edit a copy" (a small button in its own place at the line's end,
+    // never over the text). Second line, by importance: race, yours, +4 races, the "ref" row marker, the tree tags; the name
+    // column is as wide as its longest line, so nothing on it is cut
     var h = '<tr class="row' + (b.custom ? ' yours' : '') + '" tabindex="0" data-id="' + esc(key) + '" aria-expanded="false">' +
       '<td class="pin">' + pinBtn(bk, b.short, letter) + '</td>' +
       noCell(ctx.moves[bk], i + 1) +
-      '<td class="bn" title="' + esc(b.name || b.short) + '"><div>' + splitHtml(b) + '<b>' + esc(b.short) + '</b></div><div class="l2">' +
+      '<td class="bn" title="' + esc(b.name || b.short) + '"><div class="l1">' + splitHtml(b) + '<b>' + esc(b.short) + '</b>' +
+        '<button type="button" class="xs act" data-editcopy="' + esc(bk) + '" title="' + (b.custom ? 'Edit this build in the build editor' : 'Edit a copy in the build editor') + '">' +
+        (b.custom ? 'Edit this build' : 'Edit a copy') + '</button></div><div class="l2">' +
         raceIco(r.race, raceName(r.race) + (A.myRace ? ' (the race you rank for)' : ' (best race for this build)')) +
         '<span class="rn">' + esc(raceName(r.race)) + (A.myRace && !all ? ' (ranked)' : '') + '</span>' + (b.custom ? '<span class="ytag">yours</span>' : '') +
         (others.length ? '<button type="button" class="morer" data-races="' + esc(bk) + '" aria-expanded="' + open + '" title="' + (open ? 'Hide' : 'Show') +
           ' the other races and the no-race baseline">+' + nReal + ' races ' + (open ? '▴' : '▾') + '</button>' : '') +
-        (ctx.refR && A.id(ctx.refR) === key ? '<span class="ctag ref" title="Rows vs this one: every row shows its DPS against this row">ref</span>' : '') + treeTags(r) + '</div>' +
-        '<button type="button" class="xs act" data-editcopy="' + esc(bk) + '" title="' + (b.custom ? 'Edit this build' : 'Edit a copy in the build editor') + '">' + (b.custom ? 'Edit' : 'Edit a copy') + '</button></td>' +
+        (ctx.refR && A.id(ctx.refR) === key ? '<span class="ctag ref" title="Rows vs this one: every row shows its DPS against this row">ref</span>' : '') + treeTags(r) + '</div></td>' +
       '<td class="pc">' + petsHtml(b) + '</td>';
     if (all) {
       var best = A.bestRow(bk), b0 = A.baseRow(bk), dOn = deltaOn();

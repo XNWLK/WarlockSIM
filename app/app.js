@@ -533,6 +533,7 @@
     $('bossArmor').value = cfg.combat.bossArmor;
     $('resShadow').value = cfg.combat.targetResist.shadow; $('resFire').value = cfg.combat.targetResist.fire;
     $('o_levelRes').checked = !!(cfg.combat.levelResist && cfg.combat.levelResist.on);
+    $('o_itemSummons').checked = !!cfg.itemSummons;   // round 342 (user: "calculate the dps without the pet"): Count item summons, off by default
     $('o_actives').value = cfg.options.activesPolicy || 'doom';
     $('precast').innerHTML = '<option value="">None</option>' + WL.PRECAST_SPELLS.map(function (k) { return '<option value="' + k + '">' + esc(WL.SPELLS[k].name) + '</option>'; }).join('');
     $('precast').value = WL.PRECAST_SPELLS.indexOf(cfg.fight.precast) >= 0 ? cfg.fight.precast : '';
@@ -891,6 +892,7 @@
     var ba = parseFloat($('bossArmor').value); if (isFinite(ba)) cfg.combat.bossArmor = ba;
     ['Shadow', 'Fire'].forEach(function (s) { var v = parseFloat($('res' + s).value); if (isFinite(v)) cfg.combat.targetResist[s.toLowerCase()] = Math.max(0, v); });
     cfg.combat.levelResist.on = $('o_levelRes').checked;
+    cfg.itemSummons = $('o_itemSummons').checked;   // round 342
     cfg.options.activesPolicy = $('o_actives').value;
     cfg.fight.precast = $('precast').value;
     cfg.fight.durationVarMode = $('durVarMode').value === 'sec' ? 'sec' : 'pct';   // round 315
@@ -946,7 +948,7 @@
       tip: cdRacialTip(cdRace) + '. Humans and Undead have no racial cooldown. Always on' }];
     if (pi) rows.push({ k: 'pi', name: pi.name, icon: 'buff_powerInfusion', dur: pi.duration, cd: pi.cd, auto: 'buff', on: !!pi.on, ticked: !!pi.on, box: 'b_powerInfusion', tip: pi.desc });
     WL.equippedTrinkets(cfg).forEach(function (x) {                  // round 166: the gear builder's trinkets
-      var u = x.fx.use; if (!u || (cfg.options.trinketUse || {})[x.slot] === 'never') return;
+      var u = x.fx.use; if (!u || (cfg.options.trinketUse || {})[x.slot] === 'never' || WL.itemSummonOff(cfg, u)) return;   // round 342: no row for a summon that is off
       rows.push({ k: x.slot, name: x.fx.name, icon: '', dur: u.duration || 0, cd: u.cd, auto: u.kind === 'mana' ? 'mana' : 'buff', on: true, box: null, tip: trkText(x.fx) + ' — worn in the gear builder' });
     });
     // Row order (round 94, user): Spellblasting, mana potions, rune, then the Engineering items; anything new goes last.
@@ -1294,7 +1296,9 @@
   // arrows are all taken among the rows of that race. Remembered per browser. Stat weights stay those of the build's best
   // race (their tooltip names it).
   var myRace = '';
-  try { var mr0 = localStorage.getItem('wfs.myRace'); if (mr0 && WL.RACE_KEYS.indexOf(mr0) >= 0) myRace = mr0; } catch (e) { myRace = ''; }
+  // Round 343 (Xn: "set the default to best race"): every visit starts on each build's best race; a "Rank for" pick (or a click on a
+  // race heading) lasts for that visit only, and the one an older version remembered is dropped.
+  try { localStorage.removeItem('wfs.myRace'); } catch (e) { /* page only */ }
   function mainRow(key) {            // the row a build is listed with
     if (myRace) { var r = results.filter(function (x) { return x.build.key === key && x.race === myRace; })[0]; if (r) return r; }
     return bestRow(key);
@@ -2694,6 +2698,7 @@
     var D = WL.pageDefaultConfig(), race = $('t_race').value;
     ['buffs', 'debuffs', 'consumables', 'fight', 'options', 'pets', 'petSpPct'].forEach(function (k) { cfg[k] = D[k]; });
     cfg.combat.bossArmor = D.combat.bossArmor; cfg.combat.targetResist = D.combat.targetResist; cfg.combat.levelResist = D.combat.levelResist; cfg.combat.resistModel = D.combat.resistModel;
+    cfg.itemSummons = D.itemSummons;   // round 342: Count item summons is in Fight & pets
     initSettings();                     // rebuilds the check boxes and refills every input from cfg
     $('t_race').value = race; renderTotals(); markDirty();
     $('runMeta').textContent = 'Buffs, debuffs, consumables and fight settings reset to the defaults — press Sim! to simulate.';
@@ -4559,7 +4564,7 @@
 
   function gbItemFxText(e) {                               // round 300: the effect in the sim of a slot's item (Blade of Eternal Darkness, Headmaster's Charge …)
     var id = e && (e.id != null ? e.id : e.custom && e.custom.id), fx = id != null && WL.ITEM_FX[id];
-    return fx ? WL.itemFxText(fx) : '';
+    return fx ? WL.itemFxText(fx, cfg) : '';
   }
   function gbSlotHtml(s, ctx) {
     var g = gb(), e = g.slots[s.key], it = WL.gearItem(e), off = s.key === 'offHand' && WL.gearOffHandBlocked(g);
@@ -4614,7 +4619,7 @@
     var hits = list.filter(function (x) { return (!q || x.it.name.toLowerCase().indexOf(q) >= 0) && (!isItem || gbPasses(x.id, x.it)); }).map(function (x) {
       var v = ctx ? WL.gearValue(isItem ? WL.itemValueStats(x.id, x.it.stats) : x.it.stats, ctx.w, ctx.share) : null;   // round 300: with its pre-pull Use
       if (v && isItem && WL.TRINKET_FX && WL.TRINKET_FX[x.id] && ctx.w.sp > 0) { var tw = WL.trinketSpWorth(WL.TRINKET_FX[x.id], cfg); v.dps += tw * ctx.w.sp; v.sp = (v.sp || 0) + tw; }   // round 166: a use effect, roughly
-      if (v && isItem && WL.ITEM_FX && WL.ITEM_FX[x.id] && ctx.w.sp > 0) { var iw = WL.ITEM_FX[x.id].equip ? WL.trinketSpWorth(WL.ITEM_FX[x.id], cfg) : WL.ITEM_FX[x.id].about || 0; v.dps += iw * ctx.w.sp; v.sp = (v.sp || 0) + iw; }   // round 235: a weapon's proc, roughly
+      if (v && isItem && WL.ITEM_FX && WL.ITEM_FX[x.id] && ctx.w.sp > 0) { var iw = WL.ITEM_FX[x.id].equip ? WL.trinketSpWorth(WL.ITEM_FX[x.id], cfg) : WL.itemFxAbout(WL.ITEM_FX[x.id], cfg); v.dps += iw * ctx.w.sp; v.sp = (v.sp || 0) + iw; }   // round 235: a weapon's proc, roughly
       if (v && !isItem && WL.ENCHANT_FX && WL.ENCHANT_FX[x.id] && ctx.w.sp > 0) { var ew = WL.ENCHANT_FX[x.id].about || 0; v.dps += ew * ctx.w.sp; v.sp = (v.sp || 0) + ew; }   // round 167: a weapon enchant's effect, roughly
       return { x: x, v: v };
     }).sort(function (a, b) {
@@ -4624,7 +4629,7 @@
     var head = '<p class="meta gbhitsum">' + fmt(hits.length) + ' ' + what + (hits.length === 1 ? '' : 's') + (q ? ' with that name' : ' for this slot') + (phN ? ' in ' + phN : '') + (filtered ? ' (filtered)' : '') +
       (ctx && hits.length > 1 ? ', best first for ' + esc(ctx.b.short) : '') + (hits.length > GB_HITS ? '. The first ' + GB_HITS + ' are shown: type a name to narrow it down.' : '.') + '</p>';
     return head + '<ul class="gblist">' + (hits.length ? hits.slice(0, GB_HITS).map(function (h) {
-      var it = h.x.it, st = gbStatText(it.stats), fxT = isItem && WL.TRINKET_FX && WL.TRINKET_FX[h.x.id] ? trkText(WL.TRINKET_FX[h.x.id]) : isItem && WL.ITEM_FX && WL.ITEM_FX[h.x.id] ? WL.itemFxText(WL.ITEM_FX[h.x.id]) : '';   // round 209: a trinket's effect; round 235: a weapon's
+      var it = h.x.it, st = gbStatText(it.stats), fxT = isItem && WL.TRINKET_FX && WL.TRINKET_FX[h.x.id] ? trkText(WL.TRINKET_FX[h.x.id]) : isItem && WL.ITEM_FX && WL.ITEM_FX[h.x.id] ? WL.itemFxText(WL.ITEM_FX[h.x.id], cfg) : '';   // round 209: a trinket's effect; round 235: a weapon's
       var vst = isItem ? WL.itemValueStats(h.x.id, it.stats) : it.stats;   // round 300
       var meta = [it.ilvl ? 'iLvl ' + it.ilvl : '', it.req ? 'Req ' + it.req : '', st || it.text || '', fxT].filter(Boolean).join(' · ');
       var tip = it.name + (st ? '\n' + st : '') + (it.text ? '\n' + it.text : '') + (fxT ? '\n' + fxT : '') + (it.twoHand ? '\nTwo-handed weapons only' : '') + (it.from ? '\n' + it.from : '') + (it.side ? '\n' + it.side + ' only' : '') + (it.uniqueCat ? '\nUnique-Equipped: ' + it.uniqueCat + ' (' + (it.uniqueMax || 1) + ')' : it.unique ? '\nUnique' : '') +   // round 241: a unique-equipped category
@@ -4753,7 +4758,8 @@
       : u.kind === 'dmgAfter' ? u.min + ' Fire damage after ' + u.casts + ' of your spells'
       : u.kind === 'melee' ? 'a fighter for ' + u.duration + ' s: a swing every ' + u.every + ' s from ' + u.first + ' s after the use, ' + u.min + '–' + u.max + ' ' + cap1(u.school) + ' damage less the boss\'s armor, on its own attack table (' + u.missPct + '% miss, ' + u.dodgePct + '% dodge, ' + u.glancePct + '% glancing, no crit); not your demon'   // round 265: Book of the Dead
       : u.kind === 'dmgOver' ? u.shots + ' shots of ' + (u.min === u.max ? u.min : u.min + '–' + u.max) + ' ' + cap1(u.school) + ' damage, one every ' + u.every + ' s' + (u.first != null && u.first !== u.every ? ' (the first after ' + u.first + ' s)' : '')   // round 241: one number when min = max; round 258: the first shot's time (Zarla's Snack Pouch: 3.2 s)
-      : (u.min === u.max ? u.min : u.min + '–' + u.max) + ' ' + cap1(u.school || '') + ' damage' + (u.school === 'physical' ? ', less the boss\'s armor' : '')) + c + cond(u);   // round 241: Everlook Pathcarver
+      : (u.min === u.max ? u.min : u.min + '–' + u.max) + ' ' + cap1(u.school || '') + ' damage' + (u.school === 'physical' ? ', less the boss\'s armor' : '')) + c + cond(u) +
+      (u.summon ? ' — ' + WL.itemSummonNote(fx, cfg) : '');   // round 342: a summon counts only with Count item summons on   // round 241: Everlook Pathcarver
   }
   function renderTrinketUse() {
     var box = $('gbTrinkets'); if (!box) return;
@@ -4767,7 +4773,7 @@
       return '<div class="trk"><b>' + esc(it.name) + '</b><span>' + esc(trkText(fx)) + '</span>' + sel + '</div>';
     }).join('') + WL.equippedItemFx({ gearBuilder: Object.assign({}, G, { on: true }) }).map(function (x) {   // round 235: gear with a proc (Blade of Eternal Darkness)
       var sel = x.fx.use ? '<label class="c">Use <select data-trkuse="' + x.slot + '" aria-label="When to use ' + esc(x.fx.name) + '">' + TRK_WHEN.map(function (w) { return '<option value="' + w[0] + '"' + ((use[x.slot] || 'cds') === w[0] ? ' selected' : '') + '>' + w[1] + '</option>'; }).join('') + '</select></label>' : '';   // round 265: an on-use off hand (Book of the Dead), as a trinket
-      return '<div class="trk"><b>' + esc(x.fx.name) + '</b><span>' + esc(WL.itemFxText(x.fx)) + '</span>' + sel + '</div>';
+      return '<div class="trk"><b>' + esc(x.fx.name) + '</b><span>' + esc(WL.itemFxText(x.fx, cfg)) + '</span>' + sel + '</div>';
     }).join('') + ['mainHand'].map(function (slot) {                // round 167: the weapon enchant's effect
       var en = G.enchants && G.enchants[slot], fx = en && en.id != null && WL.ENCHANT_FX[en.id]; if (!fx || !(G.slots && G.slots[slot])) return '';
       var p = fx.proc, t = p.kind === 'sp' ? p.chancePct + '% chance per landed spell: +' + p.sp + ' spell power and ' + p.mana + ' mana for ' + p.duration + ' s'
@@ -4977,7 +4983,7 @@
     return true;
   }
   function ngRowHtml(r, R, slotName) {
-    var it = r.it, st = gbStatText(it.stats), fxT = WL.TRINKET_FX[r.id] ? trkText(WL.TRINKET_FX[r.id]) : WL.ITEM_FX[r.id] ? WL.itemFxText(WL.ITEM_FX[r.id]) : '';
+    var it = r.it, st = gbStatText(it.stats), fxT = WL.TRINKET_FX[r.id] ? trkText(WL.TRINKET_FX[r.id]) : WL.ITEM_FX[r.id] ? WL.itemFxText(WL.ITEM_FX[r.id], cfg) : '';
     var src = WL.nextGearSource(it), en = r.slot === 'mainHand' ? WL.gearEnchant(r.gb.enchants.mainHand) : null, notes = [];
     if (r.slot === 'mainHand' && gbEntryKey(r.gb.enchants.mainHand || null) !== gbEntryKey((R.gb.enchants || {}).mainHand || null)) notes.push(en ? 'with ' + en.name : 'without the enchant on your weapon (two-handed only)');
     if (it.slot === 'twoHand' && WL.gearItem(R.gb.slots.offHand)) notes.push('your off-hand item comes off');

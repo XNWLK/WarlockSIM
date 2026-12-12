@@ -16,6 +16,8 @@
 //    replaced). 2026-12-10 (the same words of the user; the Max search over Spell Power +30 and the one-handers): Shadow Demo's
 //    Max list wields Sageblade with Revelation + Book of the Dead with +6 Intellect +5 Spirit (+3.9 ± 0.36 DPS over Ironbark
 //    Staff with +65 Spell Power); the other four keep Ironbark Staff with 7662.
+//  * Round 342 (item summons off by default): Book of the Dead without its Skeleton loses — Realistic Shadow Demo wields
+//    Therazane's Touch, Wrack DS Tome of Shadow Force (19309); Shadow Demo's Max list is Ironbark Staff with 7662 again.
 //  * The generated gear (data/pre-bis-gear.js) follows; the BiS page (private/bis-page, local only): the equipped staff →
 //    ▲ Ironbark Staff without the enchant remark, ▼ Rod of the Ogre Magi (Incinerate DS: Staff of Sorrow, the next staff), no
 //    one-hander or off-hand item. 2026-12-10 ("Best 1H setup"; user via the main session: "show the staff as a ▲/▼ alternative
@@ -29,8 +31,13 @@
   var KEYS = ['demo_pact_succ_sb', 'demo_pact_fire', 'destro_incin_succ', 'destro_incin_ds', 'wrack_ds'];
   var EQUIP = { demo_pact_succ_sb: HEADMASTER, demo_pact_fire: HEADMASTER, destro_incin_succ: HEADMASTER, destro_incin_ds: HEADMASTER, wrack_ds: HEADMASTER };   // round 302: Incinerate DS was ELEMENTAL (the BiS page's rows, below)
   var SAGEBLADE = 22383, BOOK = 13353, THERAZANE = 19315, SP30 = 2504, REVELATION = 8217, OH_INT_SPI = 7661;   // 2026-12-10: the Realistic lists' weapons
-  var OFF = { demo_pact_succ_sb: BOOK, demo_pact_fire: THERAZANE, destro_incin_succ: THERAZANE, destro_incin_ds: THERAZANE, wrack_ds: BOOK };
-  var MAX_1H = 'demo_pact_succ_sb';   // 2026-12-10: the one Max list with Sageblade + Book of the Dead
+  // round 342 (item summons off by default: "calculate the dps without the pet"): Book of the Dead without its Skeleton loses —
+  // Shadow Demo takes Therazane's Touch, Wrack DS Tome of Shadow Force (2026-12-10: Book of the Dead for both)
+  var TOME = 19309;
+  var OFF = { demo_pact_succ_sb: THERAZANE, demo_pact_fire: THERAZANE, destro_incin_succ: THERAZANE, destro_incin_ds: THERAZANE, wrack_ds: TOME };
+  // round 342: Shadow Demo's Max list is back on Ironbark Staff with +65 Spell Power (with Royal Seal, +5.5 ± 0.3 DPS over
+  // Sageblade + Book of the Dead without its Skeleton): no Max list is one-handed (2026-12-10: 'demo_pact_succ_sb', Sageblade + Book of the Dead)
+  var MAX_1H = null;
   var WENCH = { demo_pact_succ_sb: REVELATION, demo_pact_fire: SP30, destro_incin_succ: SP30, destro_incin_ds: SP30, wrack_ds: SP30 };
   var ALT = {}; ALT[HEADMASTER] = ROD; ALT[ELEMENTAL] = SORROW;
   function staff(id) { var it = WL.ITEMS[id]; return !!(it && it.slot === 'twoHand' && it.weapon === 'staff' && (it.phase || 1) === 1 && !it.raid); }
@@ -76,8 +83,8 @@
         T.ok(it && it.slot === 'twoHand' && !g.slots.offHand && g.enchants.mainHand && g.enchants.mainHand.id === SP65 && !g.enchants.offHand, x[0] + ' ' + k + ': a two-hander with +65 Spell Power, no off hand (' + (it && it.name) + ')');
       });
     });
-    var gm = WL.MAX_BIS_GEAR[MAX_1H];
-    T.ok(gm && gm.slots.mainHand === SAGEBLADE && gm.slots.offHand === BOOK && gm.enchants.mainHand.id === REVELATION && gm.enchants.offHand.id === OH_INT_SPI, 'Max ' + MAX_1H + ': Sageblade with Revelation, Book of the Dead with +6 Intellect +5 Spirit (2026-12-10; was Ironbark Staff with +65 Spell Power)');
+    var gm = MAX_1H && WL.MAX_BIS_GEAR[MAX_1H];
+    if (MAX_1H) T.ok(gm && gm.slots.mainHand === SAGEBLADE && gm.slots.offHand === BOOK && gm.enchants.mainHand.id === REVELATION && gm.enchants.offHand.id === OH_INT_SPI, 'Max ' + MAX_1H + ': Sageblade with Revelation, Book of the Dead with +6 Intellect +5 Spirit (2026-12-10; was Ironbark Staff with +65 Spell Power)');
     KEYS.concat(['_common']).forEach(function (k) {
       var g = WL.PRE_BIS_GEAR[k], oh = k === '_common' ? THERAZANE : OFF[k], we = k === '_common' ? SP30 : WENCH[k];
       T.ok(g && g.slots.mainHand === SAGEBLADE && g.slots.offHand === oh && g.enchants.mainHand && g.enchants.mainHand.id === we && g.enchants.offHand && g.enchants.offHand.id === OH_INT_SPI,

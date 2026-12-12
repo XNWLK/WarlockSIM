@@ -195,12 +195,12 @@ WL.SPELL_RANKS = {
     { rank: 2, id: 17925, level: 50, base: 374.6, coef: 0.214, cast: 0, cost: 525, cd: 120, lvl: { base: 359, per: 2.6, from: 50, to: 56 } },
     { rank: 3, id: 17926, level: 58, base: 460, coef: 0.214, cast: 0, cost: 600, cd: 120, lvl: { base: 454, per: 3, from: 58, to: 64 } },
   ],
-  drainLife: [
-    { rank: 1, id: 689, level: 14, tickBase: 10, tickCoef: 0.1, tickEvery: 1, duration: 5, cast: 0, cost: 55 },
-    { rank: 2, id: 699, level: 22, tickBase: 14, tickCoef: 0.1, tickEvery: 1, duration: 5, cast: 0, cost: 85 },
-    { rank: 3, id: 709, level: 30, tickBase: 22, tickCoef: 0.1, tickEvery: 1, duration: 5, cast: 0, cost: 135 },
-    { rank: 4, id: 7651, level: 38, tickBase: 28, tickCoef: 0.1, tickEvery: 1, duration: 5, cast: 0, cost: 185 },
-    { rank: 5, id: 11699, level: 46, tickBase: 39, tickCoef: 0.1, tickEvery: 1, duration: 5, cast: 0, cost: 240 },
+  drainLife: [   // patch 2026-12-12 (Xn: official): base points of ranks 1–4 +20%, rank 5 +9%, rank 6 unchanged (was 10 / 14 / 22 / 28 / 39)
+    { rank: 1, id: 689, level: 14, tickBase: 12, tickCoef: 0.1, tickEvery: 1, duration: 5, cast: 0, cost: 55 },
+    { rank: 2, id: 699, level: 22, tickBase: 16.8, tickCoef: 0.1, tickEvery: 1, duration: 5, cast: 0, cost: 85 },
+    { rank: 3, id: 709, level: 30, tickBase: 26.4, tickCoef: 0.1, tickEvery: 1, duration: 5, cast: 0, cost: 135 },
+    { rank: 4, id: 7651, level: 38, tickBase: 33.6, tickCoef: 0.1, tickEvery: 1, duration: 5, cast: 0, cost: 185 },
+    { rank: 5, id: 11699, level: 46, tickBase: 42.51, tickCoef: 0.1, tickEvery: 1, duration: 5, cast: 0, cost: 240 },
     { rank: 6, id: 11700, level: 54, tickBase: 51, tickCoef: 0.1, tickEvery: 1, duration: 5, cast: 0, cost: 300 },
   ],
   drainSoul: [

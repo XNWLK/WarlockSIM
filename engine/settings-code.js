@@ -31,6 +31,7 @@ WL.settingsSnapshot = function (c) {
     bossArmor: c.combat.bossArmor,
     resist: c.combat.targetResist, levelResist: !!(c.combat.levelResist && c.combat.levelResist.on),   // round 39
     resModel: c.combat.resistModel || 'classic',                                                      // round 210
+    itemSummons: !!c.itemSummons,                                                                     // round 342
   };
   // Round 147: the gear builder's items and your own additions, only while the builder is on (its numbers are in gear
   // anyway; this lets a code or link bring the builder back as it was). Off = not part of the settings.
@@ -85,6 +86,9 @@ WL.applySettings = function (c, o) {
   // Round 330 [A139]: a code from before the Imp's Fire Shield gets its defaults (off, a hit every 3 s), not whatever the
   // page had — such a code was made without the shield.
   if (o.fight && c.fight && WL.DEFAULT_CONFIG) ['fireShield', 'tankHitEvery'].forEach(function (k) { if (!(k in o.fight)) c.fight[k] = WL.DEFAULT_CONFIG.fight[k]; });
+  // Round 342 (user: "calculate the dps without the pet"; picked "Off by default, can turn on"): a code from before Count item
+  // summons counted the items' summoned creatures (Book of the Dead, Zarla's Snack Pouch, Cannonball Runner): it opens with it on.
+  c.itemSummons = typeof o.itemSummons === 'boolean' ? o.itemSummons : true;
   if (o.fight && !('soulHarvestEvery' in o.fight) && c.fight && WL.DEFAULT_CONFIG) c.fight.soulHarvestEvery = WL.DEFAULT_CONFIG.fight.soulHarvestEvery;
   // Round 331 [A146]: a code from before Your distance to the boss gets its default (0: right at the boss, every spell reaches),
   // not whatever the page had — such a code was made with the boss always in range.
@@ -178,7 +182,7 @@ WL.describeSettings = function (o) {
   };
   // What a snapshot has that differs from `base` (default: the default settings): changed keys of fight / gear / options,
   // and each of the other parts as a whole if it differs. WL.settingsMerge puts it back onto a base.
-  var SECTIONS = ['fight', 'gear', 'options'], WHOLE = ['buffs', 'debuffs', 'cons', 'prof', 'petSpPct', 'succ', 'bossArmor', 'resist', 'levelResist', 'resModel', 'gb', 'gm'];
+  var SECTIONS = ['fight', 'gear', 'options'], WHOLE = ['buffs', 'debuffs', 'cons', 'prof', 'petSpPct', 'succ', 'bossArmor', 'resist', 'levelResist', 'resModel', 'gb', 'gm', 'itemSummons'];   // itemSummons: round 342
   var same = function (a, b) { return JSON.stringify(a) === JSON.stringify(b); };
   // Round 211: the page's default settings = WL.DEFAULT_CONFIG with the page's gear mode (data/config.js WL.PAGE_GEAR_MODE).
   // Round 212: + the page's raid buffs and consumables (data/config.js WL.applyPageDefaults).
@@ -212,13 +216,16 @@ WL.describeSettings = function (o) {
   // Round 336 (user: "this needs to be off by default"): level resistance, on by default in rounds 118–335, is off. The same
   // way: links made since round 336 say which it was then (payload l = the default's on / off, WL.shareDefaults); a link
   // without l and without levelResist in its differences had it on (the default then), so it opens with it on.
+  // Round 342 (user: "calculate the dps without the pet"; picked "Off by default, can turn on"): Count item summons
+  // (cfg.itemSummons) is off by default; before round 342 the summons always counted. Links made since say which the default
+  // was (payload i); a link without i that left it out (every link before round 342) opens with it on.
   WL.shareDefaults = function () {
     var lr = WL.DEFAULT_CONFIG && WL.DEFAULT_CONFIG.combat.levelResist;
-    return { g: WL.PAGE_GEAR_MODE || 'preBis', l: !!(lr && lr.on) };
+    return { g: WL.PAGE_GEAR_MODE || 'preBis', l: !!(lr && lr.on), i: !!(WL.DEFAULT_CONFIG && WL.DEFAULT_CONFIG.itemSummons) };
   };
   WL.sharePayload = function (snap, extra) {
     var p = { v: 1, d: WL.settingsDiff(snap), f: WL.defaultsMark() }, sd = WL.shareDefaults();
-    p.g = sd.g; p.l = sd.l;
+    p.g = sd.g; p.l = sd.l; p.i = sd.i;   // i: round 342
     Object.keys(extra || {}).forEach(function (k) { p[k] = extra[k]; });
     return p;
   };
@@ -232,6 +239,10 @@ WL.describeSettings = function (o) {
     if (!('levelResist' in d)) {                                         // round 336: a link from before it had level resistance on
       var lrWas = p && typeof p.l === 'boolean' ? p.l : true;
       if (lrWas !== o.levelResist) { d2 = d2 || JSON.parse(JSON.stringify(d)); d2.levelResist = lrWas; }
+    }
+    if (!('itemSummons' in d)) {                                         // round 342: a link from before it counted the summons
+      var isWas = p && typeof p.i === 'boolean' ? p.i : true;
+      if (isWas !== o.itemSummons) { d2 = d2 || JSON.parse(JSON.stringify(d)); d2.itemSummons = isWas; }
     }
     return d2 ? WL.settingsMerge(d2) : o;
   };

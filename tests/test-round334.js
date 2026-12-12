@@ -7,7 +7,7 @@
 //  * Settings codes keep their gear mode (an old preBis / maxBis code still loads as it was); a share link from before round
 //    334 without a gear mode opens in Realistic Pre-BiS (WL.shareSnapshot), newer links carry the page's default (g).
 //  * The lists' effects reach the fight as on the BiS page (gear builder items + sheet): Demonheart Raiment 4 / 5, Prism of
-//    Duality, Revelation, Book of the Dead — the same fights bit for bit.
+//    Duality, Revelation, Book of the Dead (round 342: Therazane's Touch) — the same fights bit for bit.
 //  * Round 337 (user: "try to run the bis setup again to see if there's any improvements in gear we can make"): the lists and
 //    the pinned DPS follow the BiS page's deep rerun of 2026-12-11 (four lists changed, Wrack DS as it was; Incinerate DS now
 //    wields Key to the Kingdom and is measured as Undead).
@@ -24,7 +24,9 @@
   var KEYS = ['demo_pact_succ_sb', 'demo_pact_fire', 'destro_incin_succ', 'destro_incin_ds', 'wrack_ds'];
   // The BiS page's Phase 1 DPS (1,000 fights, page defaults, each build at the page's race): the deep rerun of 2026-12-11
   // (round 337; round 334: 1058.1 / 1038.4 / 1008.4 / 989.2 Gnome / 1040.9)
-  var PAGE = { demo_pact_succ_sb: ['orc', 1060.9], demo_pact_fire: ['orc', 1039.3], destro_incin_succ: ['orc', 1009.2], destro_incin_ds: ['undead', 993.5], wrack_ds: ['orc', 1040.9] };
+  // Round 342 (user: "calculate the dps without the pet"): Shadow Demo wears Therazane's Touch for Book of the Dead (Count item
+  // summons off by default) and the BiS page measured it again: 1055.6 (1060.9 with Book of the Dead and its Skeleton, 2026-12-11).
+  var PAGE = { demo_pact_succ_sb: ['orc', 1055.6], demo_pact_fire: ['orc', 1039.3], destro_incin_succ: ['orc', 1009.2], destro_incin_ds: ['undead', 993.5], wrack_ds: ['orc', 1040.9] };
 
   T.run('round 334: Phase 1 BiS lists and gear', function () {
     var P = WL.P1_BIS, PE = WL.P1_BIS_ENCHANTS, G = WL.P1_BIS_GEAR;
@@ -42,8 +44,9 @@
       T.ok(!eb.length, k + ': ' + Object.keys(PE[k]).length + ' enchants, each Phase 1, for a worn slot', eb.join(', '));
       T.ok(Object.keys(L).some(function (s) { return WL.ITEMS[L[s]].raid; }), k + ': raid loot in it (' + Object.keys(L).filter(function (s) { return WL.ITEMS[L[s]].raid; }).length + ' pieces)');
     });
-    T.ok(P.demo_pact_succ_sb.mainHand === 22383 && P.demo_pact_succ_sb.offHand === 13353 && PE.demo_pact_succ_sb.mainHand === 8217 && PE.demo_pact_succ_sb.offHand === 7661,
-      'Shadow Demo: Sageblade with Revelation + Book of the Dead with +6 Intellect +5 Spirit');
+    // round 342 (item summons off by default): Therazane's Touch, +6.5 ± 0.3 DPS over Book of the Dead without its Skeleton (was 13353)
+    T.ok(P.demo_pact_succ_sb.mainHand === 22383 && P.demo_pact_succ_sb.offHand === 19315 && PE.demo_pact_succ_sb.mainHand === 8217 && PE.demo_pact_succ_sb.offHand === 7661,
+      'Shadow Demo: Sageblade with Revelation + Therazane\'s Touch with +6 Intellect +5 Spirit (round 342; was Book of the Dead)');
     T.ok(['demo_pact_fire', 'destro_incin_succ', 'wrack_ds'].every(function (k) { return P[k].mainHand === 20220 && PE[k].mainHand === 7662 && !P[k].offHand; }), 'Fire Demo, Incinerate Pandemic, Wrack DS: Ironbark Staff with +65 Spell Power');
     T.ok(P.destro_incin_ds.mainHand === 228166 && PE.destro_incin_ds.mainHand === 7662 && !P.destro_incin_ds.offHand, 'Incinerate DS: Key to the Kingdom with +65 Spell Power (round 337; Ironbark Staff before)');
     T.ok(P.demo_pact_succ_sb.finger2 === 12543 && P.demo_pact_fire.head === 22267 && P.demo_pact_fire.legs === 280886 && P.demo_pact_fire.finger2 === 272406 &&
@@ -115,7 +118,8 @@
     var sdD = JSON.parse(JSON.stringify(sd)); sdD.fight.bossType = 'demon';
     T.ok(WL.trinketEquipFx(sdD).some(function (x) { return /Demonheart Raiment \(4\)/.test(x.name) && x.sp === 21; }), '… +21 spell power with Boss type Demon');
     T.ok(WL.equippedTrinkets(sd).some(function (x) { return x.fx && x.fx.proc && /Prism of Duality/.test(x.fx.name); }), 'Prism of Duality\'s proc is worn');
-    T.ok(WL.equippedEnchantFx(sd).length === 1 && WL.equippedItemFx(sd).some(function (x) { return /Book of the Dead/.test(x.fx.name); }), 'Shadow Demo: Revelation on Sageblade and Book of the Dead in the fight');
+    // round 342: Therazane's Touch (stats only) for Book of the Dead, so no on-use item effect is worn any more
+    T.ok(WL.equippedEnchantFx(sd).length === 1 && WL.equippedEnchantFx(sd)[0].fx && /Revelation/.test(WL.equippedEnchantFx(sd)[0].fx.name) && !WL.equippedItemFx(sd).length, 'Shadow Demo: Revelation on Sageblade in the fight, no item effect (round 342: Therazane\'s Touch; was Book of the Dead)');
     // the BiS page's way (private/bis-page alts-lib cfgOf): page defaults without a gear mode, the list in the gear builder,
     // the sheet from WL.gearSheet — the same fights, bit for bit
     KEYS.forEach(function (k) {

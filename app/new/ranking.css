@@ -36,21 +36,24 @@
 #results.rk .mv { font: 600 var(--fs-xs) var(--f-num); margin: 0 3px 0 0; }
 #results.rk td.no .mv.same { display: none; }   /* "same place": nothing shown (as M), its help text is on the # cell */
 
-/* the build: talent split in tree colours, name; race, tags, "+4 races", reference run on a second line */
-#results.rk tr > td.bn { position: relative; padding-right: 6px; max-width: 270px; overflow: hidden; text-overflow: clip; line-height: 1.3; }
-#results.rk td.bn > div:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* the build: talent split in tree colours, name and the row's "Edit a copy" button; race, tags, "+4 races" on a second
+   line. Both lines are one line each (nowrap) and the column is as wide as the longer one: nothing is cut or covered
+   (the old "Edit a copy" button floated over the tags, and the tags were cut to "BEST DEM…") */
+#results.rk tr > td.bn { padding-right: 5px; line-height: 1.3; }
+#results.rk td.bn > .l1 { display: flex; align-items: center; white-space: nowrap; }
+#results.rk td.bn > .l1 > b { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 #results.rk td.bn b { font-weight: 600; }
 #results.rk tr.yours td.bn b { color: var(--accent); }
-#results.rk td.bn .l2 { display: flex; align-items: center; gap: 3px; font-size: var(--fs-s); color: var(--muted); line-height: 14px; margin-top: 1px; white-space: nowrap;
-                        min-width: 0; overflow: hidden; }
+#results.rk td.bn .l2 { display: flex; align-items: center; gap: 3px; font-size: var(--fs-s); color: var(--muted); line-height: 14px; margin-top: 1px; white-space: nowrap; }
 #results.rk td.bn .l2 > * { flex: none; }
 #results.rk td.bn .l2 .ico { width: 14px; height: 14px; border-radius: 2px; }
-/* one line, as M: when it is too long the tree tags shrink first (… and their own help text on hover) */
-#results.rk td.bn .l2 > .ctag[class*="t-"] { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#results.rk td.bn .act { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); opacity: 0; }
-#results.rk tr:hover td.bn .act, #results.rk td.bn .act:focus-visible { opacity: 1; }
-/* no hover (a touch screen): no button over the tags; the analytics below the table has the selected row's own "Edit a copy" */
-@media (hover: none) { #results.rk td.bn .act { display: none; } }
+/* "Edit a copy" ("Edit this build" for your own builds): a small button at the first line's end, in a place of its own (the
+   column grows for it); faint as the pin is, clear on the row's hover or focus */
+#results.rk td.bn .act { flex: none; margin-left: auto; font-size: var(--fs-xs); font-weight: 600; line-height: 15px; padding: 0 5px; white-space: nowrap;
+                         color: var(--muted); background: none; opacity: .45; }
+#results.rk td.bn > .l1 > b { margin-right: 6px; }
+#results.rk tr:hover td.bn .act, #results.rk tr:focus-within td.bn .act { opacity: .85; }
+#results.rk td.bn .act:hover, #results.rk td.bn .act:focus-visible { opacity: 1; color: var(--accent); border-color: var(--accent); }
 #results.rk .tsplit { font: 600 var(--fs-m) var(--f-num); letter-spacing: -.02em; margin-right: 6px; }
 #results.rk .tsplit .ta { color: rgb(var(--tr-affliction)); }
 #results.rk .tsplit .td { color: rgb(var(--tr-demonology)); }
@@ -134,7 +137,6 @@
 #results.rk.tight .pdown { min-width: 0; }
 #results.rk.tight .pdmore { display: inline-grid; place-items: center; flex: none; align-self: flex-start; min-width: 22px; height: 20px; padding: 0 4px; margin-left: 2px;
                             border: 1px solid var(--line2); border-radius: 4px; font: 700 var(--fs-xs) var(--f-num); color: var(--muted); background: var(--sunk); cursor: help; }
-#results.rk.tight tr > td.bn { max-width: 150px; }
 #results.rk.tight tr > td.no { width: 22px; }
 #results.rk.tight th.race .fac { display: none; }
 
@@ -211,13 +213,13 @@
    the pin gets classic's row size (32 px), the "+4 races" pill keeps its look with a bigger invisible tap area */
 @media (max-width: 640px), (pointer: coarse) {
   .rank .pinb { min-height: 32px; }
-  #results.rk .morer, .rank .tchip button, .rank .tray .end button, #results.rk tr.newrow button, #results.rk tr.pend button, #results.rk tr.hidnote button,
+  #results.rk .morer, #results.rk td.bn .act, .rank .tchip button, .rank .tray .end button, #results.rk tr.newrow button, #results.rk tr.pend button, #results.rk tr.hidnote button,
   .rank .tnote button.link { min-height: 0; position: relative; }
-  #results.rk .morer::after, .rank .tchip button::after, .rank .tray .end button::after, #results.rk tr.newrow button::after, #results.rk tr.pend button::after,
+  #results.rk .morer::after, #results.rk td.bn .act::after, .rank .tchip button::after, .rank .tray .end button::after, #results.rk tr.newrow button::after, #results.rk tr.pend button::after,
   #results.rk tr.hidnote button::after, .rank .tnote button.link::after { content: ''; position: absolute; inset: -8px -3px; }
+  #results.rk td.bn .act::after { inset: -10px 0 -10px -6px; }   /* the button's tap area grows into the gap before it, not past the cell */
 }
 @media (max-width: 760px) {
   #results.rk { min-width: 760px; }
-  #results.rk tr > td.bn, #results.rk.tight tr > td.bn { max-width: 260px; }   /* the table is 760 px wide here anyway: room for the second line */
   .rank .tray { position: static; }
 }

@@ -99,7 +99,7 @@ window.WL = window.WL || {};
     var TRU = (cfg.options && cfg.options.trinketUse) || {};
     P0.TRK = (WL.equippedTrinkets ? WL.equippedTrinkets(cfg) : []).concat(WL.equippedSetFx ? WL.equippedSetFx(cfg) : []).map(function (x, i) {
       var u = x.fx.use || null, p = x.fx.proc || null, um = u ? WL.fxMult(cfg, u) : 1;
-      return { slot: x.slot, id: x.id, fx: x.fx, ix: i, u: u, p: p, um: um, pm: p ? WL.fxMult(cfg, p) : 1, uon: u ? WL.fxOn(cfg, u) && (u.range == null || WL.inReach(cfg, u.range)) : true, pon: p ? WL.fxOn(cfg, p) : true,
+      return { slot: x.slot, id: x.id, fx: x.fx, ix: i, u: u, p: p, um: um, pm: p ? WL.fxMult(cfg, p) : 1, uon: u ? WL.fxOn(cfg, u) && (u.range == null || WL.inReach(cfg, u.range)) && !(WL.itemSummonOff && WL.itemSummonOff(cfg, u)) : true, pon: p ? WL.fxOn(cfg, p) : true,   // uon, round 342: a summon only with cfg.itemSummons on
         kind: u ? u.kind : '', pkind: p ? p.kind : '', cdk: 'tr:' + x.slot, pol: TRU[x.slot] || 'cds', aura: auraIx(P0, 'tr:' + x.slot), amt: u && u.kind === 'mana' ? u.amount * um : 0 };
     });
     // Round 332b (public log studies (Forever): two Draconic Infused Emblems roll once each for the one buff) [A149]: pix = the

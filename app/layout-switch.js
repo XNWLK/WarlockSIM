@@ -22,8 +22,9 @@
       if (A.readSettings) A.readSettings();                     // values typed but not yet read
       var d = WL.settingsDiff(JSON.parse(A.snapshot()));
       if (!Object.keys(d).length) return Promise.resolve('');
-      // round 336: + l, the page's default level resistance (WL.shareDefaults; a link without it is from before round 336)
-      return WL.encodeShare({ v: 1, d: d, f: WL.defaultsMark(), g: WL.PAGE_GEAR_MODE, l: WL.shareDefaults ? WL.shareDefaults().l : false }).then(function (code) { return '#share=' + code; }, function () { return ''; });
+      // round 336: + l, the page's default level resistance (WL.shareDefaults; a link without it is from before round 336);
+      // round 342: + i, the default of Count item summons (a link without it is from before round 342: summons on)
+      return WL.encodeShare({ v: 1, d: d, f: WL.defaultsMark(), g: WL.PAGE_GEAR_MODE, l: WL.shareDefaults ? WL.shareDefaults().l : false, i: WL.shareDefaults ? WL.shareDefaults().i : false }).then(function (code) { return '#share=' + code; }, function () { return ''; });
     } catch (e) { return Promise.resolve(''); }
   }
   function go(btn) {

@@ -277,6 +277,13 @@ WL.DEFAULT_CONFIG = {
       { tree: 'destruction', minPoints: 25 },
     ],
   },
+  // Round 342 (user: "calculate the dps without the pet but add a note to it saying how much the pet would add … this would
+  // make the book weaker than therazanes for example, which is more realistic"; picked "Off by default, can turn on"): the
+  // on-use items that summon a creature (WL.TRINKET_FX / WL.ITEM_FX use.summon: Book of the Dead's and Ancient Cornerstone Grimoire's Summoned Skeleton, Zarla's
+  // Snack Pouch's Black Dragon Whelp, Cannonball Runner's Scarlet Cannon) are only used when this is on; off, they bring
+  // their stats. Settings codes and share links from before round 342 had them counted, so they open with it on
+  // (engine/settings-code.js).
+  itemSummons: false,
   // Demonic Brand (Wowhead 1293695, R3 tooltip): each pet attack on a branded target adds
   // ((60 − 26) × 1.5 + 14…17 + 0.078 × Shadow spell power) × (pet damage modifiers) Fire/Shadow damage. [A51]
   demonicBrand: { baseMin: 65, baseMax: 68, shadowSpCoef: 0.078, duration: 10 },

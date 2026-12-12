@@ -33,7 +33,7 @@
     var G = WL.PRE_BIS_GEAR;
     T.eq(G.wrack_ds.enchants.mainHand.id, 2504, 'Wrack DS: main hand enchant 2504 (2026-12-10; 7662 from round 251)');
     T.ok(others.every(function (b) { return G[b.key].enchants.mainHand.id === (b.key === 'demo_pact_succ_sb' ? 8217 : 2504); }) && G._common.enchants.mainHand.id === 2504, 'the other builds and _common: 2504, Shadow Demo 8217 (2026-12-10; 7662 from round 251)');
-    T.eq(G.wrack_ds.sums.int, 98, 'Wrack DS: 98 Intellect from gear and enchants (2026-12-10: Sageblade 6, Book of the Dead 15, off-hand enchant 6; 71 from round 259: Channeler\'s Ring 14 for Songstone of Ironforge 7; 64 in rounds 251–258, Headmaster\'s Charge has none, no Intellect enchant; 104 in rounds 247–250)');
+    T.eq(G.wrack_ds.sums.int, 83, 'Wrack DS: 83 Intellect from gear and enchants (round 342: Tome of Shadow Force has none, for Book of the Dead 15 — item summons off by default; 98 on 2026-12-10: Sageblade 6, Book of the Dead 15, off-hand enchant 6; 71 from round 259: Channeler\'s Ring 14 for Songstone of Ironforge 7; 64 in rounds 251–258, Headmaster\'s Charge has none, no Intellect enchant; 104 in rounds 247–250)');
 
     T.group('the gear sheet');
     var c = WL.pageDefaultConfig(); c.gearMode = 'preBis';   // round 334: the page starts on Phase 1 BiS; this checks the Realistic list

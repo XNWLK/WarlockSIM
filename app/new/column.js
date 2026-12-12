@@ -217,7 +217,7 @@
   var OPT_IDS = { useCurseOfElements: 'o_coe', includePetDamage: 'o_pet', weightPrecision: 'weightPrecision', activesPolicy: 'o_actives', bookRanks: 'o_bookRanks', dotEndCheck: 'o_dotEnd' };
   var OPT_LABEL = { cheat: 'Cheat mode', weightStats: 'Stat weights for', activesTimeline: 'Cooldown timeline', activesRacialSplit: 'Cooldown timeline: one per race',
     activesAmpLeft: 'Pop cooldowns: Amplify Curse seconds left', trinketUse: 'Trinket use', alwaysShowBestTrees: 'Best build of each tree always shown' };
-  var TOP_IDS = { petSpPct: 'p_spPct', bossArmor: 'bossArmor', levelResist: 'o_levelRes', 'succ.apPerSp': 'p_succAp', 'succ.baseDps': 'p_succBase', 'resist.shadow': 'resShadow', 'resist.fire': 'resFire' };
+  var TOP_IDS = { petSpPct: 'p_spPct', bossArmor: 'bossArmor', levelResist: 'o_levelRes', itemSummons: 'o_itemSummons', 'succ.apPerSp': 'p_succAp', 'succ.baseDps': 'p_succBase', 'resist.shadow': 'resShadow', 'resist.fire': 'resFire' };
   var GM = { p1Bis: 'Phase 1 BiS', preBis: 'Realistic Pre-BiS', maxBis: 'Max Pre-BiS', custom: 'Custom' }, LIST_MODES = { p1Bis: 1, preBis: 1, maxBis: 1 };   // round 334: + Phase 1 BiS
   var GEAR_STATS = WL.GEAR_STAT_KEYS || ['sp', 'shadowSp', 'fireSp', 'hitPct', 'critPct', 'hastePct', 'pierce', 'spellPen', 'int', 'spi', 'sta', 'mp5'];
   // the build whose Pre-BiS list (of that gear mode) has exactly the items of this gear builder, or null
@@ -364,7 +364,7 @@
       var keep = { showWithinPct: (s.options || {}).showWithinPct, trinketUse: (s.options || {}).trinketUse };
       s.fight = run.fight; s.options = run.options || {};
       s.options.showWithinPct = keep.showWithinPct; if (keep.trinketUse !== undefined) s.options.trinketUse = keep.trinketUse;
-      ['petSpPct', 'succ', 'bossArmor', 'resist', 'levelResist', 'resModel'].forEach(function (k) { s[k] = run[k]; });
+      ['petSpPct', 'succ', 'bossArmor', 'resist', 'levelResist', 'resModel', 'itemSummons'].forEach(function (k) { s[k] = run[k]; });
     } else if (tab === 'stats') {
       s.prof = run.prof;
       if (run.gear && s.gear) { s.gear = run.gear; if (run.gb && s.gb) s.gb.manual = run.gb.manual; }   // the builder adds its "yours" on top: those too

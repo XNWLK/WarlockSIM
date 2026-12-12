@@ -363,4 +363,36 @@
     T.ok(/function scrollIn\(t, block\) \{[\s\S]{0,400}app\.contains\(t\) && getComputedStyle\(app\)\.display === 'grid'[\s\S]{0,300}window\.scrollTo\(/.test(core),
       'core\'s reveal / focusStep keep M\'s frame in place (the window goes back to the frame\'s top when a scroll into view moved it)');
   });
+
+  // the ranking's build cell (owner, 2026-12-12: "i dont like how the edit a copy button overlaps. also the "best X" gets
+  // cut off for all specs"; asked icon or words: "words"): the row's "Edit a copy" sits in a place of its own at the first
+  // line's end, never floated over the tags; the tree tag says "best Demo" (its help text the full words) and the second
+  // line is never cut
+  T.run('the ranking\'s build cell: Edit a copy in its own place, the tree tags whole', function () {
+    T.group('new layout: ranking rows');
+    var js = src('../app/new/ranking.js'), css = src('../app/new/ranking.css');
+    if (!js || !css) { T.warn('app/new/ranking.js or ranking.css not readable here (file://)', ''); return; }
+    var row = (js.match(/function mainRowHtml\([\s\S]*?\n  \}\n/) || [''])[0];
+    var l1 = row.indexOf('<div class="l1">'), ed = row.indexOf('data-editcopy="'), l2 = row.indexOf('<div class="l2">');
+    T.ok(l1 > 0 && ed > l1 && l2 > ed, 'the row\'s button[data-editcopy] is drawn inside the first line (div.l1), before the second line starts');
+    T.ok(/\(b\.custom \? 'Edit this build' : 'Edit a copy'\) \+ '<\/button>/.test(row) && /'Edit a copy in the build editor'/.test(row),
+      'the button says "Edit a copy" ("Edit this build" for your own builds), its help text "Edit a copy in the build editor"');
+    // the rules for the button itself (its invisible ::after tap area on touch screens is absolute, inside the button)
+    var actRules = (css.match(/[^{}]*td\.bn \.act[^{}]*\{[^}]*\}/g) || []).filter(function (r) {
+      return r.split('{')[0].split(',').some(function (s) { return /td\.bn \.act(:[a-z-]+)?\s*$/.test(s.trim()); });
+    });
+    T.ok(actRules.length && !actRules.some(function (r) { return /position:\s*absolute|transform:/.test(r.split('{')[1]); }), 'ranking.css never floats the button over the cell (no position: absolute on td.bn .act)', actRules.join(' | '));
+    T.ok(!/\.l2 > \.ctag[^{]*\{[^}]*(text-overflow|overflow:\s*hidden)/.test(css) && !/td\.bn \.l2 \{[^}]*overflow:\s*hidden/.test(css) && !/td\.bn \{[^}]*max-width/.test(css),
+      'ranking.css never cuts the second line or its tree tags (no overflow: hidden / ellipsis there, no max-width on the name cell)');
+    var code = (js.match(/  var TREE_SHORT = [\s\S]*?\n  function treeTags\(r\) \{[\s\S]*?\n  \}\n/) || [''])[0];
+    if (!code) { T.ok(false, 'ranking.js has TREE_SHORT and treeTags()'); return; }
+    var A = { buildName: function () {
+      return '<span class="split">2/31/18</span>Shadow Demo<span class="bsub">Orc' +
+        '<span class="ctag t-demonology" title="Best build with at least 25 Demonology points: always shown, however far behind it is">best Demonology</span>' +
+        '<span class="ctag t-affliction" title="Best build with at least 25 Affliction points: always shown, however far behind it is">best Affliction</span></span>';
+    } };
+    var tags = new Function('A', code + '\nreturn treeTags;')(A)({});
+    T.ok(/>best Demo<\/span>/.test(tags) && />best Affli<\/span>/.test(tags), 'the tags read "best Demo" / "best Affli" in the row', tags);
+    T.ok(/title="best Demonology: Best build with at least 25 Demonology points/.test(tags) && /title="best Affliction: /.test(tags), 'their help text starts with the full words', tags);
+  });
 })();

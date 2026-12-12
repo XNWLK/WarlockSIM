@@ -28,6 +28,8 @@
 //               after the use, min…max (school 'physical': the boss's armor after debuffs, as for your demon's melee) on
 //               its own one-roll attack table (missPct, dodgePct, glancePct at glanceDmgPct % damage, the rest hits; no
 //               crit) — not your spell hit or crit, no spell power, no demon buffs, no Demonic Brand (Book of the Dead)
+//     summon    (round 342) the creature the use calls up (Cannonball Runner, Zarla's Snack Pouch, Book of the Dead): such a
+//               use only counts with cfg.itemSummons on (off by default; WL.itemSummonOff below)
 //   proc: an effect that triggers by itself — { kind, chancePct, … }:
 //     'spi' / 'sp'  + spi Spirit / + sp spell power for duration; chancePct per landed damaging cast (icd: not again for that long)
 //     'dmg'     a hit of min…max (as 'dmg' above); per landed damaging cast, or onDamage: per damage event of yours (hits
@@ -117,7 +119,7 @@ WL.TRINKET_FX = {
   // Round 209 (user picked 1–20 of the list):
   13968:  { name: 'Eye of the Beast',                   use: { kind: 'hit', pct: 7, duration: 20, cd: 300 } },   // + 1% spell crit always
   274615: { name: 'Heart of the Primeval',              use: { kind: 'sp', sp: 19, duration: 30, cd: 360 } },
-  13382:  { name: 'Cannonball Runner',                  use: { kind: 'dmgOver', min: 85, max: 139, school: 'holy', shots: 10, every: 1, cd: 300, vs: { undead: 2 } } },   // a cannon for 10 s, Cannon Fire = 1 s cast [A113]
+  13382:  { name: 'Cannonball Runner',                  use: { kind: 'dmgOver', min: 85, max: 139, school: 'holy', shots: 10, every: 1, cd: 300, vs: { undead: 2 }, summon: 'Scarlet Cannon' } },   // a cannon for 10 s, Cannon Fire = 1 s cast [A113]
   10577:  { name: 'Goblin Mortar',                      use: { kind: 'dmg', min: 393, max: 531, school: 'fire', cd: 600 } },
   260802: { name: 'EZ-Thro Bronze Mortar',              use: { kind: 'dmg', min: 85, max: 115, school: 'fire', cd: 600 } },
   22268:  { name: 'Draconic Infused Emblem',            proc: { kind: 'sp', chancePct: 8, sp: 35, duration: 10, vs: { dragonkin: 2 }, onCurse: true, areaCastPerTarget: true, perTarget: true, oneBuff: true } },   // perTarget: round 314 (a public combat-log study: 7.99% on each landed harmful spell hit, 735,654 lone landings; every Warlock spell rolls once where it lands, by its hit or by its debuff, never on a tick) — a landing on an extra target rolls it too (rounds 209–313: your casts on the boss only)   // areaCastPerTarget: round 277 (user: "yes add both"; public evidence notes of live-realm combat logs, Forever, 2026-11-27): Rain of Fire's cast rolls it once per enemy in its area (1 − 0.92ⁿ a cast; 0 of 862 pulses); 7.84% over 1,480 wearers (Warlocks 7.55%), kept at 8%   // onCurse: Round 273 (user: "yes add curses"; a Warcraft Logs report, Forever, Stratholme, one Warlock wearer: Curse of the Elements procced it 8 ms after its cast): "on harmful spellcast" — your curse casts roll it too (Curse of the Elements, Bane of Havoc's cast)   // 8% per damaging cast, no internal cooldown (user, round 216: "draconic infused emblem is an 8% proc with no ICD. i just learned that"; was 100% + 75 s, rounds 209 / 211) [A113]
@@ -149,7 +151,7 @@ WL.TRINKET_FX = {
   // (average ≈ 223), Curse of the Elements applies, no melee. The whelp's hit and crit stay modelled as yours (user), like
   // the Cannonball Runner's cannon. Before round 258: 5 Fireballs of 439 at 3, 6, 9, 12 and 15 s (Wowhead's spell value).
   // Since round 260 (user, after 2 more summons in a second log — first casts at 1.5 and 1.9 s: "keep the damage. change the timing to 1 second flat"): the first cast starts 1 s after the summon → landings at 4.0, 7.3, 10.6 and 13.9 s (round 258: 3.2 …).
-  276744: { name: "Zarla's Snack Pouch",                use: { kind: 'dmgOver', min: 213, max: 254, school: 'fire', shots: 4, first: 4, every: 3.3, cd: 900 } },
+  276744: { name: "Zarla's Snack Pouch",                use: { kind: 'dmgOver', min: 213, max: 254, school: 'fire', shots: 4, first: 4, every: 3.3, cd: 900, summon: 'Black Dragon Whelp' } },
   // Scented Runewood Brooch: equip 1318323 ("Aura proc chance 100%") → 1318324, 84–126 Nature, "Harmful spell casts and
   // attacks against Furbolg have a chance to deal …": per landed damaging cast, nothing unless the boss is a Furbolg. The
   // 100% is Wowhead's listed aura chance, the tooltip says "a chance". Rounds 306–317: a placeholder 20% per landed damaging
@@ -418,8 +420,13 @@ WL.ITEM_FX = {
   // (combat.petMelee.glanceDmgPct; the notes do not give it). It spawns beside you and walks in at about 7 yd/s: ASSUMED 3 s
   // to its first swing (about 20 yd) → 29 swings at 3, 5 … 59 s. Not your demon: no Demonic Brand charges, no Master
   // Demonologist / Soul Link / Unholy Power / pet buffs. Its damage is booked like Zarla's whelp's (a trinket row).
-  13353: { name: 'Book of the Dead', slot: 'offHand', about: 16,   // about: its use's rough worth in spell power for the list (round 265: +12.1 to +12.5 DPS in a 3 min fight = 15 to 18 spell power by build, 30 × 1,000 paired fights)
-           use: { kind: 'melee', min: 104, max: 137.8, school: 'physical', first: 3, every: 2, duration: 60, cd: 900, missPct: 8.0, dodgePct: 5.1, glancePct: 36.2, glanceDmgPct: 65 } },
+  13353: { name: 'Book of the Dead', slot: 'offHand', about: 16,   // about: its use's rough worth in spell power for the list (round 265: +12.1 to +12.5 DPS in a 3 min fight = 15 to 18 spell power by build, 30 × 1,000 paired fights); only with cfg.itemSummons on (round 342, WL.itemFxAbout)
+           use: { kind: 'melee', min: 104, max: 137.8, school: 'physical', first: 3, every: 2, duration: 60, cd: 900, missPct: 8.0, dodgePct: 5.1, glancePct: 36.2, glanceDmgPct: 65, summon: 'Summoned Skeleton' } },
+  // Round 342 (user: "also the ancient cornerstone grimoire skeleton and the book of the dead skeleton are the same"): Ancient
+  // Cornerstone Grimoire (Onyxia's Lair, off hand; its stats are item stats), "Use: Summons a Skeleton that will protect you for
+  // 1 min. (15 Min Cooldown)" — Book of the Dead's Summoned Skeleton: the same use (a copy of it), counted only with
+  // cfg.itemSummons on (off by default), and the same rough worth for the list.
+  17067: { name: 'Ancient Cornerstone Grimoire', slot: 'offHand', about: 16 },
   // Round 300 (user: "add the headmaster's on use effect to its value") [A136]: spell 18264, "Gives 20 additional intellect to
   // party members within 30 yards" (in-game tooltip), 15 min, 10 min cooldown. Used before the pull; it stacks with Arcane
   // Intellect, elixirs and everything else in game today (user). Two-handed (main hand).
@@ -437,6 +444,7 @@ WL.ITEM_FX = {
   278504: { name: "Gharalis' Nightmare", slot: 'neck', equip: { sp: 23, vs: { undead: 1 } } },           // Hyjal Summit; + 42 attack power against Undead and Charm resistance do nothing here
 };
 // Round 300: the pre-pull buffs of the worn items: [{ name, int, spi, sta }] (only while the gear builder is on).
+WL.ITEM_FX[17067].use = JSON.parse(JSON.stringify(WL.ITEM_FX[13353].use));   // round 342: the Grimoire's Skeleton = Book of the Dead's
 WL.prepullFx = function (cfg) {
   return WL.equippedItemFx(cfg).filter(function (x) { return x.fx.prepull; }).map(function (x) {
     var p = x.fx.prepull; return { name: x.fx.name, int: p.int || 0, spi: p.spi || 0, sta: p.sta || 0 };
@@ -502,7 +510,7 @@ WL.demonArmorOf = function (cfg, build) {
 };
 // ---------- /Demon Armor ----------
 // What an item's effect does, for the gear builder.
-WL.itemFxText = function (fx) {
+WL.itemFxText = function (fx, cfg) {   // cfg (round 342): for the note of a summon (Count item summons on or off)
   var p = fx.proc, u = fx.use, pp = fx.prepull, cap = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
   if (pp) return 'Use: ' + [['int', 'Intellect'], ['spi', 'Spirit'], ['sta', 'Stamina']].filter(function (k) { return pp[k[0]]; }).map(function (k) { return '+' + pp[k[0]] + ' ' + k[1]; }).join(', ') +
     ' for ' + pp.duration / 60 + ' min (' + pp.cd / 60 + ' min cooldown): used before the pull, up the whole fight, stacks with your buffs and elixirs';   // round 300
@@ -510,7 +518,7 @@ WL.itemFxText = function (fx) {
   if (fx.equip) { var q = fx.equip; return 'Equip: +' + q.sp + ' spell power' + (q.vs ? ' against ' + Object.keys(q.vs).map(function (k) { var b = WL.BOSS_TYPES.filter(function (y) { return y.key === k; })[0]; return b ? b.name : k; }).join(' / ') + ' (only with that Boss type in Fight & pets)' : ''); }   // round 333 [A150]
   if (u && u.kind === 'melee') return 'Use: a fighter for ' + u.duration + ' s (' + (u.cd >= 60 ? u.cd / 60 + ' min' : u.cd + ' s') + ' cooldown, once a fight): a swing every ' + u.every + ' s from ' + u.first +
     ' s after the use, ' + u.min + '–' + u.max + ' ' + cap(u.school) + ' damage less the boss\'s armor; its own attack table (' + u.missPct + '% miss, ' + u.dodgePct + '% dodge, ' + u.glancePct + '% glancing at ' +
-    u.glanceDmgPct + '%, no crit) — not your demon (no Demonic Brand, no demon buffs)';
+    u.glanceDmgPct + '%, no crit) — not your demon (no Demonic Brand, no demon buffs)' + (u.summon ? '. ' + WL.itemSummonNote(fx, cfg) : '');   // round 342
   return p.procsPerMin + ' a minute on your cast time (at least ' + p.minCast + ' s; Rain of Fire\'s cast on ' + WL.AREA_CAST_S + ' s): ' + (p.min === p.max ? p.min : p.min + '–' + p.max) + ' ' +
     WL.schoolName(p.school) + ' damage' + (p.mana ? ' and ' + p.mana + ' mana' : '') + vs(p) + ', on any landed spell you cast at an enemy (not on DoT ticks)' +
     (p.areaCastPerTarget ? '; Rain of Fire\'s cast rolls on each enemy in its area, its pulses never; one proc per cast' : '');
@@ -524,6 +532,25 @@ WL.equippedTrinkets = function (cfg) {
     var e = gb.slots[slot], id = e && (e.id != null ? e.id : e.custom && e.custom.id);
     return id != null && WL.TRINKET_FX[id] ? { slot: slot, id: +id, fx: WL.TRINKET_FX[id] } : null;
   }).filter(Boolean).concat(WL.equippedItemFx(cfg).filter(function (x) { return x.fx.use; }));
+};
+// Round 342 (user: "calculate the dps without the pet but add a note to it saying how much the pet would add"; picked "Off by
+// default, can turn on"): an on-use that summons a creature (use.summon) is only used with cfg.itemSummons on. Off (the
+// default; a config without the setting too): the item brings its stats and other effects, never its creature. cfg.itemSummons
+// (data/config.js).
+WL.itemSummonsOn = function (cfg) { return !!(cfg && cfg.itemSummons); };
+WL.itemSummonOff = function (cfg, u) { return !!(u && u.summon) && !WL.itemSummonsOn(cfg); };
+// The rough spell-power worth of a worn item's effect for the item lists (WL.ITEM_FX about): 0 for a summon that is off.
+WL.itemFxAbout = function (fx, cfg) { return !fx ? 0 : WL.itemSummonOff(cfg, fx.use) ? 0 : fx.about || 0; };
+// What the creature adds, measured (round 342: on against off, paired, 20 × 1,000 fights of 3 min, Orc; the Phase 1 BiS and
+// Realistic / Max lists that wear Book of the Dead, the trinkets in place of the Phase 1 lists' second trinket; MECHANICS.md),
+// for the items' notes, by item name: DPS in a fight in which it is used once.
+WL.ITEM_SUMMON_DPS = { 'Book of the Dead': 12, 'Ancient Cornerstone Grimoire': 12, "Zarla's Snack Pouch": 6, 'Cannonball Runner': 7 };   // Skeleton +12.0 to +12.4 by list (Shadow Demo, Wrack DS); whelp +5.7 / +6.2 (Shadow / Fire Demo); cannon +6.6 (not against Undead)
+WL.itemSummonNote = function (fx, cfg) {
+  var u = fx && fx.use; if (!u || !u.summon) return '';
+  var d = WL.ITEM_SUMMON_DPS[fx.name], add = d ? 'about +' + d + ' DPS in a 3 min fight' : '';
+  return WL.itemSummonsOn(cfg) ? 'Its ' + u.summon + ' is counted (Count item summons is on, Fight & pets → Options)' + (add ? ': ' + add : '') + '.'
+    : 'Its ' + u.summon + ' is not counted (Count item summons, Fight & pets → Options, is off by default: you often cannot use it)' +
+      (add ? '; it would add ' + add : '') + '. Its stats count either way.';
 };
 // A rough spell-power worth of an effect (its spell power × the part of the time it is up), for sorting the item list.
 // Round 209: with the fight's boss type and zone (cfg), an equip effect that holds counts in full, a proc of 100% too.

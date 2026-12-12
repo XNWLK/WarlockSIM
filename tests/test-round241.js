@@ -5,6 +5,7 @@
 (function () {
   function det(f) {
     var c = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG));
+    c.itemSummons = true;   // round 342: these tests are about the summons themselves (off by default since round 342)
     c.fight.durationVarPct = c.fight.durationVarSec = 0; c.combat.levelResist.on = false;
     if (f) f(c);
     return c;
