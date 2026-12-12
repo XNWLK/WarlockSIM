@@ -43,7 +43,8 @@
     var B = {}; WL.BUILDS.forEach(function (x) { B[x.key] = x; });
     var fi = function (x) { return x.rotation.indexOf('activateTrinket') === x.rotation.length - 2; };
     T.ok(fi(B.demo_pact_succ_sb) && fi(B.destro_incin_ds) && fi(B.wrack_ds), 'Shadow Demo, Incinerate DS, Wrack DS: right above the filler, no condition');
-    T.ok(B.demo_pact_fire.rotation[1] === 'activateTrinket' && B.demo_pact_fire.rotation[0] === 'curseOfElements' && JSON.stringify(B.demo_pact_fire.actWhen.activateTrinket) === '{"t":"fight","what":"elapsed","op":">=","v":60}', 'Fire Demo: on top (after the curse, round 316), once 60 s have gone');
+    // round 344 (Xn: "yes do it"): Fire Demo no longer has it (its trinkets follow their "Use" setting, which waits for the Doom explosion)
+    T.ok(B.demo_pact_fire.rotation.indexOf('activateTrinket') < 0 && !(B.demo_pact_fire.actWhen || {}).activateTrinket, 'Fire Demo: not in its priority (round 344: the Use setting waits for Doom, and uses it in short fights)');
     T.ok(B.destro_incin_succ.rotation.indexOf('activateTrinket') < 0, 'Incinerate Pandemic: not in its priority (the old rule was best)');
 
     T.group('timeline');

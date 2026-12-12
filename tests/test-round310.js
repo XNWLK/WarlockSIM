@@ -150,7 +150,7 @@
 
   T.run('round 310: the tools', function () {
     T.group('round 310: where it is used');
-    T.ok(/ALTS_EARLY === '1'/.test(aj) && /EL\.runPool\(full\.length/.test(aj) && /C\.dps\(j, N, SEEDS\[i\]\)/.test(aj), 'alts.js: the cache and early stopping (ALTS_EARLY=1 = on)'); T.ok(/rule: \{ max: MAXALTS, maxLoss: MAXLOSS, margin: MARGIN, pool: POOL, screen: SCREEN, swOneAlt: SW_ONE_ALT \}/.test(aj), 'alts.json\'s rule is as it was (partial reruns still merge)');
+    T.ok(/ALTS_EARLY !== '0'/.test(aj) && /EL\.runPool\(full\.length/.test(aj) && /C\.dps\(j, N, SEEDS\[i\]\)/.test(aj), 'alts.js: the cache and early stopping (on by default since round 344; ALTS_EARLY=0 = off)'); T.ok(/rule: \{ max: MAXALTS, maxLoss: MAXLOSS, margin: MARGIN, pool: POOL, screen: SCREEN, swOneAlt: SW_ONE_ALT \}/.test(aj), 'alts.json\'s rule is as it was (partial reruns still merge)');
     T.ok(/RC\.load\(ROOT/.test(al) && /rcache\.js'\), 'prepare'/.test(ar) && /\.stats'/.test(ar), 'alts-lib.js / alts-run.js: the engine\'s fingerprint, the probes first, the totals'); T.ok(/h: w\.cell, e: g\.env/.test(tr) && /adopt/.test(tr) && /old-lines-stale/.test(tr), 'trinkets.js: fingerprints in its own files, old lines adopted or stale'); T.ok(/rcache\.js/.test(rd) && /ALTS_EARLY/.test(rd), 'README.md');
   });
 })();

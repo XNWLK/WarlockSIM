@@ -26,7 +26,7 @@
   // (round 337; round 334: 1058.1 / 1038.4 / 1008.4 / 989.2 Gnome / 1040.9)
   // Round 342 (user: "calculate the dps without the pet"): Shadow Demo wears Therazane's Touch for Book of the Dead (Count item
   // summons off by default) and the BiS page measured it again: 1055.6 (1060.9 with Book of the Dead and its Skeleton, 2026-12-11).
-  var PAGE = { demo_pact_succ_sb: ['orc', 1055.6], demo_pact_fire: ['orc', 1039.3], destro_incin_succ: ['orc', 1009.2], destro_incin_ds: ['undead', 993.5], wrack_ds: ['orc', 1040.9] };
+  var PAGE = { demo_pact_succ_sb: ['orc', 1055.6], demo_pact_fire: ['orc', 1039.2], destro_incin_succ: ['orc', 1009.2], destro_incin_ds: ['undead', 993.5], wrack_ds: ['orc', 1040.9] };
 
   T.run('round 334: Phase 1 BiS lists and gear', function () {
     var P = WL.P1_BIS, PE = WL.P1_BIS_ENCHANTS, G = WL.P1_BIS_GEAR;

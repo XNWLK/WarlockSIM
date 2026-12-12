@@ -89,7 +89,11 @@
       'Life Tap to feed the pet: the Imp\'s mana < 230 (2 Firebolts) and room for a whole tap');
     var sc = sheet('demo_pact_fire'); sc.pet = 'succubus';
     T.ok(/"type":"Pet","index":2,"owner"/.test(WL.aplExport(sc, c).text), 'the Succubus is Pet 3 there (index 2: Imp, Voidwalker, Succubus, Felhunter)');
-    var g = WL.aplExport(fd, gearCfg()), G = rows(g.text);
+    // round 344: Fire Demo no longer has "Activate trinket" (its trinkets follow their Use setting); this check keeps the round-219
+    // priority (CoE, Activate trinket behind "fight time gone ≥ 60 s") on a copy, to test how such a row is written
+    var fdT = JSON.parse(JSON.stringify(fd)); fdT.rotation = fdT.rotation.slice(); fdT.rotation.splice(1, 0, 'activateTrinket');
+    fdT.actWhen = Object.assign({}, fdT.actWhen, { activateTrinket: { t: 'fight', what: 'elapsed', op: '>=', v: 60 } });
+    var g = WL.aplExport(fdT, gearCfg()), G = rows(g.text);
     // round 316: Curse of the Elements first — Fire Demo's own CoE row (its priority: CoE, Activate trinket) now sits between the two
     var gt = G[1].action.castSpell && G[1].action.castSpell.spellId.spellId === 1311680 ? G[2] : G[1];
     T.ok(G[0].action.autocastOtherCooldowns && !G[0].action.condition && /\[auto #/.test(G[0].notes) && canon(gt.action) === canon({ condition: { cmp: { op: 'OpGe', lhs: { currentTime: {} }, rhs: { const: { val: '60s' } } } }, castSpell: { spellId: { itemId: 18820 } } }),

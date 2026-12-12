@@ -3,6 +3,11 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v258
+- **Fire Demo uses its on-use trinkets in short fights now.** It used to wait until 60 s had gone, so in a 60 s fight it never used them. Now it follows the trinket's own "Use" setting, like Incinerate Pandemic: it holds a trinket for the Bane of Doom explosion only when waiting doesn't cost a use. Measured over every on-use trinket (10 × 1,000 paired fights): +12.2 DPS on average in 60 s fights, about +1 at 120–300 s, never worse beyond noise (for example The Black Book +100 and Essence of Sapphiron +32 at 60 s). Using them whenever ready instead would lose up to 9.5 DPS at 120 s, because the cooldown then misses the explosion. Fire Demo's built-in number is unchanged (1,039.2).
+- The DPS distribution's "mean" label is no longer cut off at the top.
+- **New layout, ranking:** the tags read "Best Demonology / Affliction / Destruction" in full again.
+
 ## v257
 - **Item pets are left out of the DPS by default.** Book of the Dead, Ancient Cornerstone Grimoire, Zarla's Snack Pouch and Cannonball Runner no longer count their summoned creature unless you turn on **"Count item summons"** (Fight & pets → Options). What each creature adds, measured with 20 × 1,000 paired fights:
   - **Summoned Skeleton** (Book of the Dead, Ancient Cornerstone Grimoire; it's the same Skeleton): about +12 DPS.

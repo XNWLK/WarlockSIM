@@ -366,7 +366,7 @@
 
   // the ranking's build cell (owner, 2026-12-12: "i dont like how the edit a copy button overlaps. also the "best X" gets
   // cut off for all specs"; asked icon or words: "words"): the row's "Edit a copy" sits in a place of its own at the first
-  // line's end, never floated over the tags; the tree tag says "best Demo" (its help text the full words) and the second
+  // line's end, never floated over the tags; the tree tag says "best Demonology" in full (round 344) and the second
   // line is never cut
   T.run('the ranking\'s build cell: Edit a copy in its own place, the tree tags whole', function () {
     T.group('new layout: ranking rows');
@@ -392,7 +392,8 @@
         '<span class="ctag t-affliction" title="Best build with at least 25 Affliction points: always shown, however far behind it is">best Affliction</span></span>';
     } };
     var tags = new Function('A', code + '\nreturn treeTags;')(A)({});
-    T.ok(/>best Demo<\/span>/.test(tags) && />best Affli<\/span>/.test(tags), 'the tags read "best Demo" / "best Affli" in the row', tags);
-    T.ok(/title="best Demonology: Best build with at least 25 Demonology points/.test(tags) && /title="best Affliction: /.test(tags), 'their help text starts with the full words', tags);
+    // round 344 (Xn: "fit the full words like affliction, demonology and destruction"): the tags keep app.js's full words
+    T.ok(/>best Demonology<\/span>/.test(tags) && />best Affliction<\/span>/.test(tags), 'the tags read "best Demonology" / "best Affliction" in the row', tags);
+    T.ok(/title="Best build with at least 25 Demonology points/.test(tags) && /title="Best build with at least 25 Affliction points/.test(tags), 'their help text is app.js\'s', tags);
   });
 })();

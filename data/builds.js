@@ -76,10 +76,13 @@ WL.BUILDS = [
       bane: 5, cataclysm: 3, aftermath: 2, ruin: 5, agonizingFlames: 3,
     },
     pet: 'imp', sacrifice: 'succubus', oil: 'firestone',
-    // Round 219 (user chose "best per build"): Activate trinket on top, only once 60 s have gone (ties the old rule: +0.00% / −0.03% / +0.00%;
-    // right above the filler −0.12%).
-    rotation: ['curseOfElements', 'activateTrinket', 'deathCoilFinisher', 'searingPainBrand', 'lifeTapPet', 'bane', 'immolate', 'soulFire', 'corruption', 'lifeTapNeed', 'searingPain'],
-    actWhen: { activateTrinket: { t: 'fight', what: 'elapsed', op: '>=', v: 60 } },
+    // Round 219 (user chose "best per build") had Activate trinket on top, only once 60 s had gone. Round 344 (Xn: "yes look at the
+    // fire demo trinkets" → "yes do it"): no Activate trinket, so the trinkets follow their "Use" setting (default 'cds': wait for the
+    // Doom explosion unless waiting costs a quarter of a use, A77). The 60 s rule never used a trinket in a 60 s fight and lost up to
+    // +12 DPS at 120 s; over every on-use trinket of the Trinkets tab (10 × 1,000 paired, level 63) this is +12.2 / +0.9 / +0.9 / +0.8
+    // / +0.7 DPS at 60 / 120 / 180 / 240 / 300 s, worst cell −0.19 ± 0.07; the default gear at 180 s +0.01 ± 0.01. Using them whenever
+    // ready instead loses up to 9.5 at 120 s (the cooldown misses the explosion).
+    rotation: ['curseOfElements', 'deathCoilFinisher', 'searingPainBrand', 'lifeTapPet', 'bane', 'immolate', 'soulFire', 'corruption', 'lifeTapNeed', 'searingPain'],
     params: { lifeTapNeed: { pct: 80, sec: 45 } },   // round 168 (user): Life Tap only when the rest of the fight needs it and no free mana is ready, same numbers (default settings ±0.00%, max buffs +0.1 … +5.9%). Round 105 (user): Life Tap below 80% mana with more than 45 s left, +0.95% (10,000 fights)
   },
   {

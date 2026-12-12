@@ -67,17 +67,13 @@
       (b.sacrifice ? '<span class="sac" title="Sacrificed: ' + esc(b.sacrifice) + '">' + A.icon('pet_' + b.sacrifice, 'Sacrificed ' + b.sacrifice) + '</span>' : '');
     return h ? '<span class="pets">' + h + '</span>' : '<span class="nopet" title="No pet">–</span>';
   }
-  // the tree tags ("best Affliction", always shown) are app.js's, with their help text. On the row's second line they say
-  // "best Affli / Demo / Destro" (the full "best Demonology" would not fit beside the race and "+4 races"); the help text
-  // starts with the full words. Never cut: ranking.css lets the name column take the line's whole width.
-  var TREE_SHORT = { affliction: 'Affli', demonology: 'Demo', destruction: 'Destro' };
+  // the tree tags ("best Affliction", always shown) are app.js's, with their help text, in full words (round 344, Xn: "since there's
+  // so much space on the right cant we shift everything so we can fit the full words"; round 343 shortened them to Affli / Demo /
+  // Destro). Never cut: ranking.css lets the name column take the line's whole width.
+  var TREE_SHORT = null;
   function treeTags(r) {
-    var m = String(A.buildName(r, true)).match(/<span class="ctag t-[a-z]+"[^>]*>[^<]*<\/span>/g); if (!m) return '';
-    return m.map(function (s) {
-      var t = (s.match(/ t-([a-z]+)"/) || [])[1], full = (s.match(/>([^<]*)<\/span>$/) || [])[1] || '', sh = TREE_SHORT[t];
-      if (!sh) return s;
-      return s.replace(/ title="/, ' title="' + full + ': ').replace(/>[^<]*<\/span>$/, '>best ' + sh + '</span>');
-    }).join('');
+    var m = String(A.buildName(r, true)).match(/<span class="ctag t-[a-z]+"[^>]*>[^<]*<\/span>/g);
+    return m ? m.join('') : '';
   }
   // the reference run's change (app.js's tag and help text; the words "vs ref" are left out: the legend names it). It sits
   // under the DPS number (as index.html shows it next to the DPS), never on the build cell's second line, which is cut.

@@ -2041,17 +2041,19 @@
   // W6: histogram of the per-fight DPS (24 bins), mean marked.
   function histBlock(r, pre) {                            // pre: a prefix for the heading (compare: 'A · ')
     var hg = r.dpsHist; if (!hg) return '';
-    var W = 360, H = 110, pad = 18, max = Math.max.apply(null, hg.counts), bw = (W - 2 * pad) / hg.counts.length;
+    var W = 360, H = 116, pad = 18, max = Math.max.apply(null, hg.counts), bw = (W - 2 * pad) / hg.counts.length;
     var x = function (v) { return pad + (hg.max > hg.min ? (v - hg.min) / (hg.max - hg.min) : 0.5) * (W - 2 * pad); };
     var bars = hg.counts.map(function (c, i) {
       var bh = max ? (H - 36) * c / max : 0, lo = hg.min + i * hg.width;
       return '<rect x="' + (pad + i * bw + 0.5).toFixed(1) + '" y="' + (H - 20 - bh).toFixed(1) + '" width="' + Math.max(1, bw - 1).toFixed(1) + '" height="' + bh.toFixed(1) + '" class="hbar"><title>' +
         fmt(lo, 0) + '–' + fmt(lo + hg.width, 0) + ' DPS: ' + c + ' fights</title></rect>';
     }).join('');
-    var mx = x(r.dps);
+    // Round 344 (Xn: "the numbers get cut off"): the mean label sat at y 7, so an 11 px+ font (new layout) lost its top; it now has
+    // 6 more units of room above the bars, and stays inside the chart when the mean is near an edge.
+    var mx = x(r.dps), lx = Math.min(W - pad - 34, Math.max(pad + 34, mx));
     return '<div><h2>' + (pre || '') + 'DPS distribution · ' + fmt(r.iterations) + ' fights</h2><svg class="hist" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Histogram of fight DPS">' + bars +
-      '<line x1="' + mx.toFixed(1) + '" x2="' + mx.toFixed(1) + '" y1="8" y2="' + (H - 20) + '" class="hmean"/>' +
-      '<text x="' + mx.toFixed(1) + '" y="7" text-anchor="middle" class="hlab">mean ' + fmt(r.dps, 1) + '</text>' +
+      '<line x1="' + mx.toFixed(1) + '" x2="' + mx.toFixed(1) + '" y1="16" y2="' + (H - 20) + '" class="hmean"/>' +
+      '<text x="' + lx.toFixed(1) + '" y="13" text-anchor="middle" class="hlab">mean ' + fmt(r.dps, 1) + '</text>' +
       '<text x="' + pad + '" y="' + (H - 6) + '" class="hlab">' + fmt(hg.min, 0) + '</text>' +
       '<text x="' + (W - pad) + '" y="' + (H - 6) + '" text-anchor="end" class="hlab">' + fmt(hg.max, 0) + '</text></svg>' +
       '<p class="meta">Mean ' + fmt(r.dps, 1) + ' ± ' + fmt(r.dpsErr, 1) + ' (95% confidence) · spread (1 SD) ' + fmt(r.dpsSd, 1) + ' · median ' + fmt(r.dpsMedian, 1) + '</p></div>';
