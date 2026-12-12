@@ -84,13 +84,13 @@
 
     T.group('the page\'s default setup');
     var pc = WL.pageDefaultConfig();
-    T.ok(pc.buffs.arcaneIntellect.on && pc.buffs.divineSpirit.on && pc.consumables.elixirOwl.on && pc.consumables.elixirSages.on, 'the page starts with Arcane Intellect, Divine Spirit, the Owl and Sages');
-    var ps = WL.computeStats(bk('demo_pact_succ_sb'), 'undead', pc), pcNo = WL.pageDefaultConfig();
-    pcNo.consumables.elixirOwl.on = false; pcNo.consumables.elixirSages.on = false;
-    var psNo = WL.computeStats(bk('demo_pact_succ_sb'), 'undead', pcNo);
-    T.near(ps.int, psNo.int, 1e-9, 'Shadow Demo: the Owl adds no Intellect on the page defaults');
-    T.near(ps.spi, psNo.spi, 1e-9, 'Shadow Demo: the Sages add no Spirit on the page defaults');
-    T.near(ps.critPct - psNo.critPct, 2, 1e-9, '… but one 2% elixir crit still counts');
+    // 2026-12-12 (Xn: "make mongoose the default … stat wise nothing changes"): the crit elixir is Mongoose; Owl or Sages in
+    // its place give the same stats under Arcane Intellect / Divine Spirit
+    T.ok(pc.buffs.arcaneIntellect.on && pc.buffs.divineSpirit.on && pc.consumables.elixirMongoose.on && !pc.consumables.elixirOwl.on && !pc.consumables.elixirSages.on, 'the page starts with Arcane Intellect, Divine Spirit and Elixir of the Mongoose');
+    var ps = WL.computeStats(bk('demo_pact_succ_sb'), 'undead', pc), sw = function (k) { var c = WL.pageDefaultConfig(); c.consumables.elixirMongoose.on = false; if (k) c.consumables[k].on = true; return WL.computeStats(bk('demo_pact_succ_sb'), 'undead', c); };
+    var psNo = sw(null);
+    ['elixirOwl', 'elixirSages'].forEach(function (k) { var s = sw(k); T.ok(['int', 'spi', 'critPct', 'sp', 'mana', 'mp5'].every(function (q) { return Math.abs((s[q] || 0) - (ps[q] || 0)) < 1e-9; }), 'Shadow Demo: ' + WL.CONSUMABLES[k].name + ' in place of Mongoose gives the same stats on the page defaults'); });
+    T.near(ps.critPct - psNo.critPct, 2, 1e-9, '… and the one 2% elixir crit counts');
   });
 
   T.run('round 249: Spell Pierce gives no bonus under a 1% share', function () {

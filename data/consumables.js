@@ -6,7 +6,7 @@
 //   Round 319 groups: 'blastedLands' (Cerebral Cortex Compound, Gizzard Gum, Lung Juice Cocktail; 'cortex' before) and
 //   'rum' (the four Rumsey Rums; kept apart from Kreeg's Stout Beatdown's 'drink' — whether they stack is unknown).
 // Effect fields: sp, schoolSp{shadow,fire}, int, spi, sta, critPct, hitPct, hastePct, mp5, maxMana (flat, after %),
-//   critGroup (round 110, user: Elixir of the Owl and Elixir of Sages do not stack their 2% crit — of the active items
+//   critGroup (round 110, user: Elixir of the Owl and Elixir of Sages do not stack their 2% crit; 2026-12-12: Elixir of the Mongoose too, all three one 'critElixir' group — of the active items
 //   with the same critGroup only the highest crit counts; their other stats still add up),
 //   elixirStats (round 249, the user's pick; public evidence notes, Forever, 2026-11-23: in-game checks): an elixir whose
 //   Intellect / Spirit / Stamina follow the elixir rule — of the active ones only the largest amount of each stat counts,
@@ -51,10 +51,17 @@ WL.CONSUMABLES = {
                          text: 'Increases spell shadow damage by up to 40 for 30 min.' },
   firePower:           { on: false, id: 6373, icon: 'inv_potion_33', cat: 'Elixir', group: 'fireElixir', name: 'Elixir of Fire Power', desc: '+10 Fire spell damage', schoolSp: { fire: 10 },
                          text: 'Increases spell fire damage by up to 10 for 30 min.' },
-  elixirOwl:           { on: false, id: 250337, icon: 'inv_potion_164', cat: 'Elixir', group: 'intElixir', name: 'Elixir of the Owl', desc: '+25 Intellect (none with Arcane Intellect up), +2% crit (the crit does not stack with Elixir of Sages)', int: 25, critPct: 2, critGroup: 'elixirCrit', elixirStats: true,
+  elixirOwl:           { on: false, id: 250337, icon: 'inv_potion_164', cat: 'Elixir', group: 'critElixir', name: 'Elixir of the Owl', desc: '+2% crit, +25 Intellect (none with Arcane Intellect up)', int: 25, critPct: 2, critGroup: 'elixirCrit', elixirStats: true,
                          text: 'Drink to increase your Intellect by 25 and chance to critically hit by 2%. Lasts for 30 min.' },
-  elixirSages:         { on: false, id: 250338, icon: 'inv_potion_165', cat: 'Elixir', group: 'spiElixir', name: 'Elixir of Sages', desc: '+25 Spirit (none with Divine Spirit up), +2% crit (the crit does not stack with Elixir of the Owl)', spi: 25, critPct: 2, critGroup: 'elixirCrit', elixirStats: true,
+  elixirSages:         { on: false, id: 250338, icon: 'inv_potion_165', cat: 'Elixir', group: 'critElixir', name: 'Elixir of Sages', desc: '+2% crit, +25 Spirit (none with Divine Spirit up)', spi: 25, critPct: 2, critGroup: 'elixirCrit', elixirStats: true,
                          text: 'Drink to increase your Spirit by 25 and chance to critically hit by 2%. Lasts for 30 min.' },
+  // 2026-12-12 (Xn: "instead of intellect elixir and spirit elixir, just have 1 category called crit elixir. have owl, sages and
+  // mongoose in there. make mongoose the default. the int from owl and spirit from sages doesnt stack with the respective buffs
+  // anyway and mongoose is the cheapest so we end up using that instead. stat wise nothing changes"): Owl, Sages and Mongoose
+  // share the 'critElixir' group (was 'intElixir' / 'spiElixir'). Forever item 13452 (Wowhead Forever XML, 2026-12-12): +25
+  // Agility (nothing for a Warlock) and +2% crit, 30 min. Same critGroup: an old setting with several of them on counts the crit once.
+  elixirMongoose:      { on: false, id: 13452, icon: 'inv_potion_32', cat: 'Elixir', group: 'critElixir', name: 'Elixir of the Mongoose', desc: '+2% crit (its +25 Agility does nothing for a Warlock)', critPct: 2, critGroup: 'elixirCrit',
+                         text: 'Increases Agility by 25 and chance to get a critical hit by 2%. Lasts for 30 min.' },
   greaterMageblood:    { on: false, id: 250341, icon: 'inv_potion_168', cat: 'Elixir', group: 'manaElixir', name: 'Greater Mageblood Elixir', desc: '20 mana every 5 s', mp5: 20,
                          text: 'Drink to regenerate 20 mana every 5 seconds. Lasts for 30 min.' },
   spiritOfZanza:       { on: false, id: 20079, icon: 'inv_potion_30', cat: 'Elixir', group: 'zanza', name: 'Spirit of Zanza', desc: '+50 Spirit, +50 Stamina', spi: 50, sta: 50,

@@ -395,7 +395,7 @@ WL.PAGE_GEAR_MODE = 'p1Bis';
 // Kreeg's Stout (Dire Maul), the Atiesh auras (Naxxramas). Food: Baked Salmon (+28; round 237, was Nightfin Soup +22). [A118]
 WL.PAGE_BUFFS_ON = ['arcaneIntellect', 'markOfTheWild', 'fortitude', 'divineSpirit', 'blessingOfKings', 'concentrationAura', 'blessingOfWisdom',
   'manaSpring', 'restorativeTotems', 'moonkinAura'];
-WL.PAGE_CONSUMABLES_ON = ['flaskSupremePower', 'greaterArcaneElixir', 'shadowPower', 'firePower', 'elixirOwl', 'elixirSages', 'greaterMageblood',
+WL.PAGE_CONSUMABLES_ON = ['flaskSupremePower', 'greaterArcaneElixir', 'shadowPower', 'firePower', 'elixirMongoose', 'greaterMageblood',   // 2026-12-12: Mongoose (Xn: the crit elixir default; Owl / Sages add nothing more under Arcane Intellect / Divine Spirit)
   'bakedSalmon', 'buildOil', 'wizardOil', 'majorSpellblasting', 'demonicRune'];
 // The page's default settings from a copy of WL.DEFAULT_CONFIG (changed in place and returned): its gear mode, raid buffs
 // and consumables. Used by the page (WL.pageDefaultConfig), the Web Workers (pageGear jobs) and the tools that make the

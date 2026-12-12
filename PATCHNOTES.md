@@ -3,6 +3,10 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v260
+- **Consumables: one "Crit elixir" slot** in place of "Intellect elixir" and "Spirit elixir". It holds Elixir of the Owl, Elixir of Sages and the new **Elixir of the Mongoose**, one at a time. **Mongoose is the default** (and in the Max preset): under Arcane Intellect and Divine Spirit the Owl's Intellect and the Sages' Spirit add nothing, so all three give the same +2% crit there. No DPS changes.
+  - An older link or preset with both Owl and Sages on now counts only the Owl.
+
 ## v259
 - **Fel Cape** (crafted cloak) is in the game now: the gear builder lists it under Phase 1. It doesn't beat any build's cloak. In Wrack DS it ties Arcanoweave Cloak in Pre-BiS, and it's an alternative on the Pre-Raid BiS page. No DPS changes.
 

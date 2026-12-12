@@ -28,15 +28,20 @@
     var s0 = st([]), owl = st(['elixirOwl']), sag = st(['elixirSages']), both = st(['elixirOwl', 'elixirSages']);
     var intCrit = function (s) { return (s.int - s0.int) / 60; };
     T.eq(WL.CONSUMABLES.elixirOwl.critGroup, WL.CONSUMABLES.elixirSages.critGroup, 'both elixirs share one crit group');
-    T.ok(WL.CONSUMABLES.elixirOwl.group !== WL.CONSUMABLES.elixirSages.group, 'they are still different elixirs: both can be ticked');
+    // 2026-12-12 (Xn): Owl, Sages and Mongoose are one 'critElixir' group (one drop-down): an old setting with Owl and Sages both
+    // on counts only the first of the group (WL.activeConsumables: the Owl), so its Spirit is gone; the crit counts once either way
+    T.ok(['elixirOwl', 'elixirSages', 'elixirMongoose'].every(function (k) { return WL.CONSUMABLES[k].group === 'critElixir'; }), 'Owl, Sages and Mongoose: one crit elixir group (2026-12-12)');
     T.near(owl.critPct - s0.critPct, 2 + intCrit(owl), 1e-9, 'Owl alone: +2% crit (+ its Intellect)');
     T.near(sag.critPct - s0.critPct, 2, 1e-9, 'Sages alone: +2% crit');
     T.near(both.critPct - s0.critPct, 2 + intCrit(both), 1e-9, 'both: still +2% crit (+ the Owl\'s Intellect), not +4%');
     T.near(both.int - s0.int, owl.int - s0.int, 1e-9, 'both: the Owl\'s Intellect still counts');
-    T.near(both.spi - s0.spi, sag.spi - s0.spi, 1e-9, 'both: the Sages\' Spirit still counts');
+    T.near(both.spi, s0.spi, 1e-9, 'both on (an old setting): only the Owl counts, one per group (2026-12-12)');
+    var mon = st(['elixirMongoose']);
+    T.near(mon.critPct - s0.critPct, 2, 1e-9, 'Mongoose alone: +2% crit');
+    T.ok(mon.int === s0.int && mon.spi === s0.spi && mon.sp === s0.sp, 'Mongoose: nothing else for a Warlock');
     T.ok(owl.int > s0.int && sag.spi > s0.spi, 'the elixirs give Intellect / Spirit at all');
     var crits = both.breakdown.filter(function (x) { return x.stat === 'critPct' && /Elixir/.test(x.source); });
-    T.ok(crits.length === 1 && crits[0].value === 2 && /does not stack with Elixir of Sages/.test(crits[0].source), 'the stat breakdown lists the crit once and says why (' + crits.map(function (x) { return x.source; }).join(' | ') + ')');
+    T.ok(crits.length === 1 && crits[0].value === 2 && /Elixir of the Owl/.test(crits[0].source), 'the stat breakdown lists the crit once and says why (' + crits.map(function (x) { return x.source; }).join(' | ') + ')');
     var flask = st(['flaskNaturalAggression', 'elixirOwl', 'elixirSages']);
     T.near(flask.critPct - both.critPct, 4, 1e-9, 'crit from other consumables (Flask of Natural Aggression +4%) still adds on top');
     var crit = function (on) { return WL.computeStats(WL.BUILDS[0], 'human', cfgWith(on)).critPct; };

@@ -188,7 +188,9 @@ crit chance = sheet crit
 
 - 60 Intellect = 1% crit. The crit on your sheet already holds a Human's 110 Intellect and your gear's, so only your race's
   difference to a Human (round 303) and the Intellect that buffs, consumables and Blessing of Kings add on top are converted.
-- Elixir of the Owl and Elixir of Sages do not stack their 2% crit: together they give 2%.
+- Elixir of the Owl, Elixir of Sages and Elixir of the Mongoose share one "Crit elixir" slot: one at a time, +2% crit. Mongoose is
+  the default: under Arcane Intellect and Divine Spirit the Owl's Intellect and the Sages' Spirit add nothing, so all three give
+  the same stats there.
 - Per spell, talents add more: Malevolence (Shadow spells), Agonizing Flames (Searing Pain), Fire and Brimstone (Conflagrate).
 - Option "Sheet crit % already includes talents, racials & oil": then Malevolence, the Firestone or oil crit, Ruthless and
   your race's Intellect are not added again. Raid buffs, consumables and the two spell-specific talents still are.
@@ -273,14 +275,14 @@ Pandemic names. No spell gets both: Ruin covers Destruction spells, Pandemic cov
 The examples use the build **Shadow Demo** as an Undead in its Phase 1 BiS gear with the default raid buffs and boss debuffs. Every number below is checked against the sim's own value when this document is generated.
 
 #### 1. The character's stats
-- Intellect: (110 base − 2 Undead + 151 gear + 31 Arcane Intellect / Brilliance (replaces Elixir of the Owl) + 16 Mark / Gift of the Wild) × 1.10 Blessing of Kings = **336.6**
-- Spirit: (115 base + 5 Undead + 41 gear + 16 Mark / Gift of the Wild + 40 Divine Spirit / Prayer of Spirit (replaces Elixir of Sages)) × 1.10 Blessing of Kings = **238.7**
+- Intellect: (110 base − 2 Undead + 151 gear + 31 Arcane Intellect / Brilliance + 16 Mark / Gift of the Wild) × 1.10 Blessing of Kings = **336.6**
+- Spirit: (115 base + 5 Undead + 41 gear + 16 Mark / Gift of the Wild + 40 Divine Spirit / Prayer of Spirit) × 1.10 Blessing of Kings = **238.7**
 - Stamina: (65 base + 1 Undead + 150 gear + 16 Mark / Gift of the Wild + 70 Power Word: Fortitude) × 1.09 Demonic Embrace × 1.10 Blessing of Kings = **362.1**
 - Maximum mana: (1,373 + 20 + 15 × (336.6 − 20)) × 1.15 Fel Vitality = **7,063.3**
 - Maximum health: 1,414 + 20 + 15 × (362.1 − 20) = **6,565.5**
 - Spell power: 431 gear + 150 Flask of Supreme Power + 35 Greater Arcane Elixir + 28 Baked Salmon / Lobster Stew + 24 Wizard Oil + 60 Demonic Knowledge = **728**; Shadow spells: + 34 gear + 21 Major Spellstone + 40 Elixir of Shadow Power = **823**
 - Hit: 83 base against a level-63 boss + 1 Suppression + 12.6 gear = **96.6%**
-- Crit: 9.05 sheet + 1.29 from 77.6 Intellect above the sheet ÷ 60 + 3 Moonkin Form aura + 2 Elixir of the Owl (does not stack with Elixir of Sages) − 0.03 from the Undead's −2 Intellect ÷ 60 = **15.31%**
+- Crit: 9.05 sheet + 1.29 from 77.6 Intellect above the sheet ÷ 60 + 3 Moonkin Form aura + 2 Elixir of the Mongoose − 0.03 from the Undead's −2 Intellect ÷ 60 = **15.31%**
 - Haste: **2%** (Major Spellstone + Wizard Oil).
 
 #### 2. Shadow Bolt
@@ -917,8 +919,9 @@ exclude each other in Forever is assumed.*
 | Greater Arcane Elixir | Elixir | off | +35 spell damage | — |
 | Elixir of Shadow Power | Elixir | off | +40 Shadow spell damage | — |
 | Elixir of Fire Power | Elixir | off | +10 Fire spell damage | — |
-| Elixir of the Owl | Elixir | off | +25 Intellect (none with Arcane Intellect up), +2% crit (the crit does not stack with Elixir of Sages) | — |
-| Elixir of Sages | Elixir | off | +25 Spirit (none with Divine Spirit up), +2% crit (the crit does not stack with Elixir of the Owl) | — |
+| Elixir of the Owl | Elixir | off | +2% crit, +25 Intellect (none with Arcane Intellect up) | Elixir of Sages, Elixir of the Mongoose |
+| Elixir of Sages | Elixir | off | +2% crit, +25 Spirit (none with Divine Spirit up) | Elixir of the Owl, Elixir of the Mongoose |
+| Elixir of the Mongoose | Elixir | off | +2% crit (its +25 Agility does nothing for a Warlock) | Elixir of the Owl, Elixir of Sages |
 | Greater Mageblood Elixir | Elixir | off | 20 mana every 5 s | — |
 | Spirit of Zanza | Elixir | off | +50 Spirit, +50 Stamina | — |
 | Cerebral Cortex Compound | Elixir | off | +25 Intellect (stacks with everything: Arcane Intellect, Elixir of the Owl, food) | Gizzard Gum, Lung Juice Cocktail |

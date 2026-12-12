@@ -594,7 +594,7 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeConsMenus(); });
   window.addEventListener('scroll', closeConsMenus, true);   // the list stays where it was opened: close it on any scroll
   var CON_GROUPS = { flask: 'Flask', spElixir: 'Spell power elixir', shadowElixir: 'Shadow elixir', fireElixir: 'Fire elixir',
-    intElixir: 'Intellect elixir', spiElixir: 'Spirit elixir', manaElixir: 'Mana regeneration elixir', zanza: 'Zanza',
+    critElixir: 'Crit elixir', manaElixir: 'Mana regeneration elixir', zanza: 'Zanza',
     blastedLands: 'Blasted Lands',                   // round 319 (was cortex: 'Cerebral Cortex')
     food: 'Food (well fed)', drink: 'Drink', rum: 'Rumsey Rum', stone: 'Weapon stone (stacks with an oil)', weapon: 'Weapon oil', potion: 'Potion (shared cooldown)', rune: 'Rune (own cooldown)',
     sapper: 'Engineering: Sapper (own 5 min cooldown)', explosive: 'Engineering: explosive (shared 1 min cooldown)',
@@ -695,7 +695,8 @@
   // Max: every raid buff, every boss debuff that stacks (no second Warlock's Curse of the Elements — that changes your
   // rotation), and the best consumable of every group. Potion: always Major Spellblasting (user, round 111; round 110 had
   // Major Mana Potion, which shares its cooldown — 04_EXPLORATION §44). No Engineering explosives: that is a profession, switched on in the Stats panel.
-  var MAX_CONS = ['flaskSupremePower', 'greaterArcaneElixir', 'shadowPower', 'firePower', 'elixirOwl', 'elixirSages', 'greaterMageblood', 'spiritOfZanza',
+  var MAX_CONS = ['flaskSupremePower', 'greaterArcaneElixir', 'shadowPower', 'firePower', 'elixirMongoose', 'greaterMageblood', 'spiritOfZanza',   // 2026-12-12: one crit elixir (Mongoose; Owl / Sages add nothing more with every raid buff up)
+   
     'cerebralCortex', 'bakedSalmon', 'kreegsStout', 'rumseyRumBlackLabel', 'buildOil', 'brilliantWizardOil', 'majorSpellblasting', 'demonicRune'];
   // Round 319 (user: "turn on the best rumsey and cortex for the max preset"): + Rumsey Rum Black Label (+15 Stamina); the Cortex was already in.
   var SIDE_GROUPS = ['buffs', 'debuffs', 'consumables'];
