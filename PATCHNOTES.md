@@ -3,6 +3,12 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v255
+- **More item sources:** nine raid items now show their boss: Leggings of Overwhelming Power, Manaflow Bracers and Sorrow's Reflection (Well of Sorrow, Barrow Deeps); Spritewing Mantle (Vaelorian), Skywarden Pendant (Sylvestris Dusksong), Gloves of Flourishing Grace (Mave Whisperwind), Loop of Lingering Echoes (Gharalis the Abyssal), Blackthorne Boots (Elder Minderel) and Shackles of Lost Sisters (Kathris) in Hyjal Summit.
+- **Demonheart Raiment:** the Skullcap's token drops from Onyxia, so the Skullcap now counts as Onyxia's Lair loot. The Robes' token drops from The Wild King (Hyjal Summit).
+- 29 items with a vague source ("Drop", "Vendor", "Quest") now name the boss, vendor or quest, for example Rod of the Ogre Magi (Gordok Tribute, Dire Maul) and the Alterac Valley and Warsong Gulch supply officers.
+- No DPS changes.
+
 ## v254
 - **Crafted Demonheart pieces now count toward Demonheart Raiment** (checked in game): the crafted Leggings, Gloves, Spaulders and Boots count as set pieces, like the raid pieces. For example, four raid pieces and a crafted one give the 5-piece bonus. "What should I get next?" now suggests them too (one at a time: you can wear only one). The built-in results don't change: no default list wears a crafted piece.
 
