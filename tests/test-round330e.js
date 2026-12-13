@@ -28,11 +28,17 @@
       F.petDevourPerMin === 0 && F.petSoothingKiss === false, 'defaults: no damage to the demon, resummon on, every autocast off');
     T.eq(PH.perOwnerSta, 2.875, 'health from your Stamina: 2.3 × 1.25 (the 2026-12-08 patch)');
     T.eq(JSON.stringify(PH.base), JSON.stringify({ imp: 1300, succubus: 2525, voidwalker: 5057, felhunter: 2525 }), 'bases × 1.25: Imp 1300, Succubus 2525, Voidwalker 5057, Felhunter 2525 (assumed = Succubus)');
-    T.ok(HF && HF.id === 11695 && HF.kind === 'channel' && HF.heal && HF.duration === 10 && HF.tickEvery === 1 && HF.healTick === 191 && HF.healthCost === 79 && HF.healthPerTick === 61 && HF.range === 20 && HF.threatPct === 50,
-      'Health Funnel R7: 10 s channel, 191 a second, 79 + 61 a second health, 20 yd, reduced threat');
+    T.ok(HF && HF.id === 11695 && HF.kind === 'channel' && HF.heal && HF.duration === 10 && HF.tickEvery === 1 && HF.healTick === 238.75 && HF.healthCost === 79 && HF.healthPerTick === 61 && HF.range === 20 && HF.threatPct === 50,
+      'Health Funnel R7: 10 s channel, 238.75 a second (191 × 1.25, the December 2026 hotfixes), 79 + 61 a second health, 20 yd, reduced threat');
+    // 2026-12-13 (user: "yes do those changes"): the December 2026 hotfixes, "Healthstones, Mend Pet, Health Funnel, food, absorbs
+    // and item heals +25%": Health Funnel's heal and the Sacrifice shield × 1.25; Health Funnel's health cost unchanged.
+    T.eq(HF.healTick, 191 * 1.25, 'hotfix: Health Funnel heals 191 × 1.25 = 238.75 a second');
+    T.eq(PA.sacrifice.absorb, 1943 * 1.25, 'hotfix: the Sacrifice shield absorbs 1943 × 1.25 = 2428.75');
+    T.ok(HF.healthCost === 79 && HF.healthPerTick === 61, 'hotfix: Health Funnel still costs 79 + 61 a second');
+    T.ok(/Gives 239 health/.test(WL.SPELL_TEXT[11695]) && /absorb 2429 damage/.test(WL.SPELL_TEXT[19443]), 'hotfix: the tooltips show 239 and 2429');
     T.ok(WL.SPELL_TEXT && WL.SPELL_TEXT[11695], 'Health Funnel has a tooltip');
     T.ok(PA.torment.cost === 145 && PA.torment.cd === 5 && PA.torment.threat === 600 && PA.suffering.cost === 600 && PA.suffering.cd === 120, 'Torment 145 mana / 5 s / 600 threat, Suffering 600 mana / 2 min');
-    T.ok(PA.sacrifice.absorb === 1943 && PA.sacrifice.duration === 30, 'Sacrifice: 1943 absorbed for 30 s');
+    T.ok(PA.sacrifice.absorb === 2428.75 && PA.sacrifice.duration === 30, 'Sacrifice: 2428.75 absorbed for 30 s');
     T.ok(PA.spellLock.cost === 200 && PA.spellLock.cd === 30 && PA.devourMagic.cost === 215 && PA.devourMagic.cd === 8 && PA.devourMagic.heal === 619 && PA.taintedBlood.cost === 170, 'Felhunter: Spell Lock 200 / 30 s, Devour Magic 215 / 8 s heals 619, Tainted Blood 170');
     T.ok(PA.soothingKiss.cost === 100 && PA.soothingKiss.cd === 4 && PA.soothingKiss.threat === -165, 'Soothing Kiss 100 mana / 4 s / −165 threat');
     var tv = function (k, f, n) { var b = { talents: {} }; b.talents[k] = n; return WL.talentValue(b, k, f); };
@@ -96,11 +102,11 @@
     var r = once(b, c), hf = r.bySpell.healthFunnel, heals = r.log.filter(function (e) { return e.type === 'petHeal' && e.spell === 'healthFunnel'; });
     T.ok(hf && hf.casts >= 1 && heals.length >= 1, 'cast when the demon is below 60%: ' + (hf ? hf.casts : 0) + ' casts, ' + heals.length + ' ticks');
     var ihf = WL.talentValue(b, 'improvedHealthFunnel', 'healPct'), ihc = WL.talentValue(b, 'improvedHealthFunnel', 'costRedPct');
-    T.ok(heals.every(function (e) { return e.heal <= Math.round(191 * (1 + ihf / 100)) && e.health === Math.round(61 * (1 - ihc / 100)); }), 'a tick heals up to 191 × ' + (1 + ihf / 100) + ' for 61 × ' + (1 - ihc / 100) + ' health');
+    T.ok(heals.every(function (e) { return e.heal <= Math.round(238.75 * (1 + ihf / 100)) && e.health === Math.round(61 * (1 - ihc / 100)); }), 'a tick heals up to 238.75 × ' + (1 + ihf / 100) + ' for 61 × ' + (1 - ihc / 100) + ' health');
     T.ok(r.health.funnel > 0 && r.petHealth.funnel > 0, 'your health paid (' + Math.round(r.health.funnel) + '), the demon healed (' + Math.round(r.petHealth.funnel) + ')');
     var b2 = funnelTop(build('demo_pact_fire'), 60); b2.talents.improvedHealthFunnel = 2; delete b2.talents.decimation;
     var r2 = once(b2, c), h2 = r2.log.filter(function (e) { return e.type === 'petHeal' && e.spell === 'healthFunnel'; });
-    T.ok(h2.length && h2.some(function (e) { return e.heal === Math.round(191 * 1.4); }) && h2.every(function (e) { return e.health === Math.round(61 * 0.7); }), 'Improved Health Funnel 2/2: 267 a tick for 43 health');
+    T.ok(h2.length && h2.some(function (e) { return e.heal === Math.round(238.75 * 1.4); }) && h2.every(function (e) { return e.health === Math.round(61 * 0.7); }), 'Improved Health Funnel 2/2: 334 a tick for 43 health');
     T.ok(r2.bySpell.healthFunnel.threat === 0, 'and no threat');
     var rf = once(funnelTop(build('demo_pact_fire'), 100), det());
     T.ok(!rf.bySpell.healthFunnel || rf.bySpell.healthFunnel.casts === 0, 'never cast on a demon at full health');
@@ -108,6 +114,7 @@
     T.eq(WL.condErrors({ t: 'petHp', op: '<', v: 40 }, b, 'x').length, 0, 'the condition is valid');
     var ex = WL.explainSpell(b, 'orc', det(), 'healthFunnel');
     T.ok(ex && ex.steps.length >= 3 && ex.values.heal > 0, 'Show the maths explains Health Funnel');
+    T.ok(ex.notes.some(function (n) { return /238\.75 a second is the old 191 × 1\.25/.test(n); }), 'Show the maths names the December 2026 hotfix (191 × 1.25)');   // 2026-12-13
   });
 
   T.run('round 330e: Voidwalker', function () {
@@ -122,7 +129,7 @@
     T.ok(s.petHealth.sacrifices >= 1 && s.petHealth.deaths === 0, 'Sacrifice below 20%: ' + s.petHealth.sacrifices + ' times, no death counted');
     T.ok(s.petHealth.pushShielded > 0, 'the shield stops pushback (' + s.petHealth.pushShielded + ')');
     var sac = s.log.filter(function (e) { return e.spell === 'pet:sacrifice'; })[0];
-    T.ok(sac && sac.absorb === Math.round(1943 * ivw), 'shield 1943 × ' + ivw);
+    T.ok(sac && sac.absorb === Math.round(2428.75 * ivw), 'shield 2428.75 × ' + ivw);
   });
 
   T.run('round 330e: Felhunter and Succubus', function () {

@@ -3,6 +3,9 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v262
+- **Health Funnel and Sacrifice follow the December hotfixes** (heals and absorbs +25%): Health Funnel heals your demon **239** a second (was 191), and the Voidwalker's Sacrifice shield absorbs **2,429** (was 1,943). Health only: no DPS changes.
+
 ## v261
 - **Max consumables** (the quick setup's "Max" and the "Full buffs" preset) use only what's in the game now: **Wizard Oil** instead of Brilliant Wizard Oil, and no Spirit of Zanza. Both stay in their drop-downs to pick by hand. No DPS changes to the built-in results.
 

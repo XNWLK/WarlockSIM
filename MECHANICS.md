@@ -364,7 +364,7 @@ tooltip says 246 to 274). A spell's "family" decides which talents count it as a
 | Curse of the Elements | Shadow | Affliction | — | instant | 200 | — | 30 yd |
 | Curse of Exhaustion | Shadow | Affliction | — | instant | 110 | — | 30 yd |
 | Life Tap | Shadow | Affliction | — | instant | 424 health | — | self |
-| Health Funnel (Rank 7) | Shadow | Demonology | heals your demon 191 every 1 s (no spell power) | channel, 10 s | 79 health + 61 a second | — | 20 yd |
+| Health Funnel (Rank 7) | Shadow | Demonology | heals your demon 238.75 every 1 s (no spell power) | channel, 10 s | 79 health + 61 a second | — | 20 yd |
 
 **Destruction spells** (Ruin, Agonizing Flames, Cataclysm, Intensity): Shadow Bolt, Immolate, Incinerate, Searing Pain, Conflagrate, Shadowburn, Soul Fire, Hellfire, Rain of Fire.
 **Affliction spells:** Corruption, Bane of Agony, Bane of Doom, Siphon Life, Drain Life, Drain Soul, Wrack, Death Coil.
@@ -392,7 +392,7 @@ tooltip says 246 to 274). A spell's "family" decides which talents count it as a
 - **Curse of the Elements.** Has to hit. On the target for 5 minutes: it takes 10% more damage from your spells, your demon's spells and your explosives, and its resistance drops by 75 (which removes the level resistance).
 - **Curse of Exhaustion.** Talent spell. Has to hit. On the target for 12 s: 30% slower (50% with Amplify Curse, which a landed Curse of Exhaustion takes when a missed Bane of Agony left it up). One curse of yours per target: it replaces your Curse of the Elements and is replaced by it. No damage effect.
 - **Life Tap.** Instant, one global cooldown: 424 health become (424 + Spirit) mana, more with Improved Life Tap and Demonheart Raiment (5). It does not restart the 5-second rule.
-- **Health Funnel.** Round 330e: a 10 s channel that heals your demon 191 a second for 79 health at the start and 61 a second (Improved Health Funnel: more heal, less cost and threat). Only from the priority (Health Funnel below a demon health %); needs a demon below its maximum health (any health with Improved Health Funnel) and your health for the whole channel. Hits push it back; it stops when the demon is full or dead. No spell power, no crit, no damage.
+- **Health Funnel.** Round 330e: a 10 s channel that heals your demon 238.75 a second (191 × 1.25 since the December 2026 hotfixes: healthstones, Health Funnel, food, absorbs and item heals +25%; 2026-12-13) for 79 health at the start and 61 a second (Improved Health Funnel: more heal, less cost and threat). Only from the priority (Health Funnel below a demon health %); needs a demon below its maximum health (any health with Improved Health Funnel) and your health for the whole channel. Hits push it back; it stops when the demon is full or dead. No spell power, no crit, no damage.
 <!-- /gen:spells -->
 
 **Book ranks.** The table uses the highest trainer ranks. With the option "AQ20 book ranks" three spells use the ranks
@@ -622,14 +622,16 @@ assumed equal to the Succubus; the sheets are assumed to have no Fel Vitality. [
 - **Damage to the demon:** the setting "Damage taken (/s)" (Your demon, Fight & pets; default 0: it is never hurt), one
   Physical hit a second (the Voidwalker's Master Demonologist part lowers it), plus Soul Link's 30% share of the damage you
   do to yourself (Hellfire, Demonic Rune, Goblin Sapper; Magic: the Felhunter's Master Demonologist part lowers it).
-- **Heals:** Demonic Energies (8 / 15% of all damage you deal), Health Funnel (a priority action) and Devour Magic.
+- **Heals:** Demonic Energies (8 / 15% of all damage you deal), Health Funnel (a priority action; 238.75 a second = 191 ×
+  1.25 since the December 2026 hotfixes, 2026-12-13) and Devour Magic.
 - **Death:** at 0 health its attacks end and Soul Link, Demonic Knowledge and Master Demonologist stop (as at a pet swap).
   "Summon a dead demon again" (on by default): it is summoned at your next decision with the pet swap's summon (10 s; Fel
   Domination when ready, Master Summoner), with full health and mana, if the cast ends at least 1 s before the boss dies.
 - **Utility spells** (each with its own setting, off by default), cast as soon as ready and affordable, beside the demon's
   attacks; they cost its mana and never change its damage: Voidwalker Torment (145 mana, 5 s, 600 threat) and Suffering
   (600 mana, 2 min, 600 threat), × Improved Voidwalker; Voidwalker Sacrifice below a health % (the Voidwalker dies, you get
-  a 30 s shield of 1,943 × Improved Voidwalker that absorbs your damage taken and stops pushback); Felhunter Tainted Blood
+  a 30 s shield of 2,428.75 (the old 1,943 × 1.25 since the December 2026 hotfixes: absorbs +25%; 2026-12-13) ×
+  Improved Voidwalker that absorbs your damage taken and stops pushback); Felhunter Tainted Blood
   (170 mana, kept up), Spell Lock (200 mana, 30 s − 2 / 4 / 6 s Improved Felhunter) and Devour Magic (215 mana, 8 s; heals
   619 × Improved Felhunter per devoured effect, "FH Devour (effects/min)"); Succubus Soothing Kiss (100 mana, 4 s, −165
   threat × Improved Sayaad). Tainted Blood and Spell Lock are counted only: a boss's melee and casts are not simulated.

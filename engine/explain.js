@@ -241,6 +241,8 @@ window.WL = window.WL || {};
       step('A full channel (' + hf.duration + ' s)', hn + ' × ' + f(hTick) + ' healed for ' + f(cUp) + ' + ' + hn + ' × ' + f(cTick) + ' health', f(hTick * hn) + ' healed');
       values.heal = hTick; values.health = cTick;
       var demonMax = WL.petMaxHealth(cfg, build.pet, stats, build);
+      // 2026-12-13 (user: "yes do those changes"): the December hotfixes made Health Funnel's heal +25% (data/spells.js healTick).
+      notes.push('The heal of ' + hf.healTick + ' a second is the old 191 × 1.25: the December 2026 hotfixes made healthstones, Health Funnel, food, absorbs and item heals 25% stronger. The health it costs did not change.');
       if (demonMax > 0) notes.push('Your ' + build.pet + '\'s maximum health: ' + f(demonMax, 0) + '. Without Improved Health Funnel it cannot be cast on a demon at full health.');
       notes.push('No spell power, no crit. A channel: hits push it back, it stops when your demon is full or dead, or when you could not pay the next second. Threat: half the health healed × ' + hf.threatPct + '%' + (ihT ? ' × ' + (1 - ihT / 100).toFixed(2) + ' Improved Health Funnel' : '') + '.');
       var rnf = rangeNote(); if (rnf) notes.push(rnf);   // round 331 [A146]

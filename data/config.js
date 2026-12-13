@@ -330,7 +330,9 @@ WL.DEFAULT_CONFIG = {
     torment:        { id: 11775, name: 'Torment',            pet: 'voidwalker', cost: 145, cd: 5,   threat: 600 },            // "Taunts the creature"; effect Threat 600
     suffering:      { id: 17752, name: 'Suffering',          pet: 'voidwalker', cost: 600, cd: 120, threat: 600, radius: 10 }, // Rank 4: taunts all enemies within 10 yd; Threat 600
     consumeShadows: { id: 17854, name: 'Consume Shadows',    pet: 'voidwalker', cost: 480, heal: 1969, duration: 10, outOfCombat: true },   // "Cannot be used while in combat"
-    sacrifice:      { id: 19443, name: 'Sacrifice',          pet: 'voidwalker', absorb: 1943, duration: 30 },                  // shield on you; "spellcasting will not be interrupted by damage" while it holds
+    // 2026-12-13 (user: "yes do those changes"): the December hotfixes (2026), "Healthstones, Mend Pet, Health Funnel, food,
+    // absorbs and item heals +25%" → the Sacrifice shield 1943 (tooltip value) × 1.25 = 2428.75 (the exact product, not rounded).
+    sacrifice:      { id: 19443, name: 'Sacrifice',          pet: 'voidwalker', absorb: 2428.75, duration: 30 },               // shield on you; "spellcasting will not be interrupted by damage" while it holds
     taintedBlood:   { id: 19660, name: 'Tainted Blood',      pet: 'felhunter',  cost: 170, duration: 60, apLoss: 40, stacks: 5, apDuration: 10 },
     devourMagic:    { id: 19736, name: 'Devour Magic',       pet: 'felhunter',  cost: 215, cd: 8, heal: 619 },                 // heals only "if an effect is devoured"
     spellLock:      { id: 19647, name: 'Spell Lock',         pet: 'felhunter',  cost: 200, cd: 30, silence: 3, lockout: 8 },   // Rank 2

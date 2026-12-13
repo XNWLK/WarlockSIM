@@ -96,8 +96,11 @@ WL.SPELLS = {
   // long as the caster channels"; cost "79 Health, plus 61 per sec"; GCD 1.5 s; 20 yd; "Generates reduced threat"). heal: a heal,
   // never damage — engine/sim.js casts it in its own block (startFunnel), not through startCast. healthCost = paid when the channel
   // starts, healthPerTick = paid at every tick; threatPct = the share of normal healing threat it makes (ASSUMED 50%).
+  // 2026-12-13 (user: "yes do those changes"): the December hotfixes (2026) made "Healthstones, Mend Pet, Health Funnel, food,
+  // absorbs and item heals +25%" → healTick = 191 × 1.25 = 238.75 (the exact product, not rounded; Improved Health Funnel's
+  // +20/40% still on top). The health cost is unchanged (the hotfix names the heal only).
   healthFunnel: { id: 11695,   name: 'Health Funnel',  school: 'shadow', tree: 'demonology',  kind: 'channel', heal: true, rank: 7,
-                  cast: 0, cost: 0, range: 20, tickEvery: 1, duration: 10, healTick: 191, healthCost: 79, healthPerTick: 61, threatPct: 50 },
+                  cast: 0, cost: 0, range: 20, tickEvery: 1, duration: 10, healTick: 238.75, healthCost: 79, healthPerTick: 61, threatPct: 50 },
 };
 
 // AQ20 book ranks (round 42, user): taught only by Grimoire items that drop in Ruins of Ahn'Qiraj (Wowhead Forever:

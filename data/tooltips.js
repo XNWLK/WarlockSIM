@@ -109,12 +109,14 @@ WL.SPELL_TEXT = {
   20355: "Attacks and spells used against you have a chance of restoring 59 of the attacker\u0027s mana. Lasts 40 sec.",
 };
 // Round 330e [A142]: Health Funnel and the demons' utility spells (Wowhead Forever tooltips, 2026-12-09).
+// 2026-12-13 (user: "yes do those changes"): Health Funnel and Sacrifice +25% (the December hotfixes, 2026: "Healthstones, Mend
+// Pet, Health Funnel, food, absorbs and item heals +25%"): 191 → 239 and 1943 → 2429 here (rounded; the sim uses 238.75 and 2428.75).
 Object.assign(WL.SPELL_TEXT, {
-  11695: "Gives 191 health to the caster's pet every second for 10 sec as long as the caster channels. Generates reduced threat.",
+  11695: "Gives 239 health to the caster's pet every second for 10 sec as long as the caster channels. Generates reduced threat.",
   11775: "Taunts the creature, increasing the chance that it will attack the Voidwalker. More effective than Torment (Rank 5).",
   17752: "Taunts all enemies within 10 yards, increasing the chance that they will attack the Voidwalker. More effective than Suffering (Rank 3).",
   17854: "The Voidwalker consumes nearby shadows to bolster its form, recovering 1969 health over 10 sec. Cannot be used while in combat.",
-  19443: "Sacrifices the Voidwalker, giving its owner a shield that will absorb 1943 damage for 30 sec. While the shield holds, spellcasting will not be interrupted by damage.",
+  19443: "Sacrifices the Voidwalker, giving its owner a shield that will absorb 2429 damage for 30 sec. While the shield holds, spellcasting will not be interrupted by damage.",
   19660: "Taints the Felhunter's blood for 1 min. When the Felhunter is hit with a melee attack, the attacker will lose 40 melee attack power for 10 sec. Stacks up to 5 times on a single target.",
   19736: "Purges 1 harmful magic effect from a friend or 1 beneficial magic effect from an enemy. If an effect is devoured, the Felhunter will be healed for 619.",
   19647: "Silences the enemy for 3 sec. If used on a casting target, it will counter the enemy's spellcast, preventing any spell from that school of magic from being cast for 8 sec.",
