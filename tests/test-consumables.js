@@ -42,7 +42,7 @@
     T.near(WL.computeStats(b, 'human', only(base(), ['shadowPower'])).schoolSp.shadow, 40, 1e-9, 'Elixir of Shadow Power +40 Shadow SP');
     T.near(WL.computeStats(b, 'human', only(base(), ['kreegsStout'])).int - s0.int, -5, 1e-9, "Kreeg's Stout −5 Int");
     T.near(WL.computeStats(b, 'human', only(base(), ['greaterMageblood'])).mp5, 20, 1e-9, 'Greater Mageblood 20 MP5');
-    T.near(WL.computeStats(b, 'human', only(base(), ['flaskNaturalSwiftness'])).hastePct, 5, 1e-9, 'Flask of Natural Swiftness +5% haste');
+    T.near(WL.computeStats(b, 'human', only(base(), ['flaskNaturalSwiftness'])).hastePct, 2, 1e-9, 'Flask of Natural Swiftness +2% haste (2026-12-15: as its tooltip)');
     var ck = base(); only(ck, ['cerebralCortex']); ck.buffs.blessingOfKings.on = true;
     T.near(WL.computeStats(b, 'human', ck).int, (310 + 25) * 1.1, 1e-9, 'consumable Int is multiplied by Kings');
 

@@ -923,9 +923,9 @@ exclude each other in Forever is assumed.*
 | Consumable | Kind | Default | Effect in the sim | Cannot be combined with |
 |---|---|---|---|---|
 | Flask of Supreme Power | Flask | off | +150 spell damage | Flask of Natural Accuracy, Flask of Natural Aggression, Flask of Natural Swiftness |
-| Flask of Natural Accuracy | Flask | off | +60 Sta, +5% hit (Hyjal / Barrow Deeps only) | Flask of Supreme Power, Flask of Natural Aggression, Flask of Natural Swiftness |
-| Flask of Natural Aggression | Flask | off | +60 Sta, +4% crit (Hyjal / Barrow Deeps only) | Flask of Supreme Power, Flask of Natural Accuracy, Flask of Natural Swiftness |
-| Flask of Natural Swiftness | Flask | off | +60 Sta, +5% haste (Hyjal / Barrow Deeps only) | Flask of Supreme Power, Flask of Natural Accuracy, Flask of Natural Aggression |
+| Flask of Natural Accuracy | Flask | off | +30 Sta, +2% hit (Hyjal / Barrow Deeps only) | Flask of Supreme Power, Flask of Natural Aggression, Flask of Natural Swiftness |
+| Flask of Natural Aggression | Flask | off | +30 Sta, +2% crit (Hyjal / Barrow Deeps only) | Flask of Supreme Power, Flask of Natural Accuracy, Flask of Natural Swiftness |
+| Flask of Natural Swiftness | Flask | off | +30 Sta, +2% haste (Hyjal / Barrow Deeps only) | Flask of Supreme Power, Flask of Natural Accuracy, Flask of Natural Aggression |
 | Greater Arcane Elixir | Elixir | off | +35 spell damage | — |
 | Elixir of Shadow Power | Elixir | off | +40 Shadow spell damage | — |
 | Elixir of Fire Power | Elixir | off | +10 Fire spell damage | — |

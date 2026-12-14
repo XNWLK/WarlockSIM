@@ -3,6 +3,9 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v265
+- **Hyjal flasks fixed:** Flask of Natural Accuracy, Natural Aggression and Natural Swiftness now give **+30 Stamina and +2%** hit, crit or haste, as their tooltips say. They gave 60 Stamina and 5% / 4% / 5%. They are off by default, so the built-in DPS numbers don't change.
+
 ## v264
 - **Over 350 raid items from Onyxia's Lair, Barrow Deeps and Hyjal Summit have their new, higher stats** (the December buff). The 78 a Warlock can use were each checked against the patch list; their tooltips show the new numbers too. Regent's Veil and Yjn'raathma, Sword of the Still Wind are now in the gear builder (they gained hit), and so are the Bracers of the Unmade King.
 - **New Phase 1 BiS gear** (the default gear), searched again with the new stats. **Soulrip Staff** is the main hand for every build.

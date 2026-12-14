@@ -35,14 +35,16 @@ window.WL = window.WL || {};
 
 WL.CONSUMABLES = {
   // ---------------- Flasks (one at a time) ----------------
+  // 2026-12-15 (Xn: "the hyjal flasks have the wrong stats. the tooltip is right"): the three Natural flasks are +30 Stamina and +2%
+  // (hit / crit / haste), as their tooltips (data/con-tips.js) say; they were 60 Stamina and 5% / 4% / 5%.
   flaskSupremePower:   { on: false, id: 13512, icon: 'inv_potion_41', cat: 'Flask', group: 'flask', name: 'Flask of Supreme Power', desc: '+150 spell damage', sp: 150,
                          text: 'Increases damage done by magical spells and effects by up to 150 for 2 hrs.' },
-  flaskNaturalAccuracy:{ on: false, id: 274273, icon: 'inv_potionc_5', cat: 'Flask', group: 'flask', name: 'Flask of Natural Accuracy', desc: '+60 Sta, +5% hit (Hyjal / Barrow Deeps only)', sta: 60, hitPct: 5,
-                         text: 'Increases your Stamina by 60. While in Mount Hyjal, Hyjal Summit, and the Barrow Deeps, you also gain 5% Hit Chance. Lasts for 2 hrs.' },
-  flaskNaturalAggression:{ on: false, id: 274274, icon: 'inv_potionc_1', cat: 'Flask', group: 'flask', name: 'Flask of Natural Aggression', desc: '+60 Sta, +4% crit (Hyjal / Barrow Deeps only)', sta: 60, critPct: 4,
-                         text: 'Increases your Stamina by 60. While in Mount Hyjal, Hyjal Summit, and the Barrow Deeps, you also gain 4% Critical Strike Chance. Lasts for 2 hrs.' },
-  flaskNaturalSwiftness:{ on: false, id: 274276, icon: 'inv_potionc_4', cat: 'Flask', group: 'flask', name: 'Flask of Natural Swiftness', desc: '+60 Sta, +5% haste (Hyjal / Barrow Deeps only)', sta: 60, hastePct: 5,
-                         text: 'Increases your Stamina by 60. While in Mount Hyjal, Hyjal Summit, and the Barrow Deeps, you also gain 5% Haste. Lasts for 2 hrs.' },
+  flaskNaturalAccuracy:{ on: false, id: 274273, icon: 'inv_potionc_5', cat: 'Flask', group: 'flask', name: 'Flask of Natural Accuracy', desc: '+30 Sta, +2% hit (Hyjal / Barrow Deeps only)', sta: 30, hitPct: 2,
+                         text: 'Increases your Stamina by 30. While in Mount Hyjal, Hyjal Summit, and the Barrow Deeps, you also gain 2% Hit Chance. Lasts for 2 hrs.' },
+  flaskNaturalAggression:{ on: false, id: 274274, icon: 'inv_potionc_1', cat: 'Flask', group: 'flask', name: 'Flask of Natural Aggression', desc: '+30 Sta, +2% crit (Hyjal / Barrow Deeps only)', sta: 30, critPct: 2,
+                         text: 'Increases your Stamina by 30. While in Mount Hyjal, Hyjal Summit, and the Barrow Deeps, you also gain 2% Critical Strike Chance. Lasts for 2 hrs.' },
+  flaskNaturalSwiftness:{ on: false, id: 274276, icon: 'inv_potionc_4', cat: 'Flask', group: 'flask', name: 'Flask of Natural Swiftness', desc: '+30 Sta, +2% haste (Hyjal / Barrow Deeps only)', sta: 30, hastePct: 2,
+                         text: 'Increases your Stamina by 30. While in Mount Hyjal, Hyjal Summit, and the Barrow Deeps, you also gain 2% Haste. Lasts for 2 hrs.' },
 
   // ---------------- Elixirs ----------------
   greaterArcaneElixir: { on: false, id: 13454, icon: 'inv_potion_25', cat: 'Elixir', group: 'spElixir', name: 'Greater Arcane Elixir', desc: '+35 spell damage', sp: 35,

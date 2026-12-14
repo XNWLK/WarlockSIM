@@ -43,7 +43,7 @@
     var crits = both.breakdown.filter(function (x) { return x.stat === 'critPct' && /Elixir/.test(x.source); });
     T.ok(crits.length === 1 && crits[0].value === 2 && /Elixir of the Owl/.test(crits[0].source), 'the stat breakdown lists the crit once and says why (' + crits.map(function (x) { return x.source; }).join(' | ') + ')');
     var flask = st(['flaskNaturalAggression', 'elixirOwl', 'elixirSages']);
-    T.near(flask.critPct - both.critPct, 4, 1e-9, 'crit from other consumables (Flask of Natural Aggression +4%) still adds on top');
+    T.near(flask.critPct - both.critPct, 2, 1e-9, 'crit from other consumables (Flask of Natural Aggression +2%) still adds on top');
     var crit = function (on) { return WL.computeStats(WL.BUILDS[0], 'human', cfgWith(on)).critPct; };
     T.near(crit(['buildOil', 'elixirOwl', 'elixirSages']), crit(['buildOil', 'elixirOwl']), 1e-9, 'in a real build: adding Sages on top of the Owl adds no crit');
   });
