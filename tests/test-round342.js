@@ -20,7 +20,12 @@
     if (t2) c.gearBuilder.slots.trinket2 = { id: t2 };
     // round 342: Shadow Demo's Phase 1 list wears Therazane's Touch now (Book of the Dead without its Skeleton loses); these
     // checks are about the Book's Skeleton, so Shadow Demo wears the Book in the off hand here (with Sageblade, as the list did)
-    if (k === 'demo_pact_succ_sb' && c.gearBuilder.slots.offHand && c.gearBuilder.slots.offHand.id !== BOOK) c.gearBuilder.slots.offHand = { id: BOOK };
+    // 2026-12-14 raid item buff, Phase 1 search rerun: the list wields the Soulrip Staff (two-hander, no off hand) now, so Shadow
+    // Demo wears the round-342 weapons here: Sageblade with Revelation + Book of the Dead
+    if (k === 'demo_pact_succ_sb' && !(c.gearBuilder.slots.offHand && c.gearBuilder.slots.offHand.id === BOOK)) {
+      c.gearBuilder.slots.mainHand = { id: 22383 }; c.gearBuilder.slots.offHand = { id: BOOK };
+      c.gearBuilder.enchants = c.gearBuilder.enchants || {}; c.gearBuilder.enchants.mainHand = { id: 8217 }; delete c.gearBuilder.enchants.offHand;
+    }
     return c;
   }
   var SD0 = bld('demo_pact_succ_sb');
@@ -65,7 +70,7 @@
     var sdOn = WL.simulate(SD, 'orc', cfgOf('demo_pact_succ_sb', true)), sdOff = WL.simulate(SD, 'orc', cfgOf('demo_pact_succ_sb', false));
     var sd341 = untagged(function () { return WL.simulate(SD, 'orc', cfgOf('demo_pact_succ_sb', false)); });
     T.ok(WL.equippedTrinkets(cfgOf('demo_pact_succ_sb', true)).some(function (x) { return x.id === BOOK; }), 'Shadow Demo wears Book of the Dead in these fights');
-    if (!WL.P1_BIS || WL.P1_BIS.demo_pact_succ_sb.offHand !== BOOK) T.warn('Shadow Demo\'s Phase 1 BiS list no longer wears Book of the Dead (round 342: Therazane\'s Touch): the paired checks put it in the off hand (cfgOf)');
+    if (!WL.P1_BIS || WL.P1_BIS.demo_pact_succ_sb.offHand !== BOOK) T.warn('Shadow Demo\'s Phase 1 BiS list no longer wears Book of the Dead (round 342: Therazane\'s Touch; 2026-12-14: the Soulrip Staff): the paired checks put Sageblade + the Book on (cfgOf)');
     T.eq(sdOn.dps, sd341.dps, 'Shadow Demo (Phase 1 BiS, Orc, 100 fights, seed 12345): on = the round 341 engine, bit for bit (' + sdOn.dps.toFixed(3) + ')');
     T.ok(rows(sdOn).indexOf('trinket:' + BOOK) >= 0 && rows(sdOff).indexOf('trinket:' + BOOK) < 0, 'on: a Book of the Dead (Skeleton) row; off: none');
     T.ok(!sdOff.uptimePct || !('tr:offHand' in sdOff.uptimePct) || sdOff.uptimePct['tr:offHand'] === 0, 'off: the Book is never used');

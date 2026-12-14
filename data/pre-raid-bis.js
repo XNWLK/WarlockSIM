@@ -298,32 +298,35 @@ WL.MAX_PRE_RAID_BIS_ENCHANTS = {
 // deep rerun of 2026-12-11 — Shadow Demo finger2 Songstone of Ironforge; Fire Demo head Spellweaver's Turban, legs Demonheart
 // Leggings, finger2 Channeler's Ring; both Incinerate lists legs Wildweave Pants, feet Demonheart Boots, Incinerate DS main hand
 // Key to the Kingdom (+65 Spell Power, as before); Wrack DS as it was.
+// 2026-12-14 raid item buff (Wowhead Forever news: over 350 Onyxia, Barrow Deeps and Hyjal Summit items buffed; item-db patched,
+// tools/item-patch-2026-12-14.json): the BiS page's Phase 1 search rerun from these lists (p1-lists.json; the d ± se below are its
+// log's real-fight steps) — the Soulrip Staff (two-hander) in every main hand; Shadow Demo now wears 2 Demonheart pieces (head,
+// shoulder: no 4/5 set bonus), Haste +1% on its gloves and +65 Spell Power on the staff; Fire Demo and both Incinerate lists keep 5.
 WL.P1_BIS = {
   demo_pact_succ_sb: { // Demonology – Pact, Succubus out, Shadow Bolt
     head: 280887,       // Demonheart Skullcap (Onyxia's Lair, helm token from Onyxia)
     neck: 278495,       // King's Covenant (raid, boss not yet known)
     shoulder: 280882,   // Demonheart Spaulders (Hyjal Summit)
     back: 278539,       // Astral Veil (Hyjal Summit)
-    chest: 280883,      // Demonheart Robes (Hyjal Summit)
-    wrist: 19595,       // Dryad's Wrist Bindings
-    hands: 280888,      // Demonheart Gloves (Hyjal Summit)
+    chest: 278236,      // Robe of Withered Boughs (Hyjal Summit, Ancient of Decay). 2026-12-14 raid item buff: Demonheart Robes → Robe of Withered Boughs (+8.4 ± 0.7 DPS in the search together with the hands and legs below, tier round 1, p1-lists.json log)
+    wrist: 278210,      // Moonwake Bands (Hyjal Summit, Bandalar). 2026-12-14 raid item buff: Dryad's Wrist Bindings → Moonwake Bands (+9.9 ± 0.6 DPS in the search together with the Soulrip Staff, the Demonheart Raiment ×5 step, p1-lists.json log)
+    hands: 278413,      // Mirewoven Mitts (Hyjal Summit, Old Gloomlurker). 2026-12-14 raid item buff: Demonheart Gloves → Mirewoven Mitts, Haste +1% (+8.4 ± 0.7 DPS in the search with the chest and legs, tier round 1, p1-lists.json log)
     waist: 18405,       // Belt of the Archmage
-    legs: 280886,       // Demonheart Leggings (Hyjal Summit)
+    legs: 279495,       // Leggings of Overwhelming Power (Barrow Deeps, Well of Sorrow). 2026-12-14 raid item buff: Demonheart Leggings → Leggings of Overwhelming Power (+8.4 ± 0.7 DPS in the search with the chest and hands, tier round 1, p1-lists.json log)
     feet: 278463,       // Shriekstep Slippers (Hyjal Summit, Kathris; Xn 2026-12-12)
     finger1: 278395,    // Band of the Bound Wyrm (raid, boss not yet known)
     finger2: 12543,     // Songstone of Ironforge
     trinket1: 278304,   // Prism of Duality (Hyjal Summit)
     trinket2: 272438,   // Weakness Analyzer
-    mainHand: 22383,    // Sageblade
-    offHand: 19315,     // Therazane's Touch (round 342, Xn: item summons off by default: "calculate the dps without the pet"): +6.5 ± 0.3 DPS over Book of the Dead without its Skeleton (the search's Haste +1% gloves enchant was noise, −0.27 ± 0.18 alone: 8492 stays)
+    mainHand: 278229,   // Soulrip Staff (Hyjal Summit, Kathris; two-hander, no off hand). 2026-12-14 raid item buff: Sageblade + Therazane's Touch → Soulrip Staff (+9.9 ± 0.6 DPS in the search together with the Moonwake Bands, the Demonheart Raiment ×5 step, p1-lists.json log)
     ranged: 278226,     // Wand of Forgotten Wails (Hyjal Summit)
   },
   demo_pact_fire: { // Demonology – Pact, Imp out, Fire
-    head: 22267,        // Spellweaver's Turban
+    head: 280887,       // Demonheart Skullcap (Onyxia's Lair, helm token from Onyxia). 2026-12-14 raid item buff: Spellweaver's Turban → Demonheart Skullcap (+2.7 ± 0.1 DPS in the search together with the chest below, tier round 1, p1-lists.json log)
     neck: 278495,       // King's Covenant (raid, boss not yet known)
     shoulder: 280882,   // Demonheart Spaulders (Hyjal Summit)
-    back: 278539,       // Astral Veil (Hyjal Summit)
-    chest: 280883,      // Demonheart Robes (Hyjal Summit)
+    back: 278270,       // Decayer's Drape (Hyjal Summit, Ancient of Decay). 2026-12-14 raid item buff: Astral Veil → Decayer's Drape (+8.9 ± 0.2 DPS in the search together with the Soulrip Staff, the weights' list, p1-lists.json log)
+    chest: 278236,      // Robe of Withered Boughs (Hyjal Summit, Ancient of Decay). 2026-12-14 raid item buff: Demonheart Robes → Robe of Withered Boughs (+2.7 ± 0.1 DPS in the search with the head, tier round 1, p1-lists.json log)
     wrist: 279047,      // Black Court Bindings (Onyxia's Lair)
     hands: 280888,      // Demonheart Gloves (Hyjal Summit)
     waist: 18405,       // Belt of the Archmage
@@ -333,32 +336,32 @@ WL.P1_BIS = {
     finger2: 272406,    // Channeler's Ring
     trinket1: 278304,   // Prism of Duality (Hyjal Summit)
     trinket2: 272438,   // Weakness Analyzer
-    mainHand: 20220,    // Ironbark Staff
+    mainHand: 278229,   // Soulrip Staff (Hyjal Summit, Kathris). 2026-12-14 raid item buff: Ironbark Staff → Soulrip Staff (+8.9 ± 0.2 DPS in the search with the Decayer's Drape, the weights' list, p1-lists.json log)
     ranged: 278226,     // Wand of Forgotten Wails (Hyjal Summit)
   },
   destro_incin_succ: { // Destruction – Incinerate, Succubus out
     head: 280887,       // Demonheart Skullcap (Onyxia's Lair, helm token from Onyxia)
     neck: 278495,       // King's Covenant (raid, boss not yet known)
     shoulder: 280882,   // Demonheart Spaulders (Hyjal Summit)
-    back: 278539,       // Astral Veil (Hyjal Summit)
+    back: 278270,       // Decayer's Drape (Hyjal Summit, Ancient of Decay). 2026-12-14 raid item buff: Astral Veil → Decayer's Drape (+1.8 ± 0.2 DPS in the search, p1-lists.json log)
     chest: 280883,      // Demonheart Robes (Hyjal Summit)
     wrist: 279047,      // Black Court Bindings (Onyxia's Lair)
     hands: 280888,      // Demonheart Gloves (Hyjal Summit)
     waist: 18405,       // Belt of the Archmage
-    legs: 278389,       // Wildweave Pants (Hyjal Summit)
+    legs: 278934,       // Dreadspun Legwraps (Barrow Deeps, Khalith the Dreadspinner). 2026-12-14 raid item buff: Wildweave Pants → Dreadspun Legwraps (+0.7 ± 0.2 DPS in the search, p1-lists.json log)
     feet: 280889,       // Demonheart Boots (Hyjal Summit)
     finger1: 12543,     // Songstone of Ironforge
     finger2: 278395,    // Band of the Bound Wyrm (raid, boss not yet known)
     trinket1: 278304,   // Prism of Duality (Hyjal Summit)
     trinket2: 272438,   // Weakness Analyzer
-    mainHand: 20220,    // Ironbark Staff
+    mainHand: 278229,   // Soulrip Staff (Hyjal Summit, Kathris). 2026-12-14 raid item buff: Ironbark Staff → Soulrip Staff (+12.5 ± 0.4 DPS in the search, p1-lists.json log)
     ranged: 278226,     // Wand of Forgotten Wails (Hyjal Summit)
   },
   destro_incin_ds: { // Destruction – Incinerate, Succubus sacrificed
     head: 280887,       // Demonheart Skullcap (Onyxia's Lair, helm token from Onyxia)
     neck: 278495,       // King's Covenant (raid, boss not yet known)
     shoulder: 280882,   // Demonheart Spaulders (Hyjal Summit)
-    back: 278539,       // Astral Veil (Hyjal Summit)
+    back: 278270,       // Decayer's Drape (Hyjal Summit, Ancient of Decay). 2026-12-14 raid item buff: Astral Veil → Decayer's Drape (+0.9 ± 0.1 DPS in the search, p1-lists.json log)
     chest: 280883,      // Demonheart Robes (Hyjal Summit)
     wrist: 279047,      // Black Court Bindings (Onyxia's Lair)
     hands: 280888,      // Demonheart Gloves (Hyjal Summit)
@@ -369,11 +372,11 @@ WL.P1_BIS = {
     finger2: 278395,    // Band of the Bound Wyrm (raid, boss not yet known)
     trinket1: 278304,   // Prism of Duality (Hyjal Summit)
     trinket2: 272438,   // Weakness Analyzer
-    mainHand: 228166,   // Key to the Kingdom (Onyxia's Lair)
+    mainHand: 278229,   // Soulrip Staff (Hyjal Summit, Kathris). 2026-12-14 raid item buff: Key to the Kingdom → Soulrip Staff (+0.6 ± 0.3 DPS in the search, p1-lists.json log)
     ranged: 278226,     // Wand of Forgotten Wails (Hyjal Summit)
   },
   wrack_ds: { // Wrack DS – Affliction (Wrack), Imp sacrificed
-    head: 279484,       // Shawl of the Seventh Vision (Hyjal Summit)
+    head: 278280,       // Tempestwing Circlet (Hyjal Summit, Sylvestris Dusksong). 2026-12-14 raid item buff: Shawl of the Seventh Vision → Tempestwing Circlet (+14.5 ± 0.2 DPS in the search together with the finger2 and main hand below, the weights' list, p1-lists.json log)
     neck: 278495,       // King's Covenant (raid, boss not yet known)
     shoulder: 280882,   // Demonheart Spaulders (Hyjal Summit)
     back: 278539,       // Astral Veil (Hyjal Summit)
@@ -384,16 +387,18 @@ WL.P1_BIS = {
     legs: 279495,       // Leggings of Overwhelming Power (Barrow Deeps, Well of Sorrow)
     feet: 278463,       // Shriekstep Slippers (Hyjal Summit, Kathris; Xn 2026-12-12)
     finger1: 278395,    // Band of the Bound Wyrm (raid, boss not yet known)
-    finger2: 22433,     // Don Mauricio's Band of Domination
+    finger2: 278921,    // Ring of Violet Diamonds (Barrow Deeps, Amethrax). 2026-12-14 raid item buff: Don Mauricio's Band of Domination → Ring of Violet Diamonds (+14.5 ± 0.2 DPS in the search with the head and main hand, the weights' list, p1-lists.json log)
     trinket1: 18467,    // Royal Seal of Eldre'Thalas
     trinket2: 272438,   // Weakness Analyzer
-    mainHand: 20220,    // Ironbark Staff
+    mainHand: 278229,   // Soulrip Staff (Hyjal Summit, Kathris). 2026-12-14 raid item buff: Ironbark Staff → Soulrip Staff (+14.5 ± 0.2 DPS in the search with the head and finger2, the weights' list, p1-lists.json log)
     ranged: 278226,     // Wand of Forgotten Wails (Hyjal Summit)
   },
 };
-// The enchants of each Phase 1 list (the BiS page's, 2026-12-11; unchanged by the round-337 rerun).
+// The enchants of each Phase 1 list (the BiS page's, 2026-12-11; unchanged by the round-337 rerun). 2026-12-14 raid item buff rerun:
+// Shadow Demo hands Haste +1% on the Mirewoven Mitts (was Spell Power +6 and Armor +40 on Demonheart Gloves) and main hand
+// +65 Spell Power on the Soulrip Staff (was Revelation on Sageblade, off hand +6 Intellect and +5 Spirit on Therazane's Touch); the others unchanged.
 WL.P1_BIS_ENCHANTS = {
-  demo_pact_succ_sb: { head: 2544, neck: 8218, chest: 8492, wrist: 7665, hands: 8492, legs: 2544, feet: 8492, mainHand: 8217, offHand: 7661 },
+  demo_pact_succ_sb: { head: 2544, neck: 8218, chest: 8492, wrist: 7665, hands: 931, legs: 2544, feet: 8492, mainHand: 7662 },
   demo_pact_fire: { head: 2544, neck: 8218, chest: 8492, wrist: 7665, hands: 8492, legs: 2544, feet: 8492, mainHand: 7662 },
   destro_incin_succ: { head: 2544, neck: 8218, chest: 8492, wrist: 7665, hands: 931, legs: 2544, feet: 8492, mainHand: 7662 },
   destro_incin_ds: { head: 2544, neck: 8218, chest: 8492, wrist: 7665, hands: 931, legs: 2544, feet: 8492, mainHand: 7662 },

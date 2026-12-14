@@ -84,7 +84,7 @@
     D.builds.forEach(function (b) { Object.keys(b.alts).forEach(function (s) { var a = b.alts[s];
       if ([b.slots[s], a.up && a.up.id].filter(SW).length > 1) bad.push(b.key + ' ' + s); }); });
     T.eq(bad.join(', '), '', 'still one Shadow Wrath item per slot among main / ▲ (round 289: the ▼ list is "the items in order")');
-    if (typeof document.createElement === 'function' && gh) T.async('round 262: the "What changed" box renders (GitHub page in a frame)', function (done) {
+    if (typeof document !== 'undefined' && typeof document.createElement === 'function' && gh) T.async('round 262: the "What changed" box renders (GitHub page in a frame)', function (done) {
       var fr = document.createElement('iframe'); fr.style.cssText = 'position:absolute;left:-9999px;width:375px;height:800px'; fr.setAttribute('aria-hidden', 'true');
       fr.onload = function () { try { var d = fr.contentDocument, el = d.getElementById('changes');
         T.ok(el && !el.hidden, 'the box is shown');

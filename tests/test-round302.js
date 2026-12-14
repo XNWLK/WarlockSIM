@@ -72,7 +72,11 @@
       var b = bk(k), r = fight(b, 'gnome', cfgOf(b, 'doom')), p = pops(r), boom = r.log.filter(function (e) { return e.type === 'tick' && e.spell === 'baneOfDoom'; })[0];
       T.ok(p.length === 3 && p.every(function (x) { return x.spell === FILL[k]; }), b.short + ': every use right before its filler (' + p.map(function (x) { return x.t + ' s ' + x.spell; }).join(', ') + ')');
       T.ok(p[0].t > 3 && p[0].t < 12 && (!boom || p[0].t < boom.t - 30), b.short + ': the first one once the opening DoTs and the curse are up, long before the Doom explosion (' + (boom ? boom.t + ' s' : 'no Doom') + ')');
-      T.ok(p.every(function (x, i) { return !i || (x.t - p[i - 1].t >= 120 - 1e-6 && x.t - p[i - 1].t < 130); }), b.short + ': then again whenever ready');
+      // 2026-12-14 raid item buff, Phase 1 search rerun: "whenever ready" = at the first filler cast once its 120 s cooldown is up
+      // (no filler cast in between). The 130 s bound before it was this seed's timing: with the new Phase 1 lists Wrack DS's 2nd use
+      // is ready at 125.9 s mid-way through DoT refreshes and Life Taps, so its next Wrack (the first filler after it) starts at 136.3 s.
+      T.ok(p.every(function (x, i) { return !i || (x.t - p[i - 1].t >= 120 - 1e-6 && !r.log.some(function (e) { return e.type === 'cast' && e.spell === FILL[k] && e.t >= p[i - 1].t + 120 - 1e-6 && e.t < x.t - 1e-9; })); }),
+        b.short + ': then again whenever ready (the first filler once the cooldown is up: ' + p.map(function (x) { return x.t.toFixed(1); }).join(', ') + ' s)');
     });
 
     T.group('round 302: the other settings as before');

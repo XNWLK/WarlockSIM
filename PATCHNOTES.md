@@ -3,6 +3,16 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v264
+- **Over 350 raid items from Onyxia's Lair, Barrow Deeps and Hyjal Summit have their new, higher stats** (the December buff). The 78 a Warlock can use were each checked against the patch list; their tooltips show the new numbers too. Regent's Veil and Yjn'raathma, Sword of the Still Wind are now in the gear builder (they gained hit), and so are the Bracers of the Unmade King.
+- **New Phase 1 BiS gear** (the default gear), searched again with the new stats. **Soulrip Staff** is the main hand for every build.
+  - Shadow Demo: Robe of Withered Boughs, Mirewoven Mitts (Haste +1%), Leggings of Overwhelming Power and Moonwake Bands; only two Demonheart pieces now, and +65 Spell Power on the staff.
+  - Fire Demo: Demonheart Skullcap, Robe of Withered Boughs, Decayer's Drape.
+  - Incinerate: Decayer's Drape; Incinerate Pandemic also Dreadspun Legwraps.
+  - Wrack DS: Tempestwing Circlet, Ring of Violet Diamonds.
+- **Built-in DPS goes up 29–46 for every build and race** (buffed items and the new gear): Shadow Demo Orc 1,056 → 1,098, Fire Demo Orc 1,039 → 1,074, Incinerate Pandemic Orc 1,009 → 1,039, Incinerate DS Undead 994 → 1,023, Wrack DS Orc 1,041 → 1,080.
+- The pre-raid lists don't change.
+
 ## v263
 - **Gear builder: comparing an item now counts its effects.** "Compare with what I wear" (⇄) and Best combination used to add only the new item's stats: its equip bonus, proc or Use never counted, and the replaced item's still did. For example, Jewel of the Guard Captain's +16 spell power in Forest / Grassland areas was missed, so it lost to Royal Seal of Eldre'Thalas; it now wins by about 7.5 DPS (Wrack DS, Phase 1 BiS). The value estimates on the slots and in the item list count effects too.
 - **New buff: Headmaster's Charge (party member)**, off by default: another party member uses Headmaster's Charge before the pull, +20 Intellect. It doesn't stack with your own staff's Use, so with it on your own Headmaster's Charge counts only its stats.

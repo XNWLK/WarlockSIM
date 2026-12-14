@@ -7,6 +7,9 @@
 // Everything else (links, ids, styles, scripts, attributes) is dropped, so the page can show it as it is. Left out, as the
 // game does not show them in an item's tooltip: Wowhead's item level line, the sell price, "Dropped by" / drop chance.
 //
+// 2026-12-14: the items of tools/item-patch-*.json get their changed lines rewritten (tools/item-patches.js applyTip) while
+// Wowhead's tooltips still show the old numbers.
+//
 // Usage: node tools/gen-tooltips.js
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
@@ -124,18 +127,24 @@ if (require.main === module) {
   require('vm').runInNewContext(fs.readFileSync(path.join(ROOT, 'data/item-db.js'), 'utf8'), box);
   const items = box.WL.ITEMS, tips = {};
   let n = 0, miss = [], off = [];
+  const ITEM_PATCH = require('./item-patches.js'), patchWarn = [];
   // A tooltip that leaves out a stat the item list has (Wowhead's two disagree for a few items): left out, so the page
   // builds that item's tooltip from the stats the sim counts.
   const lacks = (it, h) => (it.stats.int && !/Intellect/.test(h)) || (it.stats.spi && !/Spirit/.test(h)) || (it.stats.sta && !/Stamina/.test(h)) || (it.stats.sp && !/damage/i.test(h));
   Object.keys(items).forEach(id => {
     const t = raw.tips[id] && !ADD[id] ? raw.tips[id] : ADD[id] ? { h: ADD[id] } : null; if (!t || !t.h) { miss.push(id); return; }
     let h0 = t.h; (FIX[id] || []).forEach(p => { if (h0.indexOf(p[0]) < 0) throw new Error('tooltip fix does not match: ' + id); h0 = h0.split(p[0]).join(p[1]); });   // round 216
-    let h = clean(h0); if (lacks(items[id], h)) { off.push(items[id].name); return; }
+    let h = clean(h0);
+    h = ITEM_PATCH.applyTip(id, h0, h, w => patchWarn.push(w));   // 2026-12-14 raid item buff: the patched lines (tools/item-patches.js)
+    if (lacks(items[id], h)) { off.push(items[id].name); return; }
     const set = items[id].set && (box.WL.ITEM_SETS || {})[items[id].set];
     if (set && set.game) h = gameSet(h, set, items);   // round 211: the set bonuses as the game shows them (tools/gen-items.js SET_GAME)
     if (DROP[id]) h = h.split(DROP[id]).join('');      // round 211: a line the game no longer shows
     tips[id] = h; n++;
   });
+  const np = Object.keys(tips).filter(id => ITEM_PATCH.BY_ID[id]).length;
+  console.log('item patches: ' + np + ' tooltips of patched items' + (patchWarn.length ? ', warnings:' : ''));
+  patchWarn.forEach(w => console.log('  patch warning: ' + w));
   if (off.length) console.log('tooltips left out (a stat of the item list is missing in them): ' + off.join(', '));
   // The consumables' tooltips (data/consumables.js; flasks, elixirs, potions, food …): a small file loaded with the page.
   const cbox = { window: {} }; cbox.WL = cbox.window.WL = {};

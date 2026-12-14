@@ -37,7 +37,7 @@ WL.activeConsumables = function (cfg) {
     var c = C[k]; if (!c.on || seen[c.group]) return false;
     if (c.requires && !prof[c.requires]) return false;                 // e.g. explosives need Engineering (W14)
     seen[c.group] = 1; return true;
-  }).map(function (k) { var c = C[k]; c.key = k; return c; });
+  }).map(function (k) { return Object.assign({}, C[k], { key: k }); });   // a copy: the settings stay as they were (test-round283)
 };
 
 // Round 237: a consumable that works only against a boss type (vs: Blessed Wizard Oil, Potion of Elemental Purging) — does it

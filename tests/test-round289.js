@@ -126,7 +126,7 @@
   });
 
   // in a browser (tests/index.html): the GitHub page in frames of 375 / 1000 / 1400 px
-  if (typeof document.createElement === 'function' && gh) [375, 1000, 1400].forEach(function (W) {
+  if (typeof document !== 'undefined' && typeof document.createElement === 'function' && gh) [375, 1000, 1400].forEach(function (W) {
     T.async('round 289: the GitHub page at ' + W + ' px', function (done) {
       var fr = document.createElement('iframe'); fr.style.cssText = 'position:absolute;left:-9999px;width:' + W + 'px;height:900px'; fr.setAttribute('aria-hidden', 'true');
       fr.onload = function () { setTimeout(function () { try { var d = fr.contentDocument, p = d.getElementById('apanel');

@@ -88,7 +88,8 @@
       T.ok(!bad.length, mode + ': every build\'s baked gear (data/pre-bis-gear.js) = the gear builder\'s numbers, set bonuses included, and the same set pieces', bad.slice(0, 4).join(' / '));
     });
     var p1 = WL.P1_BIS || {};
-    ['demo_pact_succ_sb', 'demo_pact_fire', 'destro_incin_succ', 'destro_incin_ds'].forEach(function (k) {
+    // 2026-12-14 raid item buff, Phase 1 search rerun: Shadow Demo wears 2 Demonheart pieces now (head, shoulder), the other three 5
+    ['demo_pact_fire', 'destro_incin_succ', 'destro_incin_ds'].forEach(function (k) {
       if (!p1[k]) return;
       var c = JSON.parse(JSON.stringify(PAGE)); c.gearMode = 'p1Bis';
       var cf = WL.cfgFor(WL.BUILDS.filter(function (x) { return x.key === k; })[0], c);
@@ -106,7 +107,8 @@
       var r = WL.simulate(b, 'orc', c, { iterations: 40 }), taps = r.log.filter(function (e) { return e.type === 'cast' && e.spell === 'lifeTap'; });
       return { dps: r.dps, gain: taps.length ? taps[0].gain : 0, sp: WL.computeStats(b, 'orc', c).sp, pieces: WL.setPiecesWorn(c)[2100] };
     }
-    [['demo_pact_succ_sb', 1.2], ['destro_incin_succ', 1.4 / 1.2]].forEach(function (x) {
+    // 2026-12-14 rerun: Fire Demo for Shadow Demo (now 2 Demonheart pieces; the same talents in Affliction, no Improved Life Tap)
+    [['demo_pact_fire', 1.2], ['destro_incin_succ', 1.4 / 1.2]].forEach(function (x) {
       if (!(WL.P1_BIS || {})[x[0]]) return;
       var f5 = fight(x[0]), f4 = fight(x[0], ['head']), f3 = fight(x[0], ['head', 'shoulder']);
       var f4d = fight(x[0], ['head'], 'demon'), f3d = fight(x[0], ['head', 'shoulder'], 'demon'), f4s = fight(x[0], ['head'], 'satyr');
