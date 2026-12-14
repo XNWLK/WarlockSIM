@@ -429,7 +429,10 @@ WL.ITEM_FX = {
   17067: { name: 'Ancient Cornerstone Grimoire', slot: 'offHand', about: 16 },
   // Round 300 (user: "add the headmaster's on use effect to its value") [A136]: spell 18264, "Gives 20 additional intellect to
   // party members within 30 yards" (in-game tooltip), 15 min, 10 min cooldown. Used before the pull; it stacks with Arcane
-  // Intellect, elixirs and everything else in game today (user). Two-handed (main hand).
+  // Intellect, elixirs and everything else in game today (user). Two-handed (main hand). 2026-12-14 (user): "the headmaster's
+  // charge 20 int party buff does not stack with another headmaster's charge buff" → "sure, add it" (round 350): Buffs →
+  // Headmaster's Charge (party member) (data/config.js, off by default) is a party member's; while it is on, this Use adds
+  // nothing (WL.prepullReplaced below) and the staff counts its stats only.
   13937: { name: "Headmaster's Charge", slot: 'mainHand', prepull: { int: 20, duration: 900, cd: 600 } },
   // Round 333 (the raids' loot, Wowhead Forever 2026-12-10; user: "do the engine work") [A150]. Soulrip Staff (Hyjal Summit,
   // two-handed): "Chance on harmful spell cast to deal 82 to 114 Shadow damage to the target and drain 98 Mana. Deals 3 times
@@ -445,21 +448,35 @@ WL.ITEM_FX = {
 };
 // Round 300: the pre-pull buffs of the worn items: [{ name, int, spi, sta }] (only while the gear builder is on).
 WL.ITEM_FX[17067].use = JSON.parse(JSON.stringify(WL.ITEM_FX[13353].use));   // round 342: the Grimoire's Skeleton = Book of the Dead's
+// Round 350 (user: "the headmaster's charge 20 int party buff does not stack with another headmaster's charge buff") [A136]:
+// a raid buff with samePrepull (data/config.js: Headmaster's Charge (party member)) is the same buff as that item's own Use;
+// while it is on, the worn item's Use adds nothing (the staff counts its stats only). The one place that decides it: every
+// count of the pre-pull Use (the engine, the gear builder's sheet / summary / values, compare, Best combination, What should
+// I get next?) goes through WL.prepullFx / WL.gearPrepull / WL.itemValueStats with the settings' buffs.
+// → { item id: the buff } of the active ones (cfg: settings with .buffs; none without).
+WL.prepullReplaced = function (cfg) {
+  var B = cfg && cfg.buffs, o = {}; if (!B) return o;
+  (WL.activeBuffs ? WL.activeBuffs(cfg) : Object.keys(B).map(function (k) { return B[k]; }).filter(function (b) { return b.on; }))
+    .forEach(function (b) { if (b.samePrepull != null) o[b.samePrepull] = b; });
+  return o;
+};
 WL.prepullFx = function (cfg) {
-  return WL.equippedItemFx(cfg).filter(function (x) { return x.fx.prepull; }).map(function (x) {
+  var rep = WL.prepullReplaced(cfg);
+  return WL.equippedItemFx(cfg).filter(function (x) { return x.fx.prepull && !rep[x.id]; }).map(function (x) {
     var p = x.fx.prepull; return { name: x.fx.name, int: p.int || 0, spi: p.spi || 0, sta: p.sta || 0 };
   });
 };
 // Their sums for a gear-builder state (on or off), and an item's stats with its own pre-pull buff (entry: a slot's entry or an
-// item id): what the gear builder's stat-weight values use.
-WL.gearPrepull = function (gb) {
+// item id): what the gear builder's stat-weight values use. cfg (round 350): the settings whose buffs may replace the Use
+// (Headmaster's Charge (party member)); without it the Use always counts.
+WL.gearPrepull = function (gb, cfg) {
   var o = { int: 0, spi: 0, sta: 0 };
-  WL.prepullFx({ gearBuilder: Object.assign({}, gb, { on: true }) }).forEach(function (p) { o.int += p.int; o.spi += p.spi; o.sta += p.sta; });
+  WL.prepullFx({ gearBuilder: Object.assign({}, gb, { on: true }), buffs: cfg && cfg.buffs }).forEach(function (p) { o.int += p.int; o.spi += p.spi; o.sta += p.sta; });
   return o;
 };
-WL.itemValueStats = function (entry, stats) {
+WL.itemValueStats = function (entry, stats, cfg) {
   var id = entry && typeof entry === 'object' ? (entry.id != null ? entry.id : entry.custom && entry.custom.id) : entry;
-  var p = id != null && WL.ITEM_FX[id] && WL.ITEM_FX[id].prepull; if (!p) return stats || {};
+  var p = id != null && WL.ITEM_FX[id] && WL.ITEM_FX[id].prepull; if (!p || WL.prepullReplaced(cfg)[+id]) return stats || {};
   var o = Object.assign({}, stats); ['int', 'spi', 'sta'].forEach(function (k) { if (p[k]) o[k] = (+o[k] || 0) + p[k]; });
   return o;
 };
@@ -512,8 +529,13 @@ WL.demonArmorOf = function (cfg, build) {
 // What an item's effect does, for the gear builder.
 WL.itemFxText = function (fx, cfg) {   // cfg (round 342): for the note of a summon (Count item summons on or off)
   var p = fx.proc, u = fx.use, pp = fx.prepull, cap = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
-  if (pp) return 'Use: ' + [['int', 'Intellect'], ['spi', 'Spirit'], ['sta', 'Stamina']].filter(function (k) { return pp[k[0]]; }).map(function (k) { return '+' + pp[k[0]] + ' ' + k[1]; }).join(', ') +
-    ' for ' + pp.duration / 60 + ' min (' + pp.cd / 60 + ' min cooldown): used before the pull, up the whole fight, stacks with your buffs and elixirs';   // round 300
+  if (pp) {
+    // Round 350: with the same buff from a party member on (Buffs), the item's Use adds nothing.
+    var ppId = Object.keys(WL.ITEM_FX).filter(function (id) { return WL.ITEM_FX[id] === fx; })[0], ppRep = ppId != null && WL.prepullReplaced(cfg)[+ppId];
+    return 'Use: ' + [['int', 'Intellect'], ['spi', 'Spirit'], ['sta', 'Stamina']].filter(function (k) { return pp[k[0]]; }).map(function (k) { return '+' + pp[k[0]] + ' ' + k[1]; }).join(', ') +
+      ' for ' + pp.duration / 60 + ' min (' + pp.cd / 60 + ' min cooldown): used before the pull, up the whole fight, stacks with your buffs and elixirs' +   // round 300
+      (ppRep ? ' — but not with the same buff from ' + ppRep.name + ', which is on (Buffs): your own Use adds nothing' : '');
+  }
   var vs = function (o) { return o.vs ? ', ×' + o.vs[Object.keys(o.vs)[0]] + ' against ' + Object.keys(o.vs).map(function (k) { var b = WL.BOSS_TYPES.filter(function (y) { return y.key === k; })[0]; return b ? b.name : k; }).join(' / ') : ''; };
   if (fx.equip) { var q = fx.equip; return 'Equip: +' + q.sp + ' spell power' + (q.vs ? ' against ' + Object.keys(q.vs).map(function (k) { var b = WL.BOSS_TYPES.filter(function (y) { return y.key === k; })[0]; return b ? b.name : k; }).join(' / ') + ' (only with that Boss type in Fight & pets)' : ''); }   // round 333 [A150]
   if (u && u.kind === 'melee') return 'Use: a fighter for ' + u.duration + ' s (' + (u.cd >= 60 ? u.cd / 60 + ' min' : u.cd + ' s') + ' cooldown, once a fight): a swing every ' + u.every + ' s from ' + u.first +

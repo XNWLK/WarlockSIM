@@ -197,6 +197,14 @@ WL.DEFAULT_CONFIG = {
     // (Wowhead Forever 1326168: tooltip 15%, Effect Value 16 → 15, A39). Assumed up all fight; multiplies like Kings. [A104]
     darkInspiration:  { on: false, id: 1326168, name: 'Dark Inspiration',            cls: 'Priest',  desc: '+15% Spirit (a Shadow Priest in your party; assumed up the whole fight)', spiPct: 15 },
     bloodPact:        { on: false, id: 11767, name: 'Blood Pact (another Warlock)',   cls: 'Warlock', desc: '+42 Stamina (another Warlock\'s Imp in your party)', sta: 42 },
+    // Round 350 (user, 2026-12-14: "the headmaster's charge 20 int party buff does not stack with another headmaster's charge
+    // buff" → "sure, add it") [A136]: another party member uses Headmaster's Charge before the pull (spell 18264, "Gives 20
+    // additional intellect to party members within 30 yards", 15 min): +20 Intellect, a buff like Arcane Intellect, whether
+    // you wear the staff or not. samePrepull = the item (data/trinkets.js WL.ITEM_FX) whose own pre-pull Use is this same
+    // buff: while this one is on, your own Use adds nothing (WL.prepullFx leaves it out; the staff counts its stats only).
+    // notMax: not switched on by the "max" buffs (the quick setup's Max, the Full buffs preset) — user: leave the presets as they are.
+    headmastersCharge:{ on: false, id: 18264, name: 'Headmaster\'s Charge (party member)', cls: 'Item', desc: '+20 Intellect (another party member uses Headmaster\'s Charge before the pull; your own Headmaster\'s Charge Use then adds nothing: it does not stack)', int: 20, samePrepull: 13937, notMax: true,
+                       text: 'Use: Gives 20 additional intellect to party members within 30 yards. (10 Min Cooldown)' },   // the staff's in-game tooltip (data/item-tips.js); the buff lasts 15 min
     // Threat reduction (round 119, user). Classic value — the tooltip is not in the archived Forever data [A84]. Patch
     // Salvation: removed from the game in the patch of 2026-11-03 (was a −30% threat raid buff, off by default).
     powerInfusion:    { on: false, id: 10060, name: 'Power Infusion',                cls: 'Priest',  desc: '+20% spell damage for 15 s (3 min cooldown per Priest); cast on you when you pop your cooldowns', spellDmgPct: 20, duration: 15, cd: 180, count: 1, maxCount: 5 },   // count = Priests giving you theirs (round 157)

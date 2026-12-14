@@ -49,6 +49,9 @@ foreach ($line in $cfg -split "`n") {
     if (-not $ic -and $bk.StartsWith('atiesh')) { $ic = 'inv_staff_medivh' }
     if (-not $ic -and $bk -eq 'bloodPact') { $ic = 'spell_shadow_bloodboil' }
     if (-not $ic -and $bk -eq 'darkInspiration') { $ic = 'spell_warlock_demonsoul' }   # round 166: live Wowhead Forever 1326168
+    # Round 350: Headmaster's Charge (party member) = the staff's item icon (data/item-db.js icon 329), cut from art/items/icons.jpg
+    # into research/icons/ (so it is never downloaded)
+    if (-not $ic -and $bk -eq 'headmastersCharge') { $ic = 'inv_jewelry_talisman_12' }
     if ($ic) { $map["$($section)_$bk"] = $ic }
   }
 }

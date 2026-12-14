@@ -3,6 +3,11 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v263
+- **Gear builder: comparing an item now counts its effects.** "Compare with what I wear" (⇄) and Best combination used to add only the new item's stats: its equip bonus, proc or Use never counted, and the replaced item's still did. For example, Jewel of the Guard Captain's +16 spell power in Forest / Grassland areas was missed, so it lost to Royal Seal of Eldre'Thalas; it now wins by about 7.5 DPS (Wrack DS, Phase 1 BiS). The value estimates on the slots and in the item list count effects too.
+- **New buff: Headmaster's Charge (party member)**, off by default: another party member uses Headmaster's Charge before the pull, +20 Intellect. It doesn't stack with your own staff's Use, so with it on your own Headmaster's Charge counts only its stats.
+- No changes to the built-in DPS numbers.
+
 ## v262
 - **Health Funnel and Sacrifice follow the December hotfixes** (heals and absorbs +25%): Health Funnel heals your demon **239** a second (was 191), and the Voidwalker's Sacrifice shield absorbs **2,429** (was 1,943). Health only: no DPS changes.
 

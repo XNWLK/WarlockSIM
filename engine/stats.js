@@ -147,10 +147,14 @@ WL.computeStats = function (build, raceKey, cfg) {
   var elixirsOf = function (s) { return cons.filter(function (c) { return c.elixirStats && c[s] > 0; }); };
   var overwriter = function (s) { return WL.activeBuffs(cfg).filter(function (b) { return b.overwritesElixir && [].concat(b.overwritesElixir).indexOf(s) >= 0; })[0] || null; };
   // Buffs that share a `group` do not stack: of the active ones only the biggest value of a stat counts (round 118, user).
+  // Round 350 [A136]: a buff that is the same as a worn item's pre-pull Use (Headmaster's Charge (party member)) says so: the
+  // item's own Use then adds nothing (WL.prepullFx leaves it out).
+  var worn = (WL.equippedItemFx ? WL.equippedItemFx(cfg) : []).map(function (x) { return x.id; });
+  var sameNote = function (b) { return b.samePrepull != null && worn.indexOf(+b.samePrepull) >= 0 ? ' (your own ' + WL.ITEM_FX[b.samePrepull].name + ' Use does not stack with it: adds nothing)' : ''; };
   var buffStat = function (s) {
     var sum = 0, best = {}, act = WL.activeBuffs(cfg), ow = overwriter(s), gone = ow ? elixirsOf(s).map(function (c) { return c.name; }) : [];
     act.forEach(function (b) { if (b[s] && b.group && (!best[b.group] || b[s] > best[b.group][s])) best[b.group] = b; });
-    act.forEach(function (b) { if (b[s] && (!b.group || best[b.group] === b)) sum += add(s, b.name + (b === ow && gone.length ? ' (replaces ' + gone.join(', ') + ')' : ''), b[s]); });
+    act.forEach(function (b) { if (b[s] && (!b.group || best[b.group] === b)) sum += add(s, b.name + (b === ow && gone.length ? ' (replaces ' + gone.join(', ') + ')' : '') + sameNote(b), b[s]); });
     return sum;
   };
   var conStat = function (s) {
@@ -178,7 +182,8 @@ WL.computeStats = function (build, raceKey, cfg) {
     return sum;
   };
   // Round 300 (user) [A136]: a worn item's buff put up before the pull (Headmaster's Charge: +20 Intellect) — a buff like Arcane
-  // Intellect (Kings, crit from Intellect, mana …); it stacks with the raid buffs and elixirs.
+  // Intellect (Kings, crit from Intellect, mana …); it stacks with the raid buffs and elixirs. Round 350: not with the same buff
+  // from a party member (Headmaster's Charge (party member) on): WL.prepullFx then leaves the item's Use out.
   var ppFx = WL.prepullFx ? WL.prepullFx(cfg) : [];
   var ppStat = function (s) { return ppFx.reduce(function (a, p) { return a + add(s, p.name + ' (Use before the pull)', p[s]); }, 0); };
   var kingsPct = WL.activeBuffs(cfg).reduce(function (a, b) { return a + (b.statPct || 0); }, 0);

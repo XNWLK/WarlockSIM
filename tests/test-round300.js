@@ -113,12 +113,16 @@
     T.group('round 300: the page');
     if (!APP) return;
     var fn = function (n) { var m = APP.match(new RegExp('  function ' + n + '\\([\\s\\S]*?\\n  }')); return m ? m[0] : ''; };
-    T.ok(/WL\.itemValueStats\(e, it\.stats\)/.test(fn('gbSlotHtml')) && /gbItemFxText\(e\)/.test(fn('gbSlotHtml')), 'the slot: value and effect text');
-    T.ok(/WL\.itemValueStats\(x\.id, x\.it\.stats\)/.test(fn('gbHitsHtml')) && /WL\.itemFxText/.test(fn('gbHitsHtml')), 'the item list: value and effect text');
-    T.ok(/WL\.gearPrepull\(g\)/.test(fn('gbSummaryHtml')), 'the summary: all together');
-    T.ok(/WL\.gearPrepull\(after\)/.test(fn('gbOptCfg')) && /gbExtraAdd\(c,/.test(fn('gbOptCfg')), 'Best combination fights with the change');
-    T.ok(/gbExtraAdd\(c1, pp\)/.test(fn('gbCompare')) && /Use before the pull/.test(fn('renderGbCmp')), 'Compare fights with the change and says so');
+    T.ok(/WL\.itemValueStats\(e, it\.stats(, cfg)?\)/.test(fn('gbSlotHtml')) && /gbItemFxText\(e\)/.test(fn('gbSlotHtml')), 'the slot: value and effect text');
+    T.ok(/WL\.itemValueStats\(x\.id, x\.it\.stats(, cfg)?\)/.test(fn('gbHitsHtml')) && /WL\.itemFxText/.test(fn('gbHitsHtml')), 'the item list: value and effect text');
+    T.ok(/WL\.gearPrepull\(g(, cfg)?\)/.test(fn('gbSummaryHtml')), 'the summary: all together');
+    // Round 349: Best combination and Compare fight with WL.gearSwapCfg (app/gear-builder.js): the gear after the swap is worn
+    // (cfg.gearBuilder), so with the gear builder on the engine counts the new item's Use itself; off, the change is added to cfg.extra.
+    T.ok(/WL\.gearSwapCfg\(/.test(fn('gbOptCfg')), 'Best combination fights with the change');
+    T.ok(/WL\.gearSwapCfg\(/.test(fn('gbCompare')) && /Use before the pull/.test(fn('renderGbCmp')), 'Compare fights with the change and says so');
     T.ok(/WL\.equippedItemFx[\s\S]*WL\.itemFxText\(x\.fx, cfg\)/.test(fn('renderTrinketUse')), 'the worn items\' effects box lists it');
-    T.ok(/c\.extra = Object\.assign\(\{\}, c\.extra\)/.test(fn('gbExtraAdd')) || /function gbExtraAdd\(c, d\) \{ c\.extra = Object\.assign\(\{\}, c\.extra\)/.test(APP), 'the change goes into a copy of the settings');
+    var on = WL.gearSwapCfg(cf, G, 'mainHand', { id: HM }), offG = Object.assign({}, G, { on: false }), off = WL.gearSwapCfg(Object.assign({}, cf, { gearBuilder: offG }), offG, 'mainHand', { id: HM });
+    T.ok(st(on.cfg).int === st(cf).int && st(off.cfg).int === st(Object.assign({}, cf, { gearBuilder: offG })).int, 'Rod → Headmaster\'s: the same Intellect in the fight (−20 on the sheet, +20 Use), builder on or off');
+    T.ok(!(cf.extra || {}).int && !(on.cfg.extra || {}).int && off.cfg.extra.int === 20, 'on: the Use comes from the worn item (not twice); off: +20 with your buffs, in a copy of the settings');
   });
 })();

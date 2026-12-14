@@ -145,7 +145,9 @@ stat = (base + race + gear + raid buffs + consumables + pre-pull item buffs) × 
   Cerebral Cortex Compound (round 318, user): its +25 Intellect adds on top of Elixir of the Owl, Arcane Intellect and the
   foods (rounds 249–317 it followed the elixir rule).
 - **Headmaster's Charge** worn: its Use, put up before the pull, is +20 Intellect for the whole fight; it stacks with Arcane
-  Intellect and the elixirs (section 15, Other gear with an effect).
+  Intellect and the elixirs (section 15, Other gear with an effect). It does not stack with another Headmaster's Charge:
+  with Buffs → Headmaster's Charge (party member) on (off by default), that buff gives the +20 Intellect, worn staff or not,
+  and your own Use adds nothing (section 13).
 
 **Mana and health**
 
@@ -884,11 +886,17 @@ threat = damage × (1 − Suppression 4% per point) × spell factor
 | Atiesh aura (Druid) | Druid | off | 11 mana every 5 s (a Druid in your party holds Atiesh) |
 | Dark Inspiration | Priest | off | +15% Spirit (a Shadow Priest in your party; assumed up the whole fight) |
 | Blood Pact (another Warlock) | Warlock | off | +42 Stamina (another Warlock's Imp in your party) |
+| Headmaster's Charge (party member) | Item | off | +20 Intellect (another party member uses Headmaster's Charge before the pull; your own Headmaster's Charge Use then adds nothing: it does not stack) |
 | Power Infusion | Priest | off | +20% spell damage for 15 s (3 min cooldown per Priest); cast on you when you pop your cooldowns |
 <!-- /gen:buffs -->
 
 - **Totems.** Windfury Totem and Flametongue Totem are not in the list: they only affect players, not your demon.
 - **Power Infusion** is cast on you when you use your cooldowns (section 15) and again whenever it is ready.
+- **Headmaster's Charge (party member)**: another party member uses Headmaster's Charge before the pull (+20 Intellect,
+  15 min). Counted like Arcane Intellect (Blessing of Kings multiplies it; crit and mana follow), whether you wear the staff
+  or not. Two Headmaster's Charge buffs do not stack: while it is on, your own staff's Use adds nothing, and the staff counts
+  its item stats only (in the fights, the gear builder's values, Compare, Best combination and What should I get next?).
+  Not part of the Max buffs or the Full buffs preset.
 - Buffs that are personal in Forever are not available to you from others: Shadow Weaving, Improved Scorch, Winter's
   Chill, Stormstrike and another Warlock's Improved Shadow Bolt.
 - Forever has no world buffs.
@@ -1188,7 +1196,7 @@ made before round 342 open with it on (the summons counted then). The Arcanite D
 | Ancient Cornerstone Grimoire (off hand, Onyxia's Lair) | The same Use as Book of the Dead (its tooltip: "Summons a Skeleton that will protect you for 1 min. (15 Min Cooldown)"): the same Summoned Skeleton, only with Count item summons on (off by default). Its stats count always (round 342). |
 | Soulrip Staff (two-handed, +94 spell power, +15 Intellect, +31 Spirit) | Like Lord Sakrasis' Scepter, each spell you cast that lands on an enemy rolls (curses, DoT and channel casts too; never a tick, Life Tap or Hellfire): 2 procs a minute on cast time, at least 1.5 s (a guess: the tooltip gives no rate), at most one a second. Each deals 82–114 Shadow damage like a trinket hit (no spell power; your spell hit and crit × 1.5; Curse of the Elements), three times as much against Undead. The 98 mana it drains from the target is not counted. |
 | Eventide Blade (main hand) / Footwraps of the Fallen Watch / Gharalis' Nightmare (neck) | +12 / +19 / +23 spell power against Undead, only with Boss type Undead (their other stats always). Gharalis' Nightmare's attack power and Charm resistance do nothing here. |
-| Headmaster's Charge (two-handed, +90 spell power, +30 Stamina, +20 Spirit) | Use (15 min, 10 min cooldown): +20 Intellect to your party. Used before the pull and up the whole fight: +20 Intellect for you, counted once, added with your raid buffs like Arcane Intellect (Blessing of Kings multiplies it; crit, mana and your demon's mana regeneration follow). It stacks with Arcane Intellect, elixirs and everything else (user, as it is in game today). No global cooldown, no cast in the fight, no setting, no cooldown shared with trinkets. It is a buff, so it is not in the sheet (gear) values. Source: the in-game tooltip. |
+| Headmaster's Charge (two-handed, +90 spell power, +30 Stamina, +20 Spirit) | Use (15 min, 10 min cooldown): +20 Intellect to your party. Used before the pull and up the whole fight: +20 Intellect for you, counted once, added with your raid buffs like Arcane Intellect (Blessing of Kings multiplies it; crit, mana and your demon's mana regeneration follow). It stacks with Arcane Intellect, elixirs and everything else (user, as it is in game today), but not with another Headmaster's Charge: with Buffs → Headmaster's Charge (party member) on, your own Use adds nothing (section 13). No global cooldown, no cast in the fight, no setting, no cooldown shared with trinkets. It is a buff, so it is not in the sheet (gear) values. Source: the in-game tooltip. |
 
 **Set bonuses with an effect** (the gear builder's items; their plain stat bonuses count like item stats):
 

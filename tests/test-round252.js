@@ -127,7 +127,8 @@
     T.ok(/gbWield\(g\)/.test(load), 'every loaded set (saved, Pre-raid BiS, Max Pre-BiS) goes through gbWield');
     T.ok(/slot === 'mainHand' \? gbWield\(g\)/.test(app), 'picking a weapon from the list goes through gbWield (gbPutOn since round 297)');
     T.ok(/s\.key === 'mainHand' \? gbWield\(gb\(\)\)/.test(fn('gbEquip')), 'a weapon typed in goes through gbWield');
-    T.ok(/gbWield\(g\)/.test(fn('gbOptWear')) && /WL\.gearFixWeapon\(after\)/.test(fn('gbOptCfg')), 'Best combination: simulated and worn with the weapon\'s enchant');
+    // round 349: gbOptCfg builds its settings with WL.gearSwapCfg → WL.gearSwapAfter (app/gear-builder.js), which puts the enchant on
+    T.ok(/gbWield\(g\)/.test(fn('gbOptWear')) && /WL\.gearSwapCfg\(/.test(fn('gbOptCfg')) && /WL\.gearFixWeapon\(after\)/.test(String(WL.gearSwapAfter)), 'Best combination: simulated and worn with the weapon\'s enchant');
     T.ok(!/expensive/i.test(app.replace(/isn't expensive/g, '')), 'nothing on the page calls an enchant expensive (the user\'s quote aside)');
   });
 

@@ -179,13 +179,77 @@ WL.gearManualFor = function (gb, cfg, k, value) {
 // Round 300: `prepull` = what the pre-pull buffs of the worn items change by (Headmaster's Charge's Use: { int, spi, sta };
 // buffs, so not in the sheet values).
 WL.gearSwapDelta = function (gb, slotKey, entry, cfg) {
-  var after = JSON.parse(JSON.stringify(gb || {})); after.slots = after.slots || {};
-  if (entry) after.slots[slotKey] = entry; else delete after.slots[slotKey];
-  if (entry && slotKey === 'mainHand' && JSON.stringify(entry) !== JSON.stringify(((gb || {}).slots || {}).mainHand || null)) WL.gearFixWeapon(after);
+  return WL.gearSwapDiff(gb, WL.gearSwapAfter(gb, slotKey, entry), cfg);
+};
+// Round 349: the gear-builder state `gb` with the swap made (a copy; `gb` stays): `picks` = { slotKey: entry | null (empty it) },
+// or (gb, slotKey, entry) for one slot. Another weapon in the main hand gets its enchant and empties the off hand as the gear
+// builder does it (WL.gearFixWeapon).
+WL.gearSwapAfter = function (gb, picks, entry) {
+  if (typeof picks === 'string') { var one = {}; one[picks] = entry || null; picks = one; }
+  var after = JSON.parse(JSON.stringify(gb || {})); after.slots = after.slots || {}; after.enchants = after.enchants || {};
+  Object.keys(picks || {}).forEach(function (k) { if (picks[k]) after.slots[k] = picks[k]; else delete after.slots[k]; });
+  var mh = (picks || {}).mainHand;
+  if (mh && JSON.stringify(mh) !== JSON.stringify(((gb || {}).slots || {}).mainHand || null)) WL.gearFixWeapon(after);
+  return after;
+};
+// What the Sheet (gear) values (delta) and the worn items' pre-pull buffs (prepull) change by from gear `gb` to gear `after`.
+WL.gearSwapDiff = function (gb, after, cfg) {
   var a = WL.gearSheet(gb, cfg), b = WL.gearSheet(after, cfg), d = {};
   WL.GEAR_STAT_KEYS.forEach(function (k) { d[k] = WL.gearRound(b.sheet[k] - a.sheet[k]); });
-  var pa = WL.gearPrepull(gb), pb = WL.gearPrepull(after), pp = {}; Object.keys(pa).forEach(function (k) { pp[k] = pb[k] - pa[k]; });
+  var pa = WL.gearPrepull(gb, cfg), pb = WL.gearPrepull(after, cfg), pp = {};   // cfg: round 350 (a party member's Headmaster's Charge)
+  Object.keys(pa).forEach(function (k) { pp[k] = pb[k] - pa[k]; });
   return { delta: d, prepull: pp };
+};
+// Round 349 (user: "couldn't get the sim to value Jewel of the Guard Captain over Royal Seal of Eldre'Thalas with the zone set
+// to Forest / Grassland"): the settings `cfg` with a gear swap made, for a fight. The engine takes the plain stats from cfg.gear
+// but every item EFFECT (a trinket's equip / proc / use, a weapon's proc, set effects, weapon enchant effects, the pre-pull Use,
+// HP5) from cfg.gearBuilder: so the copy gets cfg.gear + what the sheet changes by AND cfg.gearBuilder = the gear after the swap.
+// Rounds 148–348 ("compare", Best combination) changed cfg.gear only: the new item's effects never counted (Jewel's +16 spell
+// power in Forest areas), the old one's still did. `gb` = the gear `cfg` wears (cfg.gearBuilder; in a gear-list mode the build's
+// own list, WL.cfgFor); `picks` / `entry` as in WL.gearSwapAfter. With the gear builder off neither side has effects (the
+// gear builder keeps `on`): the pre-pull change is then added with your buffs (cfg.extra), as the stat weights do; with it on
+// the engine counts the pre-pull Use from the worn items itself (not twice). cfg.gearMode stays: null / custom, or a list mode
+// already applied ('p1Bis:applied' …, which WL.cfgFor leaves alone); a list mode not yet applied becomes null (these numbers).
+// → { cfg, after, delta, prepull }.
+WL.gearSwapCfg = function (cfg, gb, picks, entry) {
+  var after = WL.gearSwapAfter(gb, picks, entry), sw = WL.gearSwapDiff(gb, after, cfg), c = JSON.parse(JSON.stringify(cfg));
+  c.gear = c.gear || {};
+  WL.GEAR_STAT_KEYS.forEach(function (k) { c.gear[k] = WL.gearRound((+c.gear[k] || 0) + sw.delta[k]); });
+  after.on = !!(gb && gb.on); c.gearBuilder = after;
+  if (!after.on) {
+    c.extra = Object.assign({}, c.extra);
+    ['int', 'spi'].forEach(function (k) { if (sw.prepull[k]) c.extra[k] = (c.extra[k] || 0) + sw.prepull[k]; });
+  }
+  if (WL.isGearListMode && WL.isGearListMode(c.gearMode)) c.gearMode = null;
+  return { cfg: c, after: after, delta: sw.delta, prepull: sw.prepull };
+};
+// Round 349: a rough spell-power worth of the effects of gear `gb` (as worn, on or off) — trinkets' equip / proc / use, other
+// items' effects (WL.ITEM_FX), weapon enchant effects, set spell power against a kind of enemy — in this fight (cfg: boss type,
+// zone, item summons). For the stat-weight estimates; the fights count the effects themselves.
+WL.gearFxWorth = function (gb, cfg) {
+  var on = { gearBuilder: Object.assign({}, gb || {}, { on: true }) }, slots = (gb || {}).slots || {}, v = 0;
+  ['trinket1', 'trinket2'].forEach(function (k) {
+    var e = slots[k], id = e && (e.id != null && !e.custom ? e.id : e.custom && e.custom.id), fx = id != null && WL.TRINKET_FX && WL.TRINKET_FX[id];
+    if (fx) v += WL.trinketSpWorth(fx, cfg);
+  });
+  if (WL.equippedItemFx) WL.equippedItemFx(on).forEach(function (x) { v += x.fx.equip ? WL.trinketSpWorth(x.fx, cfg) : WL.itemFxAbout(x.fx, cfg); });
+  if (WL.equippedEnchantFx) WL.equippedEnchantFx(on).forEach(function (x) { v += x.fx.about || 0; });
+  if (WL.setEquipFx) WL.setEquipFx(on).forEach(function (x) { v += WL.trinketSpWorth({ equip: x.equip }, cfg); });
+  return v;
+};
+// Round 349: what an item's own effect is roughly worth in spell power (as WL.gearFxWorth counts it), for the item lists.
+WL.itemFxWorth = function (id, cfg) {
+  if (id == null) return 0;
+  var t = WL.TRINKET_FX && WL.TRINKET_FX[id], f = WL.ITEM_FX && WL.ITEM_FX[id];
+  return (t ? WL.trinketSpWorth(t, cfg) : 0) + (f ? (f.equip ? WL.trinketSpWorth(f, cfg) : WL.itemFxAbout(f, cfg)) : 0);
+};
+// Round 349: a signature of the effects gear `gb` brings into the fight (trinkets, other items, sets, enchants, Life Tap, HP5):
+// two gears with the same signature fight the same, stats aside.
+WL.gearFxKey = function (gb) {
+  var c = { gearBuilder: Object.assign({}, gb || {}, { on: true }) }, ids = function (l) { return (l || []).map(function (x) { return x.slot + ':' + (x.id != null ? x.id : x.fx && x.fx.name); }); };
+  return JSON.stringify([ids(WL.equippedTrinkets ? WL.equippedTrinkets(c) : []), ids(WL.equippedItemFx ? WL.equippedItemFx(c) : []),
+    (WL.equippedSetFx ? WL.equippedSetFx(c) : []).map(function (x) { return x.slot || x.name; }), (WL.setEquipFx ? WL.setEquipFx(c) : []).map(function (x) { return x.name; }),
+    ids(WL.equippedEnchantFx ? WL.equippedEnchantFx(c) : []), WL.gearTapPct ? WL.gearTapPct(c) : 0, WL.gearHp5 ? WL.gearHp5(c) : 0]);
 };
 
 // Round 148: an item's (or enchant's) worth for a build from its stat weights (DPS per 1 of each stat, as in the results

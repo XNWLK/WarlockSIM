@@ -129,7 +129,9 @@
     });
     T.ok(/\$\('o_itemSummons'\)\.checked = !!cfg\.itemSummons;/.test(app) && /cfg\.itemSummons = \$\('o_itemSummons'\)\.checked;/.test(app), 'app.js shows and reads it (both layouts)');
     T.ok(/cfg\.itemSummons = D\.itemSummons;/.test(app), 'app.js: resetting Fight & pets resets it');
-    T.ok(/WL\.itemFxAbout\(WL\.ITEM_FX\[x\.id\], cfg\)/.test(app) && /WL\.itemFxAbout\(x\.fx, a\.cfg\)/.test(ng), 'the gear builder\'s list and next gear value the Book\'s use through WL.itemFxAbout');
+    // round 349: through WL.itemFxWorth (the list, the slots) and WL.gearFxWorth (next gear, compare), app/gear-builder.js
+    T.ok(/WL\.itemFxWorth\(x\.id, cfg\)/.test(app) && /WL\.gearFxWorth\(gb, a\.cfg\)/.test(ng) && /WL\.itemFxAbout\(f, cfg\)/.test(String(WL.itemFxWorth)) && /WL\.itemFxAbout\(x\.fx, cfg\)/.test(String(WL.gearFxWorth)) &&
+      WL.itemFxWorth(BOOK, {}) === 0 && WL.itemFxWorth(BOOK, { itemSummons: true }) === WL.ITEM_FX[BOOK].about, 'the gear builder\'s list and next gear value the Book\'s use through WL.itemFxAbout');
     T.ok(/WL\.itemSummonOff\(cfg, u\)\) return;/.test(app), 'the cooldown timeline shows no row for a summon that is off');
     if (col) T.ok(/itemSummons: 'o_itemSummons'/.test(col) && /'levelResist', 'resModel', 'itemSummons'\]/.test(col), 'new layout: listed under what changed since the run, undone with Fight & pets');
     if (ls) T.ok(/i: WL\.shareDefaults \? WL\.shareDefaults\(\)\.i : false/.test(ls), 'the layout switch carries i');
