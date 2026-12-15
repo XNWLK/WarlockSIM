@@ -84,7 +84,9 @@ window.WL = window.WL || {};
         values.hit = pv;
         if (hasCoe) { step('With Curse of the Elements on the boss', f(pv) + ' ' + x2(coe), f(pv * coe)); values.onBoss = pv * coe; }
         step('A crit', petCritText(false) + ' = ' + f(petCritOf(false), 2) + '%, deals × ' + cb.critMultiplier, f((values.onBoss || pv) * cb.critMultiplier));   // round 244
-        notes.push('It misses with your miss chance (' + f(100 - stats.hitPct) + '%). ' + (ps.cast ? ps.cast + ' s cast, not shortened by haste' : 'Instant, ' + ps.cd + ' s cooldown') + ', ' + ps.cost + ' mana of the demon\'s own.');
+        // Round 359 (2026-12-15, a public combat-log study, EV-0302; Xn: "yes") [A152]: the cast follows your Berserking and the world buff, not your gear's haste.
+        var psm = stats.speedMult || 1;
+        notes.push('It misses with your miss chance (' + f(100 - stats.hitPct) + '%). ' + (ps.cast ? ps.cast + ' s cast' + (psm !== 1 ? ' ÷ ' + psm.toFixed(2) + ' world buff = ' + f(ps.cast / psm, 2) + ' s' : '') + '; your Berserking (Troll) shortens it while up, your gear\'s haste does not' : 'Instant, ' + ps.cd + ' s cooldown') + ', ' + ps.cost + ' mana of the demon\'s own.');
         notes.push('The demon\'s spell power follows yours as it is at that moment: a Spellblasting potion or Blood Fury raises it.');
         var drgP = WL.activeConsumables(cfg).filter(function (c) { return c.guardian; })[0];   // round 332 [A147]
         if (drgP && ps.school === 'fire') { values.fbPerStack = drgP.guardian.flameBuffet.perStack * ps.coef; notes.push(drgP.name + ' (on): each Flame Buffet stack on the boss adds ' + f(values.fbPerStack) + ' (' + drgP.guardian.flameBuffet.perStack + ' × ' + ps.coef + ') to every hit, after the demon\'s bonuses and before Curse of the Elements, resists and the crit.'); }
@@ -110,6 +112,9 @@ window.WL = window.WL || {};
         step('Crit', (m.critPct ? m.critPct + '% own + ' : '') + (m.inheritSpellCrit ? petCritText(true) : '') + ' − ' + tbm.critSuppressionPct + '%; deals × 2', f(critCh, 2) + '% → ' + f(sw * 2));
         step('Normal hit', 'the rest', f(Math.max(0, 100 - miss - tbm.dodgePct - tbm.glancePct - critCh), 2) + '% → ' + f(sw));
         notes.push('Master Demonologist and Curse of the Elements do not apply to melee. ' + (PCR.fromOwner ? 'Her crit is your spell crit (the same as for her spells, without spell-specific talents such as Malevolence)' : 'Her crit is her own ' + PCR.ownMeleePct + '% plus your gear\'s crit (as live; your Intellect, buffs and consumables do not count)') + ', less 4.8% against a level-63 boss.');
+        // Round 359 (2026-12-15, a public combat-log study, EV-0302; Xn: "yes") [A152]: the swing interval; a swing's damage stays the same.
+        var msm = stats.speedMult || 1;
+        notes.push('A swing every ' + m.swing + ' s' + (msm !== 1 ? ' ÷ ' + msm.toFixed(2) + ' world buff = ' + f(m.swing / msm, 2) + ' s' : '') + '; your Berserking (Troll) makes them faster while up, your gear\'s haste does not. A faster swing deals the same damage.');
         return { title: pc.name + ' melee', steps: steps, notes: notes, values: values };
       }
       if (pk === 'brand') {
@@ -347,8 +352,8 @@ window.WL = window.WL || {};
     var castParts = [];
     if (s.kind === 'channel') castParts.push('Channelled for ' + s.duration + ' s (haste does not shorten it)');
     else if (e.cast > 0) {
-      var hf = 1 + stats.hastePct / 100, redBy = s.cast - e.cast;
-      castParts.push('Cast ' + f(e.cast / hf, 2) + ' s' + (redBy > 1e-9 || stats.hastePct ? ' (' + s.cast + ' s' + (redBy > 1e-9 ? ' − ' + f(redBy, 1) + ' s ' + (bk === 'corruption' ? 'Improved Corruption' : 'Bane') : '') + (stats.hastePct ? ', ÷ ' + hf.toFixed(2) + ' haste' : '') + ')' : ''));
+      var hsm = stats.speedMult || 1, hf = (1 + stats.hastePct / 100) * hsm, redBy = s.cast - e.cast;   // round 359: × the world buff [A153]
+      castParts.push('Cast ' + f(e.cast / hf, 2) + ' s' + (redBy > 1e-9 || stats.hastePct || hsm !== 1 ? ' (' + s.cast + ' s' + (redBy > 1e-9 ? ' − ' + f(redBy, 1) + ' s ' + (bk === 'corruption' ? 'Improved Corruption' : 'Bane') : '') + (stats.hastePct ? ', ÷ ' + (1 + stats.hastePct / 100).toFixed(2) + ' haste' : '') + (hsm !== 1 ? ', ÷ ' + hsm.toFixed(2) + ' world buff' : '') + ')' : ''));
     } else castParts.push(s.cast > 0 ? 'Instant with your talents' : 'Instant');
     castParts.push(f(e.cost, 0) + ' mana' + (e.cost < s.cost ? ' (' + s.cost + ' − Cataclysm)' : ''));
     if (e.cd) castParts.push(f(e.cd, 0) + ' s cooldown' + (e.cd < s.cd ? ' (' + s.cd + ' s − Decimation)' : ''));

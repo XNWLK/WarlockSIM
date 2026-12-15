@@ -441,7 +441,7 @@
   function vec(r, cfg) {
     var s = WL.computeStats(r.build, r.race, cfg);
     return { sp: s.sp, shadow: (s.schoolSp || {}).shadow || 0, fire: (s.schoolSp || {}).fire || 0, hitPct: s.hitPct, critPct: s.critPct, hastePct: s.hastePct, int: s.int,
-      pierce: s.pierce, spellPen: s.spellPen || 0, spi: s.spi, mp5: s.mp5, sta: s.sta, m: JSON.stringify(s.mult || null) };
+      pierce: s.pierce, spellPen: s.spellPen || 0, spi: s.spi, mp5: s.mp5, sta: s.sta, m: JSON.stringify(s.mult || null) + '|' + (s.speedMult || 1) };   // round 359 (2026-12-15, EV-0302): the world buff's speed has no weight → no estimate [A153]
   }
   function shares(r) {           // the row's damage by school: school spell power counts as spell power for that share
     var sh = 0, fi = 0, by = r.bySpell || {};

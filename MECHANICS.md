@@ -55,8 +55,9 @@ resist rolls and pet rolls each use their own stream, so changing one stat does 
 
 **Casting**
 
-- Cast time = the spell's cast time after talents ÷ (1 + haste %), and ÷ 1.10 on top of that while Berserking is up.
-- Global cooldown = 1.5 s, shortened by haste and Berserking in the same way, never below 1.0 s. Every spell and Life
+- Cast time = the spell's cast time after talents ÷ (1 + haste %), ÷ 1.15 on top of that with the world buff on
+  (Warchief's Blessing / Might of Stormwind, section 14; since 2026-12-15), and ÷ 1.10 on top of that while Berserking is up.
+- Global cooldown = 1.5 s, shortened by haste, the world buff and Berserking in the same way, never below 1.0 s. Every spell and Life
   Tap uses it, except the things listed as "off the global cooldown".
 - Channels last their full duration, and DoTs keep their duration and tick interval: haste shortens neither.
 - A spell's mana is paid when the cast starts. A spell that misses still costs its mana and its time.
@@ -201,7 +202,8 @@ crit chance = sheet crit
 
 **Agility** does nothing: your demon crits with its own crit and your gear's crit (section 7), so the sim has no Agility.
 
-**Haste** = gear + consumables + Spellstone 2%. Berserking is applied on top during the fight (section 1).
+**Haste** = gear + consumables + Spellstone 2%. Berserking and the world buff (15%, since 2026-12-15) are applied on top,
+each as a factor of its own (section 1); they are not part of the haste % on the sheet.
 
 **MP5** = gear + Blessing of Wisdom 40 + Mana Spring Totem 25 (+6.25 with Restorative Totems) + consumables + weapon oil.
 It is paid out evenly, 1/5 of it each second, also while casting.
@@ -520,6 +522,12 @@ Demons are simulated as their own actors: they cast, swing, miss, crit and run o
 - Attack power: that same spell power ÷ 6. 14 attack power = 1 damage per second.
 - Both follow your spell power as it is at that moment, including the Spellblasting potion and Blood Fury.
 - Spell hit = your hit chance. Melee hit = 8/17 of your spell hit (see the table below).
+- Speed (since 2026-12-15, a public combat-log study): your Berserking (÷ 1.10 while up) and the world buff (÷ 1.15)
+  shorten the Imp's Firebolt cast and the time between a demon's swings, as they do your casts. The logs: Firebolt
+  1.98 → 1.82 s under Berserking and 2.00 → 1.74 s with the world buff; swings the same. A cast, or the time to the next
+  swing, is set by your speed at the moment it starts (a Berserking that starts or ends during it does not change it). A
+  faster swing deals the same damage. *Your gear's haste, the Spellstone and haste consumables are assumed not to reach the
+  demon (not measured).* Until 2026-12-15 nothing changed a demon's cast or swing speed.
 - Crit, as in the game now: the demon's own crit (0.7% for melee, 0 for spells) plus your gear's "+X% crit" — the
   character sheet's crit less its 1.7% base and your Intellect's share. Your Intellect, buffs, consumables, oils and
   racials do not count. A demon's spell crit deals × 1.5. (A change that gives demons your whole spell crit is announced
@@ -531,7 +539,8 @@ Demons are simulated as their own actors: they cast, swing, miss, crit and run o
 Succubus' Shadow, the Imp's Fire) × Curse of the Elements (spells only, not melee). Demons get nothing from Improved
 Shadow Bolt, Shadow and Flame, Demonic Sacrifice or Spell Pierce. While the boss has resistance left (before Curse of the Elements) their spells are resisted: Firebolt fully or not at all, Lash of Pain and Demonic Brand partially (section 11).
 
-**Imp.** Casts Firebolt back to back (2 s cast, not shortened by haste) for as long as it has mana. Improved Imp multiplies
+**Imp.** Casts Firebolt back to back (2 s cast; your gear's haste does not shorten it, your Berserking and the world buff
+do, see above; until 2026-12-15 nothing did) for as long as it has mana. Improved Imp multiplies
 the whole hit.
 
 ```
@@ -658,7 +667,7 @@ racials, so you can read off what each race adds.
 | Eureka! (Gnome) | 2 min cooldown, 8 s. Every damaging spell that finishes while it is up costs 10% less mana and deals +10%, added to its talent group (section 3): a spell with a cast time when the cast is complete, an instant when it is cast. A cast that is still going when the 8 s end gets nothing. A channel costs 10% less when it starts inside the 8 s, and each of its ticks that comes while Eureka! is up gets +10%. DoT ticks get nothing. The sim starts Eureka! right before a direct spell or channel of at least 1.4 s, under the default cooldown setting only when that cast is a filler of the priority (section 15, When cooldowns are used). |
 | Command (Orc) | Your demon deals 5% more damage: its spells, its melee and the Demonic Brand bonus. |
 | Blood Fury (Orc) | 2 min cooldown, 15 s: your spell power × 1.10, the Shadow-only and Fire-only part too (a public combat-log study, round 314). That also raises what your demon gets from you, the Demonic Brand hit (its Shadow spell power as a whole; rounds 51–313 left the Shadow-only part of it unscaled), and a Bane of Doom that explodes while it is up. |
-| Berserking (Troll) | 3 min cooldown, 15 s: 10% haste. Shortens casts and the global cooldown. |
+| Berserking (Troll) | 3 min cooldown, 15 s: 10% haste. Shortens casts and the global cooldown, and (since 2026-12-15) your demon's Firebolt casts and swing intervals (section 7). |
 | Regeneration (Troll) | Round 318: 20% of its health regeneration keeps going in combat — 0.2 × 1.2 × 1.517 × the Spirit table rate every 2.02 s (section 10); it only matters when your health runs short. |
 | Touch of the Grave (Undead) | Each landed cast of a damaging spell (a direct spell, a DoT when it is applied, a drain or Wrack when it starts - never a tick, a curse, Life Tap, Hellfire's or Rain of Fire's cast) has a 30% chance to deal 4% of your maximum health as Shadow damage and heal you for that amount × 1.25 × the leech factor (section 10; round 318). After it happens it cannot happen again for 15 s. |
 
@@ -909,7 +918,8 @@ threat = damage × (1 − Suppression 4% per point) × spell factor
   Not part of the Max buffs or the Full buffs preset.
 - Buffs that are personal in Forever are not available to you from others: Shadow Weaving, Improved Scorch, Winter's
   Chill, Stormstrike and another Warlock's Improved Shadow Bolt.
-- Forever has no world buffs.
+- World buffs: until 2026-12-15 the sim said "Forever has no world buffs". Since then Warchief's Blessing / Might of
+  Stormwind is an option among the consumables (section 14, off by default).
 
 <!-- gen:debuffs -->
 | Debuff | From | Default | Effect in the sim |
@@ -970,6 +980,7 @@ exclude each other in Forever is assumed.*
 | Thorium Grenade | Engineering | off | 300–500 Fire, 1 min cooldown | Dense Dynamite |
 | Arcanite Dragonling | Engineering | off | A dragonling for 60 s at the pull (1 h cooldown): 115 melee every 2 s (5% crits), Flame Buffet 80 Fire (each stack: +80 × coefficient to your Fire spells, up to 5) and Flame Breath 305 Fire | — |
 | Demonic / Dark Rune | Rune | off | 1200 mana for 800 health, 2 min cooldown | — |
+| Warchief's Blessing / Might of Stormwind | World buff | off | 15% cast speed (also your demon's casts and swings), +300 health, 10 mana every 5 s (its tooltip: no effect in a raid instance) | — |
 <!-- /gen:consumables -->
 
 - **Spellstone / Firestone.** Each build uses one: the Major Spellstone (+2% haste, +21 Shadow spell power) or the Major
@@ -1018,6 +1029,18 @@ exclude each other in Forever is assumed.*
   - **Measured** (the page's settings with Engineering, 180 s, 4,000 paired fights): Fire Demonology +57 DPS (+6.1%),
     the Incinerate builds +30 to +31 (+3.4%), the Shadow builds +9 to +13 (+1.0 to +1.4%). The dragonling's own damage is
     about 13.7 DPS over the fight; the rest is its Flame Buffet stacks on your Fire spells, less the use's global cooldown.
+- **Warchief's Blessing / Might of Stormwind** (world buff, since 2026-12-15; off by default; one option, the same for Horde
+  and Alliance). Its tooltip: +300 health, "15% haste to all spells and attacks", 10 mana every 5 s. In the sim, for the
+  whole fight:
+  - Your cast times and global cooldown ÷ 1.15, a factor of its own: it multiplies with your haste % and with Berserking
+    (Shadow Bolt 3 s → 2.61 s; with 2% haste and Berserking 3 ÷ (1.02 × 1.15 × 1.10) = 2.33 s). Channels and DoTs keep
+    their times, as with any haste.
+  - Your demon's Firebolt cast and swing interval ÷ 1.15 (section 7; the logs: Firebolt 2.00 s → 1.74 s).
+  - +300 maximum health (more room for Life Tap; an Undead's Touch of the Grave grows with it) and 10 mana every 5 s.
+  - Its tooltip also says "No effect while in a raid instance": the sim does not check where you fight; the option says
+    whether it is up.
+  - Measured (the page's settings, each build's own race and Phase 1 BiS gear, 20,000 fights): the Demonology and
+    Incinerate builds +123 to +135 DPS (+11.7 to +12.3%), Wrack DS +43 (+3.9%: Wrack and the DoTs are not sped up).
 
 ---
 

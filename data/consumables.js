@@ -19,14 +19,16 @@
 //   oil (weapon oil; stacks with the Spellstone/Firestone), buildOil (the build's own stone) / stone (round 271: that
 //   WL.OILS stone for every build) / stoneIds (round 271: the items whose tooltips the auto stone shows), spPotion {sp, duration} (popped with the other cooldowns:
 //   options.activesPolicy, then on cooldown),
-//   manaRestore {amount | pct} (used when the missing mana ≥ the amount), cd (s), cdGroup ('potion' | 'rune').
+//   manaRestore {amount | pct} (used when the missing mana ≥ the amount), cd (s), cdGroup ('potion' | 'rune'),
+//   speedPct (round 359: cast speed as a factor of its own, × (1 + speedPct / 100), for you and your demon; not in hastePct),
+//   maxHealth (round 359: flat health).
 // Not included: Elixir of Greater Firepower (only its recipe exists in Forever; item 21546 is now Elixir of Holy Power),
-//   healing/melee/protection consumables, world buffs (not consumables),
+//   healing/melee/protection consumables, world buffs (not consumables; round 359: Warchief's Blessing / Might of Stormwind is in, at the end),
 //   Superior Mana Potion (user round 12: not needed), smaller versions of a consumable (user, round 87: only the biggest of
 //   each — removed Arcane Elixir, Minor Arcane Elixir, Mageblood Elixir, Sagefish Delight, Wizard Oil; round 237: Nightfin Soup, Runn Tum Tuber Surprise; the smaller
 //   Spellblasting potions were never added), Flask of Distilled Wisdom, Elixir of Greater Intellect, Elixir of Cunning,
 //   Elixir of Greater Spirit and Brilliant Mana Oil (user, round 90: not wanted), Elixir of the Whale (the same as Elixir of
-//   Sages), Wicked Smoothie (+20 Spirit food; user, round 237: not picked), world buffs (user, round 237: no), Elixir of the Sages (+18 Int / Spi; user,
+//   Sages), Wicked Smoothie (+20 Spirit food; user, round 237: not picked), world buffs (user, round 237: no; round 359: the one at the end), Elixir of the Sages (+18 Int / Spi; user,
 //   round 91 — Elixir of Sages, +25 Spirit +2% crit, stays), Dark Iron Bomb (Forever tooltip says 9661 Fire vs Classic 344–456:
 //   a data error, removed by the user in round 16).
 // Icons: Forever item XML `icon`, except 4 elixirs whose Forever DB icon differs from the in-game one (user, round 12):
@@ -202,4 +204,16 @@ WL.CONSUMABLES = {
   // ---------------- Runes (own 2 min cooldown) ----------------
   demonicRune:         { on: false, id: 12662, icon: 'inv_misc_rune_04', cat: 'Rune', group: 'rune', name: 'Demonic / Dark Rune', desc: '1200 mana for 800 health, 2 min cooldown', manaRestore: { amount: 1200 }, healthCost: 800, cd: 120, cdGroup: 'rune',
                          text: 'Restores 1200 mana at the cost of 800 life. (2 Min Cooldown)' },
+
+  // ---------------- World buff ----------------
+  // Round 359 (2026-12-15, a public combat-log study, EV-0302; Xn: "yes"): Warchief's Blessing (Horde, 16609) / Might of
+  // Stormwind (Alliance, 460939), one toggle, off by default (rounds 1–358: no world buffs). Wowhead Forever tooltips (read
+  // 2026-12-15): "Increases hitpoints by 300. 15% haste to all spells and attacks. 10 mana regen every 5 seconds. No effect
+  // while in a raid instance." (their haste auras 1304594 / 1304678). The logs: the Imp's Firebolt 2.00 s → 1.74 s with it,
+  // a demon's swings 15% faster. speedPct = a speed factor of its own: × (1 + 15 / 100) on your cast times and GCD (like
+  // Berserking's, not added to hastePct) and on your demon's casts and swings (engine/stats.js speedMult, engine/sim.js);
+  // maxHealth = flat health after Stamina; mp5 as any consumable. "No effect while in a raid instance" is not modelled: the
+  // toggle says it is up, for the whole fight. The group is named as the page shows it (one slot of its own).
+  worldBuff:           { on: false, id: 16609, icon: 'spell_arcane_teleportorgrimmar', cat: 'World buff', group: 'World buff', name: "Warchief's Blessing / Might of Stormwind", desc: "15% cast speed (also your demon's casts and swings), +300 health, 10 mana every 5 s (its tooltip: no effect in a raid instance)", speedPct: 15, maxHealth: 300, mp5: 10,
+                         text: 'Increases hitpoints by 300. 15% haste to all spells and attacks. 10 mana regen every 5 seconds. No effect while in a raid instance. (Might of Stormwind, 460939: the same)' },
 };
