@@ -89,29 +89,34 @@
     });
     var p1 = WL.P1_BIS || {};
     // 2026-12-14 raid item buff, Phase 1 search rerun: Shadow Demo wears 2 Demonheart pieces now (head, shoulder), the other three 5
-    ['demo_pact_fire', 'destro_incin_succ', 'destro_incin_ds'].forEach(function (k) {
+    // 2026-12-15 BiS rerun (round 361): only Incinerate DS keeps 5; Fire Demo 4 (Gloves of Distant Self), Incinerate Pandemic 2
+    [['demo_pact_fire', 4], ['destro_incin_succ', 2], ['destro_incin_ds', 5]].forEach(function (x) {
+      var k = x[0], tap = x[1] >= 5 ? 20 : 0;
       if (!p1[k]) return;
       var c = JSON.parse(JSON.stringify(PAGE)); c.gearMode = 'p1Bis';
-      var cf = WL.cfgFor(WL.BUILDS.filter(function (x) { return x.key === k; })[0], c);
-      T.ok(WL.setPiecesWorn(cf)[2100] === 5 && WL.gearTapPct(cf) === 20, k + ': Phase 1 BiS wears 5 Demonheart pieces → Life Tap +20%');
+      var cf = WL.cfgFor(WL.BUILDS.filter(function (b) { return b.key === k; })[0], c);
+      T.ok(WL.setPiecesWorn(cf)[2100] === x[1] && WL.gearTapPct(cf) === tap, k + ': Phase 1 BiS wears ' + x[1] + ' Demonheart pieces → Life Tap +' + tap + '% (2026-12-15 rerun; 5 pieces, +20% before)');
     });
   });
 
   T.run('round 335: the bonuses in the fight', function () {
     T.group('round 335: in the fight');
-    function fight(k, drop, boss) {
+    function fight(k, drop, boss, add) {
       var b = WL.BUILDS.filter(function (x) { return x.key === k; })[0], c = JSON.parse(JSON.stringify(PAGE)); c.gearMode = 'p1Bis';
       c = JSON.parse(JSON.stringify(WL.cfgFor(b, c)));                 // the Phase 1 BiS sheet stays; only the pieces worn change
+      Object.keys(add || {}).forEach(function (s) { c.gearBuilder.slots[s] = { id: add[s] }; });
       (drop || []).forEach(function (s) { delete c.gearBuilder.slots[s]; });
       c.fight.bossType = boss || ''; c.fight.iterations = 40; c.fight.seed = 335;
       var r = WL.simulate(b, 'orc', c, { iterations: 40 }), taps = r.log.filter(function (e) { return e.type === 'cast' && e.spell === 'lifeTap'; });
       return { dps: r.dps, gain: taps.length ? taps[0].gain : 0, sp: WL.computeStats(b, 'orc', c).sp, pieces: WL.setPiecesWorn(c)[2100] };
     }
     // 2026-12-14 rerun: Fire Demo for Shadow Demo (now 2 Demonheart pieces; the same talents in Affliction, no Improved Life Tap)
-    [['demo_pact_fire', 1.2], ['destro_incin_succ', 1.4 / 1.2]].forEach(function (x) {
+    // 2026-12-15 BiS rerun (round 361): Fire Demo wears 4 pieces now, so its fights put Demonheart Gloves back on the hands (the sheet
+    // stays: only the pieces worn change); Incinerate DS (5 pieces, Improved Life Tap 2/2) for Incinerate Pandemic (2 pieces now)
+    [['demo_pact_fire', 1.2, { hands: 280888 }], ['destro_incin_ds', 1.4 / 1.2]].forEach(function (x) {
       if (!(WL.P1_BIS || {})[x[0]]) return;
-      var f5 = fight(x[0]), f4 = fight(x[0], ['head']), f3 = fight(x[0], ['head', 'shoulder']);
-      var f4d = fight(x[0], ['head'], 'demon'), f3d = fight(x[0], ['head', 'shoulder'], 'demon'), f4s = fight(x[0], ['head'], 'satyr');
+      var a = x[2], f5 = fight(x[0], null, '', a), f4 = fight(x[0], ['head'], '', a), f3 = fight(x[0], ['head', 'shoulder'], '', a);
+      var f4d = fight(x[0], ['head'], 'demon', a), f3d = fight(x[0], ['head', 'shoulder'], 'demon', a), f4s = fight(x[0], ['head'], 'satyr', a);
       T.ok(f5.pieces === 5 && f4.pieces === 4 && f3.pieces === 3, x[0] + ': 5 / 4 / 3 pieces worn');
       T.near(f5.gain / f4.gain, x[1], 0.003, x[0] + ': the first Life Tap gives × ' + x[1].toFixed(4) + ' with 5 pieces (' + f5.gain + ' against ' + f4.gain + ')');
       T.ok(f5.dps > f4.dps, x[0] + ': 5 pieces fight better than 4 (same seed, same sheet): ' + f5.dps.toFixed(1) + ' against ' + f4.dps.toFixed(1));

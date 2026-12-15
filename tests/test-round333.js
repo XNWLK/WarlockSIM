@@ -45,7 +45,9 @@
     T.ok(WL.ITEM_HP5[278476] === 15, 'Bark of the Scale: 15 HP5');
     T.group('round 333: the item list');
     [278419, 278476, 278504, 278304, 278229, 278221, 278254, 21582].forEach(function (id) { T.ok(!!WL.ITEMS[id], (WL.ITEMS[id] || { name: id }).name + ' is in the gear builder'); });
-    T.ok(WL.ITEMS[278419].raid === 'Hyjal Summit' && WL.ITEMS[278504].raid === 'Hyjal Summit' && WL.ITEMS[278476].raid === "Onyxia's Lair", 'raids: Old Gloomlurker Eye and Gharalis\' Nightmare Hyjal Summit, Bark of the Scale Onyxia\'s Lair');
+    // 2026-12-15 (round 361): Bark of the Scale is Hyjal Summit (Wowhead 2026-12-15 lists it from the Dreambound Cache, Nythus the
+    // Dreambound's chest; item scan of round 360); Onyxia's Lair before, by guess
+    T.ok(WL.ITEMS[278419].raid === 'Hyjal Summit' && WL.ITEMS[278504].raid === 'Hyjal Summit' && WL.ITEMS[278476].raid === 'Hyjal Summit', 'raids: Old Gloomlurker Eye, Gharalis\' Nightmare and Bark of the Scale Hyjal Summit (Bark of the Scale: Dreambound Cache, 2026-12-15; Onyxia\'s Lair before, by guess)');
     var pend = Object.keys(WL.ITEMS).filter(function (id) { return WL.ITEMS[id].raid === 'Pending'; });
     T.ok(WL.ITEMS[278304].raid === 'Hyjal Summit' && WL.ITEMS[278254].raid === 'Hyjal Summit' && pend.length >= 1 && pend.every(function (id) { return +id >= 278000 && +id < 280000 && WL.ITEMS[id].quality === 'epic' && !WL.ITEMS[id].src; }),
       'the raids\' loot whose raid is not known yet: raid "Pending" (' + pend.length + ' items; Prism of Duality and Footwraps of the Fallen Watch, known since the second scan of 2026-12-10, are Hyjal Summit)');

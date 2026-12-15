@@ -16,6 +16,11 @@
 //    Leggings of Overwhelming Power (2 Demonheart pieces, no Revelation); Fire Demo Demonheart Skullcap, Decayer's Drape,
 //    Robe of Withered Boughs; Incinerate Pandemic Decayer's Drape, Dreadspun Legwraps; Incinerate DS Decayer's Drape;
 //    Wrack DS Tempestwing Circlet, Ring of Violet Diamonds.
+//  * 2026-12-15 BiS rerun (round 361, after round 358's Spell Pierce hit, round 359's demon speed and round 360's Barrow Deeps
+//    loot; private/bis-page/data.json p1, p1-lists.json): Gloves of Distant Self in four lists, Royal Seal of Eldre'Thalas in four
+//    (Prism of Duality only in Fire Demo), Key to the Kingdom in both Incinerate lists; Shadow Demo Tempestwing Circlet, Demonheart
+//    Robes, Warden's Signet of Brilliance; Incinerate Pandemic Crown of the Hollow Queen, Robe of Withered Boughs, Songstone of
+//    Ironforge; Incinerate DS Robe of Withered Boughs, Demonheart Leggings, Songstone of Ironforge; Wrack DS's rings swap places.
 (function () {
   function bk(k) { return WL.BUILDS.filter(function (b) { return b.key === k; })[0]; }
   function src(path) { try { var x = new XMLHttpRequest(); x.open('GET', path, false); x.send(); return x.status === 200 || x.status === 0 ? x.responseText : ''; } catch (e) { return ''; } }
@@ -27,6 +32,7 @@
   }
   function modeCfg(mode) { var c = WL.pageDefaultConfig(); c.gearMode = mode; return c; }
   var KEYS = ['demo_pact_succ_sb', 'demo_pact_fire', 'destro_incin_succ', 'destro_incin_ds', 'wrack_ds'];
+  var INC = ['destro_incin_succ', 'destro_incin_ds'];   // 2026-12-15 BiS rerun: the two lists with Key to the Kingdom
   // The BiS page's Phase 1 DPS (1,000 fights, page defaults, each build at the page's race): the deep rerun of 2026-12-11
   // (round 337; round 334: 1058.1 / 1038.4 / 1008.4 / 989.2 Gnome / 1040.9)
   // Round 342 (user: "calculate the dps without the pet"): Shadow Demo wears Therazane's Touch for Book of the Dead (Count item
@@ -40,8 +46,11 @@
   // 1025.1 / 1021.7 / 1066.3 with the lists before the rerun).
   // 2026-12-15 (user: "add this", Warden's Signet of Brilliance 275982): Incinerate Pandemic, Incinerate DS and Wrack DS wear it
   // (round.js ▲ +3.6 / +2.1 / +4.3): 1038.5 / 1023.3 / 1079.8 → 1041.8 / 1024.5 / 1083.8, the page and the shipped results alike.
-  var PAGE = { demo_pact_succ_sb: ['orc', 1097.9], demo_pact_fire: ['orc', 1073.5], destro_incin_succ: ['orc', 1041.8], destro_incin_ds: ['undead', 1024.5], wrack_ds: ['orc', 1083.8] };
-  var PAGE_BIS = { demo_pact_succ_sb: ['orc', 1097.9], demo_pact_fire: ['orc', 1073.5], destro_incin_succ: ['orc', 1041.8], destro_incin_ds: ['undead', 1024.5], wrack_ds: ['orc', 1083.8] };
+  // 2026-12-15 BiS rerun (round 361: round 358's Spell Pierce hit and round 359's demon speed in the engine, the new lists above):
+  // the BiS page 1097.5 / 1079.2 / 1048.2 / 1039.0 Undead / 1089.8 (were 1097.9 / 1073.5 / 1041.8 / 1024.5 / 1083.8; the old lists
+  // with the new engine 1098.0 / 1074.9 / 1041.8 / 1024.5 / 1083.8), the shipped results the same.
+  var PAGE = { demo_pact_succ_sb: ['orc', 1097.5], demo_pact_fire: ['orc', 1079.2], destro_incin_succ: ['orc', 1048.2], destro_incin_ds: ['undead', 1039], wrack_ds: ['orc', 1089.8] };
+  var PAGE_BIS = { demo_pact_succ_sb: ['orc', 1097.5], demo_pact_fire: ['orc', 1079.2], destro_incin_succ: ['orc', 1048.2], destro_incin_ds: ['undead', 1039], wrack_ds: ['orc', 1089.8] };
 
   T.run('round 334: Phase 1 BiS lists and gear', function () {
     var P = WL.P1_BIS, PE = WL.P1_BIS_ENCHANTS, G = WL.P1_BIS_GEAR;
@@ -61,18 +70,21 @@
     });
     // 2026-12-14 raid item buff, Phase 1 search rerun: the Soulrip Staff in every list (round 342: Shadow Demo Sageblade with
     // Revelation + Therazane's Touch; Fire Demo, Incinerate Pandemic, Wrack DS Ironbark Staff; round 337: Incinerate DS Key to the Kingdom)
-    T.ok(KEYS.every(function (k) { return P[k].mainHand === 278229 && PE[k].mainHand === 7662 && !P[k].offHand && !PE[k].offHand; }), 'every list: Soulrip Staff with +65 Spell Power, no off hand (2026-12-14 rerun; Sageblade + Therazane\'s Touch / Ironbark Staff / Key to the Kingdom before)');
-    T.ok(P.demo_pact_succ_sb.chest === 278236 && P.demo_pact_succ_sb.wrist === 278210 && P.demo_pact_succ_sb.hands === 278413 && PE.demo_pact_succ_sb.hands === 931 && P.demo_pact_succ_sb.legs === 279495 && P.demo_pact_succ_sb.finger2 === 12543,
-      'Shadow Demo: Robe of Withered Boughs, Moonwake Bands, Mirewoven Mitts with Haste +1%, Leggings of Overwhelming Power (2026-12-14 rerun), Songstone of Ironforge (round 337)');
-    T.ok(P.demo_pact_fire.head === 280887 && P.demo_pact_fire.back === 278270 && P.demo_pact_fire.chest === 278236 && P.demo_pact_fire.legs === 280886 && P.demo_pact_fire.finger2 === 272406,
-      'Fire Demo: Demonheart Skullcap, Decayer\'s Drape, Robe of Withered Boughs (2026-12-14 rerun; Spellweaver\'s Turban, Astral Veil, Demonheart Robes before), Demonheart Leggings, Channeler\'s Ring (round 337)');
-    T.ok(P.destro_incin_succ.back === 278270 && P.destro_incin_succ.legs === 278934 && P.destro_incin_ds.back === 278270 && P.destro_incin_ds.legs === 278389 && ['destro_incin_succ', 'destro_incin_ds'].every(function (k) { return P[k].feet === 280889; }),
-      'the Incinerate lists: Decayer\'s Drape (2026-12-14 rerun), Incinerate Pandemic Dreadspun Legwraps (was Wildweave Pants), Incinerate DS Wildweave Pants; Demonheart Boots (round 337)');
-    T.ok(P.destro_incin_succ.finger1 === 275982 && P.destro_incin_ds.finger1 === 275982, 'Incinerate Pandemic and Incinerate DS: Warden\'s Signet of Brilliance (2026-12-15; Songstone of Ironforge before)');
-    T.ok(P.wrack_ds.head === 278280 && P.wrack_ds.finger2 === 275982, 'Wrack DS: Tempestwing Circlet (2026-12-14 rerun), Warden\'s Signet of Brilliance (2026-12-15; Ring of Violet Diamonds before)');
-    T.ok(KEYS.slice(0, 4).every(function (k) { return P[k].trinket1 === 278304; }) && P.wrack_ds.trinket1 === 18467, 'Prism of Duality in four lists (Wrack DS: Royal Seal of Eldre\'Thalas)');
+    // 2026-12-15 BiS rerun (round 361): both Incinerate lists wield Key to the Kingdom (two-hander, +65 Spell Power as well)
+    T.ok(KEYS.every(function (k) { return P[k].mainHand === (INC.indexOf(k) >= 0 ? 228166 : 278229) && PE[k].mainHand === 7662 && !P[k].offHand && !PE[k].offHand; }),
+      'every list a staff with +65 Spell Power, no off hand: the Soulrip Staff, the Incinerate lists Key to the Kingdom (2026-12-15 rerun; the Soulrip Staff in every list before, 2026-12-14 rerun; Sageblade + Therazane\'s Touch / Ironbark Staff / Key to the Kingdom before that)');
+    T.ok(P.demo_pact_succ_sb.head === 278280 && P.demo_pact_succ_sb.chest === 280883 && P.demo_pact_succ_sb.wrist === 278210 && P.demo_pact_succ_sb.hands === 278971 && PE.demo_pact_succ_sb.hands === 931 && P.demo_pact_succ_sb.legs === 279495 && P.demo_pact_succ_sb.finger1 === 275982 && P.demo_pact_succ_sb.finger2 === 278395,
+      'Shadow Demo: Tempestwing Circlet, Demonheart Robes, Gloves of Distant Self with Haste +1%, Warden\'s Signet of Brilliance + Band of the Bound Wyrm (2026-12-15 rerun; Demonheart Skullcap, Robe of Withered Boughs, Mirewoven Mitts, Band of the Bound Wyrm + Songstone of Ironforge before), Moonwake Bands, Leggings of Overwhelming Power (2026-12-14 rerun)');
+    T.ok(P.demo_pact_fire.head === 280887 && P.demo_pact_fire.back === 278270 && P.demo_pact_fire.chest === 278236 && P.demo_pact_fire.hands === 278971 && P.demo_pact_fire.legs === 280886 && P.demo_pact_fire.finger2 === 272406,
+      'Fire Demo: Demonheart Skullcap, Decayer\'s Drape, Robe of Withered Boughs (2026-12-14 rerun; Spellweaver\'s Turban, Astral Veil, Demonheart Robes before), Gloves of Distant Self (2026-12-15 rerun; Demonheart Gloves before), Demonheart Leggings, Channeler\'s Ring (round 337)');
+    T.ok(P.destro_incin_succ.head === 278615 && P.destro_incin_succ.hands === 278971 && P.destro_incin_succ.legs === 278934 && P.destro_incin_ds.hands === 280888 && P.destro_incin_ds.legs === 280886 && INC.every(function (k) { return P[k].back === 278270 && P[k].chest === 278236 && P[k].feet === 280889; }),
+      'the Incinerate lists: Decayer\'s Drape (2026-12-14 rerun), Robe of Withered Boughs (2026-12-15 rerun; Demonheart Robes before), Demonheart Boots (round 337); Incinerate Pandemic Crown of the Hollow Queen, Gloves of Distant Self (2026-12-15 rerun; Demonheart Skullcap, Demonheart Gloves before), Dreadspun Legwraps (2026-12-14 rerun; Wildweave Pants before); Incinerate DS Demonheart Gloves, Demonheart Leggings (2026-12-15 rerun; Wildweave Pants before)');
+    T.ok(INC.every(function (k) { return P[k].finger1 === 275982 && P[k].finger2 === 12543; }), 'Incinerate Pandemic and Incinerate DS: Warden\'s Signet of Brilliance (2026-12-15; Songstone of Ironforge before) + Songstone of Ironforge (2026-12-15 rerun; Band of the Bound Wyrm before)');
+    T.ok(P.wrack_ds.head === 278280 && P.wrack_ds.hands === 278971 && P.wrack_ds.finger1 === 275982 && P.wrack_ds.finger2 === 278395, 'Wrack DS: Tempestwing Circlet (2026-12-14 rerun), Gloves of Distant Self (2026-12-15 rerun; Demonheart Gloves before), Warden\'s Signet of Brilliance in finger1 (2026-12-15 rerun; in finger2 before, Ring of Violet Diamonds before that)');
+    T.ok(P.demo_pact_fire.trinket1 === 278304 && KEYS.filter(function (k) { return k !== 'demo_pact_fire'; }).every(function (k) { return P[k].trinket1 === 18467; }),
+      'Prism of Duality only in Fire Demo, Royal Seal of Eldre\'Thalas in the other four (2026-12-15 rerun; Prism of Duality in four lists before, Wrack DS the Royal Seal)');
     var dh = [280882, 280883, 280886, 280887, 280888, 280889], pieces = function (k) { return Object.keys(P[k]).filter(function (s) { return dh.indexOf(P[k][s]) >= 0; }).length; };
-    T.eq(KEYS.map(pieces).join(','), '2,5,5,5,2', 'Demonheart Raiment pieces: 5 in Fire Demo and the Incinerate lists, 2 for Shadow Demo (2026-12-14 rerun; 5 before) and Wrack DS');
+    T.eq(KEYS.map(pieces).join(','), '2,4,2,5,1', 'Demonheart Raiment pieces: 5 in Incinerate DS, 4 in Fire Demo, 2 for Shadow Demo and Incinerate Pandemic, 1 for Wrack DS (2026-12-15 rerun; 2,5,5,5,2 before: 5 in Fire Demo and the Incinerate lists, 2 for Shadow Demo and Wrack DS)');
 
     // the lists = the BiS page's (private/bis-page/data.json, local only: the live page's data)
     var dj = src('../private/bis-page/data.json'), D = null;
@@ -130,17 +142,20 @@
 
     T.group('round 334: the effects reach the fight (as the BiS page measures them)');
     // 2026-12-14 rerun: Shadow Demo wears 2 Demonheart pieces now, so the 4 / 5 piece checks are Fire Demo's (5 pieces)
-    var sd = WL.cfgFor(bk('demo_pact_succ_sb'), c), fd = WL.cfgFor(bk('demo_pact_fire'), c), wr = WL.cfgFor(bk('wrack_ds'), c);
-    T.eq(WL.gearTapPct(fd), 20, 'Fire Demo: Demonheart Raiment (5): Life Tap +20% mana');
-    T.ok(WL.gearTapPct(sd) === 0 && WL.gearTapPct(wr) === 0, 'Shadow Demo and Wrack DS (2 pieces each): none (2026-12-14 rerun; Shadow Demo 5 pieces before)');
+    // 2026-12-15 BiS rerun (round 361): Fire Demo wears 4 pieces now (Gloves of Distant Self), Incinerate DS 5: the 5 piece check is
+    // Incinerate DS's, the 4 piece check stays Fire Demo's; Prism of Duality is Fire Demo's (Shadow Demo wears the Royal Seal now)
+    var sd = WL.cfgFor(bk('demo_pact_succ_sb'), c), fd = WL.cfgFor(bk('demo_pact_fire'), c), ip = WL.cfgFor(bk('destro_incin_succ'), c), ids = WL.cfgFor(bk('destro_incin_ds'), c), wr = WL.cfgFor(bk('wrack_ds'), c);
+    T.eq(WL.gearTapPct(ids), 20, 'Incinerate DS: Demonheart Raiment (5): Life Tap +20% mana (2026-12-15 rerun; Fire Demo before)');
+    T.ok([sd, fd, ip, wr].every(function (g) { return WL.gearTapPct(g) === 0; }), 'Shadow Demo, Fire Demo, Incinerate Pandemic, Wrack DS (2 / 4 / 2 / 1 pieces): none (2026-12-15 rerun; Fire Demo and Incinerate Pandemic 5 pieces before; 2026-12-14 rerun: Shadow Demo 5 pieces before)');
     T.eq(WL.trinketEquipFx(fd).length, 0, 'Demonheart Raiment (4): no spell power without a Boss type (the default: not set)');
     var fdD = JSON.parse(JSON.stringify(fd)); fdD.fight.bossType = 'demon';
-    T.ok(WL.trinketEquipFx(fdD).some(function (x) { return /Demonheart Raiment \(4\)/.test(x.name) && x.sp === 21; }), '… +21 spell power with Boss type Demon');
-    T.ok(WL.equippedTrinkets(sd).some(function (x) { return x.fx && x.fx.proc && /Prism of Duality/.test(x.fx.name); }), 'Prism of Duality\'s proc is worn');
+    T.ok(WL.trinketEquipFx(fdD).some(function (x) { return /Demonheart Raiment \(4\)/.test(x.name) && x.sp === 21; }), '… +21 spell power with Boss type Demon (Fire Demo, 4 pieces)');
+    T.ok(WL.equippedTrinkets(fd).some(function (x) { return x.fx && x.fx.proc && /Prism of Duality/.test(x.fx.name); }), 'Prism of Duality\'s proc is worn (Fire Demo; Shadow Demo before the 2026-12-15 rerun)');
     // 2026-12-14 rerun: the Soulrip Staff with +65 Spell Power (no enchant effect) in every list, its proc in the fight (round 342:
-    // Shadow Demo Revelation on Sageblade + Therazane's Touch, no item effect)
-    T.ok(KEYS.every(function (k) { var g = WL.cfgFor(bk(k), c), it = WL.equippedItemFx(g); return !WL.equippedEnchantFx(g).length && it.length === 1 && it[0].id === 278229 && it[0].fx.proc; }),
-      'every list: no weapon enchant effect, the Soulrip Staff\'s proc in the fight (2026-12-14 rerun; Shadow Demo Revelation on Sageblade before)');
+    // Shadow Demo Revelation on Sageblade + Therazane's Touch, no item effect). 2026-12-15 BiS rerun: the Incinerate lists wield
+    // Key to the Kingdom (no item effect)
+    T.ok(KEYS.every(function (k) { var g = WL.cfgFor(bk(k), c), it = WL.equippedItemFx(g); return !WL.equippedEnchantFx(g).length && (INC.indexOf(k) >= 0 ? !it.length : it.length === 1 && it[0].id === 278229 && it[0].fx.proc); }),
+      'every list: no weapon enchant effect; the Soulrip Staff\'s proc in the fight, the Incinerate lists (Key to the Kingdom) no item effect (2026-12-15 rerun; the Soulrip Staff in every list before, 2026-12-14; Shadow Demo Revelation on Sageblade before that)');
     // the BiS page's way (private/bis-page alts-lib cfgOf): page defaults without a gear mode, the list in the gear builder,
     // the sheet from WL.gearSheet — the same fights, bit for bit
     KEYS.forEach(function (k) {

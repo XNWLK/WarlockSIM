@@ -25,7 +25,9 @@
     var D = JSON.parse(dj), IT = D.items, m = /function srcOf\(id\) \{[^\n]*\}/.exec(tp), srcOf = m && new Function('IT', 'NOSRC', m[0] + '; return srcOf;')(IT, NOSRC);
     T.ok(!!srcOf, 'srcOf can be run against data.json');
     if (!srcOf) return;
-    [['278441', 'Dreamless Sky Epaulets'], ['278395', 'Band of the Bound Wyrm'], ['278495', "King's Covenant"]].forEach(function (x) {
+    // 2026-12-15 (round 361): Dreamless Sky Epaulets (278441) has a source now ("Drop: Hyjal Summit", the Dreambound Cache, Nythus the
+    // Dreambound's chest, item scan of round 360): Bracers of the Unmade King (Hyjal Summit, no boss yet) takes its place here
+    [['280208', 'Bracers of the Unmade King'], ['278395', 'Band of the Bound Wyrm'], ['278495', "King's Covenant"]].forEach(function (x) {
       T.ok(IT[x[0]] && srcOf(x[0]) === NOSRC, x[1] + ': "' + NOSRC + '"', IT[x[0]] && srcOf(x[0])); });
     // 2026-12-12, Xn: "shriekstep slippers ... they're from kathris"
     T.ok(IT['278463'] && srcOf('278463') === 'Drop: Kathris' && IT['278463'].raid === 'Hyjal Summit', 'Shriekstep Slippers: Drop: Kathris (Hyjal Summit)', IT['278463'] && srcOf('278463'));

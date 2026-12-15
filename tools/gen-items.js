@@ -223,7 +223,7 @@ const RAID_LINKED = {
 for (let w = 275968; w <= 275984; w++) if (w !== 275978) RAID_LINKED[w] = ['Barrow Deeps', ''];
 // Item scan 2026-12-15 (Xn: "some new stuff has been datamined from the last 3 bosses in barrows"): Wowhead names no source
 // for these four yet.
-for (const id of [278671, 278971, 278975, 279498]) RAID_LINKED[id] = ['Barrow Deeps', 'Drop: Barrow Deeps (its last three bosses)'];
+for (const id of [278671, 278971, 278975, 279498]) RAID_LINKED[id] = ['Barrow Deeps', 'Drop: one of the last three bosses'];
 FROM_FIX[278254] = 'Drop: Time-Lost Battalion';   // item scan 2026-12-11: Footwraps of the Fallen Watch (Wowhead's Hyjal loot guide; Wowhead's own drop list names no boss)
 FROM_FIX[278463] = 'Drop: Kathris';          // 2026-12-12, Xn: Shriekstep Slippers are from Kathris (see RAID_GUIDE)
 // Item scan 2026-12-12 (the BiS page showed a bare "Drop"): where Wowhead's "Dropped by" / "Contained in" tabs of the item pages

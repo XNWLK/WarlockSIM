@@ -2,6 +2,8 @@
 //  * Wrack DS: −1 Improved Corruption +1 Cataclysm (35/11/5 → 34/11/6). Reverted in round 307 (test-round307.js).
 //  * Incinerate DS, Realistic Pre-BiS: Headmaster's Charge (13937) instead of Elemental Mage Staff (944), as Headmaster's Use
 //    (+20 Intellect for the whole fight, round 300) counts now; the Max Pre-BiS list is untouched.
+//    Round 358 (Spell Pierce hit for binary spells): Elemental Mage Staff (8 Spell Pierce) is ahead of Headmaster's Charge again
+//    (20,000 paired fights: −1.84 ± 0.16 DPS for Headmaster's Charge); the staff check below says so (2026-12-15, round 361).
 //    2026-12-10 (user: "since 30sp can be enchanted on everyone it now becomes an option for pre raid bis as well as P1" → "Best
 //    1H setup"): every Realistic list wields Sageblade + an off hand now; the staff fights below rebuild round 302's list (the
 //    staff with +65 Spell Power, no off hand) from it.
@@ -51,7 +53,10 @@
       return sum / N;
     };
     var gain = run(13937) - run(944);
-    T.ok(gain > 1 && gain < 8, 'page defaults, ' + N + ' paired fights: +' + gain.toFixed(2) + ' DPS over Elemental Mage Staff (30,000 fights: +4.25 ± 0.13)');
+    // Round 358 (Spell Pierce gives binary spells +1/6% hit per point beyond the target's resistance): Elemental Mage Staff's
+    // 8 Spell Pierce counts now, and it is ahead of Headmaster's Charge again (BiS page 2026-12-15, Realistic Pre-BiS: Elemental
+    // −1.27, Headmaster −5.02 DPS against the list's Sageblade). Before round 358 Headmaster's Charge was ahead: +4.25 ± 0.13 (30,000 fights)
+    T.ok(gain < 0 && gain > -10, 'page defaults, ' + N + ' paired fights: Headmaster\'s Charge ' + gain.toFixed(2) + ' DPS behind Elemental Mage Staff (round 358, its Spell Pierce; 20,000 fights: −1.84 ± 0.16; before round 358 ahead, 30,000 fights: +4.25 ± 0.13)');
   });
 
   T.run('round 302: Eureka! before a filler', function () {
