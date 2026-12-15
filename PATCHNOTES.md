@@ -3,6 +3,14 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v268
+- **Spell Pierce now also helps you hit:** each point beyond the boss's resistance takes about 0.17% off the miss chance of spells that land fully or not at all (Immolate, Incinerate, Shadowburn, Death Coil, Bane of Agony, Drain Soul), from a large count of Forever raid and dungeon logs. Other spells don't change. On the built-in gear: Fire Demo +1.7 DPS, Shadow Demo +0.2; the others were already at the hit cap or have no Spell Pierce.
+- **Your demon follows your speed:** Berserking and the world buff now also speed up the Imp's Firebolt casts and every demon's melee swings (combat logs: Firebolt 1.98 s → 1.82 s under Berserking). Your gear's haste is not passed on (not seen in the logs).
+- **New option: world buff (Warchief's Blessing / Might of Stormwind)**, off by default: 15% cast speed for you and your demon, +300 health, 10 MP5. Its tooltip says it does nothing inside a raid instance, so turn it on for dungeons and the open world only.
+- **New Barrow Deeps items** (from its last three bosses): Parallax, Gloves of Distant Self, Locket of Forbidden Love and Inverted Stopwatch are in the gear builder. Items whose source Wowhead stopped showing keep their old one, so no later-raid loot counts as available now. Bark of the Scale and Dreamless Sky Epaulets come from Hyjal Summit (a chest there).
+- **Phase 1 BiS gear (the page default) follows the new BiS run:** Gloves of Distant Self for Shadow Demo, Fire Demo, Incinerate Pandemic and Wrack DS; Royal Seal of Eldre'Thalas replaces Prism of Duality for Shadow Demo and both Incinerate builds; both Incinerate builds wield Key to the Kingdom. Built-in DPS: Shadow Demo 1,098.0 → 1,097.5, Fire Demo 1,074.9 → 1,079.2, Incinerate Pandemic 1,041.8 → 1,048.2, Incinerate DS 1,024.5 → 1,039.0, Wrack DS 1,083.8 → 1,089.8.
+- **BiS page:** both lists measured again with all of the above. The pre-raid lists don't change; the Phase 1 lists change as above, and Inverted Stopwatch is on both Trinkets tabs.
+
 ## v267
 - **Arcanite Dragonling (Engineering consumables) matches two more combat logs:** Flame Buffet now comes 5.9–20 s after its previous cast ends (was 7–20 s), so its stacks build a little faster. Its swings and spells can now crit: 5% (assumed; crits showed up in the logs, but how often against a boss isn't measured), a swing for twice its damage, a spell for 1.5 ×. With the dragonling on: Fire Demo about +2 DPS, Incinerate about +1, Wrack DS about +0.1 from the shorter wait.
 - **Off-hand enchant +9 Intellect is Phase 1 now** (a Phase 1 quest teaches it; it was set to Phase 2).
