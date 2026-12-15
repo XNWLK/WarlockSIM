@@ -112,7 +112,7 @@ WL.TIMELINE_SPELLS = ['curseOfElements', 'curseOfExhaustion', 'baneOfDoom', 'ban
 // Time a timeline entry blocks the caster (cast or GCD, whichever is longer; channels their full duration), with the stats
 // of `cfg` (haste, Spellstone, Bane). Decimation / Shadow Trance can only make casts shorter, so they are not assumed.
 WL.timelineSpan = function (b, cfg, k) {
-  var st = WL.computeStats(b, 'human', cfg), tab = WL.buildSpellTable(b, st, cfg), s = (tab[k] && tab[k].spell) || WL.SPELLS[k], h = 1 + (st.hastePct || 0) / 100;   // round 317: at the build's rank
+  var st = WL.computeStats(b, 'human', cfg), tab = WL.buildSpellTable(b, st, cfg), s = (tab[k] && tab[k].spell) || WL.SPELLS[k], h = (1 + (st.hastePct || 0) / 100) * (st.speedMult || 1);   // round 317: at the build's rank; round 359 (2026-12-15, EV-0302; Xn: "yes"): × the world buff [A153]
   var gcd = Math.max(cfg.combat.minGcd, cfg.combat.gcd / h);
   if (k === 'lifeTap' || !tab[k]) return { cast: 0, span: gcd, gcd: gcd };
   if (s.kind === 'channel') return { cast: s.duration, span: s.duration, gcd: gcd };

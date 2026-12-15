@@ -291,8 +291,17 @@ window.WL = window.WL || {};
     S.ready = function (k) { var c = S.cds[k]; return !c || c <= S.t + EPS; };
     S.buff = function (n) { return BU[n] > S.t + EPS; };
     S.dotLeft = function (k) { var d = S.dots[k]; return d && d.expires > S.t + EPS ? d.expires - S.t : 0; };
-    var HF0 = 1 + stats.hastePct / 100, HF1 = HF0 * K.bk;                   // haste factor without / with Berserking (round 311; again after a pet swap)
+    // Round 359 (2026-12-15, a public combat-log study, EV-0302; Xn: "yes") [A153]: × stats.speedMult, the world buff's 15% (1
+    // without it), a factor of its own like Berserking's (rounds 1–358: 1 + hastePct / 100 alone).
+    var HF0 = (1 + stats.hastePct / 100) * (stats.speedMult || 1), HF1 = HF0 * K.bk;   // haste factor without / with Berserking (round 311; again after a pet swap)
     S.hasteFactor = function () { return BU.berserking > S.t + EPS ? HF1 : HF0; };
+    // Round 359 (2026-12-15, a public combat-log study, EV-0302; Xn: "yes") [A152]: your demon casts and swings at your speed from
+    // your Berserking (10%) and the world buff (15%) — measured: Firebolt 1.98 → 1.82 s under Berserking, 2.00 → 1.74 s with the
+    // world buff; swings the same. Your gear / consumable haste (hastePct, the Spellstone) is NOT given to it (not measured).
+    // A cast or the next swing is timed by the factor at the moment it is scheduled (a Berserking that starts or ends during
+    // it does not change it). Rounds 1–358: fixed 2.0 s Firebolt and swing intervals. Not the Arcanite Dragonling (a guardian).
+    var PF0 = stats.speedMult || 1, PF1 = PF0 * K.bk;
+    function petSpeed() { return BU.berserking > S.t + EPS ? PF1 : PF0; }
     S.castTime = function (k) {
       var c = table[k].cast;
       if (k === 'soulFire' && BU.decimation > S.t + EPS) c *= K.decCast;   // [A23]
@@ -1953,7 +1962,10 @@ window.WL = window.WL || {};
       }
       P.mana -= sp.cost;
       if (sp.cd) P.lashReady = S.t + sp.cd;
-      if (sp.cast) { H.push(evGen(S.t + sp.cast + (sp.projectile ? TRAVEL : 0), 1, 'petLand', P.gen)); H.push(evGen(S.t + sp.cast, 2, 'petAct', P.gen)); }
+      if (sp.cast) {                                       // round 359: ÷ your Berserking / world buff speed [A152]
+        var pct = sp.cast / petSpeed();
+        H.push(evGen(S.t + pct + (sp.projectile ? TRAVEL : 0), 1, 'petLand', P.gen)); H.push(evGen(S.t + pct, 2, 'petAct', P.gen));
+      }
       else { petSpellHit(sp); H.push(evGen(P.lashReady || S.t + 1.5, 2, 'petAct', P.gen)); }
     }
     // Windfury Totem (extra attacks) and Flametongue Totem (a Fire hit per swing) were here in rounds 124–148; since the
@@ -1961,7 +1973,7 @@ window.WL = window.WL || {};
     function petSwing() {
       if (S.t >= dur - EPS) return;
       petMeleeAttack('pet:melee', R.pet() * 100);
-      H.push(evGen(S.t + P.c.melee.swing, 0, 'petSwing', P.gen));
+      H.push(evGen(S.t + P.c.melee.swing / petSpeed(), 0, 'petSwing', P.gen));   // round 359: ÷ your Berserking / world buff speed [A152]
     }
     function petMeleeAttack(rk, roll) {                  // one swing; true if it landed
       var m = P.c.melee, r = row(rk), tb = cb.petMelee;
@@ -2050,7 +2062,8 @@ window.WL = window.WL || {};
     function rebuild(b) {
       build = b; S.build = b;
       stats = WL.computeStats(b, raceKey, cfg); table = WL.buildSpellTable(b, stats, cfg);
-      HF0 = 1 + stats.hastePct / 100; HF1 = HF0 * K.bk; S.prio = WL.prioOf(b);
+      HF0 = (1 + stats.hastePct / 100) * (stats.speedMult || 1); HF1 = HF0 * K.bk; S.prio = WL.prioOf(b);   // round 359: × speedMult [A153]
+      PF0 = stats.speedMult || 1; PF1 = PF0 * K.bk;                                                       // round 359 [A152]
       S.maxMana = stats.maxMana; S.mana = Math.min(S.mana, stats.maxMana);
     }
     function doSwap(to) {
