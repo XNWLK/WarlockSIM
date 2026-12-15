@@ -210,7 +210,8 @@ const RAID_CHEST = { 'Dreambound Cache': 'Hyjal Summit' };
 const RAID_GUIDE = { 278299: 'Anara Chillwind', 278305: 'Anara Chillwind', 278514: 'Old Gloomlurker', 278419: 'Old Gloomlurker', 278240: 'Ancient of Decay',
   272403: 'Ancient of Decay', 278509: 'Bandalar', 278211: 'Bandalar',
   278504: 'Gharalis the Abyssal', 278476: 'Onyxia',
-  278463: 'Kathris' };   // 2026-12-12, Xn: "shriekstep slippers ... they're from kathris" (Wowhead had no source yet). Round 333: Gharalis' Nightmare (the boss of its name), Bark of the Scale (its set's other piece drops from Onyxia)
+  278463: 'Kathris',
+  278964: 'Darlissa', 278981: 'Sonya Darkhallow' };   // round 362 (2026-12-15, datamined, Wowhead names no source yet): named after the Barrow Deeps bosses Darlissa (Darlissa's Embrace) and Sonya Darkhallow (Signet of Darkhallow)   // 2026-12-12, Xn: "shriekstep slippers ... they're from kathris" (Wowhead had no source yet). Round 333: Gharalis' Nightmare (the boss of its name), Bark of the Scale (its set's other piece drops from Onyxia)
 // Item scan 2026-12-10 (2nd): items that come from a raid by way of something it drops (Wowhead's loot guides and quest pages):
 // the Onyxia head quests ("For All To See" / "Celebrating Good Times", Wowhead quests 7491 / 7496) and the tier tokens.
 const RAID_LINKED = {
@@ -225,7 +226,8 @@ for (let w = 275968; w <= 275984; w++) if (w !== 275978) RAID_LINKED[w] = ['Barr
 // for these four yet.
 for (const id of [278671, 278971, 278975, 279498]) RAID_LINKED[id] = ['Barrow Deeps', 'Drop: one of the last three bosses'];
 FROM_FIX[278254] = 'Drop: Time-Lost Battalion';   // item scan 2026-12-11: Footwraps of the Fallen Watch (Wowhead's Hyjal loot guide; Wowhead's own drop list names no boss)
-FROM_FIX[278463] = 'Drop: Kathris';          // 2026-12-12, Xn: Shriekstep Slippers are from Kathris (see RAID_GUIDE)
+FROM_FIX[278463] = 'Drop: Kathris';
+FROM_FIX[278964] = 'Drop: Darlissa'; FROM_FIX[278981] = 'Drop: Sonya Darkhallow';   // round 362 (see RAID_GUIDE)          // 2026-12-12, Xn: Shriekstep Slippers are from Kathris (see RAID_GUIDE)
 // Item scan 2026-12-12 (the BiS page showed a bare "Drop"): where Wowhead's "Dropped by" / "Contained in" tabs of the item pages
 // put them. Many droppers at tiny rates = a world drop; one boss or one chest = that one.
 Object.assign(FROM_FIX, {
