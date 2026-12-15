@@ -172,14 +172,14 @@ window.WL = window.WL || {};
       var G = gc.guardian, gfb = G.flameBuffet, gbr = G.flameBreath, gsw = G.swing, gsp = gm[2] ? G[gm[2]] : null;
       if (gm[2] && !gsp) return null;
       var gtl = 'Used once a fight at the pull (its cooldown is 1 hour), with a 1 s global cooldown of its own (a placed time on the custom timeline holds it). It fights for ' + G.duration + ' s.';
-      var gnot = 'Not your demon: no demon talents, no Command, no Demonic Brand charges; its damage is not copied by Bane of Havoc and is no threat of yours. No spell power, no crit.';
+      var gnot = 'Not your demon: no demon talents, no Command, no Demonic Brand charges; its damage is not copied by Bane of Havoc and is no threat of yours. No spell power. It crits ' + (G.swing.critPct || 0) + '% of the time (assumed: a crit was seen in the logs, its rate against a boss is not known): a swing for ' + G.swing.critMult + ' ×, a spell for ' + G.spellCritMult + ' ×.';
       if (!gsp) {
         var gred = WL.armorReduction(cfg), garm = WL.bossArmor(cfg), gone = gsw.dmg * (1 - gred);
-        var gland = 100 - gsw.missPct - gsw.dodgePct, gavg = gone * (gland - gsw.glancePct * (1 - gsw.glanceDmgPct / 100)) / 100;
+        var gland = 100 - gsw.missPct - gsw.dodgePct, gcr = gsw.critPct || 0, gavg = gone * (gland - gsw.glancePct * (1 - gsw.glanceDmgPct / 100) + gcr * ((gsw.critMult || 2) - 1)) / 100;
         step('Swing', gsw.dmg + ' Physical before armor, one every ' + gsw.every + ' s', f(gsw.dmg));
         step('Boss armor', f(cb.bossArmor, 0) + ' − armor debuffs = ' + f(garm, 0) + '; ' + f(garm, 0) + ' ÷ (' + f(garm, 0) + ' + 5,500)', f(gred * 100, 2) + '% less');
         step('One normal swing', gsw.dmg + ' × (1 − ' + f(gred, 4) + ')', f(gone));
-        step('Its attack table', gsw.missPct + '% miss, ' + gsw.dodgePct + '% dodge, ' + gsw.glancePct + '% glancing at ' + gsw.glanceDmgPct + '%, the rest hits; never a crit', f(gavg) + ' a swing on average');
+        step('Its attack table', gsw.missPct + '% miss, ' + gsw.dodgePct + '% dodge, ' + gsw.glancePct + '% glancing at ' + gsw.glanceDmgPct + '%, ' + gcr + '% crits at ' + gsw.critMult + ' ×, the rest hits', f(gavg) + ' a swing on average');
         values.swing = gone; values.avgSwing = gavg; values.miss = gsw.missPct; values.dodge = gsw.dodgePct; values.glance = gsw.glancePct;
         notes.push(gtl + ' It walks in: its first swing ' + G.first + ' s after the use (assumed), then every ' + gsw.every + ' s; each of its casts stops the swings, the next one ' + gsw.every + ' s after the cast ends.');
         notes.push('The attack table is the one measured for the other level-60 guardian against a level-63 boss (Book of the Dead\'s skeleton). Curse of the Elements does nothing for melee.');
@@ -194,6 +194,7 @@ window.WL = window.WL || {};
       var gpr = WL.petResist(cfg, 'fire', hasCoe, 'dragonling');
       if (gpr.mean < 0) step('Resists', 'the boss\'s level resistance and Fire resistance' + (hasCoe ? ' after the curse' : ''), f(-gpr.mean * 100, 1) + '% lost on average');
       values.hitPct = cb.baseHitPct;
+      if (G.spellCritPct) { step('Crit', G.spellCritPct + '% of the landed ones for ' + G.spellCritMult + ' × (assumed)', '× ' + f(1 + G.spellCritPct / 100 * (G.spellCritMult - 1), 3) + ' on average'); values.critPct = G.spellCritPct; }
       notes.push(gsp.cast + ' s cast. ' + (gfb1 ? 'The first one starts ' + gsp.firstMin + '–' + gsp.firstMax + ' s after the use, then ' + gsp.waitMin + '–' + gsp.waitMax + ' s after each cast ends (even spread).'
         : 'The first one starts ' + gsp.firstMin + '–' + gsp.firstMax + ' s after the use, then ' + gsp.waitMin + '–' + gsp.waitMax + ' s after each cast ends (even spread; most fights see one). With Flame Buffet due as well, Flame Buffet goes first and Flame Breath starts ' + gsp.afterBuffet + ' s after it.') +
         ' A cast that would end after the dragonling has gone never lands.');

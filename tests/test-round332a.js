@@ -2,7 +2,7 @@
 // needs Engineering). Used at the first decision of the fight (once: 1 h cooldown), 1 s global cooldown of its own. The
 // dragonling fights 60 s: melee 115 every 2 s (the skeleton's attack table), Flame Buffet 79–81 Fire (a stack on the boss,
 // up to 5, 45 s: every Fire hit and tick on the boss +80 × its coefficient a stack, before CoE / resists / crit) and Flame
-// Breath 305 Fire. Its spells hit 83%, are partially resisted like a demon's; no spell power, no crit, not your demon, no
+// Breath 305 Fire. Its spells hit 83%, are partially resisted like a demon's; no spell power, 5% crits since 2026-12-15 (assumed: 2 × a swing, 1.5 × a spell), not your demon, no
 // Havoc copy, no threat. Numbers from public log studies (Forever).
 (function () {
   function det(f) {
@@ -34,6 +34,7 @@
     T.ok(g.swing.dmg === 115 && g.swing.every === 2 && g.swing.missPct === 8 && g.swing.dodgePct === 5.1 && g.swing.glancePct === 36.2 && g.swing.glanceDmgPct === 65, 'melee 115 every 2 s; 8% miss, 5.1% dodge, 36.2% glancing at 65%');
     T.ok(g.flameBuffet.min === 79 && g.flameBuffet.max === 81 && g.flameBuffet.cast === 2.2 && g.flameBuffet.perStack === 80 && g.flameBuffet.maxStacks === 5 && g.flameBuffet.stackS === 45, 'Flame Buffet 79–81, 2.2 s cast, +80 a stack, 5 stacks, 45 s');
     T.ok(g.flameBreath.dmg === 305 && g.flameBreath.cast === 1.7 && g.flameBreath.waitMin === 40 && g.flameBreath.waitMax === 60, 'Flame Breath 305, 1.7 s cast, 40–60 s between');
+    T.ok(g.flameBuffet.waitMin === 5.9 && g.flameBuffet.waitMax === 20 && g.swing.critPct === 5 && g.swing.critMult === 2 && g.spellCritPct === 5 && g.spellCritMult === 1.5, '2026-12-15: Flame Buffet 5.9–20 s between; 5% crits (2 × a swing, 1.5 × a spell)');
     T.ok(!!(WL.ICONS && WL.ICONS.consumable_arcaniteDragonling), 'icon consumable_arcaniteDragonling');
     var tip = (WL.CON_TIPS || {})[16022] || '';
     T.ok(/Arcanite Dragonling/.test(tip) && /Requires Engineering \(300\)/.test(tip) && /1 Hour Cooldown/.test(tip) && !/Sell Price/.test(tip), 'tooltip: name, Requires Engineering (300), the Use line, no sell price');
@@ -64,16 +65,21 @@
     var sw = r.log.filter(function (e) { return e.spell === K && e.type !== 'cast'; });
     T.ok(sw.length > 15 && Math.abs(sw[0].t - 3) < 0.01, 'first swing 3 s after the use (' + (sw[0] && sw[0].t) + '), ' + sw.length + ' swing outcomes');
     T.ok(sw.every(function (e) { return e.t <= 60 + 1e-6; }), 'no swing after 60 s');
-    var hits = sw.filter(function (e) { return e.type === 'hit' && !e.glance; }), gl = sw.filter(function (e) { return e.glance; });
+    var hits = sw.filter(function (e) { return e.type === 'hit' && !e.glance && !e.crit; }), cr = sw.filter(function (e) { return e.crit; }), gl = sw.filter(function (e) { return e.glance; });
     var one = Math.round(115 * (1 - WL.armorReduction(drg())));
     T.ok(hits.length && hits.every(function (e) { return Math.abs(e.dmg - one) <= 1; }), 'a normal swing: 115 × (1 − armor) = ' + one);
     T.ok(gl.every(function (e) { return Math.abs(e.dmg - one * 0.65) <= 1.5; }), 'a glancing swing: 65% of that');
-    T.ok(sw.every(function (e) { return !e.crit; }), 'never a crit');
+    T.ok(cr.every(function (e) { return Math.abs(e.dmg - one * 2) <= 1.5; }) && !sw.some(function (e) { return e.crit && e.glance; }), 'a crit (2026-12-15: 5%, assumed): twice a normal swing, never glancing (' + cr.length + ')');
+    var n = 0, c = 0, sn = 0, sc = 0;
+    for (var q = 1; q <= 400; q++) { var rq = fight(b, drg(), 60, q); rq.log.forEach(function (e) { if (e.spell === K && e.type === 'hit') { n++; if (e.crit) c++; } if ((e.spell === FB || e.spell === BR) && e.type === 'hit') { sn++; if (e.crit) sc++; } }); }
+    T.ok(n > 3000 && Math.abs(c / n * 100 - 5 / (100 - 8 - 5.1) * 100) < 1.2, 'swing crits: 5% of all swings (' + (c / n * 100).toFixed(2) + '% of ' + n + ' landed)');
+    T.ok(sn > 1500 && Math.abs(sc / sn * 100 - 5) < 1.5, 'spell crits: 5% of the landed Flame Buffets and Breaths (' + (sc / sn * 100).toFixed(2) + '% of ' + sn + ')');
     var fb = of(r, 'hit', FB), st = of(r, 'debuff', FB), br = of(r, 'hit', BR);
     T.ok(fb.length >= 1 && fb.length <= 7, 'Flame Buffet lands ' + fb.length + ' time(s) in 60 s');
     T.ok(st.length === fb.length && st.every(function (e, i) { return e.stacks === Math.min(5, i + 1); }), 'each landed Flame Buffet adds a stack (up to 5)');
-    T.ok(fb.every(function (e) { var n = e.fbStacks || 0; return e.dmg >= 79 + 80 * n - 1 && e.dmg <= 81 + 80 * n + 1; }), 'Flame Buffet: 79–81 + 80 a stack already on the boss (CoE off)');
-    T.ok(br.length <= 2 && br.every(function (e) { return Math.abs(e.dmg - (305 + 80 * (e.fbStacks || 0))) <= 1; }), 'Flame Breath: 305 + 80 a stack');
+    var cm = function (e) { return e.crit ? 1.5 : 1; };
+    T.ok(fb.every(function (e) { var n = e.fbStacks || 0; return e.dmg >= (79 + 80 * n) * cm(e) - 1 && e.dmg <= (81 + 80 * n) * cm(e) + 1; }), 'Flame Buffet: 79–81 + 80 a stack already on the boss (CoE off; a crit 1.5 ×)');
+    T.ok(br.length <= 2 && br.every(function (e) { return Math.abs(e.dmg - (305 + 80 * (e.fbStacks || 0)) * cm(e)) <= 1; }), 'Flame Breath: 305 + 80 a stack (a crit 1.5 ×)');
     T.ok((r.bySpell[K].threat || 0) === 0 && (r.bySpell[FB].threat || 0) === 0, 'no threat of yours');
     var r2 = fight(b, drg(function (c) { c.fight.duration = 600; }), 600, 3);
     T.eq(of(r2, 'cast', K).length, 1, 'a 10 min fight: still once (1 h cooldown)');

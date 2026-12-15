@@ -172,7 +172,7 @@ WL.CONSUMABLES = {
   // fight, at the first decision, 1 s item global cooldown (as Dense Dynamite). Public log studies (Forever, 2026-11-18 …
   // 12-06; two summons of a level-60 Warlock and 173 Warcraft Logs reports of the same creature) give the guardian (engine/sim.js
   // useDragonling, `guardian` below): 60 s; a swing every 2.0 s for 115 before armor, restarted 2.0 s after each of its casts
-  // (no crit; the attack table of Book of the Dead's skeleton, the other level-60 guardian measured against a level-63 boss;
+  // (the attack table of Book of the Dead's skeleton, 5% crits since 2026-12-15 (below); the other level-60 guardian measured against a level-63 boss;
   // the first swing 3 s after the use, ASSUMED like the skeleton); Flame Buffet (2.2 s cast, 79–81 Fire) first 6–24 s after
   // the summon, then 7–20 s after each cast end: each landed one adds a stack (up to 5, 45 s from each stack, outliving the
   // dragonling) — the boss takes 80 more Fire damage a stack from every Fire hit and tick, at that spell's coefficient
@@ -182,13 +182,20 @@ WL.CONSUMABLES = {
   // coefficient (explosives, trinket hits, Fire Shield) gain nothing. Flame Breath (1.7 s cast, 305 Fire) first 2–65 s after
   // the summon, then 40–60 s after each cast end; with both due Flame Buffet goes first and Flame Breath 0.2 s after its end.
   // Its spells: a level-60 creature's 83% hit against the boss (none of your hit), the boss's resistance (level resistance,
-  // its Fire resistance, after Curse of the Elements; partial resists like your demon's), Curse of the Elements' +10%, no crit,
+  // its Fire resistance, after Curse of the Elements; partial resists like your demon's), Curse of the Elements' +10%, 5% crits for 1.5 × (2026-12-15, was no crit),
   // no spell power. Not your demon: no demon talents, no Command, no Demonic Brand charges; its damage is not copied by Bane
   // of Havoc and is no threat of yours. Flame Breath hits the boss only (its cone may catch adds: not modelled).
-  arcaniteDragonling:  { on: false, id: 16022, icon: 'inv_misc_head_dragon_01', cat: 'Engineering', group: 'dragonling', requires: 'engineering', name: 'Arcanite Dragonling', desc: 'A dragonling for 60 s at the pull (1 h cooldown): 115 melee every 2 s, Flame Buffet 80 Fire (each stack: +80 × coefficient to your Fire spells, up to 5) and Flame Breath 305 Fire',
+  // 2026-12-15 (user: "do both", from two more Warcraft Logs reports of a player's dragonling, Forever 2026-12-06 / 12-11):
+  // Flame Buffet began 5.9 s after the previous cast's end twice (was 7–20 s: now 5.9–20 s); a Flame Breath crit for 1.5 × (458 of
+  // 305) and a melee crit for 2 × a hit were seen, so its swings and spells now crit 5% (ASSUMED: a guess, the rate against a boss
+  // is not measured; swings: a crit row after the glancing blows in the one-roll table; spells: a roll after the hit lands).
+  // 2026-12-15 (user: "run it in the bis list against other trinkets"): ownDamage: false (set only by the BiS page's tools, no
+  // setting on the page) leaves its own hits out of the DPS; its Flame Buffet stacks on the boss still count (as item summons there).
+  arcaniteDragonling:  { on: false, id: 16022, icon: 'inv_misc_head_dragon_01', cat: 'Engineering', group: 'dragonling', requires: 'engineering', name: 'Arcanite Dragonling', desc: 'A dragonling for 60 s at the pull (1 h cooldown): 115 melee every 2 s (5% crits), Flame Buffet 80 Fire (each stack: +80 × coefficient to your Fire spells, up to 5) and Flame Breath 305 Fire',
                          guardian: { duration: 60, cd: 3600, first: 3,
-                           swing: { dmg: 115, every: 2, missPct: 8.0, dodgePct: 5.1, glancePct: 36.2, glanceDmgPct: 65 },
-                           flameBuffet: { id: 9658, name: 'Flame Buffet', min: 79, max: 81, cast: 2.2, firstMin: 6, firstMax: 24, waitMin: 7, waitMax: 20, perStack: 80, maxStacks: 5, stackS: 45 },
+                           swing: { dmg: 115, every: 2, missPct: 8.0, dodgePct: 5.1, glancePct: 36.2, glanceDmgPct: 65, critPct: 5, critMult: 2 },
+                           spellCritPct: 5, spellCritMult: 1.5,
+                           flameBuffet: { id: 9658, name: 'Flame Buffet', min: 79, max: 81, cast: 2.2, firstMin: 6, firstMax: 24, waitMin: 5.9, waitMax: 20, perStack: 80, maxStacks: 5, stackS: 45 },
                            flameBreath: { id: 8873, name: 'Flame Breath', dmg: 305, cast: 1.7, firstMin: 2, firstMax: 65, waitMin: 40, waitMax: 60, afterBuffet: 0.2 } },
                          text: 'Activates your Arcanite Dragonling to fight for you for 1 min. (1 Hour Cooldown)' },
 

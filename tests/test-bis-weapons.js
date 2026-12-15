@@ -56,7 +56,7 @@
     T.ok(mod.exports.PRE_RACE && mod.exports.PRE_RACE.destro_incin_ds === 'gnome', 'notes.js: PRE_RACE keeps Gnome for Incinerate DS on the pre-raid list');
     T.ok(/raceFor = \(k, list\) => \(list !== 'p1' && PRE_RACE\[k\]\) \|\| DR\.weights\[k\]\.race/.test(lb) && /const race = k => raceFor\(k, LIST\)/.test(lb), 'alts-lib.js: raceFor(key, list); the ▲ / ▼ of a list use its race');
     T.ok(/race = AL\.raceFor\(k, p1 \? 'p1' : 'pre'\)/.test(dt), 'data.js: each tab sims with its own race');
-    T.ok(/PRE_RACE \|\| \{\}\)\[k\] \|\| DR\.weights\[k\]\.race/.test(tj) && /E\.BIS_LIST !== 'p1' && \(require\('\.\/notes\.js'\)\.PRE_RACE/.test(rc), 'trinkets.js (pre-raid tab) and rcache.js probes take the list race');
+    T.ok(/\(!P1 && \(require\('\.\/notes\.js'\)\.PRE_RACE \|\| \{\}\)\[k\]\) \|\| DR\.weights\[k\]\.race/.test(tj) && /E\.BIS_LIST !== 'p1' && \(require\('\.\/notes\.js'\)\.PRE_RACE/.test(rc), 'trinkets.js (pre-raid tab; the Phase 1 tab since 2026-12-15 the sim\'s race) and rcache.js probes take the list race');
     if (!dj) return; var D = JSON.parse(dj), pre = D.builds.filter(function (b) { return b.key === 'destro_incin_ds'; })[0], p1 = D.p1 && D.p1.builds.filter(function (b) { return b.key === 'destro_incin_ds'; })[0];
     T.ok(pre && pre.race === 'Gnome' && Math.abs(pre.dps - 887.3) < 1.5, 'data.json: pre-raid Incinerate DS is Gnome, about 887 DPS', pre && pre.race + ' ' + pre.dps);
     T.ok(p1 && p1.race === 'Undead', 'data.json: Phase 1 Incinerate DS stays Undead', p1 && p1.race);

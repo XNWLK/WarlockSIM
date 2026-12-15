@@ -801,8 +801,9 @@ window.WL = window.WL || {};
         var st = drgStacks(), amt = (fb ? drgU(sp.min, sp.max) : sp.dmg) + st * FBK;   // coefficient 1: + perStack a stack, priced on the stacks before it
         if (BU.coe > S.t + EPS) amt *= K.coe;
         var pm = drgResRoll(petRes('fire', 'dragonling')); amt *= pm;       // the boss's resistance after Curse of the Elements, partial resists
-        deal(key, amt, false, false);
-        if (logOn) L('hit', key, Object.assign({ dmg: Math.round(amt), fbStacks: st || undefined }, pm < 1 ? { resistPct: Math.round((1 - pm) * 100) } : {}));
+        var sc = R.drg() * 100 < (g.spellCritPct || 0); if (sc) amt *= g.spellCritMult;   // 2026-12-15: its spells crit (5%, ASSUMED) for 1.5 × [A147]
+        deal(key, amt, sc, false);
+        if (logOn) L('hit', key, Object.assign({ dmg: Math.round(amt), fbStacks: st || undefined, crit: sc || undefined }, pm < 1 ? { resistPct: Math.round((1 - pm) * 100) } : {}));
         if (fb) { DG.stacks = Math.min(sp.maxStacks, st + 1); DG.stackUntil = S.t + sp.stackS; L('debuff', key, { stacks: DG.stacks }); }
       }
       if (fb) DG.fbDue = S.t + drgU(sp.waitMin, sp.waitMax); else DG.brDue = S.t + drgU(sp.waitMin, sp.waitMax);
@@ -815,10 +816,12 @@ window.WL = window.WL || {};
       if (roll < w.missPct + w.dodgePct) { r.misses++; L('miss', DRK, { dodge: roll >= w.missPct || undefined }); }
       else {
         r.landed++;
-        var amt = w.dmg * (1 - armorRed), glance = roll < w.missPct + w.dodgePct + w.glancePct;
+        var amt = w.dmg * (1 - armorRed), glance = roll < w.missPct + w.dodgePct + w.glancePct,
+            crit = !glance && roll < w.missPct + w.dodgePct + w.glancePct + (w.critPct || 0);   // 2026-12-15: a crit row after the glancing blows (5%, ASSUMED) [A147]
         if (glance) { amt *= w.glanceDmgPct / 100; r.glances++; }
-        deal(DRK, amt, false, false);
-        if (logOn) L('hit', DRK, { dmg: Math.round(amt), glance: glance || undefined });
+        if (crit) amt *= w.critMult;
+        deal(DRK, amt, crit, false);
+        if (logOn) L('hit', DRK, { dmg: Math.round(amt), glance: glance || undefined, crit: crit || undefined });
       }
       drgSwingAt(S.t + w.every);
     }
@@ -1247,6 +1250,7 @@ window.WL = window.WL || {};
     }
     function deal(key, amount, crit, isTick, target) {
       var r = row(key), ki = KI[key] || keyInfo(key);
+      if (ki.grd && DRG.ownDamage === false) return;                                // 2026-12-15: the BiS page's Trinkets tab counts the dragonling without its own hits (its stacks still count) [A147]
       r.dmg += amount; res.total += amount;
       if (isTick) { r.ticks++; if (crit) r.tickCrits++; } else { r.hits++; if (crit) r.crits++; }
       var copied = 0;

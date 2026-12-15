@@ -958,7 +958,7 @@ exclude each other in Forever is assumed.*
 | Goblin Sapper Charge | Engineering | off | 450–750 Fire, 5 min cooldown; 375–625 damage to you | — |
 | Dense Dynamite | Engineering | off | 340–460 Fire, 1 min cooldown | Thorium Grenade |
 | Thorium Grenade | Engineering | off | 300–500 Fire, 1 min cooldown | Dense Dynamite |
-| Arcanite Dragonling | Engineering | off | A dragonling for 60 s at the pull (1 h cooldown): 115 melee every 2 s, Flame Buffet 80 Fire (each stack: +80 × coefficient to your Fire spells, up to 5) and Flame Breath 305 Fire | — |
+| Arcanite Dragonling | Engineering | off | A dragonling for 60 s at the pull (1 h cooldown): 115 melee every 2 s (5% crits), Flame Buffet 80 Fire (each stack: +80 × coefficient to your Fire spells, up to 5) and Flame Breath 305 Fire | — |
 | Demonic / Dark Rune | Rune | off | 1200 mana for 800 health, 2 min cooldown | — |
 <!-- /gen:consumables -->
 
@@ -982,11 +982,13 @@ exclude each other in Forever is assumed.*
   1 hour; a placed time on the custom timeline holds it), with a 1 s global cooldown of its own. The numbers come from
   public log studies (Forever): two summons of a level-60 Warlock and the same creature in many raid reports.
   - **The dragonling** fights for 60 s. It is not your demon: no demon talents, no Command, no Demonic Brand charges; its
-    damage is not copied by Bane of Havoc and is no threat of yours. It gets no spell power and never crits.
+    damage is not copied by Bane of Havoc and is no threat of yours. It gets no spell power. It crits 5% of the time (assumed,
+    2026-12-15: crits were seen in the logs, their rate against a boss is not known): a swing for 2 ×, a spell for 1.5 ×.
   - **Melee:** 115 Physical before the boss's armor, a swing every 2.0 s, the first 3 s after the use (it walks in;
     assumed). Its attack table is the one measured for Book of the Dead's skeleton, the other level-60 guardian: 8% miss,
-    5.1% dodge, 36.2% glancing blows at 65%. A cast stops its swings; the next one comes 2.0 s after the cast ends.
-  - **Flame Buffet:** a 2.2 s cast, 79–81 Fire. The first starts 6–24 s after the use, then 7–20 s after each cast ends.
+    5.1% dodge, 36.2% glancing blows at 65%, 5% crits. A cast stops its swings; the next one comes 2.0 s after the cast ends.
+  - **Flame Buffet:** a 2.2 s cast, 79–81 Fire. The first starts 6–24 s after the use, then 5.9–20 s after each cast ends
+    (7–20 s until 2026-12-15: two more logs showed 5.9 s).
     Each landed one adds a stack on the boss: up to 5, all of them for 45 s from the last one, also after the dragonling
     has gone.
   - **Flame Breath:** a 1.7 s cast, 305 Fire on the boss (adds in its cone are not counted). The first starts 2–65 s after

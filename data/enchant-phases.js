@@ -58,7 +58,7 @@ WL.ENCHANT_PHASE_GUESS = {
   2721: 6,  // Spell Damage +15 and +1% Spell Critical Strike (shoulder) — Power of the Scourge: Naxxramas
   7645: 2,  // Living Stats (chest) — Living Stats (+4): the user has +3 in Phase 1, so this comes later
   7655: 2,  // +12 Spell Power (wrist) — was 1 (guess, round 214); 2026-12-10: no wearer in Phase 1 (public evidence notes, Forever, 2026-12; user: "all of them")
-  7659: 2,  // +9 Intellect (offHand) — was 1 (round 216); 2026-12-10: no wearer in Phase 1, the worn off-hand enchant is 7661 (public evidence notes, Forever, 2026-12; user: "all of them")
+  7659: 1,  // +9 Intellect (offHand) — was 1 (round 216); 2026-12-10: 2 (no wearer in Phase 1); 2026-12-15: 1 again — the public evidence notes (Forever, 2026-12) now say a Phase 1 quest teaches it (user: "move to p1 but dont recalculate anything")
   7660: 1,  // +12 Spirit (offHand) — round 225: the same recipe set as +9 Intellect and +65 Spell Power (spells 1219577–1219580), guess
   7661: 1,  // +6 Intellect and +5 Spirit (offHand) — round 225: the same recipe set as +9 Intellect and +65 Spell Power (spells 1219577–1219580), guess
   7662: 1,  // +65 Spell Power (mainHand) — Phase 1: user (round 225: "i think the 65sp 2h enchant is missing in the sim")
