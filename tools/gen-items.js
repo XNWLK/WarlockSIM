@@ -204,6 +204,9 @@ const RAID_BOSS = { 'Onyxia': "Onyxia's Lair",
   'Sylvestris Dusksong': 'Hyjal Summit', 'Gharalis the Abyssal': 'Hyjal Summit', 'Anara Chillwind': 'Hyjal Summit', 'Tracker Stillwind': 'Hyjal Summit',
   'Nythus the Dreambound': 'Hyjal Summit', 'Bandalar, Summit Guardian': 'Hyjal Summit', 'Kathris': 'Hyjal Summit', 'Vaelorian': 'Hyjal Summit',
   'Time-Lost Battalion Controller': 'Hyjal Summit' };
+// Round 360 (item scan 2026-12-15): raid loot Wowhead lists from a chest (an object, no zone). The Dreambound Cache: Hyjal
+// Summit's Nythus the Dreambound (by its name; Wowhead names no zone for it).
+const RAID_CHEST = { 'Dreambound Cache': 'Hyjal Summit' };
 const RAID_GUIDE = { 278299: 'Anara Chillwind', 278305: 'Anara Chillwind', 278514: 'Old Gloomlurker', 278419: 'Old Gloomlurker', 278240: 'Ancient of Decay',
   272403: 'Ancient of Decay', 278509: 'Bandalar', 278211: 'Bandalar',
   278504: 'Gharalis the Abyssal', 278476: 'Onyxia',
@@ -218,6 +221,9 @@ const RAID_LINKED = {
 // The Watchers' rings (275968–275984): the reputation of the Barrow Deeps (its trash drops the Unsullied Owl Statuette that raises it);
 // round 226 (user): they come from the raid, so they carry its raid tag (out of the pre-raid lists, in the gear builder's raid filter).
 for (let w = 275968; w <= 275984; w++) if (w !== 275978) RAID_LINKED[w] = ['Barrow Deeps', ''];
+// Item scan 2026-12-15 (Xn: "some new stuff has been datamined from the last 3 bosses in barrows"): Wowhead names no source
+// for these four yet.
+for (const id of [278671, 278971, 278975, 279498]) RAID_LINKED[id] = ['Barrow Deeps', 'Drop: Barrow Deeps (its last three bosses)'];
 FROM_FIX[278254] = 'Drop: Time-Lost Battalion';   // item scan 2026-12-11: Footwraps of the Fallen Watch (Wowhead's Hyjal loot guide; Wowhead's own drop list names no boss)
 FROM_FIX[278463] = 'Drop: Kathris';          // 2026-12-12, Xn: Shriekstep Slippers are from Kathris (see RAID_GUIDE)
 // Item scan 2026-12-12 (the BiS page showed a bare "Drop"): where Wowhead's "Dropped by" / "Contained in" tabs of the item pages
@@ -238,7 +244,7 @@ Object.assign(FROM_FIX, {
   226911: 'Vendor: Deliana (Ironforge) / Mokvar (Orgrimmar)', 19957: 'Made from a Punctured Voodoo Doll' });
 const droppedBy = x => { const m = String(TIP[x.id] || '').match(/Dropped by:\s*([^<]+?)\s*(?:Drop Chance|$)/); return m ? m[1].trim() : ''; };
 function raidOf(x) {
-  const m = (x.sm || []).map(y => RAIDS[y.z] || RAIDS[y.c] || (y.t === 1 && RAID_BOSS[y.n]) || '').filter(Boolean)[0]; if (m) return m;   // a drop from a raid boss (Onyxia drops carry no zone)
+  const m = (x.sm || []).map(y => RAIDS[y.z] || RAIDS[y.c] || (y.t === 1 && RAID_BOSS[y.n]) || (y.t === 2 && RAID_CHEST[y.n]) || '').filter(Boolean)[0]; if (m) return m;   // round 360: + a raid chest   // a drop from a raid boss (Onyxia drops carry no zone)
   if ((x.src || []).length) return '';                       // a known source that is no raid (the crafted Demonheart pieces share the raid art)
   const a = RAID_ART.find(r => r[0].test(x.ic || '')); if (a) return a[1];
   const b = droppedBy(x) || RAID_GUIDE[x.id]; return (b && RAID_BOSS[b]) || '';

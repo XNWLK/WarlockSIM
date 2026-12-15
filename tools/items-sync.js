@@ -31,8 +31,11 @@ const srv = http.createServer((req, res) => {
   if (!o || !Array.isArray(o.items) || o.items.length < 1000 || !(o.enchants || []).length) {   // a run in the wrong tab, or Wowhead refused: keep the old data
     console.log("too little data (" + ((o && o.items) || []).length + " items): nothing written"); return page(res, "Too little data (" + ((o && o.items) || []).length + " items, " + ((o && o.enchants) || []).length + " enchants): nothing written. Run the snippet again in a www.wowhead.com/forever tab.");
   }
+  // Round 360: an item whose source Wowhead no longer names keeps the previous scan's (tools/items-keep-sources.js)
+  let kept = []; try { kept = require('./items-keep-sources.js')(JSON.parse(fs.readFileSync(OUT, 'utf8')), o); } catch (e) { /* no previous scan */ }
   fs.writeFileSync(OUT, JSON.stringify(o));
-  let report = 'research/raw/forever-items.json: ' + o.items.length + ' items, ' + o.enchants.length + ' enchants (collected ' + o.collected + ')\n\n';
+  let report = 'research/raw/forever-items.json: ' + o.items.length + ' items, ' + o.enchants.length + ' enchants (collected ' + o.collected + ')\n' +
+    (kept.length ? 'kept the previous sources of ' + kept.length + ' items Wowhead no longer names one for: ' + kept.join(', ') + '\n' : '') + '\n';
   const g = cp.spawnSync(process.execPath, [path.join(ROOT, 'tools', 'gen-items.js')], { encoding: 'utf8' });
   report += (g.stdout || '') + (g.stderr || '');
   report += '\nNext: new item icons — powershell -ExecutionPolicy Bypass -File tools\\gen-item-icons.ps1; then the tests (tests/index.html).\n' +
