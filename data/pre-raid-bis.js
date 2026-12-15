@@ -350,7 +350,7 @@ WL.P1_BIS = {
     waist: 18405,       // Belt of the Archmage
     legs: 278934,       // Dreadspun Legwraps (Barrow Deeps, Khalith the Dreadspinner). 2026-12-14 raid item buff: Wildweave Pants → Dreadspun Legwraps (+0.7 ± 0.2 DPS in the search, p1-lists.json log)
     feet: 280889,       // Demonheart Boots (Hyjal Summit)
-    finger1: 12543,     // Songstone of Ironforge
+    finger1: 275982,    // Warden's Signet of Brilliance (The Watchers, Exalted). 2026-12-15 (user: "add this"): Songstone of Ironforge → Warden's Signet of Brilliance (+3.6 ± 0.15 DPS, round.js ▲)
     finger2: 278395,    // Band of the Bound Wyrm (raid, boss not yet known)
     trinket1: 278304,   // Prism of Duality (Hyjal Summit)
     trinket2: 272438,   // Weakness Analyzer
@@ -368,7 +368,7 @@ WL.P1_BIS = {
     waist: 18405,       // Belt of the Archmage
     legs: 278389,       // Wildweave Pants (Hyjal Summit)
     feet: 280889,       // Demonheart Boots (Hyjal Summit)
-    finger1: 12543,     // Songstone of Ironforge
+    finger1: 275982,    // Warden's Signet of Brilliance (The Watchers, Exalted). 2026-12-15 (user: "add this"): Songstone of Ironforge → Warden's Signet of Brilliance (+2.1 ± 0.14 DPS, round.js ▲)
     finger2: 278395,    // Band of the Bound Wyrm (raid, boss not yet known)
     trinket1: 278304,   // Prism of Duality (Hyjal Summit)
     trinket2: 272438,   // Weakness Analyzer
@@ -387,7 +387,7 @@ WL.P1_BIS = {
     legs: 279495,       // Leggings of Overwhelming Power (Barrow Deeps, Well of Sorrow)
     feet: 278463,       // Shriekstep Slippers (Hyjal Summit, Kathris; Xn 2026-12-12)
     finger1: 278395,    // Band of the Bound Wyrm (raid, boss not yet known)
-    finger2: 278921,    // Ring of Violet Diamonds (Barrow Deeps, Amethrax). 2026-12-14 raid item buff: Don Mauricio's Band of Domination → Ring of Violet Diamonds (+14.5 ± 0.2 DPS in the search with the head and main hand, the weights' list, p1-lists.json log)
+    finger2: 275982,    // Warden's Signet of Brilliance (The Watchers, Exalted). 2026-12-15 (user: "add this"): Ring of Violet Diamonds (2026-12-14) → Warden's Signet of Brilliance (+4.3 ± 0.08 DPS, round.js ▲)
     trinket1: 18467,    // Royal Seal of Eldre'Thalas
     trinket2: 272438,   // Weakness Analyzer
     mainHand: 278229,   // Soulrip Staff (Hyjal Summit, Kathris). 2026-12-14 raid item buff: Ironbark Staff → Soulrip Staff (+14.5 ± 0.2 DPS in the search with the head and finger2, the weights' list, p1-lists.json log)

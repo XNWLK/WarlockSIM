@@ -35,9 +35,9 @@ the fights.
 |---|---|---|---|---|---|---|---|
 | Shadow Demo | 426 + 116 Shadow | 14.3% | 10.17% | 158 | 24 | 140 | 6 |
 | Fire Demo | 476 + 33 Fire | 13% | 11.2% | 160 | 12 | 173 | 9 |
-| Incinerate Pandemic | 468 + 33 Fire | 12.2% | 11.97% | 146 | 0 | 185 | 11 |
-| Incinerate DS | 474 + 33 Fire | 12.3% | 11.15% | 157 | 0 | 184 | 11 |
-| Wrack DS | 489 + 90 Shadow | 7.8% | 13.03% | 180 | 16 | 136 | 0 |
+| Incinerate Pandemic | 467 + 33 Fire | 12.2% | 12.85% | 139 | 0 | 197 | 9 |
+| Incinerate DS | 473 + 33 Fire | 12.3% | 12.03% | 150 | 0 | 196 | 9 |
+| Wrack DS | 487 + 90 Shadow | 7.8% | 13.87% | 170 | 16 | 148 | 0 |
 
 - **Fight:** 180 s ±5 s, 1,000 fights per build and race, 1 target, execute phase below 35% boss health, healing on you 1,000 every 10 s.
 - **Realistic Pre-BiS** and **Max Pre-BiS** (the other list buttons, round 334: no longer the default): every build in its own pre-raid list, no raid items.
@@ -322,10 +322,10 @@ The examples use the build **Shadow Demo** as an Undead in its Phase 1 BiS gear 
 424 + 220 Spirit = **644 mana** for 424 health and one global cooldown (this build has no Improved Life Tap; with 2/2 it would be 772.8).
 
 #### 8. Talents of one group add up: Immolate and Incinerate
-Build **Incinerate Pandemic**, Undead, default settings; Fire spell power 705 + 64 Major Firestone + Wizard Oil = 769. No auras: this build has no Demonology points.
-- Immolate's hit: (146 + 0.2 × 769) × (1 + 10% Agonizing Flames + 50% Aftermath) = 299.8 × 1.60 = **479.7**. The two talents add to 60%; they do not multiply to 65%.
-- Immolate's burn, per tick: (52 + 0.13 × 769) × (1 + 10% Agonizing Flames) = **167.2**; 5 ticks.
-- Incinerate: (217 + 0.714 × 769) × 1.10 Agonizing Flames = 842.7; × 1.25 with Immolate on the boss × 1.10 curse × 1.20 Shadow and Flame (after a Shadowburn) = **1,390.4**; a crit (20.22%) deals × 2.
+Build **Incinerate Pandemic**, Undead, default settings; Fire spell power 704 + 64 Major Firestone + Wizard Oil = 768. No auras: this build has no Demonology points.
+- Immolate's hit: (146 + 0.2 × 768) × (1 + 10% Agonizing Flames + 50% Aftermath) = 299.6 × 1.60 = **479.4**. The two talents add to 60%; they do not multiply to 65%.
+- Immolate's burn, per tick: (52 + 0.13 × 768) × (1 + 10% Agonizing Flames) = **167**; 5 ticks.
+- Incinerate: (217 + 0.714 × 768) × 1.10 Agonizing Flames = 841.9; × 1.25 with Immolate on the boss × 1.10 curse × 1.20 Shadow and Flame (after a Shadowburn) = **1,389.1**; a crit (21.09%) deals × 2.
 
 #### 9. Resistance before the curse, and Spell Pierce
 - Level resistance is off by default (round 336): the boss resists nothing, with or without the curse. With it on (Fight & pets → Advanced), before Curse of the Elements is up the boss has 24 level resistance: on average 4.59% of each direct hit is resisted - 65.6% of them lose 0%, 22.9% of them lose 10%, 11.5% of them lose 20%. A DoT or channel tick rolls a tenth of that (0.46%); so does a Rain of Fire tick (round 241), while Hellfire's ticks roll like hits.

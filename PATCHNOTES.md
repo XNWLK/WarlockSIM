@@ -3,6 +3,10 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v266
+- **Phase 1 BiS gear: Warden's Signet of Brilliance** (The Watchers, Exalted) replaces Songstone of Ironforge for Incinerate Pandemic and Incinerate DS, and Ring of Violet Diamonds for Wrack DS.
+- Built-in DPS for those builds: Incinerate Pandemic Orc 1,038.5 → 1,041.8, Incinerate DS Undead 1,023.3 → 1,024.5, Wrack DS Orc 1,079.8 → 1,083.8 (other races alike). Shadow Demo and Fire Demo don't change.
+
 ## v265
 - **Hyjal flasks fixed:** Flask of Natural Accuracy, Natural Aggression and Natural Swiftness now give **+30 Stamina and +2%** hit, crit or haste, as their tooltips say. They gave 60 Stamina and 5% / 4% / 5%. They are off by default, so the built-in DPS numbers don't change.
 

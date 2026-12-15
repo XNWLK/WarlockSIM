@@ -38,8 +38,10 @@
   // 2026-12-14 raid item buff, Phase 1 search rerun (p1-lists.json, the new lists above): the BiS page 1097.9 / 1073.5 / 1038.5 /
   // 1023.3 / 1079.8 (were 1055.6 / 1039.2 / 1009.2 / 993.5 / 1040.9), the shipped results the same (were 1078.3 / 1055.9 /
   // 1025.1 / 1021.7 / 1066.3 with the lists before the rerun).
-  var PAGE = { demo_pact_succ_sb: ['orc', 1097.9], demo_pact_fire: ['orc', 1073.5], destro_incin_succ: ['orc', 1038.5], destro_incin_ds: ['undead', 1023.3], wrack_ds: ['orc', 1079.8] };
-  var PAGE_BIS = { demo_pact_succ_sb: ['orc', 1097.9], demo_pact_fire: ['orc', 1073.5], destro_incin_succ: ['orc', 1038.5], destro_incin_ds: ['undead', 1023.3], wrack_ds: ['orc', 1079.8] };
+  // 2026-12-15 (user: "add this", Warden's Signet of Brilliance 275982): Incinerate Pandemic, Incinerate DS and Wrack DS wear it
+  // (round.js ▲ +3.6 / +2.1 / +4.3): 1038.5 / 1023.3 / 1079.8 → 1041.8 / 1024.5 / 1083.8, the page and the shipped results alike.
+  var PAGE = { demo_pact_succ_sb: ['orc', 1097.9], demo_pact_fire: ['orc', 1073.5], destro_incin_succ: ['orc', 1041.8], destro_incin_ds: ['undead', 1024.5], wrack_ds: ['orc', 1083.8] };
+  var PAGE_BIS = { demo_pact_succ_sb: ['orc', 1097.9], demo_pact_fire: ['orc', 1073.5], destro_incin_succ: ['orc', 1041.8], destro_incin_ds: ['undead', 1024.5], wrack_ds: ['orc', 1083.8] };
 
   T.run('round 334: Phase 1 BiS lists and gear', function () {
     var P = WL.P1_BIS, PE = WL.P1_BIS_ENCHANTS, G = WL.P1_BIS_GEAR;
@@ -66,7 +68,8 @@
       'Fire Demo: Demonheart Skullcap, Decayer\'s Drape, Robe of Withered Boughs (2026-12-14 rerun; Spellweaver\'s Turban, Astral Veil, Demonheart Robes before), Demonheart Leggings, Channeler\'s Ring (round 337)');
     T.ok(P.destro_incin_succ.back === 278270 && P.destro_incin_succ.legs === 278934 && P.destro_incin_ds.back === 278270 && P.destro_incin_ds.legs === 278389 && ['destro_incin_succ', 'destro_incin_ds'].every(function (k) { return P[k].feet === 280889; }),
       'the Incinerate lists: Decayer\'s Drape (2026-12-14 rerun), Incinerate Pandemic Dreadspun Legwraps (was Wildweave Pants), Incinerate DS Wildweave Pants; Demonheart Boots (round 337)');
-    T.ok(P.wrack_ds.head === 278280 && P.wrack_ds.finger2 === 278921, 'Wrack DS: Tempestwing Circlet, Ring of Violet Diamonds (2026-12-14 rerun; Shawl of the Seventh Vision, Don Mauricio\'s Band of Domination before)');
+    T.ok(P.destro_incin_succ.finger1 === 275982 && P.destro_incin_ds.finger1 === 275982, 'Incinerate Pandemic and Incinerate DS: Warden\'s Signet of Brilliance (2026-12-15; Songstone of Ironforge before)');
+    T.ok(P.wrack_ds.head === 278280 && P.wrack_ds.finger2 === 275982, 'Wrack DS: Tempestwing Circlet (2026-12-14 rerun), Warden\'s Signet of Brilliance (2026-12-15; Ring of Violet Diamonds before)');
     T.ok(KEYS.slice(0, 4).every(function (k) { return P[k].trinket1 === 278304; }) && P.wrack_ds.trinket1 === 18467, 'Prism of Duality in four lists (Wrack DS: Royal Seal of Eldre\'Thalas)');
     var dh = [280882, 280883, 280886, 280887, 280888, 280889], pieces = function (k) { return Object.keys(P[k]).filter(function (s) { return dh.indexOf(P[k][s]) >= 0; }).length; };
     T.eq(KEYS.map(pieces).join(','), '2,5,5,5,2', 'Demonheart Raiment pieces: 5 in Fire Demo and the Incinerate lists, 2 for Shadow Demo (2026-12-14 rerun; 5 before) and Wrack DS');
