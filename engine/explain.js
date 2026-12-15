@@ -352,7 +352,12 @@ window.WL = window.WL || {};
     } else castParts.push(s.cast > 0 ? 'Instant with your talents' : 'Instant');
     castParts.push(f(e.cost, 0) + ' mana' + (e.cost < s.cost ? ' (' + s.cost + ' − Cataclysm)' : ''));
     if (e.cd) castParts.push(f(e.cd, 0) + ' s cooldown' + (e.cd < s.cd ? ' (' + s.cd + ' s − Decimation)' : ''));
-    castParts.push('misses ' + f(100 - stats.hitPct) + '% of the time' + (s.aoe ? ' (rolled for every tick and target)' : ''));
+    // Round 358 (2026-12-15, a public combat-log study, EV-0301; Xn: "yes") [A151]: a binary spell hits 1/6% more per point
+    // of Spell Pierce beyond the target's resistance (with the curse up, as the numbers above; up to the hit cap).
+    var bpR = (WL.RESIST_RULES[bk] || {}).binary && stats.pierce > 0 ? WL.effectiveResist(cfg, stats.pierce, school, hasCoe, stats.spellPen) : 0;
+    var bpHit = WL.binaryPierceHit(bpR), bpTot = Math.min(cb.maxHitPct, stats.hitPct + bpHit);
+    castParts.push('misses ' + f(100 - (bpHit > 0 ? bpTot : stats.hitPct)) + '% of the time' + (s.aoe ? ' (rolled for every tick and target)' : '') +
+      (bpHit > 0 ? ' (' + f(100 - stats.hitPct) + '% less ' + f(bpTot - stats.hitPct, 2) + '% hit from ' + f(-bpR, 0) + ' Spell Pierce beyond the ' + (extra ? 'target' : 'boss') + '\'s resistance: a binary spell gains 1/6% hit a point)' : ''));
     notes.push(castParts.join(' · ') + '.');
     var rn = rangeNote(); if (rn) notes.push(rn);
     if (WL.levelResist(cfg) > 0 || (cb.targetResist[school] || 0) > 0 || stats.pierce > 0) {

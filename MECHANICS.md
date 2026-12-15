@@ -175,6 +175,8 @@ hit chance = 83% + gear hit + Suppression + consumables, at most 100%
 ```
 
 A level-63 boss is missed 17% of the time without any hit. All 17% can be removed: Forever has no permanent 1% miss.
+Binary spells (Immolate, Incinerate, Shadowburn, Death Coil, Bane of Agony, Drain Soul) also gain 1/6% hit for each
+point of Spell Pierce beyond the target's resistance (since 2026-12-15, section 11).
 
 **Crit**
 
@@ -332,6 +334,7 @@ Build **Incinerate Pandemic**, Undead, default settings; Fire spell power 704 + 
 - Binary spells (Immolate, Incinerate, Shadowburn, Death Coil, Bane of Agony, Drain Soul) land fully or are fully resisted: 4.59% of their casts are resisted, and their hits and ticks roll no partial resists. Your demon is resisted the same way (Imp Firebolt binary, Lash of Pain and Demonic Brand partial) and gets none of your Spell Pierce.
 - With the curse (or with level resistance off) the resistance is 0 and nothing is resisted. With 15 Spell Pierce on top it is −15: direct hits gain on average +2.92% - 78.1% of hits gain 0%, 14.6% of hits gain 10%, 7.3% of hits gain 20%. Ticks and Rain of Fire gain nothing (Spell Piercing hotfix of 2026-11-19).
 - Spell Pierce gives no bonus while its share Pierce ÷ (Pierce + 8 × level + 19) is under 1%: at level 60, 5 Spell Pierce make 0.99% and add nothing, 6 make 1.19% and add +1.19% on average to direct hits.
+- Binary spells also hit more (since 2026-12-15): +1/6% hit for each point of Spell Pierce beyond the resistance, the points under the 1% cut included, no cap, up to the 100% hit cap. 15 Spell Pierce with resistance 0 = +2.5% hit (5 = +0.83%); 30 Spell Pierce against the 24 level resistance before the curse = 6 beyond = +1%. Other spells and your demon: no change.
 <!-- /gen:examples -->
 
 ---
@@ -820,7 +823,7 @@ hotfix 114309, live 2026-11-19):
 
 | Rule | Spells | Resistance left (above 0) | Spell Pierce past 0 |
 |---|---|---|---|
-| **Binary** | Immolate (hit and ticks), Incinerate, Shadowburn, Death Coil, Bane of Agony, Drain Soul | the whole cast is resisted with the chance of the share; its hit and ticks roll no partial resists | bonus damage on the direct hits (Immolate's hit, Incinerate, Shadowburn, Death Coil) since the hotfix; none on ticks |
+| **Binary** | Immolate (hit and ticks), Incinerate, Shadowburn, Death Coil, Bane of Agony, Drain Soul | the whole cast is resisted with the chance of the share; its hit and ticks roll no partial resists | bonus damage on the direct hits (Immolate's hit, Incinerate, Shadowburn, Death Coil) since the hotfix; none on ticks. Since 2026-12-15 also +1/6% hit a point (below) |
 | **Hit** | Shadow Bolt, Searing Pain, Soul Fire, Conflagrate, Hellfire | partial resists as above | bonus damage as above |
 | **Tick** | Corruption, Siphon Life, Bane of Doom, Drain Life, Wrack | partial resists at a tenth of the share | none |
 
@@ -835,7 +838,14 @@ hotfix 114309, live 2026-11-19):
   as above (the share is not rounded). At level 60, 5 Spell Pierce make 0.99% (no bonus) and 6 make 1.19% (a bonus).
   In the default Phase 1 BiS gear (the 2026-12-14 lists) Wrack DS has no Spell Pierce, so it gets no bonus; Shadow Demo's 6,
   Fire Demo's 9 and the Incinerate builds' 11 do count.
-- So 15 Spell Pierce adds +2.92% to every direct hit and nothing to ticks; 24 level resistance (when on) before the curse
+- **Binary spells hit more** (round 358, 2026-12-15, a public combat-log study of Forever raids and dungeons, 2026-11-20 to
+  12-14: millions of binary rolls of mages, warlocks and priests): each point of Spell Pierce beyond the target's
+  resistance takes 1/6% (0.167%) off a binary spell's miss chance, at every target level. The points under the 1% cut
+  count too, there is no cap (seen up to 39), and the hit still stops at the 100% hit cap. "Beyond the resistance" is
+  the resistance left after Curse of the Elements and Spell Penetration (with the curse up, or level resistance off, all
+  of your Spell Pierce). Spells that are not binary miss as before; your demon gets none of it. The fit was 0.167% a
+  point (warlocks alone 0.164%). Until 2026-12-15 the sim had Spell Pierce change only damage, never the hit chance.
+- So 15 Spell Pierce adds +2.92% to every direct hit, +2.5% hit to binary spells and nothing to ticks; 24 level resistance (when on) before the curse
   is up takes 4.59% off hits, resists 4.59% of binary casts and takes 0.46% off ticks. Spell Pierce gives less per point the
   more you have (100 → +16.7%).
 - The classic guess of rounds 39–209 (`0.25% × resistance` in 25% chunks above 0 and 10% steps below; 15 Spell Pierce =

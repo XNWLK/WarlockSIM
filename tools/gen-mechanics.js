@@ -446,6 +446,13 @@ B.examples = (function () {
   if (p5.mean !== 0 || !(p6.mean > 0)) throw new Error('worked example differs from the engine: the 1% Spell Pierce cut');
   P('- Spell Pierce gives no bonus while its share ' + 'Pierce ÷ (Pierce + 8 × level + 19) is under 1%: at level 60, 5 Spell Pierce make ' + n(WL.fittedShare(5, 60) * 100, 2) + '% and add nothing, 6 make ' +
     n(WL.fittedShare(6, 60) * 100, 2) + '% and add +' + n(p6.mean * 100, 2) + '% on average to direct hits.');
+  // Round 358 (2026-12-15, a public combat-log study, EV-0301; Xn: "yes") [A151]: binary spells hit 1/6% more a point of
+  // Spell Pierce beyond the resistance (engine/resist.js WL.binaryPierceHit).
+  const h15 = WL.binaryPierceHit(WL.effectiveResist(cfg, 15, 'fire', true, 0)), h5 = WL.binaryPierceHit(WL.effectiveResist(cfg, 5, 'fire', true, 0)),
+    h30 = WL.binaryPierceHit(WL.effectiveResist(lcfg, 30, 'fire', false, 0));
+  if (Math.abs(h15 - 2.5) > 1e-9 || !(h5 > 0)) throw new Error('worked example differs from the engine: the binary Spell Pierce hit');
+  P('- Binary spells also hit more (since 2026-12-15): +1/6% hit for each point of Spell Pierce beyond the resistance, the points under the 1% cut included, no cap, up to the ' +
+    cfg.combat.maxHitPct + '% hit cap. 15 Spell Pierce with resistance 0 = +' + n(h15, 2) + '% hit (5 = +' + n(h5, 2) + '%); 30 Spell Pierce against the ' + lr + ' level resistance before the curse = 6 beyond = +' + n(h30, 2) + '%. Other spells and your demon: no change.');
   return out.join('\n');
 })();
 

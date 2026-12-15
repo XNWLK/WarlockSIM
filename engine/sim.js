@@ -146,7 +146,7 @@ window.WL = window.WL || {};
   // A resist profile (WL.spellResist / WL.petResist) ready to roll: roll = throw the dice, c = the steps' added-up chances, f = their
   // factors, pct / v = their percent and its place in the vulnerable-hit counts; exp = the expected factor (the DoT check).
   function profileOf(P0, pr) {
-    var d = pr.dist, n = d.length, acc = 0, o = { landP: pr.landP, flat: pr.flat, roll: n > 1 || !!d[0].pct, n: n, c: [], f: [], pct: [], v: [], exp: 0 };
+    var d = pr.dist, n = d.length, acc = 0, o = { R: pr.R, landP: pr.landP, flat: pr.flat, roll: n > 1 || !!d[0].pct, n: n, c: [], f: [], pct: [], v: [], exp: 0 };   // R: round 358 (a binary spell's Spell Pierce hit) [A151]
     for (var i = 0; i < n; i++) {
       acc += d[i].p; o.c.push(acc); o.f.push(1 + d[i].pct / 100); o.pct.push(d[i].pct);
       var k = String(d[i].pct), v = P0.VPX[k]; if (v === undefined) { v = P0.VPX[k] = P0.VP.length; P0.VP.push(d[i].pct); }
@@ -275,7 +275,17 @@ window.WL = window.WL || {};
       else t = S.t + te - d.xp;
       if (t < d.expires - 1e-6) H.push(new Ev(t, 0, 'wrackX', key, d.inst, 0, d.xg, null));
     }
-    function missRoll(k) { var x = R.hit() * 100; return !CHH[k] && x >= (TRX ? hitNow() : stats.hitPct); }   // round 209: + trinket hit
+    function missRoll(k, ti) { var x = R.hit() * 100; return !CHH[k] && x >= binHit(k, ti, TRX ? hitNow() : stats.hitPct); }   // round 209: + trinket hit; round 358: ti, + a binary spell's Spell Pierce hit
+    // Round 358 (2026-12-15, a public combat-log study, EV-0301; Xn: "yes") [A151]: a binary spell (WL.RESIST_RULES binary)
+    // hits 1/6% more per point of Spell Pierce beyond the target's resistance (its R below 0, the same R its resist rolls
+    // use: target ti's own Curse of the Elements, Eye of Moam), up to combat.maxHitPct. Other spells, item procs and demons:
+    // none. No Spell Pierce (stats.pierce 0): R never goes below 0, nothing to do. Until 2026-12-15 Pierce changed only damage.
+    function binHit(k, ti, h) {
+      if (!(stats.pierce > 0)) return h;
+      var rl = WL.RESIST_RULES[k]; if (!rl || !rl.binary || !SPELLS[k]) return h;
+      var ex = WL.binaryPierceHit(resProf(SPELLS[k].school, ti || 0, false, k).R);
+      return ex > 0 ? Math.min(cb.maxHitPct, h + ex) : h;
+    }
     function critRoll(k, pct, ti) { var x = R.crit() * 100; return !!CHC[k] || x < pct + (TRX ? trCrit(k, ti) : 0); }   // + trinket crit (round 166); ti > 1: an extra target (round 241)
     function L(type, spell, extra) {
       if (!logOn) return;
@@ -1493,7 +1503,7 @@ window.WL = window.WL || {};
     function landExtra(key, eureka, castMult, ti, rev, nf) {         // rev, nf: as for land (rounds 243, 317)
       var s = SPELLS[key], e = table[key], rk = xkey(ti, key), r = row(rk);
       if (nf && e.nf !== undefined) { e = e.nf; s = e.spell; }
-      if (missRoll(key)) { r.misses++; L('miss', rk); return false; }
+      if (missRoll(key, ti)) { r.misses++; L('miss', rk); return false; }
       if (binResisted(key, ti)) { r.misses++; r.resisted = (r.resisted || 0) + 1; L('miss', rk, { resisted: true }); return false; }   // round 239 [A128]
       r.landed++;
       if (IFX.length) itemOnLand(ti, landCT);                              // Blade of Eternal Darkness (round 235)
@@ -2278,7 +2288,7 @@ window.WL = window.WL || {};
     }
     function expCrit(critPct, critMult) { return 1 + Math.max(0, Math.min(100, critPct)) / 100 * (critMult - 1); }
     function lmult(key, ti, periodic) { return ti > 1 ? liveMultX(key, ti, periodic) : liveMult(key, periodic); }
-    function hitChance() { return Math.min(100, stats.hitPct) / 100; }
+    function hitChance(k, ti) { var h = Math.min(100, stats.hitPct); return (k ? binHit(k, ti, h) : h) / 100; }   // k, ti: round 358, a binary spell's Spell Pierce hit [A151]
     // Time a cast takes away from other casts: cast time or GCD, a channel its full duration.
     function occupies(key) { return SPELLS[key].kind === 'channel' ? SPELLS[key].duration : Math.max(S.castTime(key), S.gcd()); }
     // Expected damage of one cast of a direct spell or a full channel right now.
@@ -2290,7 +2300,7 @@ window.WL = window.WL || {};
       if (s.aoe) {                                                          // area channel: the same ticks on every target (round 100)
         var sum = 0;
         for (var tj = 1; tj <= NT; tj++) sum += e.ticks * (s.tickBase + s.tickCoef * spNow(e)) * e.periodicMult * lmult(key, tj, true) * expVuln(s.school, tj, false, key);
-        return hitChance() * sum * expCrit(e.critPct, e.critMult);
+        return hitChance(key, 0) * sum * expCrit(e.critPct, e.critMult);
       }
       if (s.kind === 'channel') {
         amt = 0;
@@ -2300,7 +2310,7 @@ window.WL = window.WL || {};
         if (key === 'incinerate' && !noImmolate && S.dotLeft('immolate') > 0) amt *= 1 + s.immolateBonusPct / 100;
         if (K.dec && (isSB(key) || key === 'searingPain')) amt *= addOp0(key, K.decDmg);   // at any health (round 275)
       }
-      return hitChance() * amt * expVuln(s.school, ti, s.kind === 'channel', key) * expCrit(e.critPct, e.critMult);
+      return hitChance(key, ti) * amt * expVuln(s.school, ti, s.kind === 'channel', key) * expCrit(e.critPct, e.critMult);
     }
     // What the rotation would cast instead of the DoT: the first action below it that picks a damaging direct spell or
     // channel right now (Soul Fire under Decimation, Conflagrate, a Shadow Trance bolt, the filler, …). Actions that
@@ -2350,7 +2360,7 @@ window.WL = window.WL || {};
       } else for (var i0 = 1; i0 <= e.ticks; i0++) times.push(tL + i0 * s.tickEvery);
       // Conflagrate (Destruction): a new Immolate lets the next Conflagrate happen, which then consumes it (unless
       // Shadow and Flame keeps it) — so ticks after that moment count only with the keep chance.
-      var hit = hitChance(), tConf = Infinity, keep = 1;
+      var hit = hitChance(key, ti), tConf = Infinity, keep = 1;          // the DoT's land chance (round 358: + a binary DoT's Spell Pierce hit) [A151]
       var cfx = ROT.indexOf('conflagrateExpire') >= 0 && ROT.indexOf('conflagrate') < 0;   // only near Immolate's end (round 97)
       if (key === 'immolate' && ti <= 1 && (ROT.indexOf('conflagrate') >= 0 || ROT.indexOf('conflagrateSnF') >= 0 || cfx) && S.has('conflagrate')) {
         tConf = Math.max(cfx ? tL + s.duration - WL.CONFLAG_EXPIRE_S : tL, S.cds.conflagrate || 0);

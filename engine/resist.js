@@ -141,6 +141,14 @@ WL.spellResist = function (cfg, pierce, school, coeActive, pen, key, tick) {
 // make 0.992% (no bonus) and 6 make 1.19% (a bonus). The share is not rounded. Rounds 239–248: any R < 0 gave a bonus.
 WL.PIERCE_MIN_SHARE = 0.01;
 WL.pierceBonusOn = function (cfg, R) { return R < 0 && WL.fittedShare(-R, cfg.combat.casterLevel || 60) >= WL.PIERCE_MIN_SHARE; };
+// Round 358 (2026-12-15, a public combat-log study, EV-0301; Xn: "yes") [A151]: each point of Spell Pierce beyond the
+// target's resistance (−R, R from WL.effectiveResist: Spell Penetration and Eye of Moam only clear the resistance down to
+// 0, Curse of the Elements and level resistance off leave all of the Pierce) gives a BINARY spell (WL.RESIST_RULES binary)
+// +1/6% hit, at every target level, the Pierce under the 1% cut included, no cap; the hit still stops at combat.maxHitPct.
+// Fitted 0.167% a point over mages' and warlocks' binary rolls (warlocks alone 0.164%); spells that are not binary: none.
+// Until 2026-12-15 Spell Pierce changed only damage. Demons get none of it (they get none of your Pierce).
+WL.PIERCE_HIT_PER_POINT = 1 / 6;
+WL.binaryPierceHit = function (R) { return R < 0 ? -R * WL.PIERCE_HIT_PER_POINT : 0; };   // extra hit % for a binary spell
 // Demons (round 239): resisted by the boss's resistance (after Curse of the Elements) but get none of your Spell Pierce or
 // Spell Penetration. Imp Firebolt is binary; Lash of Pain and Demonic Brand are partially resisted (steps capped at 75%,
 // round 241, A130).
