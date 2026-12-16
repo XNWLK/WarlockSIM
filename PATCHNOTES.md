@@ -3,6 +3,12 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v269
+- **New Barrow Deeps items** that Wowhead's item lists don't show yet (found by item number): Signet of Darkhallow, Deepburn Mantle, Darlissa's Embrace, Footpads of Final Judgment, Hunter's Trophy, Umbrinoth's Heart and Sayaadstep Sandals are in the gear builder. Footpads of Final Judgment's extra spell power against Humanoids counts only with Boss type Humanoid.
+- **Phase 1 BiS gear (the page default) follows a new BiS run** that tries every Demonheart Raiment combination, and pairs of rings and trinkets, in real fights: Signet of Darkhallow in every build; Deepburn Mantle for Shadow Demo, Fire Demo and Wrack DS; Incinerate Pandemic wears five Demonheart pieces for the Life Tap bonus; Fire Demo and Wrack DS wear none.
+- **Default DPS (Phase 1 BiS gear, best race):** Shadow Demo 1116.5, Fire Demo 1094.0, Incinerate Pandemic 1063.3, Incinerate DS about 1048.5 (Gnome and Undead tie), Wrack DS 1101.1, 9–19 DPS more than v268.
+- **BiS page:** the Phase 1 lists, their alternatives, the Phase 1 Trinkets tab and the pet notes are measured again; the pre-raid lists don't change.
+
 ## v268
 - **Spell Pierce now also helps you hit:** each point beyond the boss's resistance takes about 0.17% off the miss chance of spells that land fully or not at all (Immolate, Incinerate, Shadowburn, Death Coil, Bane of Agony, Drain Soul), from a large count of Forever raid and dungeon logs. Other spells don't change. On the built-in gear: Fire Demo +1.7 DPS, Shadow Demo +0.2; the others were already at the hit cap or have no Spell Pierce.
 - **Your demon follows your speed:** Berserking and the world buff now also speed up the Imp's Firebolt casts and every demon's melee swings (combat logs: Firebolt 1.98 s → 1.82 s under Berserking). Your gear's haste is not passed on (not seen in the logs).

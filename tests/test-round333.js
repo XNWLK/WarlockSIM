@@ -63,9 +63,10 @@
     T.group('round 333: spell power against a kind of enemy');
     [[{ neck: 278504 }, 'undead', 23, "Gharalis' Nightmare"], [{ feet: 278254 }, 'undead', 19, 'Footwraps of the Fallen Watch'], [{ mainHand: 278221 }, 'undead', 12, 'Eventide Blade'],
       [{ trinket1: 278419 }, 'elemental', 35, 'Old Gloomlurker Eye'], [dh(4), 'demon', 21, 'Demonheart Raiment, 4 pieces'], [dh(6), 'satyr', 21, 'Demonheart Raiment, 6 pieces, a Satyr (a Demon)'],
-      [{ trinket1: 278476, trinket2: 17064 }, 'dragonkin', 53, 'Scale of the Gods, both']].forEach(function (x) {
+      [{ trinket1: 278476, trinket2: 17064 }, 'dragonkin', 53, 'Scale of the Gods, both'], [{ feet: 278976 }, 'humanoid', 30, 'Footpads of Final Judgment (round 362)']].forEach(function (x) {
       T.near(sp(x[0], x[1]) - sp(x[0], ''), x[2], 1e-9, x[3] + ': +' + x[2] + ' against ' + x[1] + ', nothing without a boss type');
-      T.near(sp(x[0], 'elf') - sp(x[0], ''), 0, 1e-9, x[3] + ': nothing against an Elf');
+      var other = x[1] === 'humanoid' ? 'demon' : 'elf';   // round 362: an Elf is a Humanoid (the Footpads count there)
+      T.near(sp(x[0], other) - sp(x[0], ''), 0, 1e-9, x[3] + ': nothing against ' + (other === 'elf' ? 'an Elf' : 'a Demon'));
     });
     T.near(sp(dh(3), 'demon') - sp(dh(3), ''), 0, 1e-9, 'Demonheart Raiment, 3 pieces: nothing yet');
     T.near(sp({ trinket1: 17064 }, 'dragonkin') - sp({ trinket1: 17064 }, ''), 0, 1e-9, 'Shard of the Scale alone: nothing');

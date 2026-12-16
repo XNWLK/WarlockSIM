@@ -444,6 +444,7 @@ WL.ITEM_FX = {
   // Spell power against one kind of enemy (equip, like a trinket's; only with that Boss type in Fight & pets):
   278221: { name: 'Eventide Blade', slot: 'mainHand', equip: { sp: 12, vs: { undead: 1 } } },               // Hyjal Summit, main hand
   278254: { name: 'Footwraps of the Fallen Watch', slot: 'feet', equip: { sp: 19, vs: { undead: 1 } } },   // Hyjal Summit
+  278976: { name: 'Footpads of Final Judgment', slot: 'feet', equip: { sp: 30, vs: { humanoid: 1 } } },   // Barrow Deeps (round 362, its tooltip: +30 damage done to Humanoids by magical spells and effects)
   278504: { name: "Gharalis' Nightmare", slot: 'neck', equip: { sp: 23, vs: { undead: 1 } } },           // Hyjal Summit; + 42 attack power against Undead and Charm resistance do nothing here
 };
 // Round 300: the pre-pull buffs of the worn items: [{ name, int, spi, sta }] (only while the gear builder is on).
