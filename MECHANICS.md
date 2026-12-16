@@ -33,11 +33,11 @@ the fights.
 
 | Build | Spell power | Hit | Crit | Intellect | Spirit | Stamina | Spell Pierce |
 |---|---|---|---|---|---|---|---|
-| Shadow Demo | 457 + 90 Shadow | 10.8% | 14.35% | 169 | 21 | 144 | 0 |
-| Fire Demo | 485 + 33 Fire | 13% | 11.7% | 160 | 12 | 156 | 9 |
-| Incinerate Pandemic | 501 + 33 Fire | 9.6% | 12.47% | 146 | 18 | 154 | 15 |
-| Incinerate DS | 499 + 33 Fire | 9.5% | 11.15% | 157 | 30 | 171 | 16 |
-| Wrack DS | 496 + 90 Shadow | 6.8% | 14.37% | 170 | 16 | 131 | 0 |
+| Shadow Demo | 449 + 90 Shadow | 14.8% | 11.6% | 154 | 12 | 143 | 7 |
+| Fire Demo | 485 + 36 Shadow + 33 Fire | 14.3% | 11.58% | 153 | 0 | 140 | 6 |
+| Incinerate Pandemic | 496 + 33 Fire | 10.7% | 12.68% | 159 | 12 | 179 | 12 |
+| Incinerate DS | 496 + 33 Fire | 10.7% | 10.78% | 165 | 12 | 178 | 12 |
+| Wrack DS | 507 + 90 Shadow | 7.2% | 14.28% | 165 | 16 | 128 | 3 |
 
 - **Fight:** 180 s ±5 s, 1,000 fights per build and race, 1 target, execute phase below 35% boss health, healing on you 1,000 every 10 s.
 - **Realistic Pre-BiS** and **Max Pre-BiS** (the other list buttons, round 334: no longer the default): every build in its own pre-raid list, no raid items.
@@ -281,55 +281,55 @@ Pandemic names. No spell gets both: Ruin covers Destruction spells, Pandemic cov
 The examples use the build **Shadow Demo** as an Undead in its Phase 1 BiS gear with the default raid buffs and boss debuffs. Every number below is checked against the sim's own value when this document is generated.
 
 #### 1. The character's stats
-- Intellect: (110 base − 2 Undead + 169 gear + 31 Arcane Intellect / Brilliance + 16 Mark / Gift of the Wild) × 1.10 Blessing of Kings = **356.4**
-- Spirit: (115 base + 5 Undead + 21 gear + 16 Mark / Gift of the Wild + 40 Divine Spirit / Prayer of Spirit) × 1.10 Blessing of Kings = **216.7**
-- Stamina: (65 base + 1 Undead + 144 gear + 16 Mark / Gift of the Wild + 70 Power Word: Fortitude) × 1.09 Demonic Embrace × 1.10 Blessing of Kings = **354.9**
-- Maximum mana: (1,373 + 20 + 15 × (356.4 − 20)) × 1.15 Fel Vitality = **7,404.9**
-- Maximum health: 1,414 + 20 + 15 × (354.9 − 20) = **6,457.6**
-- Spell power: 457 gear + 150 Flask of Supreme Power + 35 Greater Arcane Elixir + 28 Baked Salmon / Lobster Stew + 24 Wizard Oil + 60 Demonic Knowledge = **754**; Shadow spells: + 90 gear + 21 Major Spellstone + 40 Elixir of Shadow Power = **905**
-- Hit: 83 base against a level-63 boss + 1 Suppression + 10.8 gear = **94.8%**
-- Crit: 14.35 sheet + 1.32 from 79.4 Intellect above the sheet ÷ 60 + 3 Moonkin Form aura + 2 Elixir of the Mongoose − 0.03 from the Undead's −2 Intellect ÷ 60 = **20.64%**
+- Intellect: (110 base − 2 Undead + 154 gear + 31 Arcane Intellect / Brilliance + 16 Mark / Gift of the Wild) × 1.10 Blessing of Kings = **339.9**
+- Spirit: (115 base + 5 Undead + 12 gear + 16 Mark / Gift of the Wild + 40 Divine Spirit / Prayer of Spirit) × 1.10 Blessing of Kings = **206.8**
+- Stamina: (65 base + 1 Undead + 143 gear + 16 Mark / Gift of the Wild + 70 Power Word: Fortitude) × 1.09 Demonic Embrace × 1.10 Blessing of Kings = **353.7**
+- Maximum mana: (1,373 + 20 + 15 × (339.9 − 20)) × 1.15 Fel Vitality = **7,120.2**
+- Maximum health: 1,414 + 20 + 15 × (353.7 − 20) = **6,439.6**
+- Spell power: 449 gear + 150 Flask of Supreme Power + 35 Greater Arcane Elixir + 28 Baked Salmon / Lobster Stew + 24 Wizard Oil + 60 Demonic Knowledge = **746**; Shadow spells: + 90 gear + 21 Major Spellstone + 40 Elixir of Shadow Power = **897**
+- Hit: 83 base against a level-63 boss + 1 Suppression + 14.8 gear = **98.8%**
+- Crit: 11.6 sheet + 1.3 from 77.9 Intellect above the sheet ÷ 60 + 3 Moonkin Form aura + 2 Elixir of the Mongoose − 0.03 from the Undead's −2 Intellect ÷ 60 = **17.87%**
 - Haste: **3%** (Major Spellstone + Wizard Oil).
 
 #### 2. Shadow Bolt
-1. Base hit: 251 + 0.857 × 905 = 1,026.6
+1. Base hit: 251 + 0.857 × 897 = 1,019.7
 2. Direct talent group (these add up): Agonizing Flames +10% → × 1.10
 3. Auras (each multiplies): 1.15 Demonic Sacrifice (Imp) × 1.10 Master Demonologist (Succubus) × 1.03 Soul Link = × 1.3029
-4. Hit before the boss's debuffs: 1,026.6 × 1.10 × 1.3029 = **1,471.3**
-5. With Curse of the Elements (× 1.10) and Improved Shadow Bolt (× 1.20) on the boss: **1,942.2**
-6. A crit (chance 20.64%) deals × 2 with Ruin: **3,884.4**
-7. Cast time: 3 s − 0.5 s Bane = 2.5 s, ÷ 1.03 haste = 2.43 s. It misses 5.2% of the time.
+4. Hit before the boss's debuffs: 1,019.7 × 1.10 × 1.3029 = **1,461.5**
+5. With Curse of the Elements (× 1.10) and Improved Shadow Bolt (× 1.20) on the boss: **1,929.2**
+6. A crit (chance 17.87%) deals × 2 with Ruin: **3,858.4**
+7. Cast time: 3 s − 0.5 s Bane = 2.5 s, ÷ 1.03 haste = 2.43 s. It misses 1.2% of the time.
 
 #### 3. Corruption
-1. Base tick: 57 + 0.2 × 905 = 238
+1. Base tick: 57 + 0.2 × 897 = 236.4
 2. Periodic talent group: Improved Corruption +2% → × 1.02
-3. Auras: × 1.3029 as above → **316.3** per tick
-4. With the curse and Improved Shadow Bolt on the boss: **417.5** per tick, 6 ticks = 2,505.1 before crits
-5. Every tick rolls its own crit (20.64%, × 1.5). The spell power is read at each tick, so a potion or Blood Fury that starts later still counts for the ticks after it.
+3. Auras: × 1.3029 as above → **314.2** per tick
+4. With the curse and Improved Shadow Bolt on the boss: **414.7** per tick, 6 ticks = 2,488.3 before crits
+5. Every tick rolls its own crit (17.87%, × 1.5). The spell power is read at each tick, so a potion or Blood Fury that starts later still counts for the ticks after it.
 
 #### 4. Bane of Doom
-(1,742 + 4 × 905) × 1.3029 auras = **6,986.4**; with the curse and Improved Shadow Bolt on the boss **9,222.1**; a crit deals × 1.5.
+(1,742 + 4 × 897) × 1.3029 auras = **6,944.7**; with the curse and Improved Shadow Bolt on the boss **9,167**; a crit deals × 1.5.
 
 #### 5. Touch of the Grave
-6,457.6 health × 4% = **258.3**. Nothing multiplies it: no aura, no curse, no Improved Shadow Bolt, no Power Infusion. No spell power, no crit, no resist roll. 30% chance per landed damaging cast, then nothing for 15 s. It heals you for 258.3 × 1.25 × the leech factor 1 = **322.9**.
+6,439.6 health × 4% = **257.6**. Nothing multiplies it: no aura, no curse, no Improved Shadow Bolt, no Power Infusion. No spell power, no crit, no resist roll. 30% chance per landed damaging cast, then nothing for 15 s. It heals you for 257.6 × 1.25 × the leech factor 1 = **322**.
 
 #### 6. The Succubus
-- Attack table of one swing: her melee hit = 8/17 × your spell hit 11.8% = 5.55%; miss 8% − 5.55% = **2.45%**, dodge **6.5%**, glancing blow **40%** (at 65% damage), crit your spell crit 20.64 − 4.8 = **15.84%** (× 2), normal hit the remaining **35.21%**.
-- Attack power from you: 905 spell power (generic + your better school) ÷ 6 = 150.9. Damage per second: 73.5 + 150.9 ÷ 14 = 84.28.
+- Attack table of one swing: her melee hit = 8/17 × your spell hit 15.8% = 7.44%; miss 8% − 7.44% = **0.56%**, dodge **6.5%**, glancing blow **40%** (at 65% damage), crit your spell crit 17.87 − 4.8 = **13.06%** (× 2), normal hit the remaining **39.87%**.
+- Attack power from you: 897 spell power (generic + your better school) ÷ 6 = 149.5. Damage per second: 73.5 + 149.5 ÷ 14 = 84.18.
 - Boss armor: 3,731 − armor debuffs = 976 → 976 ÷ (976 + 5,500) = 15.07% less physical damage.
-- One normal swing: 84.28 × 2 s × (1 − 0.1507) × 1.10 Unholy Power × 1.03 Soul Link = **162.2**. Master Demonologist and Curse of the Elements do not apply to melee.
-- Her spell power: 10% of 905 (generic + your better school) + 60 Demonic Knowledge = 150.5.
-- Lash of Pain: (50 × 1.30 Improved Sayaad + 0.429 × 150.5) × 1.10 × 1.03 × 1.10 Master Demonologist × 1.10 curse = **177.6**; it crits with your spell crit (20.64%) for × 1.5.
-- Demonic Brand hit: (66.5 + 0.078 × 905 Shadow spell power) × the same four multipliers = **187.9**. It cannot miss or crit.
+- One normal swing: 84.18 × 2 s × (1 − 0.1507) × 1.10 Unholy Power × 1.03 Soul Link = **162**. Master Demonologist and Curse of the Elements do not apply to melee.
+- Her spell power: 10% of 897 (generic + your better school) + 60 Demonic Knowledge = 149.7.
+- Lash of Pain: (50 × 1.30 Improved Sayaad + 0.429 × 149.7) × 1.10 × 1.03 × 1.10 Master Demonologist × 1.10 curse = **177.2**; it crits with your spell crit (17.87%) for × 1.5.
+- Demonic Brand hit: (66.5 + 0.078 × 897 Shadow spell power) × the same four multipliers = **187.1**. It cannot miss or crit.
 
 #### 7. Life Tap
-424 + 216.7 Spirit = **640.7 mana** for 424 health and one global cooldown (this build has no Improved Life Tap; with 2/2 it would be 768.8).
+424 + 206.8 Spirit = **630.8 mana** for 424 health and one global cooldown (this build has no Improved Life Tap; with 2/2 it would be 757).
 
 #### 8. Talents of one group add up: Immolate and Incinerate
-Build **Incinerate Pandemic**, Undead, default settings; Fire spell power 738 + 64 Major Firestone + Wizard Oil = 802. No auras: this build has no Demonology points.
-- Immolate's hit: (146 + 0.2 × 802) × (1 + 10% Agonizing Flames + 50% Aftermath) = 306.4 × 1.60 = **490.2**. The two talents add to 60%; they do not multiply to 65%.
-- Immolate's burn, per tick: (52 + 0.13 × 802) × (1 + 10% Agonizing Flames) = **171.9**; 5 ticks.
-- Incinerate: (217 + 0.714 × 802) × 1.10 Agonizing Flames = 868.6; × 1.25 with Immolate on the boss × 1.10 curse × 1.20 Shadow and Flame (after a Shadowburn) = **1,433.2**; a crit (20.72%) deals × 2.
+Build **Incinerate Pandemic**, Undead, default settings; Fire spell power 733 + 64 Major Firestone + Wizard Oil = 797. No auras: this build has no Demonology points.
+- Immolate's hit: (146 + 0.2 × 797) × (1 + 10% Agonizing Flames + 50% Aftermath) = 305.4 × 1.60 = **488.6**. The two talents add to 60%; they do not multiply to 65%.
+- Immolate's burn, per tick: (52 + 0.13 × 797) × (1 + 10% Agonizing Flames) = **171.2**; 5 ticks.
+- Incinerate: (217 + 0.714 × 797) × 1.10 Agonizing Flames = 864.7; × 1.25 with Immolate on the boss × 1.10 curse × 1.20 Shadow and Flame (after a Shadowburn) = **1,426.7**; a crit (20.95%) deals × 2.
 
 #### 9. Resistance before the curse, and Spell Pierce
 - Level resistance is off by default (round 336): the boss resists nothing, with or without the curse. With it on (Fight & pets → Advanced), before Curse of the Elements is up the boss has 24 level resistance: on average 4.59% of each direct hit is resisted - 65.6% of them lose 0%, 22.9% of them lose 10%, 11.5% of them lose 20%. A DoT or channel tick rolls a tenth of that (0.46%); so does a Rain of Fire tick (round 241), while Hellfire's ticks roll like hits.
@@ -508,10 +508,10 @@ Demons are simulated as their own actors: they cast, swing, miss, crit and run o
 <!-- gen:pets -->
 | Demon | Spell | Melee | Mana |
 |---|---|---|---|
-| Imp | Firebolt: 45.2 + 0.571 × demon SP, Fire, 2 s cast, 115 mana | — | 2,000, 30% of your Intellect as MP5 (21.5 a second at 359 Intellect: Shadow Demo in its Phase 1 BiS gear, Human, the page buffs) |
-| Succubus | Lash of Pain: 50 + 0.429 × demon SP, Shadow, instant, 12 s cooldown, 160 mana | 73.5 base DPS, one swing every 2 s, crit = your spell crit, 5 yd range | 2,000, 10% of your Intellect as MP5 (7.2 a second at 359 Intellect: Shadow Demo in its Phase 1 BiS gear, Human, the page buffs) |
+| Imp | Firebolt: 45.2 + 0.571 × demon SP, Fire, 2 s cast, 115 mana | — | 2,000, 30% of your Intellect as MP5 (20.5 a second at 342 Intellect: Shadow Demo in its Phase 1 BiS gear, Human, the page buffs) |
+| Succubus | Lash of Pain: 50 + 0.429 × demon SP, Shadow, instant, 12 s cooldown, 160 mana | 73.5 base DPS, one swing every 2 s, crit = your spell crit, 5 yd range | 2,000, 10% of your Intellect as MP5 (6.8 a second at 342 Intellect: Shadow Demo in its Phase 1 BiS gear, Human, the page buffs) |
 | Felhunter | — | 40 base DPS, one swing every 2 s, crit = your spell crit | 2,000, +8 per second |
-| Voidwalker | — | 43.2 base DPS, one swing every 2 s, all of it × 50%, crit = your spell crit | 2,000, 10% of your Intellect as MP5 (7.2 a second at 359 Intellect: Shadow Demo in its Phase 1 BiS gear, Human, the page buffs) |
+| Voidwalker | — | 43.2 base DPS, one swing every 2 s, all of it × 50%, crit = your spell crit | 2,000, 10% of your Intellect as MP5 (6.8 a second at 342 Intellect: Shadow Demo in its Phase 1 BiS gear, Human, the page buffs) |
 <!-- /gen:pets -->
 
 **What a demon gets from you** (measured in Forever)

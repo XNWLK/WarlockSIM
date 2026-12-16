@@ -225,9 +225,12 @@ for (let w = 275968; w <= 275984; w++) if (w !== 275978) RAID_LINKED[w] = ['Barr
 // Item scan 2026-12-15 (Xn: "some new stuff has been datamined from the last 3 bosses in barrows"): Wowhead names no source
 // for these four yet.
 for (const id of [278671, 278971, 278975, 279498]) RAID_LINKED[id] = ['Barrow Deeps', 'Drop: one of the last three bosses'];
+// Round 362 (2026-12-16, Xn's screenshot of Deepburn Mantle): items Wowhead's list pages leave out (found by item number,
+// 278000–280999, Wowhead tooltips); item level 72 like the four above.
+for (const id of [278946, 278976, 278913]) RAID_LINKED[id] = ['Barrow Deeps', 'Drop: one of the last three bosses'];
 FROM_FIX[278254] = 'Drop: Time-Lost Battalion';   // item scan 2026-12-11: Footwraps of the Fallen Watch (Wowhead's Hyjal loot guide; Wowhead's own drop list names no boss)
-FROM_FIX[278463] = 'Drop: Kathris';
-FROM_FIX[278964] = 'Drop: Darlissa'; FROM_FIX[278981] = 'Drop: Sonya Darkhallow';   // round 362 (see RAID_GUIDE)          // 2026-12-12, Xn: Shriekstep Slippers are from Kathris (see RAID_GUIDE)
+FROM_FIX[278463] = 'Drop: Kathris';          // 2026-12-12, Xn: Shriekstep Slippers are from Kathris (see RAID_GUIDE)
+FROM_FIX[278964] = 'Drop: Darlissa'; FROM_FIX[278981] = 'Drop: Sonya Darkhallow';   // round 362 (see RAID_GUIDE)
 // Item scan 2026-12-12 (the BiS page showed a bare "Drop"): where Wowhead's "Dropped by" / "Contained in" tabs of the item pages
 // put them. Many droppers at tiny rates = a world drop; one boss or one chest = that one.
 Object.assign(FROM_FIX, {
