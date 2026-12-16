@@ -36,6 +36,7 @@
 //               and ticks) with an internal cooldown `icd`; selfPct: that share of the procs hits you instead
 //     Round 318: ppm + minCast instead of chancePct = procs a minute on the landing's cast time (WL.procChancePct below);
 //     onCurse: also on a landed curse (Curse of the Elements, Bane of Havoc's cast); perTarget: also on each extra target.
+//     noRoll: { spell key: 1 } — landings of these spells never roll it (round 363: Prism of Duality, Bane of Doom).
 //     oneBuff (round 332b): two worn copies roll on their own but share one buff — a proc of either renews it (Draconic
 //     Infused Emblem, public log studies (Forever)); without it each copy keeps a buff of its own.
 //   equip: always on while worn, when its condition holds — { sp, pierce (Spell Pierce, round 210), spellPen, mp5, petMp5 (pet: only that demon) }
@@ -184,9 +185,13 @@ WL.TRINKET_FX = {
   // Prism of Duality (Hyjal Summit, + 1.2% spell hit as item stats): "Chance on harmful spellcast to deal 123 to 185 Nature or
   // Arcane damage. Deals 3 times as much damage to Elves. (100ms cooldown)". No rate is known: 2 a minute on cast time, at
   // least 1.5 s, is a GUESS (the measured items of this kind run 1.8–2.0: Blade of Eternal Darkness, Kindling Stave, Lord
-  // Sakrasis' Scepter). "On harmful spellcast" as the Draconic Infused Emblem: curses roll too, once per enemy a spell lands
-  // on. Each proc is Nature or Arcane at random (half each): Curse of the Elements only on the Arcane ones.
-  278304: { name: 'Prism of Duality',                   proc: { kind: 'dmg', ppm: 2, minCast: 1.5, icd: 0.1, min: 123, max: 185, school: ['nature', 'arcane'], vs: { elf: 3 }, onCurse: true, perTarget: true } },
+  // Sakrasis' Scepter). Once per enemy a spell lands on. Each proc is Nature or Arcane at random (half each): Curse of the
+  // Elements only on the Arcane ones.
+  // Round 363 (2026-12-16, a public combat-log study, EV-0297; Xn: "make it so curses dont roll it"): curses and Bane of Doom
+  // never roll it (0 of 496 lone landings: Curse of the Elements 0 of 125, Curse of Recklessness 0 of 49, Bane of Doom 0 of 66 …);
+  // dots that land with damage over time do (Corruption, Wrack, Bane of Agony, Siphon Life). Rounds 333–362: onCurse (curses
+  // rolled it). The rate stays the sim's 2 a minute (Xn, 2026-12-13: keep our implementation; the study reads 2.8). [A154]
+  278304: { name: 'Prism of Duality',                   proc: { kind: 'dmg', ppm: 2, minCast: 1.5, icd: 0.1, min: 123, max: 185, school: ['nature', 'arcane'], vs: { elf: 3 }, perTarget: true, noRoll: { baneOfDoom: 1 } } },
 };
 // Not here (no effect on a Warlock's damage in the sim): threat, defence, resistance, movement and utility trinkets, pets of
 // their own (the Mechanical and Mithril dragonlings, Vanquished Tentacle; round 332: the Arcanite Dragonling is simulated, as

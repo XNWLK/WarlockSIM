@@ -23,7 +23,7 @@
     T.ok(/em: em1 === REV \? SP30 : REV/.test(aj), 'alts.js: the best one-hand setup also with the other enchant (Revelation / Spell Power +30)');
     T.ok(/twos\.filter\(w => !same\(w\)\)\.sort\(byV\)\.slice\(0, 3\), ones\.filter\(w => !same\(w\)\)\.sort\(byV\)\.slice\(0, 3\)/.test(aj), 'alts.js: the ▼ pool always holds the top 3 of each kind');
     T.ok(/twos\.filter\(w => !same\(w\)\)\.sort\(byV\)\.slice\(0, 2\), ones\.filter\(w => !same\(w\)\)\.sort\(byV\)\.slice\(0, 2\), all\.filter\(w => w\.forced\)/.test(aj), 'alts.js: ▲ candidates: the top 2 of each kind + every setup that turns a set effect or 6 Pierce on');
-    T.ok(/one setup per item pair/.test(aj) && /\.slice\(0, MAXALTS\)/.test(aj) && /x\.r\.d >= -MAXLOSS/.test(aj), 'alts.js: one setup per item pair, the same 5-item / 15-DPS ▼ rule');
+    T.ok(/one setup per item pair/.test(aj) && /\.slice\(0, MAXALTS\)/.test(aj) && /x\.r\.d >= -MAXLOSS/.test(aj), 'alts.js: one setup per item pair, the same 5-item ▼ rule (no loss limit unless ALTS_MAXLOSS sets one: 2026-12-16 (round 363); 15 DPS before)');
     T.ok(/x\.id !== main\.id && !L\.clash\(main\.id, x\.id\)/.test(aj), 'alts.js: the main one-hander with another off hand is the off-hand row\'s, not a setup');
     T.ok(/if \(slot === 'offHand' && WL\.ITEMS\[slots\.mainHand\]\.slot === 'twoHand'\) return;/.test(aj), 'alts.js: the off-hand row stays (other off hands with the same main hand)');
     T.ok(/const setupRow = \(k, s, r\) =>/.test(dt) && /if \(r\.setups\) \{ alts\[s\] = setupRow\(k, s, r\); return; \}/.test(dt), 'data.js: setup rows mapped by setupRow');
@@ -42,8 +42,10 @@
     [['alts.json', al], ['alts-p1.json', a1]].forEach(function (f) { if (!f[1]) return; var A = JSON.parse(f[1]);
       Object.keys(A.builds).forEach(function (k) { var r = A.builds[k].slots.mainHand;
         if (!r || !r.setups) { T.warn(f[0] + ' ' + k + ': no setup row yet (the rerun is still to run)'); return; }
-        var al2 = r.alts || [], ok = al2.length <= 5 && al2.every(function (x, i) { return x.dps >= -15 && (!i || x.dps <= al2[i - 1].dps); });
-        T.ok(ok, f[0] + ' ' + k + ': ≤ 5 ▼, best first, none below −15 DPS');
+        // 2026-12-16 (round 363): no loss limit (A.rule.maxLoss null), so the ▼ may lose any DPS (none below −15 DPS before)
+        var lim = A.rule && A.rule.maxLoss > 0 ? A.rule.maxLoss : Infinity;
+        var al2 = r.alts || [], ok = al2.length <= 5 && al2.every(function (x, i) { return x.dps >= -lim && (!i || x.dps <= al2[i - 1].dps); });
+        T.ok(ok, f[0] + ' ' + k + ': ≤ 5 ▼, best first, ' + (isFinite(lim) ? 'none below −' + lim + ' DPS' : 'any DPS lost (no limit, 2026-12-16 (round 363); none below −15 DPS before)'));
         T.ok(al2.concat(r.up ? [r.up] : []).every(function (x) { return x.two ? x.em === 7662 && !x.oh : !!x.oh && x.em != null && x.eo != null; }), f[0] + ' ' + k + ': every setup complete (two-hander + 65 SP, or one-hander + off hand, both enchanted)');
         var pairs = {}; T.ok(al2.every(function (x) { var p = x.id + '+' + (x.oh || 0); if (pairs[p]) return false; pairs[p] = 1; return true; }), f[0] + ' ' + k + ': one setup per item pair'); }); });
   });
@@ -59,6 +61,6 @@
     T.ok(/\(!P1 && \(require\('\.\/notes\.js'\)\.PRE_RACE \|\| \{\}\)\[k\]\) \|\| DR\.weights\[k\]\.race/.test(tj) && /E\.BIS_LIST !== 'p1' && \(require\('\.\/notes\.js'\)\.PRE_RACE/.test(rc), 'trinkets.js (pre-raid tab; the Phase 1 tab since 2026-12-15 the sim\'s race) and rcache.js probes take the list race');
     if (!dj) return; var D = JSON.parse(dj), pre = D.builds.filter(function (b) { return b.key === 'destro_incin_ds'; })[0], p1 = D.p1 && D.p1.builds.filter(function (b) { return b.key === 'destro_incin_ds'; })[0];
     T.ok(pre && pre.race === 'Gnome' && Math.abs(pre.dps - 887.3) < 1.5, 'data.json: pre-raid Incinerate DS is Gnome, about 887 DPS', pre && pre.race + ' ' + pre.dps);
-    T.ok(p1 && p1.race === 'Undead', 'data.json: Phase 1 Incinerate DS stays Undead', p1 && p1.race);
+    T.ok(p1 && p1.race === 'Gnome', 'data.json: Phase 1 Incinerate DS is Gnome, the sim\'s race (2026-12-16 (round 363); Undead before)', p1 && p1.race);
   });
 })();

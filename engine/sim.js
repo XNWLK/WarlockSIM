@@ -981,7 +981,7 @@ window.WL = window.WL || {};
         var x = cl[ci], u = x.u, p = x.p, st = TS[x.ix];
         if (u && trUp(x) && (u.kind === 'spDecay' || u.kind === 'spStack')) { st.n++; if (u.kind === 'spStack' && st.n >= u.casts) st.until = -1; }
         if (u && u.kind === 'dmgAfter' && st.pending > 0 && --st.pending === 0) trHit(x, u);
-        if (p && !p.onDamage && !(p.icd && S.t < st.icdUntil - EPS) && x.pon && R.proc() * 100 < procChancePct(p, key)) {   // round 241: onlyVs (Scented Runewood Brooch: Furbolg only)
+        if (p && !p.onDamage && !(p.icd && S.t < st.icdUntil - EPS) && x.pon && !(p.noRoll && p.noRoll[key]) && R.proc() * 100 < procChancePct(p, key)) {   // round 363: noRoll (Prism of Duality: Bane of Doom)   // round 241: onlyVs (Scented Runewood Brooch: Furbolg only)
           if (p.icd) st.icdUntil = S.t + p.icd;                             // Draconic Infused Emblem: 60 s internal cooldown (user, round 209)
           if (p.kind === 'dmg') trHit(x, p);                                // Cursed Murloc Eye (round 209)
           else if (p.kind === 'mana') { var mg = Math.min(p.amount * trMult(p), stats.maxMana - S.mana); S.mana += mg; res.manaFromConsumables = (res.manaFromConsumables || 0) + mg; L('buff', x.fx.name); }   // round 210: Magister's / Devout 5
@@ -1051,6 +1051,7 @@ window.WL = window.WL || {};
     function trOnLandX(ti, key) {
       P0.trTargetL.forEach(function (x) {
         var p = x.p, st = TS[x.ix];
+        if (p.noRoll && p.noRoll[key]) return;                             // round 363: Prism of Duality never rolls on Bane of Doom
         if (R.proc() * 100 >= procChancePct(p, key)) return;
         if (p.kind === 'dmg') trHit(x, p, ti);
         else if (p.kind === 'castRegen' || p.kind === 'sp') { trBuff(x); }

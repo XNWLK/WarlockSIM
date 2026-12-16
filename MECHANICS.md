@@ -33,7 +33,7 @@ the fights.
 
 | Build | Spell power | Hit | Crit | Intellect | Spirit | Stamina | Spell Pierce |
 |---|---|---|---|---|---|---|---|
-| Shadow Demo | 449 + 90 Shadow | 14.8% | 11.6% | 154 | 12 | 143 | 7 |
+| Shadow Demo | 467 + 90 Shadow | 13.6% | 11.6% | 154 | 12 | 143 | 7 |
 | Fire Demo | 485 + 36 Shadow + 33 Fire | 14.3% | 11.58% | 153 | 0 | 140 | 6 |
 | Incinerate Pandemic | 496 + 33 Fire | 10.7% | 12.68% | 159 | 12 | 179 | 12 |
 | Incinerate DS | 496 + 33 Fire | 10.7% | 10.78% | 165 | 12 | 178 | 12 |
@@ -286,41 +286,41 @@ The examples use the build **Shadow Demo** as an Undead in its Phase 1 BiS gear 
 - Stamina: (65 base + 1 Undead + 143 gear + 16 Mark / Gift of the Wild + 70 Power Word: Fortitude) × 1.09 Demonic Embrace × 1.10 Blessing of Kings = **353.7**
 - Maximum mana: (1,373 + 20 + 15 × (339.9 − 20)) × 1.15 Fel Vitality = **7,120.2**
 - Maximum health: 1,414 + 20 + 15 × (353.7 − 20) = **6,439.6**
-- Spell power: 449 gear + 150 Flask of Supreme Power + 35 Greater Arcane Elixir + 28 Baked Salmon / Lobster Stew + 24 Wizard Oil + 60 Demonic Knowledge = **746**; Shadow spells: + 90 gear + 21 Major Spellstone + 40 Elixir of Shadow Power = **897**
-- Hit: 83 base against a level-63 boss + 1 Suppression + 14.8 gear = **98.8%**
+- Spell power: 467 gear + 150 Flask of Supreme Power + 35 Greater Arcane Elixir + 28 Baked Salmon / Lobster Stew + 24 Wizard Oil + 60 Demonic Knowledge = **764**; Shadow spells: + 90 gear + 21 Major Spellstone + 40 Elixir of Shadow Power = **915**
+- Hit: 83 base against a level-63 boss + 1 Suppression + 13.6 gear = **97.6%**
 - Crit: 11.6 sheet + 1.3 from 77.9 Intellect above the sheet ÷ 60 + 3 Moonkin Form aura + 2 Elixir of the Mongoose − 0.03 from the Undead's −2 Intellect ÷ 60 = **17.87%**
 - Haste: **3%** (Major Spellstone + Wizard Oil).
 
 #### 2. Shadow Bolt
-1. Base hit: 251 + 0.857 × 897 = 1,019.7
+1. Base hit: 251 + 0.857 × 915 = 1,035.2
 2. Direct talent group (these add up): Agonizing Flames +10% → × 1.10
 3. Auras (each multiplies): 1.15 Demonic Sacrifice (Imp) × 1.10 Master Demonologist (Succubus) × 1.03 Soul Link = × 1.3029
-4. Hit before the boss's debuffs: 1,019.7 × 1.10 × 1.3029 = **1,461.5**
-5. With Curse of the Elements (× 1.10) and Improved Shadow Bolt (× 1.20) on the boss: **1,929.2**
-6. A crit (chance 17.87%) deals × 2 with Ruin: **3,858.4**
-7. Cast time: 3 s − 0.5 s Bane = 2.5 s, ÷ 1.03 haste = 2.43 s. It misses 1.2% of the time.
+4. Hit before the boss's debuffs: 1,035.2 × 1.10 × 1.3029 = **1,483.6**
+5. With Curse of the Elements (× 1.10) and Improved Shadow Bolt (× 1.20) on the boss: **1,958.4**
+6. A crit (chance 17.87%) deals × 2 with Ruin: **3,916.8**
+7. Cast time: 3 s − 0.5 s Bane = 2.5 s, ÷ 1.03 haste = 2.43 s. It misses 2.4% of the time.
 
 #### 3. Corruption
-1. Base tick: 57 + 0.2 × 897 = 236.4
+1. Base tick: 57 + 0.2 × 915 = 240
 2. Periodic talent group: Improved Corruption +2% → × 1.02
-3. Auras: × 1.3029 as above → **314.2** per tick
-4. With the curse and Improved Shadow Bolt on the boss: **414.7** per tick, 6 ticks = 2,488.3 before crits
+3. Auras: × 1.3029 as above → **319** per tick
+4. With the curse and Improved Shadow Bolt on the boss: **421** per tick, 6 ticks = 2,526.2 before crits
 5. Every tick rolls its own crit (17.87%, × 1.5). The spell power is read at each tick, so a potion or Blood Fury that starts later still counts for the ticks after it.
 
 #### 4. Bane of Doom
-(1,742 + 4 × 897) × 1.3029 auras = **6,944.7**; with the curse and Improved Shadow Bolt on the boss **9,167**; a crit deals × 1.5.
+(1,742 + 4 × 915) × 1.3029 auras = **7,038.5**; with the curse and Improved Shadow Bolt on the boss **9,290.9**; a crit deals × 1.5.
 
 #### 5. Touch of the Grave
 6,439.6 health × 4% = **257.6**. Nothing multiplies it: no aura, no curse, no Improved Shadow Bolt, no Power Infusion. No spell power, no crit, no resist roll. 30% chance per landed damaging cast, then nothing for 15 s. It heals you for 257.6 × 1.25 × the leech factor 1 = **322**.
 
 #### 6. The Succubus
-- Attack table of one swing: her melee hit = 8/17 × your spell hit 15.8% = 7.44%; miss 8% − 7.44% = **0.56%**, dodge **6.5%**, glancing blow **40%** (at 65% damage), crit your spell crit 17.87 − 4.8 = **13.06%** (× 2), normal hit the remaining **39.87%**.
-- Attack power from you: 897 spell power (generic + your better school) ÷ 6 = 149.5. Damage per second: 73.5 + 149.5 ÷ 14 = 84.18.
+- Attack table of one swing: her melee hit = 8/17 × your spell hit 14.6% = 6.87%; miss 8% − 6.87% = **1.13%**, dodge **6.5%**, glancing blow **40%** (at 65% damage), crit your spell crit 17.87 − 4.8 = **13.06%** (× 2), normal hit the remaining **39.31%**.
+- Attack power from you: 915 spell power (generic + your better school) ÷ 6 = 152.5. Damage per second: 73.5 + 152.5 ÷ 14 = 84.4.
 - Boss armor: 3,731 − armor debuffs = 976 → 976 ÷ (976 + 5,500) = 15.07% less physical damage.
-- One normal swing: 84.18 × 2 s × (1 − 0.1507) × 1.10 Unholy Power × 1.03 Soul Link = **162**. Master Demonologist and Curse of the Elements do not apply to melee.
-- Her spell power: 10% of 897 (generic + your better school) + 60 Demonic Knowledge = 149.7.
-- Lash of Pain: (50 × 1.30 Improved Sayaad + 0.429 × 149.7) × 1.10 × 1.03 × 1.10 Master Demonologist × 1.10 curse = **177.2**; it crits with your spell crit (17.87%) for × 1.5.
-- Demonic Brand hit: (66.5 + 0.078 × 897 Shadow spell power) × the same four multipliers = **187.1**. It cannot miss or crit.
+- One normal swing: 84.4 × 2 s × (1 − 0.1507) × 1.10 Unholy Power × 1.03 Soul Link = **162.4**. Master Demonologist and Curse of the Elements do not apply to melee.
+- Her spell power: 10% of 915 (generic + your better school) + 60 Demonic Knowledge = 151.5.
+- Lash of Pain: (50 × 1.30 Improved Sayaad + 0.429 × 151.5) × 1.10 × 1.03 × 1.10 Master Demonologist × 1.10 curse = **178.2**; it crits with your spell crit (17.87%) for × 1.5.
+- Demonic Brand hit: (66.5 + 0.078 × 915 Shadow spell power) × the same four multipliers = **189**. It cannot miss or crit.
 
 #### 7. Life Tap
 424 + 206.8 Spirit = **630.8 mana** for 424 health and one global cooldown (this build has no Improved Life Tap; with 2/2 it would be 757).

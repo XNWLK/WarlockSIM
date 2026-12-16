@@ -335,9 +335,9 @@ WL.P1_BIS = {
     waist: 18405,       // Belt of the Archmage
     legs: 279495,       // Leggings of Overwhelming Power (Barrow Deeps, Well of Sorrow). 2026-12-14 raid item buff: Demonheart Leggings → Leggings of Overwhelming Power (+8.4 ± 0.7 DPS in the search with the chest and hands, tier round 1, p1-lists.json log)
     feet: 278463,       // Shriekstep Slippers (Hyjal Summit, Kathris; Xn 2026-12-12)
-    finger1: 278981,  // Signet of Darkhallow (Barrow Deeps, Sonya Darkhallow). 2026-12-16 BiS rerun (round 362: item sets and ring / trinket pairs tried in real fights, the 7 new Barrow Deeps items): Warden's Signet of Brilliance → Signet of Darkhallow
-    finger2: 278395,    // Band of the Bound Wyrm (raid, boss not yet known). 2026-12-15 BiS rerun: Songstone of Ironforge → Band of the Bound Wyrm (from finger1)
-    trinket1: 278304,  // Prism of Duality (Hyjal Summit, Anara Chillwind). 2026-12-16 BiS rerun (round 362: item sets and ring / trinket pairs tried in real fights, the 7 new Barrow Deeps items): Royal Seal of Eldre'Thalas → Prism of Duality
+    finger1: 278395,  // Band of the Bound Wyrm (raid). 2026-12-16 BiS rerun (round 363: the two rings change places (the same pair)): Signet of Darkhallow → Band of the Bound Wyrm
+    finger2: 278981,  // Signet of Darkhallow (Barrow Deeps, Sonya Darkhallow). 2026-12-16 BiS rerun (round 363: the two rings change places (the same pair)): Band of the Bound Wyrm → Signet of Darkhallow
+    trinket1: 18467,   // Royal Seal of Eldre'Thalas (Quest: Harnessing Shadows). 2026-12-16 BiS rerun (round 363: Prism of Duality no longer procs from curses and Bane of Doom (EV-0297)): Prism of Duality → Royal Seal of Eldre'Thalas
     trinket2: 272438,   // Weakness Analyzer
     mainHand: 278229,   // Soulrip Staff (Hyjal Summit, Kathris; two-hander, no off hand). 2026-12-14 raid item buff: Sageblade + Therazane's Touch → Soulrip Staff (+9.9 ± 0.6 DPS in the search together with the Moonwake Bands, the Demonheart Raiment ×5 step, p1-lists.json log)
     ranged: 278226,     // Wand of Forgotten Wails (Hyjal Summit)
@@ -371,8 +371,8 @@ WL.P1_BIS = {
     waist: 18405,       // Belt of the Archmage
     legs: 280886,  // Demonheart Leggings (Hyjal Summit). 2026-12-16 BiS rerun (round 362: item sets and ring / trinket pairs tried in real fights, the 7 new Barrow Deeps items): Dreadspun Legwraps → Demonheart Leggings
     feet: 280889,       // Demonheart Boots (Hyjal Summit)
-    finger1: 275982,    // Warden's Signet of Brilliance (The Watchers, Exalted). 2026-12-15 (user: "add this"): Songstone of Ironforge → Warden's Signet of Brilliance (+3.6 ± 0.15 DPS, round.js ▲)
-    finger2: 278981,  // Signet of Darkhallow (Barrow Deeps, Sonya Darkhallow). 2026-12-16 BiS rerun (round 362: item sets and ring / trinket pairs tried in real fights, the 7 new Barrow Deeps items): Songstone of Ironforge → Signet of Darkhallow
+    finger1: 278981,  // Signet of Darkhallow (Barrow Deeps, Sonya Darkhallow). 2026-12-16 BiS rerun (round 363: the two rings change places (the same pair)): Warden's Signet of Brilliance → Signet of Darkhallow
+    finger2: 275982,  // Warden's Signet of Brilliance (Barrow Deeps, Vendor: Nelanna Keeneye (The Watchers, Exalted)). 2026-12-16 BiS rerun (round 363: the two rings change places (the same pair)): Signet of Darkhallow → Warden's Signet of Brilliance
     trinket1: 18467,    // Royal Seal of Eldre'Thalas. 2026-12-15 BiS rerun: Prism of Duality → Royal Seal of Eldre'Thalas
     trinket2: 272438,   // Weakness Analyzer
     mainHand: 278229,  // Soulrip Staff (Hyjal Summit, Kathris). 2026-12-16 BiS rerun (round 362: item sets and ring / trinket pairs tried in real fights, the 7 new Barrow Deeps items): Key to the Kingdom → Soulrip Staff
@@ -389,8 +389,8 @@ WL.P1_BIS = {
     waist: 18405,       // Belt of the Archmage
     legs: 280886,       // Demonheart Leggings (Hyjal Summit). 2026-12-15 BiS rerun: Wildweave Pants → Demonheart Leggings
     feet: 280889,       // Demonheart Boots (Hyjal Summit)
-    finger1: 275982,    // Warden's Signet of Brilliance (The Watchers, Exalted). 2026-12-15 (user: "add this"): Songstone of Ironforge → Warden's Signet of Brilliance (+2.1 ± 0.14 DPS, round.js ▲)
-    finger2: 278981,  // Signet of Darkhallow (Barrow Deeps, Sonya Darkhallow). 2026-12-16 BiS rerun (round 362: item sets and ring / trinket pairs tried in real fights, the 7 new Barrow Deeps items): Songstone of Ironforge → Signet of Darkhallow
+    finger1: 278981,  // Signet of Darkhallow (Barrow Deeps, Sonya Darkhallow). 2026-12-16 BiS rerun (round 363: the two rings change places (the same pair)): Warden's Signet of Brilliance → Signet of Darkhallow
+    finger2: 275982,  // Warden's Signet of Brilliance (Barrow Deeps, Vendor: Nelanna Keeneye (The Watchers, Exalted)). 2026-12-16 BiS rerun (round 363: the two rings change places (the same pair)): Signet of Darkhallow → Warden's Signet of Brilliance
     trinket1: 18467,    // Royal Seal of Eldre'Thalas. 2026-12-15 BiS rerun: Prism of Duality → Royal Seal of Eldre'Thalas
     trinket2: 272438,   // Weakness Analyzer
     mainHand: 278671,  // Parallax (Barrow Deeps). 2026-12-16 BiS rerun (round 362: item sets and ring / trinket pairs tried in real fights, the 7 new Barrow Deeps items): Key to the Kingdom → Parallax

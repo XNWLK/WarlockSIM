@@ -10,6 +10,10 @@
 //  * data.json: per slot `alts: [{ id, dps, se, tie, minus, src }]` (no `alt`); items carry a stats line (st).
 //  * template.html: Option A — dark only, up to 1400 px, header (title + lede | What changed, tabs below), the sheet with ▲ / ▼ n
 //    badges, the sticky panel (Main with stats, ▲ Upgrade, ▼ Alternatives ranked with a bar and where each drops).
+//  * 2026-12-16 (round 363, user: "also remove the dps limit on alternatives. populate the 5 alternatives regardless of dps"):
+//    no loss limit any more (15 DPS before): alts.js MAXLOSS = Infinity unless ALTS_MAXLOSS sets one, alts.json rule.maxLoss and
+//    data.json altMaxLoss / p1.altMaxLoss null, up to 5 ▼ per slot however much DPS they lose; the page scales each slot's bars
+//    to the biggest loss in that slot and says "No other item for this slot" when there is none.
 (function () {
   var RUNE = 22339;
   function src(path) { try { var x = new XMLHttpRequest(); x.open('GET', path, false); x.send(); return x.status === 200 || x.status === 0 ? x.responseText : ''; } catch (e) { return ''; } }
@@ -28,13 +32,14 @@
     T.ok(N.CHEAP_OK && N.CHEAP_OK[272393], 'notes.js: Magician\'s Cord still shows its vendor cost as its downside');
     T.ok(N.UP && N.UP_BUILD && N.UP_TRY && N.EXCLUDE && N.NOTE, 'notes.js: the ▲ picks, EXCLUDE and NOTE stay');
     T.ok(/the alternatives should just be the items in order up to a maximum of 15 dps loss/.test(nt) && /the alternatives should just be the items in order up to a maximum of 15 dps loss/.test(aj), 'notes.js and alts.js quote the user');
-    T.ok(/MAXALTS = \+process\.env\.ALTS_MAX \|\| 5/.test(aj) && /MAXLOSS = \+process\.env\.ALTS_MAXLOSS \|\| 15/.test(aj), 'alts.js: up to 5 ▼, at most 15 DPS below the main');
+    T.ok(/populate the 5 alternatives regardless of dps/.test(aj), 'alts.js quotes the user (2026-12-16, round 363)');
+    T.ok(/MAXALTS = \+process\.env\.ALTS_MAX \|\| 5/.test(aj) && /MAXLOSS = \+process\.env\.ALTS_MAXLOSS \|\| Infinity, LIM = isFinite\(MAXLOSS\)/.test(aj) && /const inReach = \(v, v0\) => !LIM \|\| /.test(aj), 'alts.js: up to 5 ▼, no loss limit unless ALTS_MAXLOSS sets one, no "within reach by weights" cut without one (2026-12-16 (round 363); at most 15 DPS below the main before)');
     T.ok(!/const cheap = /.test(aj) && !/ALT\[slots\[slot\]\]/.test(aj) && !/ALT_BUILD\[/.test(aj), 'alts.js: no "cheap" rule, no ALT / ALT_BUILD pins');
     T.ok(/up\.(slice\(0, 2\)|filter\(\(x, i\) => i < 2 \|\| x\.forced\))\.forEach\(x => \{ const r = (swap\(slot, x\.id\)|upTry\(x\.id\));/.test(aj) && /const wins = r => r\.d > \(\/\^finger\/\.test\(slot\) \? 0 : 0\.5\) && r\.d > 2 \* r\.se;/.test(aj) && /UP_BUILD\[k\]\[slot\]/.test(aj) && /UP\[slots\[slot\]\]/.test(aj), 'alts.js: the ▲ logic as before (top two by weights, UP_TRY, UP_BUILD, UP; 2026-12-11: plus every candidate that turns a set effect or 6 Pierce on, alts-lib ranked() forced)');
     T.ok(/!EXCLUDE\[x\.id\] && \(!best \|\| x\.id !== best\.id\)/.test(aj) && !/UP_ONLY\[x\.id\]/.test(aj) && /upOnly307\(x\.id\)/.test(dt), 'alts.js: the ▼ pool leaves out the removed items and the ▲; UP_ONLY items are left out in data.js only next to their own ▲ (round 308)');
     T.ok(/Math\.max\(0\.3, 2 \* se\)/.test(aj), 'alts.js: a tie is still within max(0.3, 2 se)');
     T.ok(/out\.rule && out\.rule\.swOneAlt/.test(ar) && /\[r\.main, r\.up && r\.up\.id\]/.test(ar), 'alts-run.js: one Shadow Wrath item among main / ▲ (the ▼ list only with ALTS_SW_ONE=1)');
-    T.ok(/up to 5 alternatives/.test(rd) && /15 DPS/.test(rd), 'README.md documents the rule');
+    T.ok(/up to 5 alternatives/.test(rd) && /no loss limit any more/.test(rd) && /however much DPS they lose/.test(rd), 'README.md documents the rule (2026-12-16 (round 363): no loss limit; 15 DPS before)');
   });
 
   T.run('round 289: alts.json and data.json (private/bis-page, local only)', function () {
@@ -42,10 +47,10 @@
     if (!have) { T.warn('private/bis-page not readable here (not in the repository, or file://)'); return; }
     var mod = { exports: {} }; new Function('module', nt)(mod);
     var N = mod.exports, A = JSON.parse(al), D = JSON.parse(dj);
-    T.ok(A.rule && A.rule.max === 5 && A.rule.maxLoss === 15, 'alts.json: rule max 5, max loss 15');
+    T.ok(A.rule && A.rule.max === 5 && A.rule.maxLoss === null, 'alts.json: rule max 5, no max loss (null; 2026-12-16 (round 363); 15 before)');
     T.ok(A.fights === 1000 && A.seeds.length === 20, 'alts.json: 20 paired chunks × 1,000 fights (' + A.seeds.length + ' × ' + A.fights + ')');
     T.eq(Object.keys(A.builds).length, 5, 'five builds');
-    var bad = [], shape = [], n = 0, counts = [0, 0, 0, 0, 0, 0];
+    var bad = [], shape = [], n = 0, counts = [0, 0, 0, 0, 0, 0], worst = 0;
     Object.keys(A.builds).forEach(function (k) { Object.keys(A.builds[k].slots).forEach(function (s) {
       var r = A.builds[k].slots[s], list = r.alts, names = {};
       if (!Array.isArray(list) || 'alt' in r) { shape.push(k + ' ' + s); return; }
@@ -55,7 +60,7 @@
         if (!it) { bad.push(k + ' ' + s + ' unknown ' + x.id); return; }
         if (x.id === r.main || (r.up && x.id === r.up.id)) bad.push(k + ' ' + s + ' ▼ is the main or the ▲: ' + it.name);
         if (N.EXCLUDE[x.id]) bad.push(k + ' ' + s + ' removed item: ' + it.name);   // round 308: an UP_ONLY item may be here; data.js keeps it off the page next to its own ▲
-        if (x.dps < -15) bad.push(k + ' ' + s + ' more than 15 DPS lost: ' + it.name + ' ' + x.dps);
+        worst = Math.min(worst, x.dps);   // 2026-12-16 (round 363): no loss limit (more than 15 DPS lost was an error before)
         if (x.dps > 0 && !tie) bad.push(k + ' ' + s + ' beats the main beyond the noise: ' + it.name + ' +' + x.dps);
         if (!!x.tie !== tie) bad.push(k + ' ' + s + ' tie flag: ' + it.name);
         if (i && list[i - 1].dps < x.dps) bad.push(k + ' ' + s + ' not closest first');
@@ -66,10 +71,14 @@
       if (list.length > 5) bad.push(k + ' ' + s + ' more than 5');
     }); });
     T.eq(shape.join(', '), '', 'every slot has an `alts` list, no single `alt`');
-    T.eq(bad.join('; '), '', n + ' ▼ in all: none is the main / the ▲ / a removed item, none loses more than 15 DPS or beats the main beyond the noise, closest first, one per name, each with its source');
-    T.ok(counts[5] >= 40, 'most slots have five ▼ (0–5: ' + counts.join(' / ') + ')');
+    T.eq(bad.join('; '), '', n + ' ▼ in all: none is the main / the ▲ / a removed item, none beats the main beyond the noise, closest first, one per name, each with its source (2026-12-16 (round 363): any loss; none losing more than 15 DPS before)');
+    var slots = counts.reduce(function (a, b) { return a + b; }, 0);
+    T.ok(counts[5] >= 0.9 * slots && !counts[0] && !counts[1] && !counts[2], 'nearly every slot has five ▼, regardless of the DPS they lose (0–5: ' + counts.join(' / ') + '; 2026-12-16 (round 363); "most slots" (≥ 40) with the 15 DPS limit before)');
+    T.ok(worst < -15, 'the ▼ go past the old 15 DPS limit (the biggest loss listed: ' + worst + ' DPS; 2026-12-16 (round 363); none past −15 before)');
     T.group('round 289: data.json');
-    T.ok(D.altMax === 5 && D.altMaxLoss === 15 && D.altSeeds === 20 && D.altFights === 1000, 'data.json: the rule and the measure for the page');
+    T.ok(D.altMax === 5 && D.altMaxLoss === null && D.altSeeds === 20 && D.altFights === 1000, 'data.json: the rule and the measure for the page (altMaxLoss null = no loss limit, 2026-12-16 (round 363); 15 before)');
+    T.ok(D.p1 && D.p1.altMax === 5 && D.p1.altMaxLoss === null, 'data.json p1: up to 5 ▼, altMaxLoss null (2026-12-16 (round 363))');
+    T.ok(/const lossOf = R => R && R\.maxLoss > 0 && R\.maxLoss < Infinity \? R\.maxLoss : null;/.test(dt) && /altMaxLoss: lossOf\(A\.rule\)/.test(dt) && /altMaxLoss: lossOf\(A1\.rule\)/.test(dt), 'data.js: altMaxLoss from the alts files\' rule, null without a limit (2026-12-16 (round 363))');
     // round 292 (user: "yes check which ones should be upgrades", then "yes do both"): data.js takes the ▲ from the whole
     // measured pool (alts.json `above`: the items that beat the main) unless the user pinned it (notes.js UP / UP_BUILD), and
     // the other items that beat the main head the ▼ list with their "+" DPS — so data.json's ▼ = those items (and a displaced
@@ -87,13 +96,13 @@
       a.alts.forEach(function (x, i) {
         if (['id', 'dps', 'se', 'tie', 'minus', 'src'].some(function (f) { return !(f in x); })) dbad.push(b.key + ' ' + s + ' fields of ' + x.id);
         var from = lead.concat(rest).filter(function (y) { return y.id === x.id; })[0];
-        if (!from || from.dps !== x.dps || (i && a.alts[i - 1].dps < x.dps) || x.id === upId || x.id === main || x.dps < -15) dbad.push(b.key + ' ' + s + ' order / numbers of ' + x.id);
+        if (!from || from.dps !== x.dps || (i && a.alts[i - 1].dps < x.dps) || x.id === upId || x.id === main) dbad.push(b.key + ' ' + s + ' order / numbers of ' + x.id);
         if (N.NOTE[x.id] && JSON.stringify(x.minus) !== JSON.stringify(N.NOTE[x.id])) dbad.push(b.key + ' ' + s + ' NOTE of ' + x.id);
         if (!D.items[x.id] || !D.items[x.id].tip) dbad.push(b.key + ' ' + s + ' item / tooltip of ' + x.id);
       });
       if (!D.items[b.slots[s]] || typeof D.items[b.slots[s]].st !== 'string') dbad.push(b.key + ' ' + s + ' stats line');
     }); });
-    T.eq(dbad.join('; '), '', 'every slot (round 292): the ▲ is the best measured item that passes the ▲ rule unless pinned; up to 5 ▼ in DPS order (the other items that beat the main first, then alts.json\'s), at most 15 DPS lost, with id / dps / se / tie / minus (NOTE first) / src; every item with its tooltip; main items with a stats line');
+    T.eq(dbad.join('; '), '', 'every slot (round 292): the ▲ is the best measured item that passes the ▲ rule unless pinned; up to 5 ▼ in DPS order (the other items that beat the main first, then alts.json\'s), any DPS lost (2026-12-16 (round 363); at most 15 before), with id / dps / se / tie / minus (NOTE first) / src; every item with its tooltip; main items with a stats line');
   });
 
   T.run('round 289: the template and the built pages (private/bis-page, local only)', function () {
@@ -107,14 +116,16 @@
     T.ok(tp.indexOf('WoW' + 'Sims Gear Sets') >= 0 && /https:\/\/claude\.ai\/artifact\/XTSRosVJixivwEGRS9z7bc/.test(tp), 'the lede keeps the gear-sets link (round 287)');
     T.ok(/\.a-wrap \{ display: grid; grid-template-columns: minmax\(0, 1\.4fr\) minmax\(400px, 1fr\)/.test(tp) && /\.a-side \{ position: sticky/.test(tp), 'the sheet left, the sticky panel right');
     T.ok(/class="cnt"/.test(tp) && /<b class="cu">▲<\/b>/.test(tp) && /'<b class="cd">▼ ' \+ n/.test(tp), 'slots carry ▲ / ▼ n badges');
-    T.ok(/▼ Alternatives/.test(tp) && /<ol class="rank">/.test(tp) && /class="bar"/.test(tp) && /full bar = ' \+ MAXLOSS \+ ' DPS/.test(tp), 'the panel ranks the ▼ with a bar of the DPS lost (full bar = 15 DPS)');
+    T.ok(/▼ Alternatives/.test(tp) && /<ol class="rank">/.test(tp) && /class="bar"/.test(tp) && /full bar = ' \+ MAXLOSS \+ ' DPS/.test(tp), 'the panel ranks the ▼ with a bar of the DPS lost (full bar = the limit if a list has one)');
+    T.ok(/full = MAXLOSS \|\| big;/.test(tp) && /full bar = the biggest loss in this slot, ' \+ f1\(big\) \+ ' DPS\)/.test(tp) && /'No other item for this slot'/.test(tp) && /maxLoss: D\.p1\.altMaxLoss \|\| 0/.test(tp),
+      'no limit (altMaxLoss null): each slot\'s bars run to the biggest loss in that slot ("full bar = the biggest loss in this slot"), an empty list says "No other item for this slot" (2026-12-16 (round 363); full bar = 15 DPS, "Nothing else within 15 DPS" before)');
     T.ok(/'<span class="src">' \+ esc\(x\.src \|\| srcOf\(x\.id\)\)/.test(tp), 'each ▼ shows where it drops (user: "show where it drops")');
     T.ok(/≈ About the same DPS/.test(tp) && /function dpsTxt\(x\) \{ return (\(x\.est \? [^\n]*?: ''\) \+ \()?x\.tie \?/.test(tp), 'a tie shows "≈ About the same DPS", no sign');
     T.ok(/tags\(x\.minus\)/.test(tp) && /tags\(up\.minus\)/.test(tp), 'downside tags on the ▲ and each ▼');
     T.ok(/narrow && s\[0\] === open \? panelHtml\(b\)/.test(tp), 'on a phone the panel opens under the tapped slot');
     T.ok(/IT\[id\]\.st/.test(tp), 'the main item shows its stats line');
     T.ok(/Talents on Wowhead/.test(tp) && /From these items and enchants/.test(tp) && /reviewView\(\)/.test(tp) && /allView\(\)/.test(tp), 'talents link, stats strip, Enchants and All builds tabs stay');
-    T.ok(/up to ' \+ MAXALTS \+ ' other items for the slot, closest first, that lose at most ' \+ MAXLOSS \+ ' DPS/.test(tp), 'the notes explain the ▼ rule');
+    T.ok(/up to ' \+ MAXALTS \+ ' other items for the slot, closest first, ' \+ \(MAXLOSS \? 'that lose at most ' \+ MAXLOSS \+ ' DPS against the main one' : 'however much DPS they lose against the main one'\)/.test(tp), 'the notes explain the ▼ rule ("however much DPS they lose" without a limit, 2026-12-16 (round 363); "that lose at most 15 DPS" before)');
     T.group('round 289: the built pages');
     [['pre-raid-bis.html', art, true], ['github/index.html', gh, false]].forEach(function (x) {
       var m = /<script id="data" type="application\/json">([\s\S]*?)<\/script>/.exec(x[1]), d = null;
