@@ -91,12 +91,13 @@
     // 2026-12-14 raid item buff, Phase 1 search rerun: Shadow Demo wears 2 Demonheart pieces now (head, shoulder), the other three 5
     // 2026-12-15 BiS rerun (round 361): only Incinerate DS keeps 5; Fire Demo 4 (Gloves of Distant Self), Incinerate Pandemic 2
     // 2026-12-16 BiS rerun (round 362): both Incinerate lists 5, Shadow Demo 2, Fire Demo and Wrack DS none (x[2]: the count before)
-    [['demo_pact_succ_sb', 2, 2], ['demo_pact_fire', 0, 4], ['destro_incin_succ', 5, 2], ['destro_incin_ds', 5, 5], ['wrack_ds', 0, 1]].forEach(function (x) {
+    // 2026-12-17 (round 365, Xn: "can you change fire demo to the 2p demonheart instead …"): Fire Demo 2 (Skullcap, Boots; none before)
+    [['demo_pact_succ_sb', 2, 2], ['demo_pact_fire', 2, 0], ['destro_incin_succ', 5, 2], ['destro_incin_ds', 5, 5], ['wrack_ds', 0, 1]].forEach(function (x) {
       var k = x[0], tap = x[1] >= 5 ? 20 : 0;
       if (!p1[k]) return;
       var c = JSON.parse(JSON.stringify(PAGE)); c.gearMode = 'p1Bis';
       var cf = WL.cfgFor(WL.BUILDS.filter(function (b) { return b.key === k; })[0], c);
-      T.ok((WL.setPiecesWorn(cf)[2100] || 0) === x[1] && WL.gearTapPct(cf) === tap, k + ': Phase 1 BiS wears ' + x[1] + ' Demonheart pieces → Life Tap +' + tap + '% (2026-12-16 rerun (round 362); ' + x[2] + ' pieces, +' + (x[2] >= 5 ? 20 : 0) + '% before)');
+      T.ok((WL.setPiecesWorn(cf)[2100] || 0) === x[1] && WL.gearTapPct(cf) === tap, k + ': Phase 1 BiS wears ' + x[1] + ' Demonheart pieces → Life Tap +' + tap + '% (' + (x[0] === 'demo_pact_fire' ? '2026-12-17 (round 365)' : '2026-12-16 rerun (round 362)') + '; ' + x[2] + ' pieces, +' + (x[2] >= 5 ? 20 : 0) + '% before)');
     });
   });
 
@@ -116,7 +117,8 @@
     // stays: only the pieces worn change); Incinerate DS (5 pieces, Improved Life Tap 2/2) for Incinerate Pandemic (2 pieces now)
     // 2026-12-16 BiS rerun (round 362): Fire Demo wears no Demonheart piece now, so its fights put on five (head, shoulder, chest,
     // hands, legs; Demonheart Gloves alone before); Incinerate DS as it was (5 pieces)
-    [['demo_pact_fire', 1.2, { head: 280887, shoulder: 280882, chest: 280883, hands: 280888, legs: 280886 }], ['destro_incin_ds', 1.4 / 1.2]].forEach(function (x) {
+    // 2026-12-17 (round 365): Fire Demo wears Demonheart Boots now, so its fights put Shriekstep Slippers on the feet (still five pieces)
+    [['demo_pact_fire', 1.2, { head: 280887, shoulder: 280882, chest: 280883, hands: 280888, legs: 280886, feet: 278463 }], ['destro_incin_ds', 1.4 / 1.2]].forEach(function (x) {
       if (!(WL.P1_BIS || {})[x[0]]) return;
       var a = x[2], f5 = fight(x[0], null, '', a), f4 = fight(x[0], ['head'], '', a), f3 = fight(x[0], ['head', 'shoulder'], '', a);
       var f4d = fight(x[0], ['head'], 'demon', a), f3d = fight(x[0], ['head', 'shoulder'], 'demon', a), f4s = fight(x[0], ['head'], 'satyr', a);

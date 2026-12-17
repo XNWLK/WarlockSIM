@@ -343,7 +343,7 @@ WL.P1_BIS = {
     ranged: 278226,     // Wand of Forgotten Wails (Hyjal Summit)
   },
   demo_pact_fire: { // Demonology – Pact, Imp out, Fire
-    head: 278615,  // Crown of the Hollow Queen (Barrow Deeps, Chillhowl). 2026-12-16 BiS rerun (round 362: item sets and ring / trinket pairs tried in real fights, the 7 new Barrow Deeps items): Demonheart Skullcap → Crown of the Hollow Queen
+    head: 280887,  // Demonheart Skullcap (Onyxia's Lair, token Corrupted Helm of the Harbinger (Onyxia)). Round 365 (2026-12-17, Xn: "can you change fire demo to the 2p demonheart instead and list the slippers as an upgrade? people use that spec for dungeons too and we dont tend to do a lot of shadow dmg there"): Crown of the Hollow Queen → Demonheart Skullcap, the user's pick (BiS page notes.js P1.PICK; Demonheart Raiment 2: +1% hit)
     neck: 278495,       // King's Covenant (raid, boss not yet known)
     shoulder: 278946,  // Deepburn Mantle (Barrow Deeps). 2026-12-16 BiS rerun (round 362: item sets and ring / trinket pairs tried in real fights, the 7 new Barrow Deeps items): Demonheart Spaulders → Deepburn Mantle
     back: 278539,  // Astral Veil (Hyjal Summit, Vaelorian). 2026-12-16 BiS rerun (round 362: item sets and ring / trinket pairs tried in real fights, the 7 new Barrow Deeps items): Decayer's Drape → Astral Veil
@@ -352,10 +352,10 @@ WL.P1_BIS = {
     hands: 278971,      // Gloves of Distant Self (Barrow Deeps, one of the last three bosses). 2026-12-15 BiS rerun: Demonheart Gloves → Gloves of Distant Self (Spell Power +6 and Armor +40 as before)
     waist: 18405,       // Belt of the Archmage
     legs: 278389,  // Wildweave Pants (Hyjal Summit, Tracker Stillwind). 2026-12-16 BiS rerun (round 362: item sets and ring / trinket pairs tried in real fights, the 7 new Barrow Deeps items): Demonheart Leggings → Wildweave Pants
-    feet: 278463,  // Shriekstep Slippers (Hyjal Summit, Kathris). 2026-12-16 BiS rerun (round 362: item sets and ring / trinket pairs tried in real fights, the 7 new Barrow Deeps items): Demonheart Boots → Shriekstep Slippers
+    feet: 280889,  // Demonheart Boots (Hyjal Summit, token Corrupted Boots of the Harbinger (Tracker Stillwind)). Round 365 (2026-12-17, Xn, as the head): Shriekstep Slippers → Demonheart Boots, the user's pick (the BiS page shows Shriekstep Slippers + Crown of the Hollow Queen as the feet ▲ for raid bosses)
     finger1: 278981,  // Signet of Darkhallow (Barrow Deeps, Sonya Darkhallow). 2026-12-16 BiS rerun (round 362: item sets and ring / trinket pairs tried in real fights, the 7 new Barrow Deeps items): Band of the Bound Wyrm → Signet of Darkhallow
     finger2: 278395,  // Band of the Bound Wyrm (raid). 2026-12-16 BiS rerun (round 362: item sets and ring / trinket pairs tried in real fights, the 7 new Barrow Deeps items): Channeler's Ring → Band of the Bound Wyrm
-    trinket1: 18467, // Royal Seal of Eldre'Thalas (Quest: Harnessing Shadows). 2026-12-17 BiS rerun (round 364: a full-power Phase 1 search (22 threads); Prism of Duality and Royal Seal of Eldre'Thalas are close for both Demonology builds): Prism of Duality → Royal Seal of Eldre'Thalas
+    trinket1: 278304, // Prism of Duality (Hyjal Summit, Anara Chillwind). Round 365 (2026-12-17): with the Demonheart pair the Phase 1 search takes it back, +3.33 ± 0.27 DPS over Royal Seal of Eldre'Thalas (10 × 1,000 paired fights, p1-search log); Royal Seal of Eldre'Thalas before (round 364)
     trinket2: 272438,   // Weakness Analyzer
     mainHand: 278229,   // Soulrip Staff (Hyjal Summit, Kathris). 2026-12-14 raid item buff: Ironbark Staff → Soulrip Staff (+8.9 ± 0.2 DPS in the search with the Decayer's Drape, the weights' list, p1-lists.json log)
     ranged: 278226,     // Wand of Forgotten Wails (Hyjal Summit)

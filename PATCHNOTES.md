@@ -3,6 +3,13 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v271
+- **Three more new items** that Wowhead's item lists don't show yet (found by item number): Felbrand (main-hand sword: 61 spell damage, 1% crit, 1.8% casting speed, −10 Spirit), Circlet of Preserved Moments and Legwraps of Gathering Flame are in the gear builder. None beats the BiS gear: Felbrand with the best off hand is 44–70 DPS behind the staves.
+- **Drop sources:** King's Covenant, Cloak of Wild Majesty and Bracers of the Unmade King drop from Valdrus Blackthorne, Footwraps of Serenity from Lady Starsong, Darlissa's Embrace from Darlissa, Deepburn Mantle and Umbrinoth's Heart from Umbrinoth, Signet of Darkhallow from Sonya Darkhallow; the Dreambound Cache's items name the cache.
+- **Phase 1 BiS gear (the page default):** a full-power BiS search, and every strong alternative tried with the rest of the gear fitted around it, found no better combination. Shadow Demo and Fire Demo wear Prism of Duality again. Fire Demo wears Demonheart Skullcap + Demonheart Boots (the 2-piece bonus): the build is also played in dungeons, where it deals little Shadow damage; Crown of the Hollow Queen + Shriekstep Slippers are +0.6 DPS on raid bosses.
+- **Default DPS (Phase 1 BiS gear, best race):** Shadow Demo 1118.4, Fire Demo 1093.3, Incinerate Pandemic 1063.3, Incinerate DS 1048.7 (Gnome), Wrack DS 1101.1.
+- **BiS page:** a new "Set bonuses" box under each list shows, for each item set and number of pieces, what the pieces cost or gain on their own, what the bonus adds and the total; Fire Demo's feet show Shriekstep Slippers + Crown of the Hollow Queen as the upgrade for raid bosses.
+
 ## v270
 - **Prism of Duality no longer procs from curses or Bane of Doom:** a large count of Forever raid logs shows none of those ever rolls it; Corruption, Bane of Agony and other damage-over-time spells still do. It is worth a little less, so Shadow Demo's Phase 1 BiS gear takes Royal Seal of Eldre'Thalas instead (Shadow Demo 1113.4 DPS by default, 3 less than v269).
 - **BiS page:** every slot now shows up to five alternatives however much DPS they lose (the 15 DPS limit is gone), so you can see what else fits; each slot's bar is scaled to the biggest loss in that slot. Both Trinkets tabs are measured again with the new Prism of Duality.

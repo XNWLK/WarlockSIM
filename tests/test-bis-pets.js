@@ -49,7 +49,7 @@
     T.ok(/function addPets\(out\)/.test(dt) && /if \(process\.argv\[2\] === 'pets'\)/.test(dt) && /addPets\(out\);/.test(dt), 'data.js: addPets (also `node data.js pets`, no fights)');
     T.ok(/function petTxt\(b, id, tk\)/.test(tp) && /' \(on use\) would add about \+' \+ f1\(Math\.max\(0, v\.x\)\) \+ ' DPS<\/span>'/.test(tp), 'template.html: "<pet> (on use) would add about +X DPS"');
     T.ok(/src\(id\) \+ petTag\(b, \{ id: id \}\) \+ tags\(a\.mainMinus\)/.test(tp), 'template.html: on the main row');
-    T.ok(/ohLine\(b, up\) \+ petTag\(b, up\)/.test(tp), 'template.html: on the ▲ (the item or a setup\'s off hand)');
+    T.ok(/ohLine\(b, up\) \+ (withLine\(b, up\) \+ )?petTag\(b, up\)/.test(tp), 'template.html: on the ▲ (the item or a setup\'s off hand; 2026-12-17 (round 365): after a pair ▲\'s other items)');
     T.ok(/ohLine\(b, x\) \+ petTag\(b, x\) \+ tags\(x\.minus\)/.test(tp), 'template.html: on every ▼ (the item or a setup\'s off hand)');
     T.ok(/petTxt\(b, r\.id, TK\.level \+ '-' \+ TK\.len\)/.test(tp), 'template.html: on the Trinkets tab, for the fight shown');
 

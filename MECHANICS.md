@@ -34,7 +34,7 @@ the fights.
 | Build | Spell power | Hit | Crit | Intellect | Spirit | Stamina | Spell Pierce |
 |---|---|---|---|---|---|---|---|
 | Shadow Demo | 449 + 90 Shadow | 14.8% | 11.6% | 154 | 12 | 143 | 7 |
-| Fire Demo | 503 + 36 Shadow + 33 Fire | 13.1% | 11.58% | 153 | 0 | 140 | 6 |
+| Fire Demo | 496 + 33 Fire | 14.1% | 11.55% | 151 | 0 | 164 | 7 |
 | Incinerate Pandemic | 496 + 33 Fire | 10.7% | 12.68% | 159 | 12 | 179 | 12 |
 | Incinerate DS | 496 + 33 Fire | 10.7% | 10.78% | 165 | 12 | 178 | 12 |
 | Wrack DS | 507 + 90 Shadow | 7.2% | 14.28% | 165 | 16 | 128 | 3 |
