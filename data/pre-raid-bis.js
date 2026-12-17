@@ -335,9 +335,9 @@ WL.P1_BIS = {
     waist: 18405,       // Belt of the Archmage
     legs: 279495,       // Leggings of Overwhelming Power (Barrow Deeps, Well of Sorrow). 2026-12-14 raid item buff: Demonheart Leggings → Leggings of Overwhelming Power (+8.4 ± 0.7 DPS in the search with the chest and hands, tier round 1, p1-lists.json log)
     feet: 278463,       // Shriekstep Slippers (Hyjal Summit, Kathris; Xn 2026-12-12)
-    finger1: 278395,  // Band of the Bound Wyrm (raid). 2026-12-16 BiS rerun (round 363: the two rings change places (the same pair)): Signet of Darkhallow → Band of the Bound Wyrm
-    finger2: 278981,  // Signet of Darkhallow (Barrow Deeps, Sonya Darkhallow). 2026-12-16 BiS rerun (round 363: the two rings change places (the same pair)): Band of the Bound Wyrm → Signet of Darkhallow
-    trinket1: 18467,   // Royal Seal of Eldre'Thalas (Quest: Harnessing Shadows). 2026-12-16 BiS rerun (round 363: Prism of Duality no longer procs from curses and Bane of Doom (EV-0297)): Prism of Duality → Royal Seal of Eldre'Thalas
+    finger1: 278981, // Signet of Darkhallow (Barrow Deeps, Sonya Darkhallow). 2026-12-17 BiS rerun (round 364: the two rings change places again (the same pair)): Band of the Bound Wyrm → Signet of Darkhallow
+    finger2: 278395, // Band of the Bound Wyrm (raid). 2026-12-17 BiS rerun (round 364: the two rings change places again (the same pair)): Signet of Darkhallow → Band of the Bound Wyrm
+    trinket1: 278304, // Prism of Duality (Hyjal Summit, Anara Chillwind). 2026-12-17 BiS rerun (round 364: a full-power Phase 1 search (22 threads); Prism of Duality and Royal Seal of Eldre'Thalas are close for both Demonology builds): Royal Seal of Eldre'Thalas → Prism of Duality
     trinket2: 272438,   // Weakness Analyzer
     mainHand: 278229,   // Soulrip Staff (Hyjal Summit, Kathris; two-hander, no off hand). 2026-12-14 raid item buff: Sageblade + Therazane's Touch → Soulrip Staff (+9.9 ± 0.6 DPS in the search together with the Moonwake Bands, the Demonheart Raiment ×5 step, p1-lists.json log)
     ranged: 278226,     // Wand of Forgotten Wails (Hyjal Summit)
@@ -355,7 +355,7 @@ WL.P1_BIS = {
     feet: 278463,  // Shriekstep Slippers (Hyjal Summit, Kathris). 2026-12-16 BiS rerun (round 362: item sets and ring / trinket pairs tried in real fights, the 7 new Barrow Deeps items): Demonheart Boots → Shriekstep Slippers
     finger1: 278981,  // Signet of Darkhallow (Barrow Deeps, Sonya Darkhallow). 2026-12-16 BiS rerun (round 362: item sets and ring / trinket pairs tried in real fights, the 7 new Barrow Deeps items): Band of the Bound Wyrm → Signet of Darkhallow
     finger2: 278395,  // Band of the Bound Wyrm (raid). 2026-12-16 BiS rerun (round 362: item sets and ring / trinket pairs tried in real fights, the 7 new Barrow Deeps items): Channeler's Ring → Band of the Bound Wyrm
-    trinket1: 278304,   // Prism of Duality (Hyjal Summit)
+    trinket1: 18467, // Royal Seal of Eldre'Thalas (Quest: Harnessing Shadows). 2026-12-17 BiS rerun (round 364: a full-power Phase 1 search (22 threads); Prism of Duality and Royal Seal of Eldre'Thalas are close for both Demonology builds): Prism of Duality → Royal Seal of Eldre'Thalas
     trinket2: 272438,   // Weakness Analyzer
     mainHand: 278229,   // Soulrip Staff (Hyjal Summit, Kathris). 2026-12-14 raid item buff: Ironbark Staff → Soulrip Staff (+8.9 ± 0.2 DPS in the search with the Decayer's Drape, the weights' list, p1-lists.json log)
     ranged: 278226,     // Wand of Forgotten Wails (Hyjal Summit)

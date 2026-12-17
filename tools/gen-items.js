@@ -158,6 +158,7 @@ function from(x) {                                         // a short "where it 
   // round 256 (user: "make it say vendor: pix xizzix"): Wowhead's NPC source of a vendor item is the vendor, not a drop
   if (m && m.n && m.t === 1) return (src.indexOf(5) >= 0 && src.indexOf(2) < 0 ? 'Vendor: ' : 'Drop: ') + m.n;
   if (m && m.n && m.t === 5) return 'Quest: ' + m.n;
+  if (m && m.n && m.t === 2 && RAID_CHEST[m.n]) return 'Drop: ' + m.n;   // item scan 2026-12-17: a raid chest by its name ("Drop: Dreambound Cache"), not the bare raid
   if (src.indexOf(5) >= 0) return 'Vendor';
   if (src.indexOf(4) >= 0) return 'Quest';
   if (src.indexOf(2) >= 0) return 'Drop';
@@ -198,12 +199,15 @@ function phaseOf(id, x, kind) {
 const RAID_ART = [[/_raid\w*hyjal/i, 'Hyjal Summit'], [/_raid\w*barrow/i, 'Barrow Deeps']];
 const RAID_BOSS = { 'Onyxia': "Onyxia's Lair",
   'Chillhowl': 'Barrow Deeps', 'Khalith the Dreadspinner': 'Barrow Deeps', 'Amethrax': 'Barrow Deeps', 'Ravus': 'Barrow Deeps', 'Darlissa': 'Barrow Deeps',
-  'Elder Tangleclaw': 'Barrow Deeps', 'Well of Sorrow': 'Barrow Deeps', "Del'lynar Songwood": 'Barrow Deeps', 'Sonya Darkhallow': 'Barrow Deeps',
+  'Elder Tangleclaw': 'Barrow Deeps', 'Well of Sorrow': 'Barrow Deeps', "Del'lynar Songwood": 'Barrow Deeps', 'Sonya Darkhallow': 'Barrow Deeps', 'Umbrinoth': 'Barrow Deeps',
   'Bandalar': 'Hyjal Summit', 'Time-Lost Battalion': 'Hyjal Summit', 'Old Gloomlurker': 'Hyjal Summit', 'Kathris the Haunted': 'Hyjal Summit',
   'Elder Minderel': 'Hyjal Summit', 'Council of Thorns': 'Hyjal Summit', 'The Wild King': 'Hyjal Summit', 'Ancient of Decay': 'Hyjal Summit',
   'Sylvestris Dusksong': 'Hyjal Summit', 'Gharalis the Abyssal': 'Hyjal Summit', 'Anara Chillwind': 'Hyjal Summit', 'Tracker Stillwind': 'Hyjal Summit',
   'Nythus the Dreambound': 'Hyjal Summit', 'Bandalar, Summit Guardian': 'Hyjal Summit', 'Kathris': 'Hyjal Summit', 'Vaelorian': 'Hyjal Summit',
-  'Time-Lost Battalion Controller': 'Hyjal Summit' };
+  'Time-Lost Battalion Controller': 'Hyjal Summit',
+  // item scan 2026-12-17: Wowhead's drop lists now name these two Hyjal Summit bosses (King's Covenant, Cloak of Wild Majesty, Bracers of the
+  // Unmade King: Valdrus Blackthorne; Footwraps of Serenity: Lady Starsong), and Darlissa (Darlissa's Embrace) and Kathris (Shriekstep Slippers)
+  'Valdrus Blackthorne': 'Hyjal Summit', 'Lady Starsong': 'Hyjal Summit' };
 // Round 360 (item scan 2026-12-15): raid loot Wowhead lists from a chest (an object, no zone). The Dreambound Cache: Hyjal
 // Summit's Nythus the Dreambound (by its name; Wowhead names no zone for it).
 const RAID_CHEST = { 'Dreambound Cache': 'Hyjal Summit' };
@@ -228,6 +232,12 @@ for (const id of [278671, 278971, 278975, 279498]) RAID_LINKED[id] = ['Barrow De
 // Round 362 (2026-12-16, Xn's screenshot of Deepburn Mantle): items Wowhead's list pages leave out (found by item number,
 // 278000–280999, Wowhead tooltips); item level 72 like the four above.
 for (const id of [278946, 278976, 278913]) RAID_LINKED[id] = ['Barrow Deeps', 'Drop: one of the last three bosses'];
+// 2026-12-17, Xn: "signet is sonya, deepburn, umbrinoth are umbrinoth" (Wowhead names no source yet): Deepburn Mantle and Umbrinoth's Heart
+// drop from Umbrinoth; Signet of Darkhallow from Sonya Darkhallow (as round 362 had it by its name).
+for (const id of [278946, 278913]) RAID_LINKED[id] = ['Barrow Deeps', 'Drop: Umbrinoth'];
+// Item scan 2026-12-17 (Xn: "check wowhead items as well"): three more that Wowhead's list pages leave out (found by item number,
+// Wowhead tooltips): Circlet of Preserved Moments (278940), Legwraps of Gathering Flame (278970) and Felbrand (278985). No source
+// on Wowhead yet, so their raid stays 'Pending' (round 333).
 FROM_FIX[278254] = 'Drop: Time-Lost Battalion';   // item scan 2026-12-11: Footwraps of the Fallen Watch (Wowhead's Hyjal loot guide; Wowhead's own drop list names no boss)
 FROM_FIX[278463] = 'Drop: Kathris';          // 2026-12-12, Xn: Shriekstep Slippers are from Kathris (see RAID_GUIDE)
 FROM_FIX[278964] = 'Drop: Darlissa'; FROM_FIX[278981] = 'Drop: Sonya Darkhallow';   // round 362 (see RAID_GUIDE)
