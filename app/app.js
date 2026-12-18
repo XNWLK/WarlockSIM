@@ -198,7 +198,7 @@
     if (!s) return '';
     if (!(WL.SPELL_TEXT || {})[s.id] && s.id !== (WL.SPELLS[key] || {}).id) {   // round 317: a rank without game text of its own
       var dmg = s.base != null ? (+s.base.toFixed(1)) + ' damage (+' + s.coef + ' × spell power)' : s.tickBase != null ? (+s.tickBase.toFixed(1)) + ' damage every ' + s.tickEvery + ' s (+' + s.tickCoef + ' × spell power per tick)' + (s.duration ? ' for ' + s.duration + ' s' : '')
-        : s.manaBase != null ? 'Converts ' + s.healthCost + ' health into ' + s.manaBase + ' mana' : '';
+        : s.manaBase != null ? 'Converts ' + s.healthCost + ' + Spirit health into ' + s.manaBase + ' + Spirit mana' : '';
       var cast0 = s.kind === 'channel' ? 'Channeled' : s.cast ? secs(s.cast) + ' cast' : 'Instant';
       return '<div class="tt-row tt-head"><span class="tt-name">' + esc(s.name) + '</span><span class="tt-rank">Rank ' + s.rank + (s.book ? ' (AQ20 book)' : '') + '</span></div>' +
         ttRow(s.cost ? s.cost + ' Mana' : '', rangeOf(s, b, key)) + ttRow(cast0, s.cd ? secs(s.cd) + ' cooldown' : '') +
@@ -250,7 +250,7 @@
       var to = a === 'swapToImp' ? 'Imp' : 'Succubus';
       return '<div class="tt-name">Pet swap at execute → ' + to + '</div><div class="tt-meta">Once per fight · needs Demonic Sacrifice, Demonic Pact, Fel Domination</div>' +
         '<div class="tt-body">Demonic Sacrifice on the active pet (instant, off the GCD — its buff replaces the old one), Fel Domination (off the GCD), ' +
-        'Summon ' + to + ' (10 s − 6 s Fel Domination − 4 s Master Summoner 2/2 = instant, one GCD; mana −50% −40%). From then on the new pet fights and the new sacrifice buff applies.</div>' +
+        'Summon ' + to + ' (10 s − 5.5 s Fel Domination − 4 s Master Summoner 2/2 = a 0.5 s cast inside one GCD; mana −50% −40%). From then on the new pet fights and the new sacrifice buff applies.</div>' +
         '<div class="tt-rule">Priority rule: ' + esc(WL.ACTIONS[a].label) + '</div>';
     }
     if (a === 'activateTrinket') {                                    // round 219
@@ -296,8 +296,8 @@
     improvedSayaad: ['part', 'Partly simulated: the Lash of Pain bonus counts; Soothing Kiss with its setting on (Your demon); Seduction and Lesser Invisibility are not cast in a boss fight (round 330e).'],
     felConcentration: ['cond', 'Only matters when "Take a hit every (s)" is set (Fight & pets).'],
     intensity: ['cond', 'Only matters when "Take a hit every (s)" is set (Fight & pets).'],
-    masterSummoner: ['cond', 'Only used by a mid-fight pet swap in the priority.'],
-    felDomination: ['cond', 'Only used by a mid-fight pet swap in the priority.'],
+    masterSummoner: ['cond', 'Only used when a demon is summoned in the fight: a pet swap in the priority, or a dead demon summoned again (Fight & pets: Damage taken, Summon a dead demon again; round 330e).'],   // round 368: both Demonology builds take it; the text named only the pet swap
+    felDomination: ['cond', 'Only used when a demon is summoned in the fight: a pet swap in the priority, or a dead demon summoned again (Fight & pets: Damage taken, Summon a dead demon again; round 330e).'],
     baneOfHavoc: ['cond', 'Only with 2 or 3 targets (Fight & pets).'],
     curseOfExhaustion: ['cond', 'Only cast when the priority has "Curse of Exhaustion" (it replaces your Curse of the Elements); the slow changes no damage.'],   // round 330 [A144]
     pyroclasm: ['cond', 'Its stuns land only on extra targets (2 or 3 targets; the boss is immune); they change no damage.'],
@@ -1379,7 +1379,7 @@
   // AQ20 book rank with that option on). attr = the select's data attribute (data-edrank in the editor, data-rankof="<key>"
   // on a build's details).
   function rankLabel(s, k) {
-    var dmg = k === 'lifeTap' ? s.manaBase + ' mana for ' + s.healthCost + ' health'
+    var dmg = k === 'lifeTap' ? s.manaBase + ' + Spirit mana for ' + s.healthCost + ' + Spirit health'
       : s.base != null && s.tickBase != null ? (+s.base.toFixed(1)) + ' dmg + ' + (+s.tickBase.toFixed(1)) + ' per tick'
       : s.base != null ? (+s.base.toFixed(1)) + ' dmg' : s.tickBase != null ? (+s.tickBase.toFixed(1)) + ' dmg per tick' : '';
     var t = s.kind === 'channel' ? s.duration + ' s channel' : s.cast ? s.cast + ' s' : 'instant';

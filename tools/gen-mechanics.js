@@ -54,9 +54,9 @@ const TALENT_NOTES = {
   demonicEnergies: 'When you Life Tap, your demon gains 50 / 100% of the mana you actually gained (after the cap at your maximum mana). Your demon is healed for 8 / 15% of all damage you deal (not the demon\'s own, not Bane of Havoc\'s copy; round 330e).',
   improvedSayaad: 'Raises Lash of Pain\'s base value by 10 / 20 / 30%; its spell-power part is not raised. Soothing Kiss lowers 10 / 20 / 30% more threat (with its setting on, Your demon; round 330e). The longer Seduction and Lesser Invisibility count for nothing: neither is cast in a boss fight.',
   demonicSacrifice: 'The demon is sacrificed before the pull. Imp: +15% Shadow damage. Succubus: +15% Fire damage (auras: they multiply). Voidwalker: 2% of your maximum mana every 4 s. Felhunter: 3% of your maximum health every 4 s. Without Demonic Pact it only counts with no demon out.',
-  masterSummoner: 'Only used by the mid-fight pet swap: summon 2 / 4 s faster and 20 / 40% cheaper.',
+  masterSummoner: 'Only used when a demon is summoned in the fight (the mid-fight pet swap, or a dead demon summoned again; round 368): summon 2 / 4 s faster and 20 / 40% cheaper.',
   decimation: 'Soul Fire\'s cooldown is 45 / 90% shorter (60 s becomes 33 s / 6 s). Shadow Bolt and Searing Pain deal 3 / 6% more at any boss health (added to the direct talent group; round 275, from public evidence notes of live-realm combat logs). One that lands while the boss is below 35% health also gives a 10 s buff: the next Soul Fire casts 20 / 40% faster and needs no soul shard.',
-  felDomination: 'Only used by the mid-fight pet swap: summon 6 s faster and 50% cheaper, 5 min cooldown.',
+  felDomination: 'Only used when a demon is summoned in the fight (the mid-fight pet swap, or a dead demon summoned again; round 368): summon 6 s faster and 50% cheaper, 5 min cooldown.',
   demonicBrand: 'With a demon out, a landed Searing Pain brands the boss for 10 s with 2 / 4 / 6 charges. Each landed attack of your demon spends a charge and adds a bonus hit (see Pets). Searing Pain causes 17 / 33 / 50% less threat.',
   improvedFelhunter: 'Tainted Blood (attack power taken from a melee attacker) and the Devour Magic heal are 10 / 20 / 30% larger, Spell Lock\'s cooldown is 2 / 4 / 6 s shorter (with those settings on, Your demon; round 330e). Paranoia is passive stealth detection: no effect on a boss.',
   soulLink: 'While a demon is out: you and the demon deal 3% more (an aura: it multiplies), and the damage you do to yourself (Hellfire, Demonic Rune, Goblin Sapper) is 30% lower. Nothing of it after the demon is sacrificed.',
@@ -409,7 +409,7 @@ B.examples = (function () {
   const tapBase = SP.lifeTap.manaBase + st.spi, tap = tapBase * (1 + (ilt + stp) / 100);
   P('#### 7. Life Tap');
   P((ilt || stp ? '(' : '') + SP.lifeTap.manaBase + ' + ' + n(st.spi) + ' Spirit' + (ilt || stp ? ') × ' + (1 + (ilt + stp) / 100).toFixed(2) + ' ' + [ilt ? 'Improved Life Tap' : '', stp ? 'Demonheart Raiment (5)' : ''].filter(Boolean).join(' + ') : '') +
-    ' = **' + n(tap) + ' mana** for ' + SP.lifeTap.healthCost + ' health and one global cooldown' +
+    ' = **' + n(tap) + ' mana** for ' + SP.lifeTap.healthCost + ' + ' + n(st.spi) + ' Spirit = ' + n(SP.lifeTap.healthCost + st.spi) + ' health (Improved Life Tap raises only the mana; round 368) and one global cooldown' +
     (ilt ? '.' : ' (this build has no Improved Life Tap; with 2/2 it would be ' + n(tapBase * (1 + (20 + stp) / 100)) + ').'));
   P('');
 

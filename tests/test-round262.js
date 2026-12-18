@@ -19,8 +19,8 @@
     var b = WL.findBuild('demo_pact_fire'), t = b.talents;
     T.eq(split(b), '2/31/18', 'points per tree 2/31/18');
     T.eq(sum(b), 51, '51 points');
-    T.eq(t.demonicEmbrace, 2, 'Demonic Embrace 2 (was 4)');
-    T.eq(t.demonicBrand, 3, 'Demonic Brand 3/3 (was 2)');
+    T.eq(t.demonicEmbrace || 0, 0, 'Demonic Embrace 0 (round 262: 2, was 4; round 368: its 2 points to Master Summoner)');
+    T.eq(t.demonicBrand, 2, 'Demonic Brand 2 (round 262: 3/3, was 2; round 368: 1 point to Fel Domination)');
     T.eq(t.demonicEnergies, 2, 'Demonic Energies 2/2 (was 1)');
     T.eq(t.aftermath, 2, 'Aftermath 2 (was 5)');
     T.eq(t.cataclysm, 3, 'Cataclysm 3/3 (new)');
@@ -28,7 +28,7 @@
     T.ok(/^2\/31\/18\./.test(b.notes) && /Cataclysm/.test(b.notes), 'the build notes say 2/31/18 and name Cataclysm');
     T.eq(WL.validateBuild(b).join(' | '), '', 'a legal build');
     var d = WL.decodeBuild(WL.encodeBuild(b)).talents;
-    T.ok(d.cataclysm === 3 && d.aftermath === 2 && d.demonicBrand === 3, 'survives a build code round trip');
+    T.ok(d.cataclysm === 3 && d.aftermath === 2 && d.demonicBrand === 2, 'survives a build code round trip');   // round 368: Brand 2
   });
 
   T.run('round 262: Incinerate DS talents', function () {

@@ -346,7 +346,7 @@ WL.P1_BIS = {
     head: 280887,  // Demonheart Skullcap (Onyxia's Lair, token Corrupted Helm of the Harbinger (Onyxia)). Round 365 (2026-12-17, Xn: "can you change fire demo to the 2p demonheart instead and list the slippers as an upgrade? people use that spec for dungeons too and we dont tend to do a lot of shadow dmg there"): Crown of the Hollow Queen → Demonheart Skullcap, the user's pick (BiS page notes.js P1.PICK; Demonheart Raiment 2: +1% hit)
     neck: 278495,       // King's Covenant (raid, boss not yet known)
     shoulder: 278946,  // Deepburn Mantle (Barrow Deeps). 2026-12-16 BiS rerun (round 362: item sets and ring / trinket pairs tried in real fights, the 7 new Barrow Deeps items): Demonheart Spaulders → Deepburn Mantle
-    back: 278539,  // Astral Veil (Hyjal Summit, Vaelorian). 2026-12-16 BiS rerun (round 362: item sets and ring / trinket pairs tried in real fights, the 7 new Barrow Deeps items): Decayer's Drape → Astral Veil
+    back: 278270,  // Decayer's Drape (Hyjal Summit, Ancient of Decay). 2026-12-18 BiS rerun (round 368: Demonic Brand 2/3, Fel Domination; the item-level raises): Astral Veil → Decayer's Drape, +0.33 ± 0.09 DPS (40 × 1,000 paired fights); Astral Veil since round 362
     chest: 278236,      // Robe of Withered Boughs (Hyjal Summit, Ancient of Decay). 2026-12-14 raid item buff: Demonheart Robes → Robe of Withered Boughs (+2.7 ± 0.1 DPS in the search with the head, tier round 1, p1-lists.json log)
     wrist: 279047,      // Black Court Bindings (Onyxia's Lair)
     hands: 278971,      // Gloves of Distant Self (Barrow Deeps, one of the last three bosses). 2026-12-15 BiS rerun: Demonheart Gloves → Gloves of Distant Self (Spell Power +6 and Armor +40 as before)

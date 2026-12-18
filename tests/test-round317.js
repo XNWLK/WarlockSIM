@@ -85,9 +85,9 @@
     var h5 = r5.log.filter(function (e) { return e.type === 'hit' && e.spell === 'shadowBolt'; });
     T.ok(h5.some(function (e) { return e.rank === 5; }) && h5.some(function (e) { return e.rank === undefined; }), 'log: the hits too');
     T.ok(r5.dps < run(b0).dps, 'Rank 5 filler: less DPS than Rank 9 (' + r5.dps.toFixed(1) + ')');
-    // Life Tap: the health it costs is the rank's
-    var lt = run(withRanks('sm_ruin_classic', { lifeTap: 4 }));
-    T.ok(lt.lifeTaps > 0 && Math.abs(lt.health.tap - 220 * lt.lifeTaps) < 1e-6, 'Life Tap Rank 4: ' + lt.lifeTaps + ' taps × 220 health');
+    // Life Tap: the health it costs is the rank's (round 368c: + Spirit, the game data 1.60.1.71542)
+    var ltB = withRanks('sm_ruin_classic', { lifeTap: 4 }), lt = run(ltB), ltSpi = WL.computeStats(ltB, 'human', WL.DEFAULT_CONFIG).spi;
+    T.ok(lt.lifeTaps > 0 && Math.abs(lt.health.tap - (220 + ltSpi) * lt.lifeTaps) < 1e-6, 'Life Tap Rank 4: ' + lt.lifeTaps + ' taps × (220 + ' + ltSpi + ' Spirit) health');
     // Corruption Rank 3: every tick is a Rank 3 tick
     var co = run(withRanks('sm_ruin_classic', { corruption: 3 })), ct = co.log.filter(function (e) { return e.type === 'tick' && e.spell === 'corruption'; });
     T.ok(ct.length > 10 && ct.every(function (e) { return e.rank === 3; }) && co.log.filter(function (e) { return e.type === 'cast' && e.spell === 'corruption'; }).every(function (e) { return e.rank === 3; }), 'Corruption Rank 3: casts and ticks say Rank 3');

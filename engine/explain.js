@@ -226,7 +226,7 @@ window.WL = window.WL || {};
       var ilt = tv('improvedLifeTap', 'manaPct'), stp = WL.gearTapPct ? WL.gearTapPct(cfg) : 0, gain = (SPELLS.lifeTap.manaBase + stats.spi) * (1 + (ilt + stp) / 100);   // round 333: + Demonheart Raiment 5 [A150]
       step('Mana gained', (ilt || stp ? '(' : '') + SPELLS.lifeTap.manaBase + ' + ' + f(stats.spi) + ' Spirit' + (ilt || stp ? ') × ' + (1 + (ilt + stp) / 100).toFixed(2) + ' ' + [ilt ? 'Improved Life Tap' : '', stp ? 'Demonheart Raiment (5)' : ''].filter(Boolean).join(' + ') : ''), f(gain));
       values.mana = gain;
-      step('Cost', SPELLS.lifeTap.healthCost + ' health and one global cooldown', '');
+      step('Cost', SPELLS.lifeTap.healthCost + ' + ' + f(stats.spi) + ' Spirit health and one global cooldown', f(SPELLS.lifeTap.healthCost + stats.spi) + ' health');   // round 368 (game data 1.60.1.71542, Xn: fix): health = rank value + Spirit (was 424 flat)
       notes.push('Cast by itself whenever the next spell costs more mana than you have. It does not restart the 5-second rule, and nothing reduces its health cost.');
       // Round 330 [A141]: the health your Demon Armor gives back
       var ltDa = WL.demonArmorOf ? WL.demonArmorOf(cfg, build) : null, ltHr = cb.healthRegen;
@@ -248,7 +248,8 @@ window.WL = window.WL || {};
       values.heal = hTick; values.health = cTick;
       var demonMax = WL.petMaxHealth(cfg, build.pet, stats, build);
       // 2026-12-13 (user: "yes do those changes"): the December hotfixes made Health Funnel's heal +25% (data/spells.js healTick).
-      notes.push('The heal of ' + hf.healTick + ' a second is the old 191 × 1.25: the December 2026 hotfixes made healthstones, Health Funnel, food, absorbs and item heals 25% stronger. The health it costs did not change.');
+      // round 368 (game data 1.60.1.71542, Xn: fix): 191.25 = 153 × 1.25, the +25% already in the game data (was 191 × 1.25 = 238.75).
+      notes.push('The heal of ' + hf.healTick + ' a second is the old 153 × 1.25: the December 2026 hotfixes made healthstones, Health Funnel, food, absorbs and item heals 25% stronger (the game data, build 1.60.1.71542). The health it costs did not change.');
       if (demonMax > 0) notes.push('Your ' + build.pet + '\'s maximum health: ' + f(demonMax, 0) + '. Without Improved Health Funnel it cannot be cast on a demon at full health.');
       notes.push('No spell power, no crit. A channel: hits push it back, it stops when your demon is full or dead, or when you could not pay the next second. Threat: half the health healed × ' + hf.threatPct + '%' + (ihT ? ' × ' + (1 - ihT / 100).toFixed(2) + ' Improved Health Funnel' : '') + '.');
       var rnf = rangeNote(); if (rnf) notes.push(rnf);   // round 331 [A146]

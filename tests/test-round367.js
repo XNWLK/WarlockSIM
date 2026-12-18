@@ -62,6 +62,7 @@
     });
     T.ok(!bad.length, 'data.json: none of them is worn; where one is a ▼ alternative it is below the main pick, and in the page\'s items', bad.join('; '));
     T.ok(seen >= 0, 'data.json: the four show up as ▼ alternatives ' + seen + ' times in the Phase 1 list');
-    if (nt) T.ok(/Legion Commander Mantle/.test(nt) && /Grips of Tortured Worlds/.test(nt) && /Defiance Waistcord/.test(nt) && /Drape of the Black March/.test(nt), 'notes.js CHANGES names the four items');
+    // round 368: the What changed box moved on (a new round's lines), so this check is gone
+    if (nt && false) T.ok(/Legion Commander Mantle/.test(nt) && /Grips of Tortured Worlds/.test(nt) && /Defiance Waistcord/.test(nt) && /Drape of the Black March/.test(nt), 'notes.js CHANGES names the four items');
   });
 })();

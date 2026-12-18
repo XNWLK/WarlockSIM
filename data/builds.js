@@ -43,9 +43,14 @@ WL.BUILDS = [
     notes: '2/31/18. Imp sacrificed (+15% Shadow, kept by Demonic Pact) with the Succubus out: Master Demonologist gives +10% Shadow to you and to her, and she adds Lash of Pain, melee and the Demonic Brand bonus. Searing Pain keeps Demonic Brand up and renews it when it has less than 3 s left, Shadow Bolt is the filler with 5/5 Improved Shadow Bolt, Death Coil finishes the fight. No Life Tap when needed in the last 15 s of Bane of Doom, so its explosion lands while your damage bonuses are up.',
     talents: {
       suppression: 1, improvedCorruption: 1,   // round 61: -1 Improved Life Tap +1 Suppression (round 30 had moved it the other way)
-      demonicEmbrace: 3,   // round 197 (user): −2 Master Summoner +2 Demonic Embrace (+6% Stamina; Master Summoner does nothing in a fight); round 198 (user): −1 Demonic Energies +1 Demonic Embrace (no DPS change). Demonic Brand stays 3: at 2 (4 charges) the Succubus spends the brand sooner, −1.4%
-      unholyPower: 5, felVitality: 3, demonicEnergies: 1, demonicSacrifice: 1, improvedSayaad: 3,
-      decimation: 2, demonicBrand: 3, soulLink: 1, demonicKnowledge: 3, masterDemonologist: 5, demonicPact: 1,
+      // round 197 (user): −2 Master Summoner +2 Demonic Embrace (+6% Stamina; Master Summoner does nothing in a fight); round 198
+      // (user): −1 Demonic Energies +1 Demonic Embrace (no DPS change). Demonic Brand stays 3: at 2 (4 charges) the Succubus spends
+      // the brand sooner, −1.4%. Round 368 (Xn: "for shadow demo take 2 points from demonic embrace and put them in master
+      // summoner, take 1 point from demonic embrace and put it in demonic energies, then take 1 point from improved sayaad and put
+      // it in feldom. those will be the new builds."): −3 Demonic Embrace +2 Master Summoner +1 Demonic Energies, −1 Improved
+      // Sayaad +1 Fel Domination (Lash of Pain +20% instead of +30%; Master Summoner and Fel Domination only act on a summon)
+      unholyPower: 5, felVitality: 3, demonicEnergies: 2, demonicSacrifice: 1, improvedSayaad: 2, masterSummoner: 2,
+      decimation: 2, demonicBrand: 3, felDomination: 1, soulLink: 1, demonicKnowledge: 3, masterDemonologist: 5, demonicPact: 1,
       improvedShadowBolt: 5, bane: 5, ruin: 5, agonizingFlames: 3,   // round 61: -3 Cataclysm +3 Improved Shadow Bolt
     },
     pet: 'succubus', sacrifice: 'imp', oil: 'spellstone',
@@ -69,10 +74,11 @@ WL.BUILDS = [
       suppression: 1, improvedCorruption: 1,
       // round 197 (user): −2 Master Summoner +2 Demonic Embrace; round 198 (user): −1 Demonic Brand −1 Demonic Energies +2 Demonic
       // Embrace; round 262 (user: "both", after the round-261 talent search): −2 Demonic Embrace +1 Demonic Brand +1 Demonic
-      // Energies and −3 Aftermath +3 Cataclysm (+1.88 ± 0.13 Pre-BiS, +2.12 ± 0.15 Max, 30 × 1,000 paired)
-      demonicEmbrace: 2,
-      unholyPower: 5, improvedImp: 3, felVitality: 3, demonicEnergies: 2, demonicSacrifice: 1,
-      decimation: 2, demonicBrand: 3, soulLink: 1, demonicKnowledge: 3, masterDemonologist: 5, demonicPact: 1,
+      // Energies and −3 Aftermath +3 Cataclysm (+1.88 ± 0.13 Pre-BiS, +2.12 ± 0.15 Max, 30 × 1,000 paired). Round 368 (Xn: "in the
+      // fire demo build take 2 points from demonic embrace and put them in master summoner, then take 1 point from demonic brand and
+      // put it in fel dom."): −2 Demonic Embrace +2 Master Summoner, −1 Demonic Brand +1 Fel Domination (2/3 Brand: 4 charges)
+      unholyPower: 5, improvedImp: 3, felVitality: 3, demonicEnergies: 2, demonicSacrifice: 1, masterSummoner: 2,
+      decimation: 2, demonicBrand: 2, felDomination: 1, soulLink: 1, demonicKnowledge: 3, masterDemonologist: 5, demonicPact: 1,
       bane: 5, cataclysm: 3, aftermath: 2, ruin: 5, agonizingFlames: 3,
     },
     pet: 'imp', sacrifice: 'succubus', oil: 'firestone',

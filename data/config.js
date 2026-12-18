@@ -35,7 +35,7 @@ WL.DEFAULT_CONFIG = {
     // then Soul Harvest for 10 s (engine/sim.js). The adds are not the extra targets above. [A140]
     soulHarvestEvery: 0,
     // Healing you receive (round 119, user): healAmount health every healEvery seconds, first at healEvery. Your health pays
-    // for Life Tap (424), Hellfire's damage to yourself, the Demonic Rune and the Goblin Sapper. 0 = nobody heals you. [A83]
+    // for Life Tap (424 + Spirit, round 368), Hellfire's damage to yourself, the Demonic Rune and the Goblin Sapper. 0 = nobody heals you. [A83]
     healAmount: 1000, healEvery: 10,
     // Round 318 (user: "do all 4"; public evidence notes (Forever, 2026-10-04 … 12-02): a leech heals its caster for the damage
     // it dealt × a factor the target sets — 1.0 on one level-60 creature, about 0.73 on a level 61, 0.82–0.92 on levels 57–59
@@ -320,10 +320,12 @@ WL.DEFAULT_CONFIG = {
   petCrit: { fromOwner: true, ownMeleePct: 0.7, ownSpellPct: 0 },
   // Mid-fight pet swap (round 35, A63; Wowhead Forever spell pages, 2026-09-25): Summon Imp 688 = 80% of base mana,
   // Summon Succubus 712 = 100%, 10 s cast, 1.5 s GCD; Demonic Sacrifice 18788 and Fel Domination 18708 are instant and
-  // off the GCD; Fel Domination: next summon −6 s cast, −50% mana, 5 min cooldown; Master Summoner: −2/−4 s, −20/−40%
+  // off the GCD; Fel Domination: next summon −5.5 s cast (round 368, the game data (build 1.60.1.71542): effect −5500 ms; was 6 s), −50% mana, 5 min cooldown; Master Summoner: −2/−4 s, −20/−40%
   // mana. The two mana reductions are assumed to add up (−90% with 2/2 Master Summoner). Base mana = 1373 (A09).
-  petSwap: { summonCast: 10, summonCostPctBase: { imp: 80, succubus: 100, felhunter: 80, voidwalker: 80 },
-             felDom: { castRed: 6, costRedPct: 50, cd: 300 }, masterSummoner: { castRed: [2, 4], costRedPct: [20, 40] } },
+  // round 368 (game data 1.60.1.71542, Xn: fix): Summon Felhunter 691 and Summon Voidwalker 697 = 100% of base mana (were 80).
+  petSwap: { summonCast: 10, summonCostPctBase: { imp: 80, succubus: 100, felhunter: 100, voidwalker: 100 },   // round 368 (game data 1.60.1.71542, Xn: fix): felhunter / voidwalker 80 → 100
+             felDom: { castRed: 5.5, costRedPct: 50, cd: 300 },   // round 368 (game data 1.60.1.71542, Xn: fix): castRed 6 → 5.5
+             masterSummoner: { castRed: [2, 4], costRedPct: [20, 40] } },
   // Round 330e [A142]: a demon's maximum health at level 60 = (base + perOwnerSta × your Stamina) × (1 + Fel Vitality). Public
   // evidence notes (live realm, build 1.60.1.71139, 2026-11-29 … 12-01; maximum health against the owner's Stamina, exact fits):
   // Sayaad 2020 + 2.302 × Stamina, Imp 1040 + 2.300 × Stamina (read as without Fel Vitality — ASSUMED). The Voidwalker has 1.400
@@ -337,15 +339,16 @@ WL.DEFAULT_CONFIG = {
   petAbilities: {
     torment:        { id: 11775, name: 'Torment',            pet: 'voidwalker', cost: 145, cd: 5,   threat: 600 },            // "Taunts the creature"; effect Threat 600
     suffering:      { id: 17752, name: 'Suffering',          pet: 'voidwalker', cost: 600, cd: 120, threat: 600, radius: 10 }, // Rank 4: taunts all enemies within 10 yd; Threat 600
-    consumeShadows: { id: 17854, name: 'Consume Shadows',    pet: 'voidwalker', cost: 480, heal: 1969, duration: 10, outOfCombat: true },   // "Cannot be used while in combat"
+    consumeShadows: { id: 17854, name: 'Consume Shadows',    pet: 'voidwalker', cost: 480, heal: 1943, duration: 10, outOfCombat: true },   // "Cannot be used while in combat"; round 368 (game data 1.60.1.71542, Xn: fix): 1969 → 1943 = 388.6 × 5 at level 60 (1969 was the level-62 value)
     // 2026-12-13 (user: "yes do those changes"): the December hotfixes (2026), "Healthstones, Mend Pet, Health Funnel, food,
-    // absorbs and item heals +25%" → the Sacrifice shield 1943 (tooltip value) × 1.25 = 2428.75 (the exact product, not rounded).
-    sacrifice:      { id: 19443, name: 'Sacrifice',          pet: 'voidwalker', absorb: 2428.75, duration: 30 },               // shield on you; "spellcasting will not be interrupted by damage" while it holds
+    // absorbs and item heals +25%" → the Sacrifice shield × 1.25 (the exact product, not rounded). round 368 (game data 1.60.1.71542,
+    // Xn: fix): the shield at level 60 is 1905 + 6.4 × (60 − 56) = 1930.6 (the 1943 tooltip value was the level-62 one) → 1930.6 × 1.25 = 2413.25.
+    sacrifice:      { id: 19443, name: 'Sacrifice',          pet: 'voidwalker', absorb: 2413.25, duration: 30 },               // shield on you; "spellcasting will not be interrupted by damage" while it holds
     taintedBlood:   { id: 19660, name: 'Tainted Blood',      pet: 'felhunter',  cost: 170, duration: 60, apLoss: 40, stacks: 5, apDuration: 10 },
     devourMagic:    { id: 19736, name: 'Devour Magic',       pet: 'felhunter',  cost: 215, cd: 8, heal: 619 },                 // heals only "if an effect is devoured"
     spellLock:      { id: 19647, name: 'Spell Lock',         pet: 'felhunter',  cost: 200, cd: 30, silence: 3, lockout: 8 },   // Rank 2
     paranoia:       { id: 19480, name: 'Paranoia',           pet: 'felhunter',  passive: true, levels: 6 },                    // stealth detection only
-    soothingKiss:   { id: 11785, name: 'Soothing Kiss',      pet: 'succubus',   cost: 100, cd: 4, threat: -165 },              // Rank 4; effect Threat −165
+    soothingKiss:   { id: 11785, name: 'Soothing Kiss',      pet: 'succubus',   cost: 100, cd: 4, threat: -167 },              // Rank 4; round 368 (game data 1.60.1.71542, Xn: fix): −165 → −167 (−165 − 1 a level from 58)
     seduction:      { id: 6358,  name: 'Seduction',          pet: 'succubus',   duration: 15, humanoidOnly: true },            // humanoids only, breaks on damage
     lesserInvisibility: { id: 7870, name: 'Lesser Invisibility', pet: 'succubus', duration: 300, outOfCombat: true },
   },
@@ -358,7 +361,7 @@ WL.DEFAULT_CONFIG = {
     // (2000, the notes cannot split the warlock's share of a demon's maximum mana). [A45]
     imp: {
       name: 'Imp', mana: 2000, mp5PerOwnerInt: 0.30,                // [A45] mana pool / regen = 30% of your Int as MP5
-      spell: { key: 'firebolt', name: 'Firebolt', id: 11763, school: 'fire', base: 45.2, lvl: { base: 44, per: 0.6, from: 58, to: 63 }, coef: 0.571, cast: 2.0, cost: 115, range: 30, projectile: true },   // Effect Value 45 − 1 (round 42, SPELLVALUES.md)
+      spell: { key: 'firebolt', name: 'Firebolt', id: 11763, school: 'fire', base: 45.2, lvl: { base: 44, per: 0.6, from: 58, to: 63 }, coef: 0.571, cast: 2.0, cost: 115, range: 30, projectile: true },   // 45.2 = 44 + 0.6 × (60 − 58), the per-level formula of the game data (build 1.60.1.71542)
       // Round 330 [A139]: Fire Shield (Rank 5, 11771; Wowhead Forever: "Damage shield" Value 13, Fire, 165 mana, 3 min, 1.5 s
       // GCD; Classic's rank 5 tooltip: 13 Fire damage). 13 Fire damage to the boss per landed melee hit on the tank,
       // × (1 + Improved Imp) × the demon's multipliers; no spell power, no crit, no hit roll; partial resists. Up from the

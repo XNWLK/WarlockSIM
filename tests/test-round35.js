@@ -5,7 +5,7 @@
   function scenario() {
     var b = JSON.parse(JSON.stringify(WL.BUILDS.filter(function (x) { return x.key === 'demo_pact_succ_sb'; })[0]));
     delete b.talents.demonicEmbrace; b.talents.masterSummoner = 2; b.talents.demonicEnergies = 2;   // rounds 197-198: the build took Demonic Embrace instead; the scenario keeps its old talents
-    delete b.talents.suppression; b.talents.felDomination = 1;   // user's scenario: the point that was Improved Life Tap (Suppression since round 61) → Fel Domination
+    delete b.talents.suppression; b.talents.felDomination = 1; b.talents.improvedSayaad = 3;   // round 368: the build has Master Summoner 2/2, Fel Domination and Improved Sayaad 2 now; the scenario keeps 3/3. User's scenario: the point that was Improved Life Tap (Suppression since round 61) → Fel Domination
     b.key = 't35swap'; b.short = 'swap test';
     delete b.params.searingPainBrand; delete b.actWhen;   // round 282: Shadow Demo now renews Demonic Brand below 3 s (a Searing Pain above the swap can come first); the scenario keeps the old upkeep
     b.rotation = ['bane', 'curseOfElements', 'searingPainBrand', 'immolate', 'corruption', 'swapToImp', 'soulFire', 'searingPainExecute', 'shadowBolt'];
@@ -32,8 +32,8 @@
     T.ok(ts >= exT - 1e-9 && ts < exT + 3.5, 'swap at the first decision in the execute phase (' + ts.toFixed(2) + ' s, execute from ' + exT.toFixed(2) + ' s)');
     // (log times are rounded to 1 ms; swapAt is exact)
     var at = function (e) { return Math.abs(e.t - ts) < 0.001; };
-    T.ok(at(sac[0]) && at(fd[0]) && at(sum[0]) && sac[0].gcd === 0 && fd[0].gcd === 0 && sum[0].castTime === 0 && sum[0].gcd > 0,
-      'all three at once: sacrifice and Fel Domination off the GCD, summon instant with one GCD');
+    T.ok(at(sac[0]) && at(fd[0]) && at(sum[0]) && sac[0].gcd === 0 && fd[0].gcd === 0 && sum[0].castTime > 0 && sum[0].castTime < sum[0].gcd,
+      'all three at once: sacrifice and Fel Domination off the GCD, summon a 0.5 s cast inside one GCD (round 368c: Fel Domination −5.5 s, was −6 s = instant)');
     T.eq(sum[0].cost, Math.round(1373 * 0.80 * (1 - 0.50 - 0.40)), 'summon cost = 80% of base mana × (1 − 50% − 40%) = 110');
     var pets = log.filter(function (e) { return e.type === 'pet'; });
     T.ok(!pets.some(function (e) { return e.t > ts + 1e-9 && e.spell === 'pet:lashOfPain'; }), 'no Lash of Pain after the swap');
@@ -49,7 +49,8 @@
     // Immolate's DoT is Fire: before the swap (Imp sacrificed = +15% Shadow, Succubus out = Master Demonologist Shadow)
     // no Fire bonus; after it Succubus sacrificed +15% Fire and Imp out +10% Fire → every non-crit tick × 1.15 × 1.10.
     var ticks = log.filter(function (e) { return e.type === 'tick' && e.spell === 'immolate' && !e.crit; });
-    var pre = ticks.filter(function (e) { return e.t < ts; }).map(function (e) { return e.dmg; }), post = ticks.filter(function (e) { return e.t > ts; }).map(function (e) { return e.dmg; });
+    var tsEnd = ts + sum[0].castTime;   // round 368c: the Imp (Master Demonologist +10% Fire) is out when its 0.5 s summon ends
+    var pre = ticks.filter(function (e) { return e.t < ts; }).map(function (e) { return e.dmg; }), post = ticks.filter(function (e) { return e.t > tsEnd + 1e-3; }).map(function (e) { return e.dmg; });
     var avg = function (a) { return a.reduce(function (s, x) { return s + x; }, 0) / a.length; };
     T.ok(pre.length > 3 && post.length > 3, 'Immolate ticks on both sides (' + pre.length + ' / ' + post.length + ')');
     T.near(avg(post) / avg(pre), 1.15 * 1.10, 0.01, 'Immolate tick after / before = 1.265 (' + (avg(post) / avg(pre)).toFixed(4) + ')');

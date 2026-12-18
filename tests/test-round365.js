@@ -29,7 +29,8 @@
     if (!ps || !al || !lib || !nt || !dt || !tp) { T.warn('private/bis-page not readable here'); return; }
     T.ok(/round 365 \(2026-12-17, Xn: "can you change fire demo to the 2p demonheart instead/.test(nt), 'notes.js quotes the request (dated round 365)');
     T.ok(/PICK: \{ demo_pact_fire: \{ head: 280887, feet: 280889 \} \}/.test(nt), 'notes.js P1.PICK: Fire Demo head Demonheart Skullcap, feet Demonheart Boots');
-    T.ok(/UP_PAIR: \{ demo_pact_fire: \{ feet: \{ slots: \{ head: 278615, feet: 278463 \}/.test(nt), 'notes.js P1.UP_PAIR: Fire Demo\'s feet ▲ = Crown of the Hollow Queen + Shriekstep Slippers');
+    // round 368 (2026-12-18, Xn: "remove it if it's not an upgrade"): the pair measured −0.45 ± 0.09 with the new Demonology build
+    T.ok(/\n    UP_PAIR: \{\} \}/.test(nt) && /round 368 \(2026-12-18, Xn: "remove it if it's not an upgrade"\)/.test(nt), 'notes.js P1.UP_PAIR is empty since round 368 (Fire Demo\'s Slippers + Crown ▲ removed, it was no upgrade)');
     T.ok(/o\.PICK = Object\.assign\(\{\}, P\.PICK\); o\.UP_PAIR = Object\.assign\(\{\}, P\.UP_PAIR\);/.test(lib), 'alts-lib notesOf(\'p1\') passes P1.PICK and P1.UP_PAIR through');
     T.ok(/const PICK = MODE === 'p1' \? Object\.assign\(\{\}, \(NT\.PICK \|\| \{\}\)\[k\]\) : \{\}/.test(ps), 'p1-search.js reads the picks (Phase 1 list only)');
     T.ok(/lock = Object\.assign\(\{\}, LOCKP, lock\);/.test(ps), 'p1-search.js: descend never changes a picked slot');
@@ -57,20 +58,14 @@
     var ap = src(B + 'alts-p1.json'), A = ap ? JSON.parse(ap) : null, fe = A && A.builds.demo_pact_fire && A.builds.demo_pact_fire.slots.feet;
     if (!fe) T.warn('alts-p1.json not readable');
     else {
-      var u = fe.up || {};
-      T.ok(fe.main === BOOTS && u.id === SLIP && u.pick === true, 'alts-p1.json: Fire Demo\'s feet main Demonheart Boots, ▲ Shriekstep Slippers (the user\'s pick)');
-      T.ok(!!u.with && u.with.length === 1 && u.with[0].slot === 'head' && u.with[0].id === CROWN, 'alts-p1.json: the ▲ comes with Crown of the Hollow Queen in the head');
-      T.ok(typeof u.dps === 'number' && u.se > 0 && /^Note: for raid bosses/.test(u.note || ''), 'alts-p1.json: the pair measured (' + u.dps + ' ± ' + u.se + ' DPS, ' + A.seeds.length + ' paired chunks) with the user\'s note');
-      T.ok(!(fe.alts || []).some(function (x) { return x.id === SLIP; }), 'alts-p1.json: Shriekstep Slippers is no plain ▼ of the feet');
+      // round 368: the ▲ is gone (no upgrade with the new Demonology build)
+      T.ok(fe.main === BOOTS && fe.up == null, 'alts-p1.json: Fire Demo\'s feet main Demonheart Boots, no ▲ since round 368');
     }
     var dj = src(B + 'data.json'), D = dj ? JSON.parse(dj) : null, fb = D && D.p1 && D.p1.builds.filter(function (b) { return b.key === 'demo_pact_fire'; })[0];
     if (!fb) T.warn('data.json (p1) not readable');
     else {
-      var up = fb.alts.feet.up || {};
-      T.ok(up.id === SLIP && up.with && up.with[0].slot === 'head' && up.with[0].id === CROWN && !!D.items[CROWN], 'data.json: Fire Demo\'s feet ▲ with Crown of the Hollow Queen (head)');
-      T.ok((up.minus || []).some(function (t) { return /^Note: for raid bosses/.test(t); }), 'data.json: the ▲ carries the user\'s note');
-      T.ok(!!fb.alts.head.pairUp && fb.alts.head.pairUp.slot === 'feet' && fb.alts.head.pairUp.id === SLIP, 'data.json: the head slot points to the feet ▲');
-      if (fe) T.eq(up.dps, fe.up.dps, 'data.json: the ▲\'s DPS = alts-p1.json\'s');
+      // round 368: no ▲ and no pointer any more
+      T.ok(!fb.alts.feet.up && !fb.alts.head.pairUp, 'data.json: Fire Demo\'s feet has no ▲ and the head no pointer (round 368)');
     }
 
     T.group('Round 365: the page renders the pair');

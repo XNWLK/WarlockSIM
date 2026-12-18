@@ -65,7 +65,7 @@ WL.SPELLS = {
                   ramp: [0.5, 0.5, 0.5, 0.5, 1, 1, 1, 1, 1.5, 1.5, 1.5, 1.5] },   // [A15]
   baneOfDoom:   { id: 603,     name: 'Bane of Doom',   school: 'shadow', tree: 'affliction',  kind: 'dot', bane: true,
                   tickBase: 1742, tickCoef: 4.0, tickEvery: 60, duration: 60, cast: 0, cost: 300, range: 30, cd: 60 },
-  // Bane of Havoc (talent 105876, spell 1225228): instant, off the GCD, 5% of base mana, 5 min. 15% of the Warlock's
+  // Bane of Havoc (talent 105876, spell 1225228): instant, on the 1.5 s GCD (engine/sim.js, since round 199), 5% of base mana, 5 min. 15% of the Warlock's
   // damage to other targets is also dealt to the Havoc target (Wowhead value 16 = tooltip 15, A39). Used only in
   // 2-target encounters (W11, A60).
   baneOfHavoc:  { id: 1225228, name: 'Bane of Havoc',  school: 'shadow', tree: 'affliction',  kind: 'utility',
@@ -90,17 +90,19 @@ WL.SPELLS = {
   curseOfExhaustion: { id: 18223, name: 'Curse of Exhaustion', school: 'shadow', tree: 'affliction', kind: 'utility',
                   cast: 0, cost: 110, range: 30, duration: 12, slowPct: 30, curse: true, talent: 'curseOfExhaustion' },
   lifeTap:      { id: 11689,   name: 'Life Tap',       school: 'shadow', tree: 'affliction',  kind: 'utility',
-                  cast: 0, cost: 0, range: 0, manaBase: 424, healthCost: 424, lvl: { base: 420, per: 1, from: 56, to: 66 } },   // round 233: 424 at level 60 (client data; the tooltip text says 430); round 119: "Converts 430 health into …"                                  // [A12] mana = (430 + Spirit) * (1 + ImpLT)
+                  cast: 0, cost: 0, range: 0, manaBase: 424, healthCost: 424, lvl: { base: 420, per: 1, from: 56, to: 66 } },   // round 233: 424 at level 60 (client data); [A12] mana = (424 + Spirit) × (1 + ImpLT); round 368 (game data 1.60.1.71542, Xn: fix): health = 424 + Spirit (healthCost + Spirit, engine/sim.js; Improved Life Tap raises only the mana)
   // Round 330e (user: "i want all talents to be implemented") [A142]: Health Funnel Rank 7 (Wowhead Forever spell 11695 and its
   // tooltip, 2026-12-09: "Requires level 60"; channelled 10 sec; "Gives 191 health to the caster's pet every second for 10 sec as
   // long as the caster channels"; cost "79 Health, plus 61 per sec"; GCD 1.5 s; 20 yd; "Generates reduced threat"). heal: a heal,
   // never damage — engine/sim.js casts it in its own block (startFunnel), not through startCast. healthCost = paid when the channel
   // starts, healthPerTick = paid at every tick; threatPct = the share of normal healing threat it makes (ASSUMED 50%).
   // 2026-12-13 (user: "yes do those changes"): the December hotfixes (2026) made "Healthstones, Mend Pet, Health Funnel, food,
-  // absorbs and item heals +25%" → healTick = 191 × 1.25 = 238.75 (the exact product, not rounded; Improved Health Funnel's
-  // +20/40% still on top). The health cost is unchanged (the hotfix names the heal only).
+  // absorbs and item heals +25%". round 368 (game data 1.60.1.71542, Xn: fix): the game data (build 1.60.1.71542) holds
+  // healTick 191.25 = 153 × 1.25, i.e. the +25% hotfix is already in it (the 191 tooltip of 2026-12-09 was after the hotfix, so
+  // 191 × 1.25 = 238.75 counted the +25% twice). Improved Health Funnel's +20/40% still goes on top. Health cost per tick 61.2
+  // (the game data's exact value; the tooltip rounds it to 61).
   healthFunnel: { id: 11695,   name: 'Health Funnel',  school: 'shadow', tree: 'demonology',  kind: 'channel', heal: true, rank: 7,
-                  cast: 0, cost: 0, range: 20, tickEvery: 1, duration: 10, healTick: 238.75, healthCost: 79, healthPerTick: 61, threatPct: 50 },
+                  cast: 0, cost: 0, range: 20, tickEvery: 1, duration: 10, healTick: 191.25, healthCost: 79, healthPerTick: 61.2, threatPct: 50 },   // round 368 (game data 1.60.1.71542, Xn: fix): healTick 238.75 → 191.25, healthPerTick 61 → 61.2
 };
 
 // AQ20 book ranks (round 42, user): taught only by Grimoire items that drop in Ruins of Ahn'Qiraj (Wowhead Forever:
@@ -198,12 +200,12 @@ WL.SPELL_RANKS = {
     { rank: 2, id: 17925, level: 50, base: 374.6, coef: 0.214, cast: 0, cost: 525, cd: 120, lvl: { base: 359, per: 2.6, from: 50, to: 56 } },
     { rank: 3, id: 17926, level: 58, base: 460, coef: 0.214, cast: 0, cost: 600, cd: 120, lvl: { base: 454, per: 3, from: 58, to: 64 } },
   ],
-  drainLife: [   // patch 2026-12-12 (Xn: official): base points of ranks 1–4 +20%, rank 5 +9%, rank 6 unchanged (was 10 / 14 / 22 / 28 / 39)
+  drainLife: [   // patch 2026-12-12 (Xn: official): base points of ranks 1–4 +20%, rank 5 +9%, rank 6 unchanged (was 10 / 14 / 22 / 28 / 39); the game data (build 1.60.1.71542) stores whole numbers: 12 / 17 / 26 / 34 / 43 / 51
     { rank: 1, id: 689, level: 14, tickBase: 12, tickCoef: 0.1, tickEvery: 1, duration: 5, cast: 0, cost: 55 },
-    { rank: 2, id: 699, level: 22, tickBase: 16.8, tickCoef: 0.1, tickEvery: 1, duration: 5, cast: 0, cost: 85 },
-    { rank: 3, id: 709, level: 30, tickBase: 26.4, tickCoef: 0.1, tickEvery: 1, duration: 5, cast: 0, cost: 135 },
-    { rank: 4, id: 7651, level: 38, tickBase: 33.6, tickCoef: 0.1, tickEvery: 1, duration: 5, cast: 0, cost: 185 },
-    { rank: 5, id: 11699, level: 46, tickBase: 42.51, tickCoef: 0.1, tickEvery: 1, duration: 5, cast: 0, cost: 240 },
+    { rank: 2, id: 699, level: 22, tickBase: 17, tickCoef: 0.1, tickEvery: 1, duration: 5, cast: 0, cost: 85 },   // round 368 (game data 1.60.1.71542, Xn: fix): 16.8 → 17
+    { rank: 3, id: 709, level: 30, tickBase: 26, tickCoef: 0.1, tickEvery: 1, duration: 5, cast: 0, cost: 135 },   // round 368 (game data 1.60.1.71542, Xn: fix): 26.4 → 26
+    { rank: 4, id: 7651, level: 38, tickBase: 34, tickCoef: 0.1, tickEvery: 1, duration: 5, cast: 0, cost: 185 },   // round 368 (game data 1.60.1.71542, Xn: fix): 33.6 → 34
+    { rank: 5, id: 11699, level: 46, tickBase: 43, tickCoef: 0.1, tickEvery: 1, duration: 5, cast: 0, cost: 240 },   // round 368 (game data 1.60.1.71542, Xn: fix): 42.51 → 43
     { rank: 6, id: 11700, level: 54, tickBase: 51, tickCoef: 0.1, tickEvery: 1, duration: 5, cast: 0, cost: 300 },
   ],
   drainSoul: [
@@ -229,7 +231,7 @@ WL.SPELL_RANKS = {
     { rank: 3, id: 11677, level: 46, tickBase: 151.5, tickCoef: 0.083, tickEvery: 2, duration: 8, cast: 0, cost: 885, effectSpell: 1282384, lvl: { base: 149, per: 0.5, from: 46, to: 51 } },
     { rank: 4, id: 11678, level: 58, tickBase: 221.2, tickCoef: 0.083, tickEvery: 2, duration: 8, cast: 0, cost: 1185, effectSpell: 1282385, lvl: { base: 220, per: 0.6, from: 58, to: 63 } },
   ],
-  lifeTap: [
+  lifeTap: [   // round 368 (game data 1.60.1.71542, Xn: fix): every rank costs healthCost + Spirit health (engine/sim.js) and gives (manaBase + Spirit) × (1 + Improved Life Tap) mana
     { rank: 1, id: 1454, level: 6, cast: 0, cost: 0, manaBase: 30, healthCost: 30, lvl: { base: 20, per: 1, from: 6, to: 16 } },
     { rank: 2, id: 1455, level: 16, cast: 0, cost: 0, manaBase: 75, healthCost: 75, lvl: { base: 65, per: 1, from: 16, to: 26 } },
     { rank: 3, id: 1456, level: 26, cast: 0, cost: 0, manaBase: 140, healthCost: 140, lvl: { base: 130, per: 1, from: 26, to: 36 } },

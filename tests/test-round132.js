@@ -65,7 +65,8 @@
 
     T.group('nothing else changes');
     var tap = function (t) { var r = run(tb(t, t.soulLink ? 'imp' : null, null, ['shadowBolt']), det(), 120); return r.lifeTaps + ' taps / ' + r.health.tap; };
-    T.eq(tap({ demonicSacrifice: 1, soulLink: 1, moltenSkin: 5 }).split(' / ')[1] / parseInt(tap({ demonicSacrifice: 1, soulLink: 1, moltenSkin: 5 }), 10), 424, 'Life Tap still costs 424 health with both talents (a cost, not damage)');
+    var tapSpi = WL.computeStats(tb({ demonicSacrifice: 1, soulLink: 1, moltenSkin: 5 }, 'imp', null, ['shadowBolt']), 'human', det()).spi;   // round 368c: Life Tap costs 424 + Spirit
+    T.eq(tap({ demonicSacrifice: 1, soulLink: 1, moltenSkin: 5 }).split(' / ')[1] / parseInt(tap({ demonicSacrifice: 1, soulLink: 1, moltenSkin: 5 }), 10), 424 + tapSpi, 'Life Tap still costs 424 + Spirit health with both talents (a cost, not damage)');
     var rune = function (t, pet) { return run(tb(t, pet, null, ['shadowBolt']), det(function (c) { c.consumables.demonicRune.on = true; }), 60).health.self; };
     T.eq(rune({}, null) + ' / ' + rune({}, 'imp'), '800 / 800', 'the Demonic Rune costs 800 without the talents (round 133: less with them)');
     T.eq(self(tb({ moltenSkin: 5 }, null, null, ['rainOfFire'])).r.health.self, 0, 'Rain of Fire does not hurt you, talents or not');

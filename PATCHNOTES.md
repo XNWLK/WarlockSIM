@@ -3,6 +3,13 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v274
+- **New Demonology talent builds.** Fire Demo: Demonic Embrace 0, Master Summoner 2/2, Demonic Brand 2/3, Fel Domination 1/1. Shadow Demo: Demonic Embrace 0, Master Summoner 2/2, Demonic Energies 2/2, Improved Sayaad 2/3, Fel Domination 1/1. Both are 2/31/18. The summon talents only help when a demon is summoned during a fight, so both builds lose a little DPS against a single boss.
+- **Item levels raised in the game** (the game data, build 1.60.1.71542, and Wowhead agree): Demonheart Robes (72), Demonheart Skullcap (70), Bracers of the Unmade King (72), the Warden's signets (70), and every Premier PvP piece (68 or 70; the Premier tomes now give 15 spell damage instead of 18).
+- **Spell values checked against the game data:** Health Funnel heals 191 health a second (the +25% had been counted twice). Life Tap costs 424 + Spirit health, and Improved Life Tap raises only the mana. Fel Domination cuts a summon by 5.5 s. Summoning the Felhunter or Voidwalker costs the full base mana. Drain Life ranks 2–5, Consume Shadows (1943), Sacrifice (2413), Soothing Kiss (167 mana) and Firebolt (45.2 base) use the exact values. None of these changes DPS at the default settings.
+- **Default DPS (Phase 1 BiS gear, best race):** Shadow Demo 1120.1, Fire Demo 1094.7, Incinerate Pandemic 1066.4, Incinerate DS 1052.2 (Gnome), Wrack DS 1102.0.
+- **BiS page:** both lists measured again with the new builds and items. Phase 1 Fire Demo wears Decayer's Drape instead of Astral Veil (+0.3 DPS). The Shriekstep Slippers + Crown of the Hollow Queen upgrade is gone: with the new build it is 0.5 DPS behind the Demonheart pair. No other list changed.
+
 ## v273
 - **Four new Phase 1 raid items** in the gear builder (bosses not known yet): Legion Commander Mantle (shoulder: 16 spell damage, 19 Intellect), Grips of Tortured Worlds (hands: 11 spell damage, 1.5% crit, 23 Intellect, −15 Spirit), Defiance Waistcord (waist: 11 spell damage, 1% crit, 12 Intellect, 19 Spirit) and Drape of the Black March (back: 9 spell damage, 1.5% crit, 6 Intellect; Hyjal Summit by its look). All lean toward healing: none makes a BiS list (each is 3–28 DPS below the item it would replace).
 - BiS page: they appear among the Phase 1 alternatives. Default DPS unchanged.

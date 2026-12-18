@@ -57,6 +57,7 @@
 
     T.group('Life Tap is not reduced');
     var t0 = run(tb(), det(), 120), tB = run(tb(BOTH, 'imp'), det(), 120);
-    T.ok(t0.lifeTaps > 0 && tB.lifeTaps > 0 && t0.health.tap / t0.lifeTaps === 424 && tB.health.tap / tB.lifeTaps === 424, 'Life Tap costs 424 health with and without both talents (' + t0.lifeTaps + ' / ' + tB.lifeTaps + ' taps)');
+    var tHp = 424 + WL.computeStats(tb(), 'human', det()).spi;   // round 368c (the game data 1.60.1.71542): Life Tap costs 424 + Spirit
+    T.ok(t0.lifeTaps > 0 && tB.lifeTaps > 0 && Math.abs(t0.health.tap / t0.lifeTaps - tHp) < 1e-6 && Math.abs(tB.health.tap / tB.lifeTaps - tHp) < 1e-6, 'Life Tap costs 424 + Spirit = ' + tHp + ' health with and without both talents (' + t0.lifeTaps + ' / ' + tB.lifeTaps + ' taps)');
   });
 })();

@@ -221,8 +221,8 @@ WL.ACTIONS = {
     },
   },
   // Mid-fight pet swap (round 35, A63): the first time the boss is in the execute phase, sacrifice the active pet
-  // (Demonic Sacrifice, off the GCD), Fel Domination (off the GCD) and summon the other demon (instant with Fel
-  // Domination + Master Summoner 2/2; one GCD). Needs Demonic Sacrifice, Demonic Pact and Fel Domination. The sim then
+  // (Demonic Sacrifice, off the GCD), Fel Domination (off the GCD) and summon the other demon (10 − 5.5 Fel Domination − 4
+  // Master Summoner 2/2 = a 0.5 s cast inside one GCD; round 368 (game data 1.60.1.71542, Xn: fix): was instant with Fel Domination −6 s). Needs Demonic Sacrifice, Demonic Pact and Fel Domination. The sim then
   // uses the new sacrifice buff and the new pet for the rest of the fight.
   swapToImp: {
     label: 'At execute: sacrifice the pet, Fel Domination, summon the Imp',

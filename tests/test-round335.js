@@ -103,13 +103,16 @@
 
   T.run('round 335: the bonuses in the fight', function () {
     T.group('round 335: in the fight');
+    // Round 368 (Fire Demo: Demonic Brand 2/3): 40 → 200 fights. At 40 this seed had Fire Demo's 5 pieces 0.1 DPS below 4 by chance;
+    // the real gain is +11.2 ± 0.26 (10 × 1,000 paired, Phase 1 BiS sheet, Orc).
+    var N = 200;
     function fight(k, drop, boss, add) {
       var b = WL.BUILDS.filter(function (x) { return x.key === k; })[0], c = JSON.parse(JSON.stringify(PAGE)); c.gearMode = 'p1Bis';
       c = JSON.parse(JSON.stringify(WL.cfgFor(b, c)));                 // the Phase 1 BiS sheet stays; only the pieces worn change
       Object.keys(add || {}).forEach(function (s) { c.gearBuilder.slots[s] = { id: add[s] }; });
       (drop || []).forEach(function (s) { delete c.gearBuilder.slots[s]; });
-      c.fight.bossType = boss || ''; c.fight.iterations = 40; c.fight.seed = 335;
-      var r = WL.simulate(b, 'orc', c, { iterations: 40 }), taps = r.log.filter(function (e) { return e.type === 'cast' && e.spell === 'lifeTap'; });
+      c.fight.bossType = boss || ''; c.fight.iterations = N; c.fight.seed = 335;
+      var r = WL.simulate(b, 'orc', c, { iterations: N }), taps = r.log.filter(function (e) { return e.type === 'cast' && e.spell === 'lifeTap'; });
       return { dps: r.dps, gain: taps.length ? taps[0].gain : 0, sp: WL.computeStats(b, 'orc', c).sp, pieces: WL.setPiecesWorn(c)[2100] };
     }
     // 2026-12-14 rerun: Fire Demo for Shadow Demo (now 2 Demonheart pieces; the same talents in Affliction, no Improved Life Tap)

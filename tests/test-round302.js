@@ -80,7 +80,14 @@
       // 2026-12-14 raid item buff, Phase 1 search rerun: "whenever ready" = at the first filler cast once its 120 s cooldown is up
       // (no filler cast in between). The 130 s bound before it was this seed's timing: with the new Phase 1 lists Wrack DS's 2nd use
       // is ready at 125.9 s mid-way through DoT refreshes and Life Taps, so its next Wrack (the first filler after it) starts at 136.3 s.
-      T.ok(p.every(function (x, i) { return !i || (x.t - p[i - 1].t >= 120 - 1e-6 && !r.log.some(function (e) { return e.type === 'cast' && e.spell === FILL[k] && e.t >= p[i - 1].t + 120 - 1e-6 && e.t < x.t - 1e-9; })); }),
+      // Round 368: Fire Demo's filler is the spell that also renews Demonic Brand (now 2/3: 4 charges, spent sooner); a Searing Pain
+      // cast while the brand is gone is the brand renewal, not the filler, so Eureka! waits for the next one (this seed: 250.7 s → 253.7 s).
+      var brandOut = function (t) {                       // replays the brand from the log: a landed Searing Pain puts it up, each bonus hit spends a charge
+        var n = 0, until = -1, ch = WL.talentValue(b, 'demonicBrand', 'charges');
+        r.log.forEach(function (e) { if (e.t >= t - 1e-9) return; if (e.type === 'hit' && e.spell === 'searingPain') { n = ch; until = e.t + 10; } else if (e.type === 'pet' && e.spell === 'pet:brand') n--; });
+        return !(n > 0 && until > t);
+      };
+      T.ok(p.every(function (x, i) { return !i || (x.t - p[i - 1].t >= 120 - 1e-6 && !r.log.some(function (e) { return e.type === 'cast' && e.spell === FILL[k] && e.t >= p[i - 1].t + 120 - 1e-6 && e.t < x.t - 1e-9 && !(k === 'demo_pact_fire' && brandOut(e.t)); })); }),
         b.short + ': then again whenever ready (the first filler once the cooldown is up: ' + p.map(function (x) { return x.t.toFixed(1); }).join(', ') + ' s)');
     });
 

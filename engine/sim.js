@@ -505,14 +505,16 @@ window.WL = window.WL || {};
     var armorRed = P0.armorRed, buffList = P0.buffList, PI = P0.PI;
     var manaBuffs = buffList.filter(function (b) { return b.tide || b.innervate; }).map(function (b) { return { b: b, left: Math.max(1, Math.round(b.count || 1)), until: 0 }; });   // round 157: count
     // ---------- health (round 119, user) [A83] ----------
-    // Your health starts full. It pays for Life Tap (424), Hellfire's ticks on yourself, the Demonic Rune (800) and the Goblin
+    // Your health starts full. It pays for Life Tap (424 + Spirit, round 368), Hellfire's ticks on yourself, the Demonic Rune (800) and the Goblin
     // Sapper; it comes back from the healing setting (fight.healAmount every fight.healEvery s), from Drain Life, Siphon Life,
     // Death Coil and Touch of the Grave (their damage × fight.leechFactor since round 318), from the Felhunter sacrifice and
     // (round 318) from health regeneration ticks (HP5 of worn items and, round 330, Demon Armor; a Troll's in-combat share). Nothing may take you to 0: a Life Tap
     // waits for health, a rune / Sapper is not used, Hellfire is only started when the whole channel is affordable (counting
     // the heals due during it) and ends early if the next tick would kill you. Damage from the boss is not modelled.
     var HEAL = cfg.fight.healAmount > 0 && cfg.fight.healEvery > 0 ? { amt: cfg.fight.healAmount, every: cfg.fight.healEvery } : null;
-    var TAP_HP = SPELLS.lifeTap.healthCost || 0;
+    // round 368 (game data 1.60.1.71542, Xn: fix): Life Tap costs (rank value + Spirit) health — the same Spirit its mana uses
+    // (gear, buffs, trinket Spirit); Improved Life Tap raises only the mana (was: a flat 424 health).
+    function tapHp() { return (SPELLS.lifeTap.healthCost || 0) + stats.spi + (TRX ? trSpi() : 0); }
     // Round 318 (user: "do all 4"; public evidence notes (Forever, 2026-10-04 … 12-02)) [A83]: a leech heals its damage × the
     // factor the target sets (fight.leechFactor; a crit's heal follows the crit's damage, the heal never crits on its own).
     var LEECH_F = isFinite(cfg.fight.leechFactor) && cfg.fight.leechFactor >= 0 ? +cfg.fight.leechFactor : WL.DEFAULT_CONFIG.fight.leechFactor;
@@ -525,7 +527,7 @@ window.WL = window.WL || {};
       if (SHIELD && src === 'self') amt = shieldAbsorb(amt);                   // round 330e: the Voidwalker's Sacrifice shield [A142]
       S.health -= amt; res.health[src] += amt; if (S.health < res.health.min) res.health.min = S.health;
     }
-    function canTap() { return S.health > TAP_HP; }
+    function canTap() { return S.health > tapHp(); }
     // Round 132 (user): Molten Skin and Soul Link reduce the damage you take from your own Hellfire. Molten Skin: "Reduces
     // all damage taken by 2 / 4 / 6 / 8 / 10%". Soul Link: "30% of all damage taken by the caster is taken by your … Demon
     // instead" — only while a demon is out (stats.petActive: not after Demonic Sacrifice, and a pet swap changes it). The two
@@ -1804,7 +1806,7 @@ window.WL = window.WL || {};
 
     function lifeTap(moving) {
       if (!canTap()) { res.health.blocked += 0.1; res.idle += 0.1; scheduleDecide(S.t + 0.1); return; }   // not enough health: wait for a heal (round 119)
-      loseHealth(TAP_HP, 'tap');
+      loseHealth(tapHp(), 'tap');
       var gain = (SPELLS.lifeTap.manaBase + stats.spi + (TRX ? trSpi() : 0)) * K.tap; // [A12]; + trinket Spirit (round 166)
       var before = S.mana;
       S.mana = Math.min(stats.maxMana, S.mana + gain);

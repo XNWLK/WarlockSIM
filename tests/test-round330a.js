@@ -97,7 +97,7 @@
     var cNp = conf(true); cNp.options.includePetDamage = false;
     T.ok(!WL.simulateOnce(b, 'orc', cNp, { seed: 3, duration: 120 }).bySpell['pet:fireShield'], 'pets not simulated: no Fire Shield');
     var sb = JSON.parse(JSON.stringify(WL.BUILDS.filter(function (x) { return x.key === 'demo_pact_succ_sb'; })[0]));
-    delete sb.talents.demonicEmbrace; sb.talents.masterSummoner = 2; sb.talents.demonicEnergies = 2; delete sb.talents.suppression; sb.talents.felDomination = 1;
+    delete sb.talents.demonicEmbrace; sb.talents.masterSummoner = 2; sb.talents.demonicEnergies = 2; delete sb.talents.suppression; sb.talents.felDomination = 1; sb.talents.improvedSayaad = 3;   // round 368: the scenario keeps Improved Sayaad 3/3
     delete sb.params.searingPainBrand; delete sb.actWhen; sb.key = 't330swap';
     sb.rotation = ['bane', 'curseOfElements', 'searingPainBrand', 'immolate', 'corruption', 'swapToImp', 'soulFire', 'searingPainExecute', 'shadowBolt'];
     var rW = WL.simulateOnce(sb, 'human', noResist(conf(true)), { seed: 7, duration: 150, log: true });

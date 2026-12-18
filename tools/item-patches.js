@@ -30,6 +30,9 @@ const RAW_KEY = { Spellpower: 'splpwr', Damagespell: 'spldmg', Healingspell: 'sp
 // ---------- the item list ----------
 function applyItem(x, warn) {
   const p = BY_ID[x.id]; if (!p) return false;
+  // Round 368: an item level above the patch's "after" = the game changed the item again later (Demonheart Skullcap 65 ➞ 68 on
+  // 2026-12-14, 70 in the 2026-12-18 scan): the scan is newer than the patch, so the patch is left out for that item.
+  if (p.c['Item Level'] && (x.l || 0) > p.c['Item Level'][1]) return false;
   let changed = false;
   const set = (label, cur, o, n, put) => {
     if (cur === n) return;                                             // already the patched value
@@ -80,6 +83,7 @@ function applyTip(id, rawHtml, h, warn) {
   const c = p.c, name = p.n, w = s => warn(id + ' ' + name + ' (tooltip): ' + s);
   // Is this tooltip from before the patch? Its item level says so (Wowhead's raw tooltip has it), else its one-number lines.
   const il = (String(rawHtml).match(/Item Level (?:<!--ilvl-->)?(\d+)/) || [])[1];
+  if (c['Item Level'] && il != null && +il > c['Item Level'][1]) return h;   // round 368: changed again after the patch (as applyItem)
   if (c['Item Level'] && il != null) {
     if (+il === c['Item Level'][1] && c['Item Level'][0] !== c['Item Level'][1]) return h;   // Wowhead's tooltip is the patched one
     if (+il !== c['Item Level'][0]) w('item level ' + il + ', the patch says ' + c['Item Level'][0] + ' ➞ ' + c['Item Level'][1] + ' (patched all the same)');
