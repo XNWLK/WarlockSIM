@@ -41,7 +41,7 @@
     T.ok(/worth: stat\(run\(gW, CH\), run\(gO, CH\)\)/.test(sw), 'setworth.js: a step in the list: counted up to it − counted up to the step below');
     T.ok(/changes nothing in the fight/.test(sw) && /same\(run\(/.test(sw), 'setworth.js: a step that changes nothing in the fight is left out');
     T.ok(/'setworth-test' : 'setworth'\) \+ \(LISTN === 'p1' \? '-p1' : ''\)/.test(sw), 'setworth.js: setworth.json / setworth-p1.json; the test option writes setworth-test*.json');
-    T.ok(/os\.setPriority\(\+\(process\.env\.BIS_PRIO \|\| 19\)\)/.test(sw) && /process\.env\.WORKERS \|\| 4/.test(sw), 'setworth.js: Idle priority, WORKERS (default 4)');
+    T.ok(/os\.setPriority\(\+\(process\.env\.BIS_PRIO \|\| 19\)\)/.test(sw) && /process\.env\.WORKERS && process\.env\.WORKERS !== 'auto' \? \+process\.env\.WORKERS : /.test(sw) && /require\('\.\/bis-workers\.js'\)\.budget\(\)/.test(sw), 'setworth.js: Idle priority, WORKERS (2026-12-18: default bis-workers.js, 4 while the game runs, up to 20 when the PC is free)');
     T.ok(/function addSetWorth\(out\)/.test(dt) && /process\.argv\[2\] === 'sets'/.test(dt) && /\naddSetWorth\(out\);/.test(dt) && /addP1\(d\); addPets\(d\); addSetWorth\(d\);/.test(dt), 'data.js: addSetWorth (node data.js, node data.js p1, node data.js sets)');
     T.ok(/function swHtml\(b\)/.test(tp) && /\+ swHtml\(b\) \+ '<\/section>'/.test(tp), 'template.html: the Set bonuses box under each build\'s list (both lists)');
     T.ok(/Pieces alone <b>/.test(tp) && />Bonus <b>/.test(tp) && /Together ' \+ swNum\(s\.together\)/.test(tp) && /In the list\./.test(tp), 'template.html: pieces alone, bonus, together; "In the list" with its worth');

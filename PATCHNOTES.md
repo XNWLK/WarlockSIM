@@ -3,6 +3,9 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v275
+- **Faster simulations:** about 11% faster per fight in the tools that build the BiS page, with exactly the same results (checked bit for bit on 695 different setups). The page's numbers and the BiS lists are unchanged.
+
 ## v274
 - **New Demonology talent builds.** Fire Demo: Demonic Embrace 0, Master Summoner 2/2, Demonic Brand 2/3, Fel Domination 1/1. Shadow Demo: Demonic Embrace 0, Master Summoner 2/2, Demonic Energies 2/2, Improved Sayaad 2/3, Fel Domination 1/1. Both are 2/31/18. The summon talents only help when a demon is summoned during a fight, so both builds lose a little DPS against a single boss.
 - **Item levels raised in the game** (the game data, build 1.60.1.71542, and Wowhead agree): Demonheart Robes (72), Demonheart Skullcap (70), Bracers of the Unmade King (72), the Warden's signets (70), and every Premier PvP piece (68 or 70; the Premier tomes now give 15 spell damage instead of 18).
