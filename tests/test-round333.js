@@ -42,7 +42,7 @@
     var d = WL.SET_FX[2100], sg = WL.SET_FX[241];
     T.ok(d && d.pieces.join() === '273940,273941,273942,273943,280882,280883,280886,280887,280888,280889' && d.equipAt[4].sp === 21 && d.equipAt[4].vs.demon === 1 && d.tapAt[5] === 20, 'Demonheart Raiment (with the crafted four, round 338): (4) +21 against Demons, (5) Life Tap +20% mana');
     T.ok(sg && sg.pieces.join() === '278476,17064' && sg.equipAt[2].sp === 53 && sg.equipAt[2].vs.dragonkin === 1, 'Scale of the Gods: (2) +53 against Dragonkin');
-    T.ok(WL.ITEM_HP5[278476] === 15, 'Bark of the Scale: 15 HP5');
+    T.ok(WL.ITEM_HP5[278476] == null, 'Bark of the Scale: no HP5 since round 366 (its Wowhead Forever tooltip, 2026-12-18; rounds 333–365: 15)');
     T.group('round 333: the item list');
     [278419, 278476, 278504, 278304, 278229, 278221, 278254, 21582].forEach(function (id) { T.ok(!!WL.ITEMS[id], (WL.ITEMS[id] || { name: id }).name + ' is in the gear builder'); });
     // 2026-12-15 (round 361): Bark of the Scale is Hyjal Summit (Wowhead 2026-12-15 lists it from the Dreambound Cache, Nythus the
@@ -63,13 +63,13 @@
     T.group('round 333: spell power against a kind of enemy');
     [[{ neck: 278504 }, 'undead', 23, "Gharalis' Nightmare"], [{ feet: 278254 }, 'undead', 19, 'Footwraps of the Fallen Watch'], [{ mainHand: 278221 }, 'undead', 12, 'Eventide Blade'],
       [{ trinket1: 278419 }, 'elemental', 35, 'Old Gloomlurker Eye'], [dh(4), 'demon', 21, 'Demonheart Raiment, 4 pieces'], [dh(6), 'satyr', 21, 'Demonheart Raiment, 6 pieces, a Satyr (a Demon)'],
-      [{ trinket1: 278476, trinket2: 17064 }, 'dragonkin', 53, 'Scale of the Gods, both'], [{ feet: 278976 }, 'humanoid', 30, 'Footpads of Final Judgment (round 362)']].forEach(function (x) {
+      [{ trinket1: 278476, trinket2: 17064 }, 'dragonkin', 119, 'Scale of the Gods, both (round 366: 33 + 33 + the set\'s 53)'], [{ feet: 278976 }, 'humanoid', 30, 'Footpads of Final Judgment (round 362)']].forEach(function (x) {
       T.near(sp(x[0], x[1]) - sp(x[0], ''), x[2], 1e-9, x[3] + ': +' + x[2] + ' against ' + x[1] + ', nothing without a boss type');
       var other = x[1] === 'humanoid' ? 'demon' : 'elf';   // round 362: an Elf is a Humanoid (the Footpads count there)
       T.near(sp(x[0], other) - sp(x[0], ''), 0, 1e-9, x[3] + ': nothing against ' + (other === 'elf' ? 'an Elf' : 'a Demon'));
     });
     T.near(sp(dh(3), 'demon') - sp(dh(3), ''), 0, 1e-9, 'Demonheart Raiment, 3 pieces: nothing yet');
-    T.near(sp({ trinket1: 17064 }, 'dragonkin') - sp({ trinket1: 17064 }, ''), 0, 1e-9, 'Shard of the Scale alone: nothing');
+    T.near(sp({ trinket1: 17064 }, 'dragonkin') - sp({ trinket1: 17064 }, ''), 33, 1e-9, 'Shard of the Scale alone: its own +33 (round 366; no set bonus)');
     var c = cfgOf({ neck: 278504 }, 'undead', function (c) { c.gearBuilder.on = false; });
     T.near(WL.computeStats(B, 'human', c).sp - WL.computeStats(B, 'human', cfgOf({ neck: 278504 }, '', function (c) { c.gearBuilder.on = false; })).sp, 0, 1e-9, 'the gear builder off: nothing');
   });

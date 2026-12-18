@@ -235,6 +235,9 @@ for (const id of [278946, 278976, 278913]) RAID_LINKED[id] = ['Barrow Deeps', 'D
 // 2026-12-17, Xn: "signet is sonya, deepburn, umbrinoth are umbrinoth" (Wowhead names no source yet): Deepburn Mantle and Umbrinoth's Heart
 // drop from Umbrinoth; Signet of Darkhallow from Sonya Darkhallow (as round 362 had it by its name).
 for (const id of [278946, 278913]) RAID_LINKED[id] = ['Barrow Deeps', 'Drop: Umbrinoth'];
+// Round 366 (2026-12-18): Left Tusk of Umbrinoth (278990), found by item number (Wowhead's list pages leave it out; its raw record
+// is written from its Wowhead Forever tooltip): Umbrinoth's by its name, 2026-12-18, not confirmed (Wowhead names no source).
+RAID_LINKED[278990] = ['Barrow Deeps', 'Drop: Umbrinoth'];
 // Item scan 2026-12-17 (Xn: "check wowhead items as well"): three more that Wowhead's list pages leave out (found by item number,
 // Wowhead tooltips): Circlet of Preserved Moments (278940), Legwraps of Gathering Flame (278970) and Felbrand (278985). No source
 // on Wowhead yet, so their raid stays 'Pending' (round 333).

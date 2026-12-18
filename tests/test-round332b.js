@@ -79,7 +79,7 @@
     T.group('round 332b: Draconic Infused Emblem — data');
     var fx = WL.TRINKET_FX[22268], p = fx.proc;
     T.ok(p.oneBuff === true && p.kind === 'sp' && p.sp === 35 && p.chancePct === 8 && p.duration === 10, 'oneBuff: two copies share one +35 spell power buff (8%, 10 s)');
-    if (WL.ITEMS) T.ok(WL.ITEMS[22268] && !WL.ITEMS[22268].unique, 'not Unique: two can be worn');
+    if (WL.ITEMS) T.ok(WL.ITEMS[22268] && WL.ITEMS[22268].unique === true, 'round 366: Unique-Equipped now (its Wowhead Forever tooltip, 2026-12-18; rounds 332b–365: two could be worn) — oneBuff stays for a hand-made gear set with two');
     var others = Object.keys(WL.TRINKET_FX).filter(function (id) { return +id !== 22268 && WL.TRINKET_FX[id].proc && WL.TRINKET_FX[id].proc.oneBuff; });
     T.eq(others.length, 0, 'no other item has oneBuff (only the Emblem was measured)');
 

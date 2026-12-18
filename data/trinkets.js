@@ -38,7 +38,9 @@
 //     onCurse: also on a landed curse (Curse of the Elements, Bane of Havoc's cast); perTarget: also on each extra target.
 //     noRoll: { spell key: 1 } — landings of these spells never roll it (round 363: Prism of Duality, Bane of Doom).
 //     oneBuff (round 332b): two worn copies roll on their own but share one buff — a proc of either renews it (Draconic
-//     Infused Emblem, public log studies (Forever)); without it each copy keeps a buff of its own.
+//     Infused Emblem, public log studies (Forever)); without it each copy keeps a buff of its own. Round 366: the Emblem is
+//     Unique-Equipped now (its Wowhead Forever tooltip, 2026-12-18), so the gear builder warns and the searches never wear two;
+//     the flag stays for a hand-made gear set that still does.
 //   equip: always on while worn, when its condition holds — { sp, pierce (Spell Pierce, round 210), spellPen, mp5, petMp5 (pet: only that demon) }
 //   stats: the trinket's own item stats, for the gear builder, where Wowhead's list counts a zone bonus always.
 //   Conditions (round 209): vs { bossType: × } (fight.bossType, or the creature type it belongs to), zones { zone: × }
@@ -192,6 +194,25 @@ WL.TRINKET_FX = {
   // dots that land with damage over time do (Corruption, Wrack, Bane of Agony, Siphon Life). Rounds 333–362: onCurse (curses
   // rolled it). The rate stays the sim's 2 a minute (Xn, 2026-12-13: keep our implementation; the study reads 2.8). [A154]
   278304: { name: 'Prism of Duality',                   proc: { kind: 'dmg', ppm: 2, minCast: 1.5, icd: 0.1, min: 123, max: 185, school: ['nature', 'arcane'], vs: { elf: 3 }, perTarget: true, noRoll: { baneOfDoom: 1 } } },
+  // Round 366 (2026-12-18, user: "wild god's blessing … and bark of the scale are missing in the trinkets. maybe more are missing?
+  // check"; Wowhead Forever tooltips read again 2026-12-18):
+  // Wild God's Blessing (Hyjal Summit, Valdrus Blackthorne): "Increases damage done to Beasts by magical spells and effects by up
+  // to 53" → 53 spell power against Beasts; its Nature resistance does nothing here. No item stats (rounds 333–365: not in the
+  // item list, it had no stat the sim used).
+  291869: { name: "Wild God's Blessing",                equip: { sp: 53, vs: { beast: 1 } } },
+  // Bark of the Scale (Hyjal Summit) and Shard of the Scale (Onyxia): each now "Increases damage done to Dragonkin by magical
+  // spells and effects by up to 33" (Bark no longer restores 15 health per 5 sec: WL.ITEM_HP5 below; Shard keeps its 8 MP5,
+  // item stats). Both worn: + Scale of the Gods (2), 53 more against Dragonkin (WL.SET_FX 241) → 33 + 33 + 53.
+  278476: { name: 'Bark of the Scale',                  equip: { sp: 33, vs: { dragonkin: 1 } } },
+  17064:  { name: 'Shard of the Scale',                 equip: { sp: 33, vs: { dragonkin: 1 } } },
+  // Left Tusk of Umbrinoth (Barrow Deeps, + 1.1% spell hit as item stats; Unique-Equipped: Tusk of Umbrinoth (1)): "Harmful spell
+  // casts against Demons have a chance to deal 368 to 416 Shadowflame damage. (100ms cooldown)" (spell 1309321, Fire + Shadow).
+  // Nothing unless the boss is a Demon (onlyVs). No rate is known: Wowhead lists "Aura proc chance 100%", as it does for Prism of
+  // Duality, which public combat logs show at about 2 procs a minute — so Prism's rule: 2 a minute on the cast time of the cast
+  // that launched the landing, at least 1.5 s, a GUESS. "Harmful spell casts" as the Scented Runewood Brooch's: curses roll it too
+  // (onCurse), once per enemy a spell lands on (perTarget). Shadowflame: Shadow or Fire at random (half each, Prism's style;
+  // Curse of the Elements counts on both). The Right Tusk is its melee twin (not for Warlocks).
+  278990: { name: 'Left Tusk of Umbrinoth',             proc: { kind: 'dmg', ppm: 2, minCast: 1.5, icd: 0.1, min: 368, max: 416, school: ['shadow', 'fire'], vs: { demon: 1 }, onlyVs: true, onCurse: true, perTarget: true } },
 };
 // Not here (no effect on a Warlock's damage in the sim): threat, defence, resistance, movement and utility trinkets, pets of
 // their own (the Mechanical and Mithril dragonlings, Vanquished Tentacle; round 332: the Arcanite Dragonling is simulated, as
@@ -503,7 +524,7 @@ WL.equippedItemFx = function (cfg) {
 // only while the main hand is not a two-hander. Besides them only Demon Armor gives HP5 (round 330, WL.DEMON_ARMOR below);
 // Troll's Blood potions are not in the sim.
 WL.ITEM_HP5 = { 6461: 10, 6910: 5, 7684: 9, 10659: 6, 11922: 8, 13217: 6, 17743: 11, 18353: 18, 18602: 12, 273039: 5, 273053: 8,
-  275740: 9, 278476: 15, 279853: 22, 284162: 29, 284668: 5, 285348: 8, 287028: 14, 287038: 18 };   // round 333: + Bark of the Scale
+  275740: 9, 279853: 22, 284162: 29, 284668: 5, 285348: 8, 287028: 14, 287038: 18 };   // round 333: + Bark of the Scale; round 366 (its Wowhead Forever tooltip, 2026-12-18): Bark no longer has it (+33 vs Dragonkin instead, WL.TRINKET_FX)
 WL.gearHp5 = function (cfg) {
   var gb = cfg && cfg.gearBuilder; if (!gb || !gb.on || !gb.slots) return 0;
   var ohBlocked = WL.gearOffHandBlocked ? WL.gearOffHandBlocked(gb) : false, n = 0;

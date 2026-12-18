@@ -3,6 +3,14 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v272
+- **Wild God's Blessing** (Hyjal Summit, Valdrus Blackthorne) is in the gear builder: +53 spell damage against Beasts (set the boss type to Beast).
+- **Bark of the Scale and Shard of the Scale** follow their new Wowhead tooltips: each gives +33 spell damage against Dragonkin, and worn together their Scale of the Gods bonus adds 53 more (119 in all). Bark of the Scale no longer restores health.
+- **Left Tusk of Umbrinoth** (Barrow Deeps, Umbrinoth by its name) is new: 1.1% hit and a 368–416 Shadowflame hit against Demons. Its proc rate is not known; 2 a minute is assumed (the rate combat logs show for Prism of Duality). It makes no BiS list: against a boss that is not a Demon it is 5–15 DPS behind the listed trinkets.
+- **Draconic Infused Emblem** is Unique-Equipped now: only one can be worn.
+- **BiS page, Trinkets tab:** the new trinkets are measured, and Bark of the Scale + Shard of the Scale have a row of their own (both trinket slots, so the set bonus counts): about 90–107 DPS against Dragonkin.
+- Default DPS unchanged.
+
 ## v271
 - **Three more new items** that Wowhead's item lists don't show yet (found by item number): Felbrand (main-hand sword: 61 spell damage, 1% crit, 1.8% casting speed, −10 Spirit), Circlet of Preserved Moments and Legwraps of Gathering Flame are in the gear builder. None beats the BiS gear: Felbrand with the best off hand is 44–70 DPS behind the staves.
 - **Drop sources:** King's Covenant, Cloak of Wild Majesty and Bracers of the Unmade King drop from Valdrus Blackthorne, Footwraps of Serenity from Lady Starsong, Darlissa's Embrace from Darlissa, Deepburn Mantle and Umbrinoth's Heart from Umbrinoth, Signet of Darkhallow from Sonya Darkhallow; the Dreambound Cache's items name the cache.

@@ -17,7 +17,7 @@
     T.group('round 306: every trinket of the sim, one row per name');
     var all = Object.keys(WL.ITEMS).map(Number).filter(function (id) { return WL.ITEMS[id].slot === 'trinket'; }), got = {}, names = {};
     pool.forEach(function (r) { got[r.id] = (got[r.id] || 0) + 1; r.also.forEach(function (x) { got[x.id] = (got[x.id] || 0) + 1; }); names[r.name] = (names[r.name] || 0) + 1; });
-    T.ok(all.length >= 60 && all.every(function (id) { return got[id] === 1; }) && Object.keys(got).length === all.length + Object.keys(L.EXTRA).length, 'each of the ' + all.length + ' trinkets is in exactly one of the ' + pool.length + ' rows');
+    T.ok(all.length >= 60 && all.every(function (id) { return got[id] === 1; }) && Object.keys(got).length === all.length + Object.keys(L.EXTRA).length + Object.keys(L.PAIRS || {}).length, 'each of the ' + all.length + ' trinkets is in exactly one of the ' + pool.length + ' rows');
     T.ok(Object.keys(names).every(function (n) { return names[n] === 1; }), 'no name twice');
     T.ok(byId[16022] && byId[16022].extra === 'arcaniteDragonling' && !L.NOT_IN_SIM.some(function (x) { return x.id === 16022; }) && !L.signature(16022).indexOf('extra#'), '2026-12-15: the Arcanite Dragonling is a row of the pool (the sim\'s toggle), no longer in "the sim does not have"');
     T.ok(byId[21565] && !byId[21566] && byId[21565].also[0].id === 21566 && /lower rank, level 20/.test(byId[21565].also[0].why), 'Rune of Perfection: the level 40 one, with the level 20 one in its row');
@@ -29,7 +29,7 @@
     T.ok(L.NOT_IN_SIM.every(function (x) { return !WL.ITEMS[x.id]; }), 'the list "the sim does not have" holds no item of the sim');
     T.ok(Object.keys(L.LEFT_OUT).every(function (id) { return byId[id]; }), 'the list "effects the sim leaves out" holds only trinkets of the pool');
     // every trinket without an effect in data/trinkets.js has plain stats
-    T.ok(pool.every(function (r) { return r.extra || WL.TRINKET_FX[r.id] || Object.keys(WL.ITEMS[r.id].stats || {}).length || Object.keys(WL.SET_FX).some(function (k) { return WL.SET_FX[k].pieces.indexOf(+r.id) >= 0; }); }), 'a trinket has an effect in the sim or plain stats (or both), or is a piece of a set with one (round 333: Bark of the Scale)');
+    T.ok(pool.every(function (r) { return r.extra || r.pair || WL.TRINKET_FX[r.id] || Object.keys(WL.ITEMS[r.id].stats || {}).length || Object.keys(WL.SET_FX).some(function (k) { return WL.SET_FX[k].pieces.indexOf(+r.id) >= 0; }); }), 'a trinket has an effect in the sim or plain stats (or both), or is a piece of a set with one (round 333: Bark of the Scale)');
   });
 
   T.run('round 306: the ideal enemy / area', function () {
@@ -40,8 +40,8 @@
     });
     [13968, 272438, 18354, 23046, 13213].forEach(function (id) { T.ok(!set(id).length, WL.ITEMS[id].name + ': no condition, so no ideal of its own'); });
     T.ok(L.label([{ boss: 'undead', zone: 'marsh' }]) === 'vs Undead in Marsh / Swamp' && L.label([{ boss: 'orc', zone: '' }, { boss: 'ogre', zone: '' }, { boss: 'troll', zone: '' }]) === 'vs Orc, Ogre or Troll', 'label: both conditions; three kinds');
-    T.ok(pool.every(function (r) { var fx = WL.TRINKET_FX[r.id], cond = fx && /"(vs|zones|durZones|castsZones)":/.test(JSON.stringify(fx)); return !!cond === set(r.id).length > 0; }), 'every trinket with a condition in data/trinkets.js, and only those, has an ideal setting');
-    T.ok(pool.every(function (r) { return set(r.id).every(function (s) { return L.effect(WL.TRINKET_FX[r.id], s.boss, s.zone) !== L.effect(WL.TRINKET_FX[r.id], '', ''); }); }), 'an ideal setting changes the effect');
+    T.ok(pool.every(function (r) { var fx = L.fxOf(r.id), cond = fx && /"(vs|zones|durZones|castsZones)":/.test(JSON.stringify(fx)); return !!cond === set(r.id).length > 0; }), 'every trinket with a condition in data/trinkets.js, and only those, has an ideal setting');
+    T.ok(pool.every(function (r) { return set(r.id).every(function (s) { return L.effect(L.fxOf(r.id), s.boss, s.zone) !== L.effect(L.fxOf(r.id), '', ''); }); }), 'an ideal setting changes the effect');
     T.ok(L.onlyIdeal(19812) && L.onlyIdeal(23207) && L.onlyIdeal(269741) && !L.onlyIdeal(18467) && !L.onlyIdeal(13382), 'nothing without its enemy: Rune of the Dawn, Mark of the Champion, Scented Runewood Brooch only');
     T.group('round 306: the ideal column and the order');
     var b = L.best({ dps: 5, se: 0.1 }, [{ dps: 4, se: 0.1, label: 'a' }]), c = L.best({ dps: 5, se: 0.1 }, [{ dps: 6, se: 0.2, label: 'a' }, { dps: 9, se: 0.2, label: 'b' }]);
@@ -68,7 +68,7 @@
     T.ok(/\(TKD \? '<button class="tab"/.test(tp), 'the tab is hidden without trinkets.json');
     T.ok(/a ' \+ min \+ '-minute fight \(± 10%\) against a level ' \+ TK\.level/.test(tp) && /Not measured yet/.test(tp), 'the caption names the length and the level; a missing combination says so');
     T.ok(/addTrinkets\(out\)/.test(dt) && /process\.argv\[2\] === 'trinkets'/.test(dt), 'data.js: trinkets.json → data.json (also alone: node data.js trinkets)');
-    T.ok(/delete gb\.slots\.trinket1; delete gb\.slots\.trinket2;\n  const x = T\.extraOf\(id\); if \(x\) \{[^\n]*consumables\[x\.key\]\.on = true; base\.consumables\[x\.key\]\.ownDamage = false; \}[^\n]*\n  else if \(id\) gb\.slots\.trinket1 = \{ id: id \};/.test(run) && /const LENGTHS = \[60, 120, 180, 240, 300\]/.test(run), 'trinkets.js: both slots empty, the trinket in the first (2026-12-15: a consumable trinket: its toggle on, without its own hits); 1–5 min');
+    T.ok(/delete gb\.slots\.trinket1; delete gb\.slots\.trinket2;\n  const x = T\.extraOf\(id\); if \(x\) \{[^\n]*consumables\[x\.key\]\.on = true; base\.consumables\[x\.key\]\.ownDamage = false; \}[^\n]*\n(  else if \(T\.pairOf\(id\)\) \{[^\n]*gb\.slots\.trinket1 = \{ id: p\.ids\[0\] \}; gb\.slots\.trinket2 = \{ id: p\.ids\[1\] \}; \}[^\n]*\n)?  else if \(id\) gb\.slots\.trinket1 = \{ id: id \};/.test(run) && /const LENGTHS = \[60, 120, 180, 240, 300\]/.test(run), 'trinkets.js: both slots empty, the trinket in the first (2026-12-15: a consumable trinket: its toggle on, without its own hits); 1–5 min');
     if (!tj) { T.warn('trinkets.json not measured yet'); return; }
     T.group('round 306: trinkets.json');
     var J = JSON.parse(tj), M = J.combos[J.main], keys = Object.keys(WL.PRE_RAID_BIS);
@@ -93,6 +93,6 @@
       a.forEach(function (r, i) { n++; var q = p[i]; if (q[0] !== r.id || Math.abs(q[1] - r.gen.dps) > 0.0501 || Math.abs(q[3] - r.ideal.dps) > 0.0501 || !!q[5] !== !!r.ideal.label) diff++; });
     }); });
     if (diff) T.warn('data.json is older than trinkets.json (' + diff + ' of ' + n + ' rows differ: node data.js trinkets && node build.js)'); else T.ok(true, n + ' rows = trinkets.json');
-    T.ok(pool.every(function (r) { var it = D.items[r.id]; return it && it.name === (WL.ITEMS[r.id] || L.EXTRA[r.id]).name && (it.icon != null || /^data:image\//.test(it.img || '')); }), 'every trinket has its name and icon in data.json (2026-12-15: the dragonling its own image)');
+    T.ok(pool.every(function (r) { if (r.pair) return r.pair.ids.every(function (i) { return D.items[i] && D.items[i].name === WL.ITEMS[i].name; }) && D.trinkets.meta[r.id] && D.trinkets.meta[r.id].pair.join() === r.pair.ids.join(); var it = D.items[r.id]; return it && it.name === (WL.ITEMS[r.id] || L.EXTRA[r.id]).name && (it.icon != null || /^data:image\//.test(it.img || '')); }), 'every trinket has its name and icon in data.json (2026-12-15: the dragonling its own image; round 366: a pair row its two items)');
   });
 })();
