@@ -3,6 +3,10 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v273
+- **Four new Phase 1 raid items** in the gear builder (bosses not known yet): Legion Commander Mantle (shoulder: 16 spell damage, 19 Intellect), Grips of Tortured Worlds (hands: 11 spell damage, 1.5% crit, 23 Intellect, −15 Spirit), Defiance Waistcord (waist: 11 spell damage, 1% crit, 12 Intellect, 19 Spirit) and Drape of the Black March (back: 9 spell damage, 1.5% crit, 6 Intellect; Hyjal Summit by its look). All lean toward healing: none makes a BiS list (each is 3–28 DPS below the item it would replace).
+- BiS page: they appear among the Phase 1 alternatives. Default DPS unchanged.
+
 ## v272
 - **Wild God's Blessing** (Hyjal Summit, Valdrus Blackthorne) is in the gear builder: +53 spell damage against Beasts (set the boss type to Beast).
 - **Bark of the Scale and Shard of the Scale** follow their new Wowhead tooltips: each gives +33 spell damage against Dragonkin, and worn together their Scale of the Gods bonus adds 53 more (119 in all). Bark of the Scale no longer restores health.

@@ -7,8 +7,9 @@
     var Q = ['poor', 'common', 'uncommon', 'rare', 'epic', 'legendary', 'artifact', 'heirloom'];
     T.group('the list');
     T.ok(WL.ITEM_DB && WL.ITEM_DB.count === ids.length && ids.length > 1000, WL.ITEM_DB.count + ' items, collected ' + WL.ITEM_DB.collected);
-    // 2026-12-17 (round 364, item scan): Felbrand (278985) really has −10 Spirit (its Wowhead tooltip); the one negative stat allowed
-    var NEG_OK = { 278985: 'spi' };
+    // 2026-12-17 (round 364, item scan): Felbrand (278985) really has −10 Spirit (its Wowhead tooltip); the negative stats allowed
+    // 2026-12-18 (round 367): Grips of Tortured Worlds (278923) has −15 Spirit (its Wowhead tooltip), the same exception
+    var NEG_OK = { 278985: 'spi', 278923: 'spi' };
     var bad = ids.filter(function (id) {
       var it = I[id], st = it.stats || {};
       return !/^\d+$/.test(id) || !it.name || !WL.GEAR_SLOTS.some(function (s) { return s.fits.indexOf(it.slot) >= 0; }) || Q.indexOf(it.quality) < 0 ||

@@ -241,6 +241,10 @@ RAID_LINKED[278990] = ['Barrow Deeps', 'Drop: Umbrinoth'];
 // Item scan 2026-12-17 (Xn: "check wowhead items as well"): three more that Wowhead's list pages leave out (found by item number,
 // Wowhead tooltips): Circlet of Preserved Moments (278940), Legwraps of Gathering Flame (278970) and Felbrand (278985). No source
 // on Wowhead yet, so their raid stays 'Pending' (round 333).
+// Round 367 (2026-12-18, a hotfix build): four more found by item number, their raw records written from their Wowhead Forever
+// tooltips: Legion Commander Mantle (278922), Grips of Tortured Worlds (278923, −15 Spirit), Defiance Waistcord (278986) and
+// Drape of the Black March (278917). Wowhead names no source yet: the three without raid art stay 'Pending'; the Drape's
+// Hyjal Summit icon art puts it in Hyjal Summit (RAID_ART), with no boss.
 FROM_FIX[278254] = 'Drop: Time-Lost Battalion';   // item scan 2026-12-11: Footwraps of the Fallen Watch (Wowhead's Hyjal loot guide; Wowhead's own drop list names no boss)
 FROM_FIX[278463] = 'Drop: Kathris';          // 2026-12-12, Xn: Shriekstep Slippers are from Kathris (see RAID_GUIDE)
 FROM_FIX[278964] = 'Drop: Darlissa'; FROM_FIX[278981] = 'Drop: Sonya Darkhallow';   // round 362 (see RAID_GUIDE)
