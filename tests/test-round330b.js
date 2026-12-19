@@ -88,9 +88,9 @@
   T.run('round 330b: Soul Harvesting — the page', function () {
     T.group('round 330b: the page');
     function get(u) { try { var x = new XMLHttpRequest(); x.open('GET', u, false); x.send(); return x.status === 200 || x.status === 0 ? x.responseText : null; } catch (e) { return null; } }
-    var idx = get('../index.html'), nw = get('../new.html'), app = get('../app/app.js'), col = get('../app/new/column.js');
+    var idx = get('../classic.html'), nw = get('../index.html'), app = get('../app/app.js'), col = get('../app/new/column.js');
     if (!idx || !app) { T.ok(true, 'the page files cannot be read here: skipped'); return; }
-    T.ok(/id="soulHarvestEvery"/.test(idx) && /id="soulHarvestEvery"/.test(nw || ''), 'the setting is on both layouts (index.html, new.html)');
+    T.ok(/id="soulHarvestEvery"/.test(idx) && /id="soulHarvestEvery"/.test(nw || ''), 'the setting is on both layouts (classic.html, index.html)');
     T.ok(app.indexOf("['soulHarvestEvery', 'fight', 'soulHarvestEvery']") >= 0, 'app.js saves and loads it');
     T.ok(/soulHarvestEvery: 'soulHarvestEvery'/.test(col || ''), 'the new layout lists it among the fight settings');
     T.ok(/soulHarvesting: \['cond'/.test(app), 'the talent is marked "only with a setting", no longer "not simulated"');

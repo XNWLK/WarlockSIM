@@ -104,9 +104,9 @@
       T.ok(d.gm === 'maxBis' && mg.gm === 'maxBis' && !mg.gear && !mg.gb, 'a share link of Max Pre-BiS: gm in the differences, no gear section when merged back');
     }
 
-    T.group('the page (index.html, app/app.js)');
-    var html = src('../index.html'), app = src('../app/app.js');
-    if (!html || !app) { T.warn('index.html / app/app.js not readable (file://)'); return; }
+    T.group('the page (classic.html, app/app.js)');
+    var html = src('../classic.html'), app = src('../app/app.js');
+    if (!html || !app) { T.warn('classic.html / app/app.js not readable (file://)'); return; }
     var bar = (html.match(/aria-label="Gear preset">([\s\S]*?)<\/span>/) || [])[1] || '';
     var order = (bar.match(/data-qgear="(\w+)"/g) || []).map(function (s) { return s.replace(/.*="|"/g, ''); });
     T.eq(order.join(','), 'p1bis,prebis,maxbis,custom', 'the quick setup\'s gear buttons: Phase 1 BiS (round 334), Realistic Pre-BiS, Max Pre-BiS, Custom');

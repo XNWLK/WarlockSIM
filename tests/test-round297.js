@@ -1,7 +1,7 @@
 // Round 297 tests — "What should I get next?" (user): the best single upgrades for the gear in the gear builder.
 //  * app/next-gear.js: the item pool (phase, raid, side, source, not worn), the gear with one item put on (enchants, two-handers),
 //    pair rules, the ranking by stat weights, the upgrade rule (> 0.5 DPS and > 2 SE), the order, and the runner (a made-up pool).
-//  * app/app.js + index.html: the fold in the gear builder card.
+//  * app/app.js + classic.html: the fold in the gear builder card.
 //  * app/sim-pool.js: job ids count on over the runs (a stopped run's late answer is never taken for a new job's).
 (function () {
   function src(path) { try { var x = new XMLHttpRequest(); x.open('GET', path, false); x.send(); return x.status === 200 || x.status === 0 ? x.responseText : ''; } catch (e) { return ''; } }
@@ -144,10 +144,10 @@
 
   T.run('round 297: the page', function () {
     T.group('round 297: the fold in the gear builder card');
-    var ht = src('../index.html'), ap = src('../app/app.js'), sp = src('../app/sim-pool.js');
+    var ht = src('../classic.html'), ap = src('../app/app.js'), sp = src('../app/sim-pool.js');
     if (!ht || !ap) { T.warn('page sources not readable here (file://)'); return; }
-    T.ok(/<section class="card gearcard" id="gear"[\s\S]*<details class="gbopt" id="gbNext"><summary>What should I get next\?/.test(ht), 'index.html: the fold is in the gear builder card');
-    T.ok(/app\/gear-builder\.js"><\/script>\s*<script src="app\/next-gear\.js"><\/script>\s*<script src="app\/app\.js">/.test(ht), 'index.html loads app/next-gear.js before app/app.js');
+    T.ok(/<section class="card gearcard" id="gear"[\s\S]*<details class="gbopt" id="gbNext"><summary>What should I get next\?/.test(ht), 'classic.html: the fold is in the gear builder card');
+    T.ok(/app\/gear-builder\.js"><\/script>\s*<script src="app\/next-gear\.js"><\/script>\s*<script src="app\/app\.js">/.test(ht), 'classic.html loads app/next-gear.js before app/app.js');
     T.ok(/if \(ngRunning \|\| running \|\| batchRunning \|\| chartRunning \|\| quickRunning \|\| gbCmpRunning \|\| gbOptRunning \|\| lenRunning\)/.test(ap) && /ngRunning = chartRunning = true/.test(ap) && /ngRunning = chartRunning = false/.test(ap), 'app.js: one run at a time on the worker pool');
     T.ok(/data-ngwear/.test(ap) && /gbPutOn\(p\[0\], p\[1\]\)/.test(ap) && /function gbPutOn\(slot, id\)[\s\S]{0,200}gbChanged\(/.test(ap), 'app.js: "Put it on" is the item list\'s own');
     T.ok(/\[data-gpick\],\[data-gslot\],\[data-gitem\]/.test(ap), 'app.js: the rows show the item tooltip');

@@ -90,8 +90,8 @@
 
   T.run('round 172: the editor page', function () {
     var src = '';
-    try { var x = new XMLHttpRequest(); x.open('GET', '../index.html', false); x.send(); src = x.responseText; } catch (e) { /* file:// */ }
-    if (!src) { T.warn('index.html could not be read (file://)'); return; }
+    try { var x = new XMLHttpRequest(); x.open('GET', '../classic.html', false); x.send(); src = x.responseText; } catch (e) { /* file:// */ }
+    if (!src) { T.warn('classic.html could not be read (file://)'); return; }
     var at = function (s) { return src.indexOf(s); };
     T.ok(/<details class="edcol" id="edSimpleBox" open><summary>Simple /.test(src), '"Simple": open by default');
     T.ok(/<details class="edcol edrules" id="edRulesBox" open><summary>Advanced \(APL\) /.test(src), '"Advanced (APL)": open by default');

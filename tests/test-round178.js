@@ -3,8 +3,8 @@
 (function () {
   T.run('round 178: nothing moves when content changes', function () {
     var get = function (p) { try { var x = new XMLHttpRequest(); x.open('GET', p, false); x.send(); return x.responseText; } catch (e) { return ''; } };
-    var src = get('../index.html'), app = get('../app/app.js');
-    if (!src || !app) { T.warn('index.html / app.js could not be read (file://)'); return; }
+    var src = get('../classic.html'), app = get('../app/app.js');
+    if (!src || !app) { T.warn('classic.html / app.js could not be read (file://)'); return; }
     var has = function (s, t) { return (t || src).indexOf(s) >= 0; };
     T.ok(has('<div class="dwrap">\' + detail(r)', app) && has('<div class="dwrap">\' + detail(x)', app) && has('.dwrap { width: 0; min-width: 100%; }'), 'a build\'s details do not size the table\'s columns (rows jumped per tab)');
     T.ok(has('.simbar { flex-wrap: nowrap; }') && has('flex: 1 1 420px; min-width: 0; font-size: 12px; white-space: nowrap; overflow: hidden;'), 'the Sim bar is one line; its status has a fixed share and trims itself');

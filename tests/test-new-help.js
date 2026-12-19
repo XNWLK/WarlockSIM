@@ -1,19 +1,19 @@
-// Tests of app/new/help.js ("help text behind ⓘ": long help notes of new.html show their first sentence, the rest opens
-// with a "ⓘ more" button). Static checks of the files (read as text), then a live check with new.html in a frame of this
+// Tests of app/new/help.js ("help text behind ⓘ": long help notes of index.html show their first sentence, the rest opens
+// with a "ⓘ more" button). Static checks of the files (read as text), then a live check with index.html in a frame of this
 // page (1400 x 900; browser over http only, like test-new-layout-live.js). The live check writes no storage.
 (function () {
   function get(path) { try { var x = new XMLHttpRequest(); x.open('GET', path, false); x.send(); return { ok: x.status === 200 || x.status === 0, text: x.responseText || '' }; } catch (e) { return { ok: false, text: '' }; } }
 
   T.run('help text behind ⓘ: files', function () {
     T.group('new layout: help notes (static)');
-    var js = get('../app/new/help.js'), css = get('../app/new/help.css'), nw = get('../new.html'), idx = get('../index.html');
+    var js = get('../app/new/help.js'), css = get('../app/new/help.css'), nw = get('../index.html'), idx = get('../classic.html');
     var shell = get('../app/new/html/00-shell.html');
-    if (!js.ok || !js.text || !nw.text) { T.warn('app/new/help.js or new.html not readable here (file://)', ''); return; }
+    if (!js.ok || !js.text || !nw.text) { T.warn('app/new/help.js or index.html not readable here (file://)', ''); return; }
     T.ok(css.ok && /\.hx-tog/.test(css.text), 'app/new/help.css is there and styles the button (.hx-tog)');
     var head = (nw.text.split(/<\/head>/i)[0] || '');
-    T.ok(/<script src="app\/new\/help\.js" defer><\/script>/.test(head), 'new.html loads app/new/help.js in its head, deferred (it starts after app/new/boot.js)');
+    T.ok(/<script src="app\/new\/help\.js" defer><\/script>/.test(head), 'index.html loads app/new/help.js in its head, deferred (it starts after app/new/boot.js)');
     T.ok(/<script src="app\/new\/help\.js" defer>/.test(shell.text), 'the tag comes from app/new/html/00-shell.html');
-    T.ok(!/help\.(js|css)/.test(idx.text), 'index.html (the classic page) does not load it');
+    T.ok(!/help\.(js|css)/.test(idx.text), 'classic.html (the classic page) does not load it');
     T.ok(/N\.module\('help'/.test(js.text), 'it registers the module \'help\' (WL.NEWUI.module)');
     T.ok(/new MutationObserver/.test(js.text) && /takeRecords\(\)/.test(js.text) && /setTimeout\(pass/.test(js.text),
       'a MutationObserver asks for throttled passes, which drop their own mutations (takeRecords)');
@@ -28,11 +28,11 @@
   var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   var SITE = (function () { try { return new URL('../', document.currentScript.src).href; } catch (e) { return '../'; } })();
 
-  T.async('help text behind ⓘ: live on new.html', function (done) {
+  T.async('help text behind ⓘ: live on index.html', function (done) {
     var f = document.createElement('iframe');
     f.style.cssText = 'position:absolute;left:-9999px;top:0;width:1400px;height:900px;border:0'; f.setAttribute('aria-hidden', 'true');
     document.body.appendChild(f);
-    f.src = SITE + 'new.html';
+    f.src = SITE + 'index.html';
     (async function () {
       T.group('new layout: help notes (live)');
       var w = null, t0 = Date.now();
@@ -43,7 +43,7 @@
           if (x.document.readyState === 'complete' && x.WL && x.WL.APP && x.WL.NEWUI && x.WL.NEWUI.phase === 'ready' && x.WL.APP.results.length && !x.WL.APP.running) w = x;
         } catch (e) { }
       }
-      T.ok(!!w, 'new.html opens in a frame and gets ready'); if (!w) return;
+      T.ok(!!w, 'index.html opens in a frame and gets ready'); if (!w) return;
       await sleep(800);
       var N = w.WL.NEWUI, H = N.helpFold, d = w.document;
       T.ok(N.modules().indexOf('help') >= 0 && !!H, 'the module \'help\' runs (WL.NEWUI.helpFold)');
@@ -81,7 +81,7 @@
       var shortOnes = Array.prototype.filter.call(d.querySelectorAll(H.SELECTOR), function (b) { return b.textContent.replace(/\s+/g, ' ').trim().length < 140; });
       T.ok(shortOnes.length && !shortOnes.some(function (b) { return b.classList.contains('hx'); }), 'short notes (under 140 characters) are not folded (' + shortOnes.length + ')');
       T.ok(!blocks.some(function (b) { return b.closest('tbody, thead, button, label, summary'); }), 'nothing folded inside a table body, button, label or summary');
-      T.ok(!N.errors.length, 'no errors on new.html (WL.NEWUI.errors empty)', JSON.stringify(N.errors).slice(0, 300));
+      T.ok(!N.errors.length, 'no errors on index.html (WL.NEWUI.errors empty)', JSON.stringify(N.errors).slice(0, 300));
     })().catch(function (e) { T.ok(false, 'help notes live test stopped', String(e && e.stack || e)); }).then(function () { try { f.remove(); } catch (e) { } done(); });
   });
 })();

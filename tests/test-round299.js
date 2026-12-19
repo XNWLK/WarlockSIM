@@ -3,7 +3,7 @@
 //  * app/armory.js: links, reading the page source, gear / enchants / stone / race / talents, build match, sheet comparison, the
 //    bookmark's code (#armory=), the relay client (off).
 //  * tools/armory-relay.js: the same trimming, the link check, the origin check.
-//  * index.html / app/app.js: the dialog and its ways in. The character here is made up.
+//  * classic.html / app/app.js: the dialog and its ways in. The character here is made up.
 (function () {
   function src(path) { try { var x = new XMLHttpRequest(); x.open('GET', path, false); x.send(); return x.status === 200 || x.status === 0 ? x.responseText : ''; } catch (e) { return ''; } }
   function thrown(fn) { try { fn(); } catch (e) { return e; } return null; }
@@ -260,8 +260,8 @@
 
   T.run('round 299: page', function () {
     T.group('round 299: the page');
-    var h = src('../index.html'), a = src('../app/app.js');
-    if (!h || !a) { T.warn('index.html / app.js not readable here (file://)'); return; }
+    var h = src('../classic.html'), a = src('../app/app.js');
+    if (!h || !a) { T.warn('classic.html / app.js not readable here (file://)'); return; }
     T.eq((h.match(/data-armopen/g) || []).length, 3, 'three buttons: quick setup, gear builder, import / output');
     ['armDlg', 'armLink', 'armGo', 'armOpen', 'armMsg', 'armText', 'armMark', 'armOut', 'armClose'].forEach(function (id) { T.ok(h.indexOf('id="' + id + '"') > 0, '#' + id); });
     T.ok(h.indexOf('<script src="app/armory.js"></script>') < h.indexOf('<script src="app/app.js"></script>') && h.indexOf('app/armory.js') > 0, 'app/armory.js is loaded before app/app.js');

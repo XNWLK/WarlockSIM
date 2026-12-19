@@ -124,9 +124,9 @@
     } else T.warn('app/next-gear.js or app/gear-builder.js not loaded');
 
     T.group('round 342: the pages');
-    var app = src('../app/app.js'), ng = src('../app/next-gear.js'), col = src('../app/new/column.js'), ls = src('../app/layout-switch.js'), html = src('../index.html'), nhtml = src('../new.html'), part = src('../app/new/html/50-column.html'), mech = src('../MECHANICS.md'), sim = src('../engine/sim.js');
+    var app = src('../app/app.js'), ng = src('../app/next-gear.js'), col = src('../app/new/column.js'), ls = src('../app/layout-switch.js'), html = src('../classic.html'), nhtml = src('../index.html'), part = src('../app/new/html/50-column.html'), mech = src('../MECHANICS.md'), sim = src('../engine/sim.js');
     if (!app || !html || !nhtml || !mech) { T.warn('the page files are not readable (file://)'); return; }
-    [['index.html', html], ['new.html', nhtml], ['app/new/html/50-column.html', part]].forEach(function (x) {
+    [['classic.html', html], ['index.html', nhtml], ['app/new/html/50-column.html', part]].forEach(function (x) {
       var m = x[1].match(/<label class="c" for="o_itemSummons" title="([^"]*)"><input id="o_itemSummons" type="checkbox"> ([^<]*)<\/label>/);
       T.ok(m && /Count item summons/.test(m[2]) && /Book of the Dead/.test(m[1]) && /Zarla's Snack Pouch/.test(m[1]) && /Off by default/.test(m[1]), x[0] + ': "' + (m ? m[2] : '?') + '" with its hover text');
       var opt = x[1].indexOf('<legend>Options</legend>'), at = x[1].indexOf('id="o_itemSummons"'), dot = x[1].indexOf('id="o_dotEnd"');

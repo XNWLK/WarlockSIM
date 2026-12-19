@@ -1,3 +1,6 @@
+// Round 370 (Xn): the new layout is the only one on the site. Both buttons (#layoutSwitch) are gone and index.html's head
+// script moves every visitor on to new.html (the classic page stays only on a local server, for us). With no button
+// this file does nothing on either page (no click, no popup); it is kept with the classic layout for later.
 // Layout switch (round 323, plan 1.9): one button in the header of both pages. index.html (the classic layout) has
 // "Try the new layout", new.html has "Classic layout". A click remembers the pick in this browser ('wfs.layoutPick':
 // 'new' or 'classic') and opens the other page with the settings as you have them now (as a share link's "#share=…"

@@ -2,8 +2,8 @@
 (function () {
   T.run('round 176: the layout editor', function () {
     var get = function (p) { try { var x = new XMLHttpRequest(); x.open('GET', p, false); x.send(); return x.responseText; } catch (e) { return ''; } };
-    var src = get('../index.html'), app = get('../app/app.js');
-    if (!src || !app) { T.warn('index.html / app.js could not be read (file://)'); return; }
+    var src = get('../classic.html'), app = get('../app/app.js');
+    if (!src || !app) { T.warn('classic.html / app.js could not be read (file://)'); return; }
     var has = function (s, t) { return (t || src).indexOf(s) >= 0; };
     T.ok(has('id="layoutBtn"') && src.indexOf('id="layoutBtn"') < src.indexOf('</header>'), 'a "Layout" button in the header');
     T.ok(has('<dialog id="layoutDlg"') && has('id="ly_left"') && has('id="ly_right"') && has('id="ly_stack"') && has('id="layoutReset"'), 'the editor: wide screens left / right, narrower windows one list, back to the default');

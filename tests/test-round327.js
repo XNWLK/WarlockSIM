@@ -6,7 +6,7 @@
 //  * WL.talentHitCrit (app/app.js): Suppression's hit, Malevolence's Shadow crit (none when the sheet crit already includes
 //    talents), the one-spell crit talents — the engine's own values (WL.talentValue).
 //  * The talents on show: the Stats panel's Hit % / Crit % rows and its note, the per-build "Stats used in the fight" table
-//    (a "Crit % of Shadow spells" row), new.html's "Stats used" chips (Crit … · Shadow …).
+//    (a "Crit % of Shadow spells" row), index.html's "Stats used" chips (Crit … · Shadow …).
 // In the browser only (frames of this page, same origin); nothing the frames do is saved (their localStorage writes are
 // switched off once the page is ready).
 (function () {
@@ -29,7 +29,7 @@
       try {
         var w = f.contentWindow;
         if (w.document === old || w.document.readyState !== 'complete' || !w.WL || !w.WL.APP) continue;
-        if (!w.WL.APP.results.length || w.WL.APP.running || (/new\.html$/.test(page) && (!w.WL.NEWUI || w.WL.NEWUI.phase !== 'ready'))) continue;
+        if (!w.WL.APP.results.length || w.WL.APP.running || (/index\.html$/.test(page) && (!w.WL.NEWUI || w.WL.NEWUI.phase !== 'ready'))) continue;
         w.Storage.prototype.setItem = function () { };              // this frame saves nothing (the tester's settings stay)
         await sleep(500);
         return w;
@@ -91,14 +91,14 @@
   T.async('round 327: the crit option and the hit / crit talents, live', function (done) {
     var f = frame();
     (async function () {
-      var wI = await open(f, 'index.html');
-      T.ok(!!wI, 'index.html opens in a frame and gets ready');
-      if (wI) checkPage(wI, 'index.html');
-      var wN = await open(f, 'new.html');
-      T.ok(!!wN, 'new.html opens in a frame and gets ready');
+      var wI = await open(f, 'classic.html');
+      T.ok(!!wI, 'classic.html opens in a frame and gets ready');
+      if (wI) checkPage(wI, 'classic.html');
+      var wN = await open(f, 'index.html');
+      T.ok(!!wN, 'index.html opens in a frame and gets ready');
       if (!wN) return;
-      checkPage(wN, 'new.html');
-      T.group('round 327 (new.html): the "Stats used" chips');
+      checkPage(wN, 'index.html');
+      T.group('round 327 (index.html): the "Stats used" chips');
       var A = wN.WL.APP;
       // round 334: the top row is no longer Wrack DS (Phase 1 BiS: Shadow Demo leads) — its row is selected for the chips
       var wrMain = A.mainRow && A.mainRow('wrack_ds'); if (wrMain && wN.WL.NEWUI.sel !== A.id(wrMain)) { wN.WL.NEWUI.select(A.id(wrMain)); await sleep(600); }
@@ -114,7 +114,7 @@
       T.ok(/Suppression 5\/5/.test(hit.title), 'the Hit chip\'s title names Suppression and its points', hit.title);
       var meta = crit.parentNode.querySelector('.meta');
       T.ok(meta && !/crit before talents/.test(meta.textContent), 'no "(crit before talents)" under the chips', meta && meta.textContent);
-      T.eq((wN.WL.NEWUI.errors || []).length, 0, 'new.html: no errors (WL.NEWUI.errors)');
+      T.eq((wN.WL.NEWUI.errors || []).length, 0, 'index.html: no errors (WL.NEWUI.errors)');
     })().catch(function (e) { T.ok(false, 'round 327 live test stopped', String(e && e.stack || e)); }).then(function () {
       try { f.remove(); } catch (e) { }
       done();

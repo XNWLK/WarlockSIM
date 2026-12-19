@@ -3,7 +3,7 @@
 (function () {
   T.async('round 189: Build Scaling is shown on a first visit', function (done) {
     var D = WL.DEFAULT_SCALING, html = '', app = '';
-    try { var z = new XMLHttpRequest(); z.open('GET', '../index.html', false); z.send(); html = z.responseText; } catch (e) { /* file:// */ }
+    try { var z = new XMLHttpRequest(); z.open('GET', '../classic.html', false); z.send(); html = z.responseText; } catch (e) { /* file:// */ }
     try { var y = new XMLHttpRequest(); y.open('GET', '../app/app.js', false); y.send(); app = y.responseText; } catch (e) { /* file:// */ }
     T.group('the page');
     if (html && app) {
@@ -14,7 +14,7 @@
       T.ok(/function startUp\(\) \{ var sh = useShipped\(\); shippedScaling\(\);/.test(app), 'drawn at start-up');
       var m = /var CH_SCALE_DEF = (\{[^;]*\});/.exec(app), def = m ? JSON.parse(m[1].replace(/'/g, '"').replace(/(\w+):/g, '"$1":')) : null;
       T.eq(JSON.stringify(D && D.def), JSON.stringify(def), 'made with the chart\'s default top level');
-    } else T.warn('index.html / app.js could not be read (file://)');
+    } else T.warn('classic.html / app.js could not be read (file://)');
 
     T.group('data/default-scaling.js');
     if (!D) { T.ok(false, 'data/default-scaling.js is loaded'); done(); return; }

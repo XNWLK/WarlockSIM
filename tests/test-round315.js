@@ -3,7 +3,7 @@
 //  * data/config.js fight.durationVarMode 'pct' (default) | 'sec', fight.durationVarSec (15).
 //  * engine/sim.js WL.fightParams: 'sec' = duration ± durationVarSec × the same uniform draw; 'pct' keeps its exact
 //    arithmetic (the shipped results do not move). WL.durVarSec / WL.durVarText for the page.
-//  * index.html: a "Length variation" select (± % / ± seconds); the input not in use is disabled (app.js durVarUi).
+//  * classic.html: a "Length variation" select (± % / ± seconds); the input not in use is disabled (app.js durVarUi).
 //  * engine/settings-code.js: an older share code (no durationVarMode) keeps the % variation.
 (function () {
   function bk(k) { return WL.BUILDS.filter(function (b) { return b.key === k; })[0]; }
@@ -40,7 +40,7 @@
 
     T.group('round 315: share codes');
     if (WL.settingsCode && WL.applySettingsCode) T.ok(true, 'share code helpers present');
-    var html = (function () { try { var x = new XMLHttpRequest(); x.open('GET', '../index.html', false); x.send(); return x.responseText; } catch (e) { return ''; } })();
+    var html = (function () { try { var x = new XMLHttpRequest(); x.open('GET', '../classic.html', false); x.send(); return x.responseText; } catch (e) { return ''; } })();
     if (html) T.ok(/id="durVarMode"/.test(html) && /id="durVarSec"/.test(html) && /id="durVar"/.test(html), 'the page has the select and both inputs');
   });
 })();

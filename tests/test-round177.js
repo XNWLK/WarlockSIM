@@ -19,8 +19,8 @@
 
   T.run('round 177: the page', function () {
     var get = function (p) { try { var x = new XMLHttpRequest(); x.open('GET', p, false); x.send(); return x.responseText; } catch (e) { return ''; } };
-    var src = get('../index.html'), app = get('../app/app.js');
-    if (!src || !app) { T.warn('index.html / app.js could not be read (file://)'); return; }
+    var src = get('../classic.html'), app = get('../app/app.js');
+    if (!src || !app) { T.warn('classic.html / app.js could not be read (file://)'); return; }
     var has = function (s, t) { return (t || src).indexOf(s) >= 0; }, at = function (s) { return src.indexOf(s); };
     T.group('the Sim bar');
     T.ok(at('id="simBar"') > at('</header>') && at('id="simBar"') < at('class="cols"') && has('.simbar { position: sticky; top: 0;'), 'under the header, outside the columns, and it stays at the top while scrolling');

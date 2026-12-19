@@ -121,9 +121,9 @@
 
     T.group('the page checkbox');
     function src(path) { try { var x = new XMLHttpRequest(); x.open('GET', path, false); x.send(); return x.status === 200 || x.status === 0 ? x.responseText : ''; } catch (e) { return ''; } }
-    var html = src('../index.html'), app = src('../app/app.js');
-    if (!html || !app) { T.warn('index.html / app/app.js not readable here (file://)'); return; }
-    T.ok(/<input id="channelEndDelayMs"[^>]*><\/label>\s*<label class="c" for="o_clipReact" title="On: cutting a channel[^"]*channel end delay[^"]*Off: the channel is cut exactly on the tick[^"]*"><input id="o_clipReact" type="checkbox"> Reaction before cutting a channel short<\/label>/.test(html), 'index.html: the checkbox right after the Channel end delay field, with its tooltip');
+    var html = src('../classic.html'), app = src('../app/app.js');
+    if (!html || !app) { T.warn('classic.html / app/app.js not readable here (file://)'); return; }
+    T.ok(/<input id="channelEndDelayMs"[^>]*><\/label>\s*<label class="c" for="o_clipReact" title="On: cutting a channel[^"]*channel end delay[^"]*Off: the channel is cut exactly on the tick[^"]*"><input id="o_clipReact" type="checkbox"> Reaction before cutting a channel short<\/label>/.test(html), 'classic.html: the checkbox right after the Channel end delay field, with its tooltip');
     T.ok(/\['o_clipReact', 'fight', 'clipReaction'\]/.test(app), 'app/app.js: the checkbox reads and writes fight.clipReaction (boxFields)');
     T.ok(/'channelEndDelayMs', 'o_clipReact',[^\]]*\]\.indexOf\(t\.id\) >= 0\) \$\('encPreset'\)\.value = ''/.test(app), 'changing it clears the encounter preset shown');
     var pres = app.match(/^ {4}\w+: +\{ duration: [^\n]*$/mg) || [];

@@ -61,11 +61,11 @@
     T.eq(ac.combat.levelResist.on, true, 'applied to the page: the setting is on');
 
     T.group('round 336: the pages');
-    var app = src('../app/app.js'), ls = src('../app/layout-switch.js'), html = src('../index.html'), nhtml = src('../new.html'), mech = src('../MECHANICS.md');
+    var app = src('../app/app.js'), ls = src('../app/layout-switch.js'), html = src('../classic.html'), nhtml = src('../index.html'), mech = src('../MECHANICS.md');
     if (!app || !ls || !html || !nhtml || !mech) { T.warn('the page files are not readable (file://)'); return; }
     T.ok(/l: WL\.shareDefaults \? WL\.shareDefaults\(\)\.l : false/.test(ls), 'the layout switch carries l too');
     T.ok(/p = WL\.sharePayload\(WL\.settingsSnapshot\(c\)\)/.test(app) && /var snap = WL\.shareSnapshot\(p\)/.test(app), 'the page makes and opens links through WL.sharePayload / WL.shareSnapshot');
-    [['index.html', html], ['new.html', nhtml]].forEach(function (x) {
+    [['classic.html', html], ['index.html', nhtml]].forEach(function (x) {
       var m = x[1].match(/<label class="c" for="o_levelRes" title="([^"]*)">/);
       T.ok(m && /Off by default\./.test(m[1]), x[0] + ': the setting\'s hover text says it is off by default');
       T.ok(/<input id="o_levelRes" type="checkbox">/.test(x[1]) && !/<input id="o_levelRes" type="checkbox" checked/.test(x[1]), x[0] + ': the box is not checked in the page itself');

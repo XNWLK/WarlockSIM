@@ -115,8 +115,8 @@
   T.run('round 305: the texts', function () {
     function src(path) { try { var x = new XMLHttpRequest(); x.open('GET', path, false); x.send(); return x.status === 200 || x.status === 0 ? x.responseText : ''; } catch (e) { return ''; } }
     T.group('page and MECHANICS.md');
-    var app = src('../app/app.js'), ix = src('../index.html'), md = src('../MECHANICS.md');
-    if (!app || !ix || !md) { T.warn('index.html / app/app.js / MECHANICS.md not readable here (file://)'); return; }
+    var app = src('../app/app.js'), ix = src('../classic.html'), md = src('../MECHANICS.md');
+    if (!app || !ix || !md) { T.warn('classic.html / app/app.js / MECHANICS.md not readable here (file://)'); return; }
     T.ok(/<option value="doom">when the first Bane of Doom explodes \(earlier if waiting would cost a use\)<\/option>/.test(ix), 'the option');
     var RULE = 'A cooldown for which waiting would cost more than a quarter of a use before the expected end of the fight (the fight length setting) is used earlier instead, right before the first filler cast, once your opening DoTs are up. Example: at 180 s';
     T.ok(ix.indexOf(RULE) > 0 && md.indexOf(RULE) > 0, 'the hover text and MECHANICS.md explain the rule with its example');

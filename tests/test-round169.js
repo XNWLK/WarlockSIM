@@ -3,8 +3,8 @@
 (function () {
   T.run('round 169: the build list comes first', function () {
     var src = '';
-    try { var x = new XMLHttpRequest(); x.open('GET', '../index.html', false); x.send(); src = x.responseText; } catch (e) { /* file:// */ }
-    if (!src) { T.warn('index.html could not be read (file://)'); return; }
+    try { var x = new XMLHttpRequest(); x.open('GET', '../classic.html', false); x.send(); src = x.responseText; } catch (e) { /* file:// */ }
+    if (!src) { T.warn('classic.html could not be read (file://)'); return; }
     var at = function (s) { return src.indexOf(s); };
     T.ok(at('id="buildPanel"') > at('</header>') && at('id="buildPanel"') < at('id="settings"'), 'the build list sits right under the header, above the settings');
     // Round 177 (user): Sim! and the stat chips moved into the Sim bar right above the build list (it stays at the top).

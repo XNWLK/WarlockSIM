@@ -68,8 +68,8 @@
     });
     var app = '', html = '';
     try { var y = new XMLHttpRequest(); y.open('GET', '../app/app.js', false); y.send(); app = y.responseText; } catch (e) { /* file:// */ }
-    try { var z = new XMLHttpRequest(); z.open('GET', '../index.html', false); z.send(); html = z.responseText; } catch (e) { /* file:// */ }
-    if (!app || !html) { T.warn('app.js / index.html could not be read (file://)'); return; }
+    try { var z = new XMLHttpRequest(); z.open('GET', '../classic.html', false); z.send(); html = z.responseText; } catch (e) { /* file:// */ }
+    if (!app || !html) { T.warn('app.js / classic.html could not be read (file://)'); return; }
     T.group('drawn in both kinds of tree');
     T.eq((app.match(/'<div class="tgrid">' \+ talentArrows\(tr, /g) || []).length, 2, 'build details and the build editor (behind the icons: before the cells)');
     T.ok(/\.tarrow\.down::after \{[^}]*border-top-color: var\(--ta\)/.test(html) && /\.tarrow\.on \{ --ta: rgb\(var\(--tr/.test(html), 'a line with an arrow head, in the tree colour, brighter once the prerequisite has its points');

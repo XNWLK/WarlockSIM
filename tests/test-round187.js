@@ -4,8 +4,8 @@
   T.run('round 187: Build Scaling chart', function () {
     var app = '', html = '';
     try { var y = new XMLHttpRequest(); y.open('GET', '../app/app.js', false); y.send(); app = y.responseText; } catch (e) { /* file:// */ }
-    try { var z = new XMLHttpRequest(); z.open('GET', '../index.html', false); z.send(); html = z.responseText; } catch (e) { /* file:// */ }
-    if (!app || !html) { T.warn('app.js / index.html could not be read (file://)'); return; }
+    try { var z = new XMLHttpRequest(); z.open('GET', '../classic.html', false); z.send(); html = z.responseText; } catch (e) { /* file:// */ }
+    if (!app || !html) { T.warn('app.js / classic.html could not be read (file://)'); return; }
     T.group('the chart');
     T.ok(/<option value="scale"(?: selected)?>Build Scaling \(DPS by gear level\)<\/option>/.test(html), 'a chart type "Build Scaling" in the Chart list');
     T.ok(/Build Scaling · what each buff is worth<\/summary>/.test(html), 'named in the folded Charts title');

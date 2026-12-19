@@ -97,8 +97,8 @@
 
   T.run('round 319: the drop-downs (page source)', function () {
     var get = function (p) { try { var x = new XMLHttpRequest(); x.open('GET', p, false); x.send(); return x.responseText; } catch (e) { return ''; } };
-    var app = get('../app/app.js'), html = get('../index.html'), gt = get('../tools/gen-tooltips.js');
-    if (!app || !html) { T.warn('index.html / app.js could not be read (file://)'); return; }
+    var app = get('../app/app.js'), html = get('../classic.html'), gt = get('../tools/gen-tooltips.js');
+    if (!app || !html) { T.warn('classic.html / app.js could not be read (file://)'); return; }
     var has = function (s, t) { return t.indexOf(s) >= 0; };
     T.group('round 319: one drop-down per group');
     T.ok(has("blastedLands: 'Blasted Lands'", app) && has("rum: 'Rumsey Rum'", app) && !/[{,]\s*cortex:/.test(app.slice(app.indexOf('var CON_GROUPS'), app.indexOf('function tabCounts'))), 'the slots\' labels: Blasted Lands and Rumsey Rum (no \'cortex\' label)');

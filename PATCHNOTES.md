@@ -3,6 +3,10 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v276
+- **The new layout is the page now**, at the plain address [xnwlk.github.io/WarlockSIM](https://xnwlk.github.io/WarlockSIM/) (no file name). Old links to new.html still work and keep their settings. The classic layout and the buttons that switched between the two are gone. The Layout button still lets you arrange the page the way you like.
+- **Racials by fight length fixed:** the table had not been measured again after v274's new Demonology builds, so it showed both Demo builds 17–30 DPS too low (Shadow Demo, Human, 180 s: 1111.5, not 1088.9; the 2- and 3-target rows too). The main results did not change.
+
 ## v275
 - **Faster simulations:** about 11% faster per fight in the tools that build the BiS page, with exactly the same results (checked bit for bit on 695 different setups). The page's numbers and the BiS lists are unchanged.
 

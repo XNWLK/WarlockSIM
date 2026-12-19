@@ -4,8 +4,8 @@
 (function () {
   T.run('round 173 / 174: page columns and the editor grid', function () {
     var src = '';
-    try { var x = new XMLHttpRequest(); x.open('GET', '../index.html', false); x.send(); src = x.responseText; } catch (e) { /* file:// */ }
-    if (!src) { T.warn('index.html could not be read (file://)'); return; }
+    try { var x = new XMLHttpRequest(); x.open('GET', '../classic.html', false); x.send(); src = x.responseText; } catch (e) { /* file:// */ }
+    if (!src) { T.warn('classic.html could not be read (file://)'); return; }
     var at = function (s) { return src.indexOf(s); }, has = function (s) { return src.indexOf(s) >= 0; };
     T.ok(at('class="colmain"') < at('id="buildPanel"') && at('id="buildPanel"') < at('id="compare"') && at('id="charts"') < at('id="lenSheet"') && at('id="lenSheet"') < at('class="colside"'),
       'left (what the sim shows): builds, compare, charts, fight lengths');

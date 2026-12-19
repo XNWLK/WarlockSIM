@@ -123,7 +123,7 @@
       T.ok(!fbx || Math.abs(fbx.values.fbPerStack - 80 * c.pets.imp.spell.coef) < 1e-6, 'Firebolt: 80 × its coefficient a stack');
     }
     var get = function (p) { try { var x = new XMLHttpRequest(); x.open('GET', p, false); x.send(); return x.responseText; } catch (e) { return ''; } };
-    var app = get('../app/app.js'), idx = get('../index.html'), nw = get('../new.html');
+    var app = get('../app/app.js'), idx = get('../classic.html'), nw = get('../index.html');
     T.ok(/dragonling: 'Engineering: Arcanite Dragonling/.test(app), 'its own consumables group label');
     T.ok(/c\.explosive \|\| c\.guardian/.test(app) && /'arcaniteDragonling'\]/.test(app), 'a row on the cooldown timeline');
     T.ok(/flameBuffet: \['Flame Buffet \(Arcanite Dragonling\)'/.test(app), 'Flame Buffet in the uptime list (on the boss)');

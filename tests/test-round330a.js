@@ -126,7 +126,7 @@
     T.group('round 330: the page');
     if (typeof XMLHttpRequest === 'undefined' || typeof location === 'undefined' || !/^https?:$/.test(location.protocol)) return;
     function get(u) { var x = new XMLHttpRequest(); x.open('GET', u, false); x.send(); return x.status === 200 ? x.responseText : ''; }
-    ['../index.html', '../new.html', '../app/new/html/50-column.html'].forEach(function (p) {
+    ['../classic.html', '../index.html', '../app/new/html/50-column.html'].forEach(function (p) {
       var h = get(p);
       T.ok(/<input id="o_fireShield" type="checkbox">\s*Imp's Fire Shield on the tank<\/label>/.test(h), p + ': the "Imp\'s Fire Shield on the tank" box');
       T.ok(/for="tankHitEvery"[^>]*>Boss hits the tank every \(s\)<input id="tankHitEvery" type="number"/.test(h), p + ': the "Boss hits the tank every (s)" field');

@@ -2,8 +2,8 @@
 (function () {
   T.run('round 179: the presets row keeps its size', function () {
     var get = function (p) { try { var x = new XMLHttpRequest(); x.open('GET', p, false); x.send(); return x.responseText; } catch (e) { return ''; } };
-    var src = get('../index.html'), app = get('../app/app.js');
-    if (!src || !app) { T.warn('index.html / app.js could not be read (file://)'); return; }
+    var src = get('../classic.html'), app = get('../app/app.js');
+    if (!src || !app) { T.warn('classic.html / app.js could not be read (file://)'); return; }
     var has = function (s, t) { return (t || src).indexOf(s) >= 0; };
     T.ok(has('.charhead { flex-wrap: nowrap; min-width: 0; }') && has('.charpanel { grid-template-columns: minmax(0, 1fr); }'), 'wide: one line that cannot widen the panel');
     T.ok(has('#presetMsg { flex: 1 1 0; min-width: 60px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }'), 'the message has its own slot, trimmed');

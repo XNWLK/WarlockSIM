@@ -1,4 +1,4 @@
-// Round 298 tests (user: the page's buttons easier to tap on a phone): one block of CSS at the end of index.html's style, only for touch
+// Round 298 tests (user: the page's buttons easier to tap on a phone): one block of CSS at the end of classic.html's style, only for touch
 // screens and phone-narrow windows; the desktop rules above it are the same as before.
 (function () {
   function src(path) { try { var x = new XMLHttpRequest(); x.open('GET', path, false); x.send(); return x.status === 200 || x.status === 0 ? x.responseText : ''; } catch (e) { return ''; } }
@@ -7,8 +7,8 @@
 
   T.run('round 298: touch sizes', function () {
     T.group('round 298: finger-sized controls on touch screens');
-    var h = src('../index.html');
-    if (!h) { T.warn('index.html not readable here (file://)'); return; }
+    var h = src('../classic.html');
+    if (!h) { T.warn('classic.html not readable here (file://)'); return; }
     var css = h.slice(h.indexOf('<style>') + 7, h.indexOf('</style>')), at = css.indexOf(HEAD), ph = css.indexOf(PHONE), b = at < 0 ? '' : body(css, at), p = ph < 0 ? '' : body(css, ph);
     T.ok(at > 0 && css.indexOf(HEAD, at + 1) < 0, 'one block for touch screens and phone-narrow windows');
     T.ok(ph > at && css.indexOf(PHONE, ph + 1) < 0, 'and one for phones after it');

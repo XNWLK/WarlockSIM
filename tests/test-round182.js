@@ -31,8 +31,8 @@
   });
   T.run('round 182: the targets drop-down', function () {
     var get = function (p) { try { var x = new XMLHttpRequest(); x.open('GET', p, false); x.send(); return x.responseText; } catch (e) { return ''; } };
-    var src = get('../index.html'), app = get('../app/app.js');
-    if (!src || !app) { T.warn('index.html / app.js could not be read (file://)'); return; }
+    var src = get('../classic.html'), app = get('../app/app.js');
+    if (!src || !app) { T.warn('classic.html / app.js could not be read (file://)'); return; }
     T.ok(/<select id="lenTargets"><option value="1">1<\/option><option value="2">2<\/option><option value="3">3<\/option><\/select>/.test(src), 'Targets: 1 (default), 2, 3');
     T.ok(app.indexOf('c0.fight.targets = nT; c0.fight.multiDot = nT > 1;') >= 0 && app.indexOf('lenData[nT] = {') >= 0, '"Redo with my settings" runs the chosen target count (multi-DoT on for 2-3)');
   });

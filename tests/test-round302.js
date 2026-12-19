@@ -116,7 +116,7 @@
     T.ok(op && oboom && op.t <= oboom.t + 1e-6 && oboom.t - op.t <= 3 + 1e-6, 'Orc: Blood Fury still right before the first Doom explosion (' + op.t + ' s, explosion ' + oboom.t + ' s)');   // round 305: at 180 s waiting would cost the 2-minute cooldowns a use (test-round305.js); at 120 s they wait
 
     T.group('round 302: the texts');
-    var app = src('../app/app.js'), ix = src('../index.html'), md = src('../MECHANICS.md');
+    var app = src('../app/app.js'), ix = src('../classic.html'), md = src('../MECHANICS.md');
     if (app && ix && md) {
       T.ok(/First used right before a filler cast, once the opening DoTs are up \(it does not wait for the Bane of Doom explosion\)/.test(app), 'the racial tooltip');
       T.ok(/eureka: 'Auto: before a filler cast once the DoTs are up, then whenever ready'/.test(app), 'the Gnome row of the custom timeline');

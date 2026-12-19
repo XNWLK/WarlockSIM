@@ -1,5 +1,5 @@
 // Round 323 tests — the user, 2026-12-06: "can you include the filler in the timelines?" (the "DoTs on the target" chart of a
-// build's details: Timeline & log on new.html, the row details on index.html).
+// build's details: Timeline & log on index.html, the row details on classic.html).
 //  * app/app.js fillerLanes(r, log, D): the build's filler spell(s) (its priority's fillers, a filler with a condition too),
 //    one row each, every cast of that spell in fight #1 as a block (cast time / channel as it really ran / an instant's GCD),
 //    its hits / ticks as marks. Read here from app.js's own text and run on real fights of every shipped build.
