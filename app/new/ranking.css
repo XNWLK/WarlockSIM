@@ -4,7 +4,8 @@
    must win over it. The .work grid itself is column.css's (P5); the dock's rows when sized / folded are dock.css's. */
 
 /* ---------- the box: scrolls by itself under the toolbar, the dock below it ---------- */
-.rank { grid-column: 1; grid-row: 1; min-height: 0; max-height: 46vh; overflow: auto; display: grid; grid-template-columns: minmax(0, 1fr);
+.rank { grid-column: 1; grid-row: 1; min-height: 0; max-height: 40vh;   /* round 373: 46vh → 40vh, the default split of the window frame (more room for the analytics) */
+         overflow: auto; display: grid; grid-template-columns: minmax(0, 1fr);
         align-content: start; position: relative; }
 .work.sized .rank, .work.folded .rank { max-height: none; }
 .tbox { min-width: 0; }

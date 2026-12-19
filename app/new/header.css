@@ -59,6 +59,7 @@ header .links .lt { color: var(--muted); }
 #statbar .chip b { font: 700 var(--fs-l) var(--f-num); color: var(--c, var(--ink)); font-variant-numeric: tabular-nums; }
 #statbar .chip span { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 .simbar #simToTop { flex: none; }
+@media (min-width: 1101px) { .simbar #simToTop { display: none; } }   /* round 373: the page no longer scrolls on wide screens (a frame of the window): nothing to go back up to; it only took a line */
 .simstatus .tsl { white-space: nowrap; }
 /* the since-pop: under the Sim bar */
 #sincePop { top: calc(100% + 6px); left: 0; max-width: min(560px, calc(100vw - 24px)); }

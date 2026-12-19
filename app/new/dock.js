@@ -58,10 +58,12 @@
     weights: '<path d="M8 2v12M4 14h8M3 5h10M3 5l-1.5 4h3zM13 5l-1.5 4h3z"/>',
     upgrades: '<path d="M8 13V3M4 7l4-4 4 4"/><path d="M3 14h10" opacity=".5"/>',
     compare: '<rect x="2" y="3" width="5" height="10" rx="1"/><rect x="9" y="3" width="5" height="10" rx="1"/>',
+    charts: '<path d="M2 14h12"/><path d="M2 11l3.5-4 3 2.5L14 3"/>',   // round 373: the Charts section is a tab now
   };
   var LABEL = { overview: 'Overview', damage: 'Damage', talents: 'Talents & rotation', timeline: 'Timeline & log', mana: 'Mana & health',
-    weights: 'Stat weights', upgrades: 'Upgrades', compare: 'Compare' };
-  var ORDER = { overview: 10, damage: 20, talents: 30, timeline: 40, mana: 50, weights: 60, upgrades: 70, compare: 80 };
+    weights: 'Stat weights', upgrades: 'Upgrades', compare: 'Compare', charts: 'Charts' };
+  // round 373: Charts (70-charts.html, included in #dockbody, data-reveal dock:charts) gets its tab from fallbacks(), before Compare
+  var ORDER = { overview: 10, damage: 20, talents: 30, timeline: 40, mana: 50, weights: 60, upgrades: 70, charts: 75, compare: 80 };
   var MINE = { overview: 1, damage: 1, talents: 1, timeline: 1, mana: 1 };
 
   var S = { tab: 'overview', hl: '', hlId: '', hlOn: '', hlScroll: false, folded: false, statsOpen: false, tok: 0, shows: 0, ready: false, fb: {}, mine: {}, tabsHtml: '', lastMs: 0 };
@@ -665,18 +667,21 @@
     }
     return v;
   }
-  // A dragged height: at least 120 px, at most the window under the Sim bar (dock.css caps the fitted dock there too). A
-  // stored height is kept as it was set; only the shown one is clamped (a smaller window, then a bigger one: back to it).
-  // Below the room the window has, the dock still fills it (dock.css: a minimum, the grid row stretches it).
-  var H_MIN = 120;
+  // A dragged height: at least 120 px, at most the work area less 110 px for the ranking (round 373: the page is a frame of
+  // the window, the handle is the line between the ranking and the dock). A stored height is kept as it was set; only the
+  // shown one is clamped (a smaller window, then a bigger one: back to it).
+  var H_MIN = 120, RANK_MIN = 110;
   function simH() { return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--simH')) || 36; }
-  function maxH() { return Math.max(H_MIN, window.innerHeight - simH() - 12); }
+  function maxH() {
+    var w = $('work'), h = w && !narrow() ? w.clientHeight - RANK_MIN : window.innerHeight - simH() - 12;
+    return Math.max(H_MIN, h);
+  }
   function setH(px, save) {
     var w = $('work'), hd = $('dkHandle'), rs = $('dkReset'); if (!w) return;
     if (hd) { hd.setAttribute('aria-valuemin', H_MIN); hd.setAttribute('aria-valuemax', Math.round(maxH())); }
     if (px == null) {
       w.style.removeProperty('--dockH'); w.classList.remove('dkset'); if (save) N.store('dockH', null);
-      if (hd) { hd.removeAttribute('aria-valuenow'); hd.setAttribute('aria-valuetext', 'fits the open tab'); }
+      if (hd) { hd.removeAttribute('aria-valuenow'); hd.setAttribute('aria-valuetext', 'the default split'); }
       if (rs) rs.disabled = true;
       return;
     }
@@ -686,15 +691,9 @@
     if (rs) rs.disabled = false;
     if (save) N.store('dockH', px);
   }
-  // a new height from the handle (drag, arrow keys): the dock's top stays where it is in the page and its bottom moves, so
-  // the page scrolls by the change: on screen the handle follows the pointer and the dock's bottom stays put (as before
-  // the dock fitted its tab). At the top of the page there is nothing to scroll: then the bottom moves.
-  function resizeTo(px, save) {
-    var d = $('dock'), h0 = d.getBoundingClientRect().height;
-    setH(px, save);
-    var dh = d.getBoundingClientRect().height - h0;
-    if (dh && !narrow()) window.scrollBy(0, dh);
-  }
+  // a new height from the handle (drag, arrow keys). Round 373: the page no longer scrolls (a frame of the window): the
+  // dock's bottom stays at the window's bottom and its top, the line under the ranking, follows the pointer.
+  function resizeTo(px, save) { setH(px, save); }
   // the window got smaller or bigger: show the stored height again, clamped to the room there is now (deferred: no layout
   // work inside the resize event)
   var refitQ = 0;

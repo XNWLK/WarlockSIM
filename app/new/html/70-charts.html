@@ -1,10 +1,12 @@
-<!-- 70-charts.html (P8): the Charts section at the page bottom, full width (M round 12): a bar with the five chart kinds as
+<!-- 70-charts.html (P8): the Charts section. Round 373: a tab of the analytics (included in 40-dock.html's #dockbody,
+     data-reveal dock:charts: dock.js gives it its tab; key C and the Charts link open it); before, the page bottom, full
+     width (M round 12). A bar with the five chart kinds as
      tabs, "C jumps here" and Fold; under it index.html's #charts (DPS by a stat, DPS by fight length, Build Scaling, what
      each buff is worth: the tabs set #chKind) and #lenSheet (Racials by fight length, data-reveal chart:racial). Both stay
      <details> (app.js: #charts toggle -> chOptions); their summaries are hidden (the tabs say what is shown). Contracts:
      #chartArea data-reveal unfold:charts (revealer in app/new/charts.js); every id of index.html's #charts / #lenSheet stays
      inside them; #chOut is the chart box (app.js draws into it at its width), #chSide / #chLeg / #chTables are charts.js's. -->
-<section class="charts" id="chartArea" data-reveal="unfold:charts" aria-label="Charts of all builds">
+<section class="charts" id="chartArea" data-reveal="dock:charts unfold:charts" aria-label="Charts of all builds">
   <div class="chbar">
     <h2>Charts <span class="sub">· all builds</span></h2>
     <div class="chtabs" role="tablist" aria-label="Chart kinds">
@@ -14,7 +16,7 @@
       <button type="button" role="tab" data-ckind="buffs" aria-selected="false" aria-controls="chBody" title="For one build: what you lose without each raid buff and debuff you have on, and what you gain with each one you have off">What each raid buff and debuff is worth</button>
       <button type="button" role="tab" data-ckind="racial" aria-selected="false" aria-controls="chBody" title="Every build and race at 60, 120, 180, 240 and 300 s">Racials by fight length</button>
     </div>
-    <span class="meta chkey"><kbd>C</kbd> jumps here</span>
+    <span class="meta chkey"><kbd>C</kbd> opens this tab</span>
     <button type="button" class="ghost xs" id="chFold" aria-expanded="true" aria-controls="chBody" title="Fold the charts away, or open them again (kept in this browser)">Fold ▴</button>
   </div>
   <div class="chbody" id="chBody" role="tabpanel">

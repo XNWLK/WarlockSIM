@@ -137,6 +137,15 @@
 #lenSheet .lentable td.best .lpct { color: var(--accent); }
 #lenSheet .lentable tr.base td { color: var(--muted); }
 
+/* round 373: the section is a tab of the analytics (#dockbody): no box of its own, never folded (the tab is the fold), and one
+   column when the dock is narrow (the dock is a size container, dock.css) */
+#dockbody > .charts { margin: 0; border: 0; background: none; }
+#dockbody > .charts .chbody { padding: 8px 0 0; background: none; }
+#dockbody > .charts.folded .chbody { display: block; }
+#dockbody > .charts .chbar { padding: 0 0 0 2px; }
+#dockbody > .charts #chFold { display: none; }
+#dockbody #charts, #dockbody #lenSheet { scroll-margin-top: 200px; }   /* C / the Charts link reveal #charts: the chart kinds above it stay in view */
+@container dock (max-width: 1250px) { .chgrid, .bvgrid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 1100px) {
   .charts { margin: 0 8px 16px; }
   .chgrid, .bvgrid { grid-template-columns: minmax(0, 1fr); }

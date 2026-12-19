@@ -44,6 +44,8 @@
   }
   function showScale(w) {
     var d = w.document, ch = d.getElementById('charts'); if (ch && !ch.open) ch.open = true;
+    // round 373: on index.html the charts are a tab of the analytics: open it (a closed tab hides the Build Scaling bar)
+    if (w.WL && w.WL.NEWUI && w.WL.NEWUI.reveal && d.getElementById('chartArea')) w.WL.NEWUI.reveal('chartArea');
     var tab = d.querySelector('[data-ckind="scale"]'); if (tab) tab.click();
     var k = d.getElementById('chKind'); if (k.value !== 'scale') { k.value = 'scale'; k.dispatchEvent(new w.Event('change', { bubbles: true })); }
   }

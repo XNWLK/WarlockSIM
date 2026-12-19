@@ -663,11 +663,11 @@
           (c === 'stack' ? '<button type="button" data-clymove="' + c + ':' + i + ':-1" aria-label="Move up"' + (i ? '' : ' disabled') + '>↑</button>' +
             '<button type="button" data-clymove="' + c + ':' + i + ':1" aria-label="Move down"' + (i < a.length - 1 ? '' : ' disabled') + '>↓</button>'
             : '<button type="button" data-clyswap="' + c + ':' + i + '" title="To the ' + to + '" aria-label="To the ' + to + '">' + (c === 'left' ? '→' : '←') + '</button>') + '</li>';
-      }).join('') + (c === 'stack' ? fixed('charts', 'The charts are always at the bottom, full width', 'bottom') : '') + '</ol>';
+      }).join('') + (c === 'stack' ? fixed('charts', 'The charts are a tab of the analytics', 'bottom') : '') + '</ol>';
     };
     return '<div class="lyb"><div class="lyh"><b>Page boxes</b><span class="new">new</span></div>' +
       '<p class="meta">Wide screens: drag the character column to the left or the right list (or use its arrow); the ranking and its analytics stay together on the other side. ' +
-      'Narrower windows show one column: drag the boxes or use ↑ ↓. The charts always sit at the bottom, full width. Kept in this browser.</p>' +
+      'Narrower windows show one column: drag the boxes or use ↑ ↓. The charts are a tab of the analytics (key C). Kept in this browser.</p>' +
       '<div class="lygrid"><section><h4>Wide screens · left</h4>' + col('left') + '</section><section><h4>Wide screens · right</h4>' + col('right') + '</section>' +
       '<section><h4>Narrower windows · top to bottom</h4>' + col('stack') + '</section></div>' +
       '<div class="btnrow"><button type="button" class="ghost xs" data-clyreset' + (same(S.ly, LY_DEFAULT) ? ' disabled' : '') + '>Back to the default layout</button></div></div>';
@@ -681,7 +681,7 @@
         return '<label><input type="radio" name="clyside" value="' + o[0] + '"' + (o[0] === v ? ' checked' : '') + '><span>' + o[1] + '</span></label>';
       }).join('') + '</div>' + lyHtml() +
       (N.has('dockReset') ? '<div class="foot"><button type="button" class="sm" data-clydock' + (dockSized() ? '' : ' disabled') +
-        ' title="The analytics box under the ranking fits its open tab again (you can also double-click its drag bar)">Analytics height: fit the open tab again</button></div>' : '');
+        ' title="The line between the ranking and the analytics goes back to where it starts (you can also double-click it)">Ranking / analytics: back to the default split</button></div>' : '');
   }
   // the analytics box (P3's dock) dragged to its own height: #work.dkset. Back to fit = P3's provider 'dockReset'.
   function dockSized() { var w = $('work'); return !!(w && w.classList.contains('dkset')); }

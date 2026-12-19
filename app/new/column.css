@@ -21,13 +21,12 @@ body.cdrag, body.cdrag * { cursor: col-resize !important; user-select: none; }
 body.cdrag .work { transition: none; }
 @media (prefers-reduced-motion: reduce) { .work { transition: none; } }
 body.cdrag iframe { pointer-events: none; }
-/* Wide windows (readability round): the analytics (dock.css) grow to fit their open tab, so the page frame grows with
-   them (header.css gives .app the window's height; it stays the least) and the page scrolls instead of the dock. The
-   column does not size the work area (contain: size: it takes the rows the ranking and the dock make) and stays in view
-   while the page scrolls past a tall dock: sticky under the Sim bar, at most the window's height (its body scrolls). */
+/* Wide windows, round 373 (a player: "the quantity of windows on the screen, vertical scrolling can kinda be confusing"; Xn picked "fit to the window"): the page is a frame of the window's height again
+   (header.css: .app 100vh, a grid) and never scrolls; the ranking, the analytics (dock.css) and this column each scroll
+   inside. The column does not size the work area (contain: size): it takes the rows the ranking and the dock make. (The
+   readability round had let #app grow, with this column sticky under the Sim bar, and the page scrolled.) */
 @media (min-width: 1101px) {
-  #app:has(> #work) { height: auto; min-height: 100vh; }
-  .work > .char, .work > .crail { contain: size; position: sticky; top: calc(var(--simH, 36px) + 6px); max-height: calc(100vh - var(--simH, 36px) - 12px); }
+  .work > .char, .work > .crail { contain: size; }
 }
 
 /* ================= the column frame: head, views, body, footer ================= */

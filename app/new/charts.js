@@ -277,7 +277,7 @@
     [null, 'Welcome to Xn\'s Forever Warlock Sim', 'A short look around the page. Move with the buttons or the arrow keys, and skip it any time: "Tour" at the top starts it again.'],
     ['#simBar', 'Sim!', 'Press Sim! to simulate every build with your settings. While it runs you see how far it is and the best DPS so far, and Sim! becomes Stop. Afterwards the bar shows the last run and whether it still matches your settings. It stays at the top while you scroll.'],
     ['#buildPanel', 'The ranking', 'Every build with every race, simulated over many fights (1,000 each by default). Your own builds join it, marked yours. Click a row: its numbers show below.'],
-    ['#dock', 'The analytics', 'Follows the selected row: damage by spell, the fights, the timeline, the stat weights, upgrades. Pin rows to compare builds side by side. Charts of all builds, and every build and race by fight length, have their own section further down (key C).'],
+    ['#dock', 'The analytics', 'Follows the selected row: damage by spell, the fights, the timeline, the stat weights, upgrades. Pin rows to compare builds side by side. Charts of all builds, and every build and race by fight length, are its Charts tab (key C).'],
     ['#char', 'Your character and the fight', 'Your stats, buffs, consumables, fight and gear. Presets load a whole setup in one click. Change anything and the Sim bar says what is not simmed yet.'],
     ['#strip', 'The steps', 'New here? Go from 1 to 7: each step takes this column to its part. Steps 1 to 4 are the build editor: race, build, talents and the priority (a simple list or APL lines), with a quick sim of the build. Then press Sim! and your build is in the ranking.'],
   ];
@@ -397,7 +397,8 @@
       });
       N.on('reveal', function (el) {           // #charts is hidden while the Racials tab is open: core could not scroll to it
         if (!section) return; section = false;
-        if (el === $('charts') && $('charts').hidden) $('chartArea').scrollIntoView({ block: 'start' });
+        if (el === $('charts') && $('charts').hidden) { var db = $('dockbody'), ca = $('chartArea');   // round 373: inside the dock: scroll its body only
+          if (db && db.contains(ca)) db.scrollTop = 0; else ca.scrollIntoView({ block: 'start' }); }
       });
       N.revealer('chart', function (v) {
         if (busy) return;

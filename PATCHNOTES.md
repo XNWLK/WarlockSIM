@@ -3,6 +3,12 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v279
+- **The page fits the window** (screens wider than 1100 px). The page itself no longer scrolls: the Sim bar, the ranking, the analytics and the column always fill the window, and each box scrolls on its own, so the mouse wheel only moves the box it is over. The analytics show from the start, under the ranking.
+- **Drag the line between the ranking and the analytics** (the bar on top of the analytics) to give either more room; it is kept in this browser. Double-click it, press Home on it, or use the ⋯ menu to go back to the default split.
+- **Charts are a tab of the analytics** now (between Upgrades and Compare). Key C and the Charts link at the top open it.
+- "Builds ↑" only shows where the page still scrolls (narrow windows). Narrow windows and phones keep their one scrolling column.
+
 ## v278
 - **Remove your own builds from the ranking.** Each of your builds in the ranking has a small ✕ after "Edit this build". It asks "Remove? Yes / No" first; No, Escape or a click elsewhere keeps the build. No need to open the build editor for it any more.
 - **Sim your build (step 8 of the build editor): one button adds and sims.** "Add to the ranking" saves your build and sims it at once, so it shows up in the ranking right away (before, "Add to the sheet" saved it and it waited for Sim!). While you edit one of your builds the button reads "Update in the ranking", next to "Add as a new build"; both sim at once too. "Quick sim this build" is now "Quick estimate (not added)": a preview that adds nothing.
