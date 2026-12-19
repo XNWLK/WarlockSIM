@@ -56,6 +56,7 @@
 #editor .tlbox > .btnrow button, #editor .tlsel button, #editor #edRules .btnrow > button {
   font-size: var(--fs-s); padding: 0 6px; line-height: 16px; }
 #editor .edsimrow button { padding: 1px 7px; font-size: var(--fs-m); }
+#editor .edsimrow #edSave, #editor .edsimrow #edSaveNew { display: none !important; }   /* round 372: pressed by Add to the ranking / Add as a new build (editor.js), never shown */
 #editor .edcodes input[type=text] { width: 100%; }
 #editor .edcodes .btnrow { margin-top: 4px; }
 #editor #edMsg { margin: 0; font-size: var(--fs-m); }

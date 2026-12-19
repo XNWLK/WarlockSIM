@@ -89,6 +89,7 @@
       renderBuffChart: function () { return renderBuffChart; }, renderSetups: function () { return renderSetups; }, renderBatch: function () { return renderBatch; },
       tourShow: function () { return tourShow; }, shareBase: function () { return shareBase; },
       quickFromSheet: function () { return quickFromSheet; }, buildSig: function () { return buildSig; },   // hook P7-1
+      edRemove: function () { return edRemove; },                     // round 372: the ranking's ✕ on a row of yours (ranking.js)
       gbSave: function () { return gbSave; },                         // the gear builder's items into 'wfs.gearBuilder' (hook P6-6)
       shownRotation: function () { return shownRotation; }, actLabel: function () { return actLabel; }, auraName: function () { return auraName; }, auraKeys: function () { return auraKeys; },   // hook P4-7
     };
@@ -1409,7 +1410,7 @@
     var src = WL.BUILDS.filter(function (y) { return y.key === key; })[0]; if (!src) return;
     edStart(src); $('editor').open = true;
     edSetRank(k, v);
-    var save = ed.editing ? 'Update on the sheet' : 'Add to the sheet';
+    var save = addTxt(ed.editing ? 1 : 0);
     edMsg((src.custom ? 'Editing "' + src.short + '"' : 'Loaded a copy of "' + src.short + '"') + ' with the new spell rank — press "' + save + '" to keep it.');
     if ($('editor').scrollIntoView) $('editor').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -2440,7 +2441,7 @@
   function editFromResults(key) {
     var src = WL.BUILDS.filter(function (b) { return b.key === key; })[0]; if (!src) return;
     edStart(src); $('editor').open = true;
-    edMsg(src.custom ? 'Editing "' + src.short + '" — press "Update on the sheet" when done, or "Add to the sheet" to keep it as a second build.' : 'Loaded a copy of "' + src.short + '" — change it and press "Add to the sheet".');
+    edMsg(src.custom ? 'Editing "' + src.short + '" — press "' + addTxt(1) + '" when done, or "' + addTxt(2) + '" to keep it as a second build.' : 'Loaded a copy of "' + src.short + '" — change it and press "' + addTxt() + '".');
     $('editor').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   // Compare two builds (round 44; round 110, user: one entry per build + a race list per side instead of one entry per
@@ -2745,7 +2746,7 @@
       if (codeKind(v) === 'build') {
         var d = edLoadBuild(WL.decodeBuild(v));
         $('edCode').value = v.trim(); $('editor').open = true;
-        edMsg('Build code loaded' + (d.migrated ? ' (' + d.migrated.join('; ') + ')' : '') + (WL.validateBuild(d).length ? ' — see the checks.' : ' — press "Add to the sheet" to simulate it.'));
+        edMsg('Build code loaded' + (d.migrated ? ' (' + d.migrated.join('; ') + ')' : '') + (WL.validateBuild(d).length ? ' — see the checks.' : ' — press "' + addTxt() + '" to simulate it.'));
         codeMsg('Build code loaded: "' + d.short + '" is now open in the build editor below.');
         $('editor').scrollIntoView({ behavior: 'smooth', block: 'start' });
         return;
@@ -3224,6 +3225,11 @@
     renderEditor();
   }
   function edMsg(s, bad) { $('edMsg').textContent = s; $('edMsg').style.color = bad ? 'var(--bad)' : ''; }
+  // Round 372 (a player: builds added with "Add to the sheet" waited unsimmed until Sim!; Xn picked "one add button"): the new
+  // layout's step 8 has one button that saves AND sims ("Add to the ranking", "Update in the ranking" for a build of yours, and
+  // "Add as a new build"); #edSave / #edSaveNew stay, hidden, as what those buttons press. The classic page keeps its names.
+  // k: 0 add, 1 update a build of yours, 2 a build of yours as a new build
+  function addTxt(k) { return WL.NEWUI ? (k === 1 ? 'Update in the ranking' : k === 2 ? 'Add as a new build' : 'Add to the ranking') : (k === 1 ? 'Update on the sheet' : 'Add to the sheet'); }
   // Round 186 (user): asNew = "Add to the sheet" while editing a build of yours — the edited build becomes a new, separate
   // build (a name already on the sheet gets " (2)", " (3)", …) and the build you opened stays unchanged.
   function freeBuildName(name) {
@@ -3256,7 +3262,7 @@
     }
     saveCustoms(); edOptions(); renderEditor(); render(); showStale();   // a build change does not invalidate the other rows (round 55)
     edMsg((from ? 'Added "' + b.short + '" as a new build ("' + from.short + '" is unchanged)' : 'Saved "' + b.short + '"') +
-      ' — press Sim! to simulate it' + (sameSettings() ? ' (settings unchanged: only this build is simulated)' : '') +
+      (WL.NEWUI ? ' — simming it now' : ' — press Sim! to simulate it') + (sameSettings() ? ' (settings unchanged: only this build is simulated)' : '') +
       '. Custom builds are always shown, whatever the cut-off.');
   }
   function edRemove(key) {
@@ -3459,7 +3465,7 @@
     h += '<p class="meta qfoot">' + (q.sheet
       ? 'These are this build\'s results on the sheet (' + fmt(q.n) + ' fights per race). Change a talent or the priority, then press Quick sim to see what it does.'
       : fmt(q.n) + ' fights per race with the current settings' + (q.changed ? ' (changed since the last Sim!)' : '') + '. A quick look: the DPS is good to about ±' + fmt(bestM.err, 0) +
-        '; "Add to the sheet" + Sim! for the full run.') + '</p>';
+        '; "' + addTxt() + '"' + (WL.NEWUI ? '' : ' + Sim!') + ' for the full run.') + '</p>';
     box.innerHTML = h + '</div>';
   }
 
@@ -3623,12 +3629,12 @@
     if (t.closest('#edSaveNew')) { edSave(true); return true; }          // round 186: a second version of the build
     if (t.closest('#edPoints')) { talentPoints(); return true; }
     if (t.closest('#edQuick')) { quickSim(); return true; }
-    if ((x = t.closest('[data-edit]'))) { edStart(WL.BUILDS.filter(function (y) { return y.key === x.getAttribute('data-edit'); })[0]); edMsg('Editing — press "Update on the sheet" when done, or "Add to the sheet" to keep it as a second build.'); return true; }
+    if ((x = t.closest('[data-edit]'))) { edStart(WL.BUILDS.filter(function (y) { return y.key === x.getAttribute('data-edit'); })[0]); edMsg('Editing — press "' + addTxt(1) + '" when done, or "' + addTxt(2) + '" to keep it as a second build.'); return true; }
     if ((x = t.closest('[data-edremove]'))) { edRemove(x.getAttribute('data-edremove')); return true; }
     if ((x = t.closest('[data-edheld]'))) {
       var hk = x.getAttribute('data-edheld'), hb = heldCustoms.filter(function (h) { return h.key === hk; })[0]; if (!hb) return true;
       edLoadBuild(WL.decodeBuild(hb.code)); ed.held = hk;
-      edMsg(hb.why[0] + '. Spend the points, then press "Add to the sheet".'); return true;
+      edMsg(hb.why[0] + '. Spend the points, then press "' + addTxt() + '".'); return true;
     }
     if ((x = t.closest('[data-edheldremove]'))) {
       var rk = x.getAttribute('data-edheldremove'); heldCustoms = heldCustoms.filter(function (h) { return h.key !== rk; });
@@ -3918,7 +3924,7 @@
       try {
         var d = edLoadBuild(buildFromRaw(p.b));
         $('edCode').value = WL.encodeBuild(d); shared = { custom: true };
-        edMsg('This build came with a shared link. It is not on your sheet: press "Add to the sheet" to keep it.');
+        edMsg('This build came with a shared link. It is not on your sheet: press "' + addTxt() + '" to keep it.');
         what = ' Its build "' + d.short + '" is open in the build editor, with a quick sim.';
       } catch (e) { what = ' Its build could not be read.'; }
     } else if (p.b) what = ' The build it names is not on this page\'s sheet.';
@@ -5422,7 +5428,7 @@
     var tb = WL.aplToBuild(r.lines, ed.b), nb = tb.build;
     ['rotation', 'params', 'actWhen', 'rules', 'groups', 'vars', 'ranks'].forEach(function (k) { if (nb[k] !== undefined) ed.b[k] = nb[k]; else delete ed.b[k]; });   // round 317: + ranks (the ranks its rows cast)
     ruleEd = null; renderEditor();
-    var w = r.warnings.concat(tb.warnings), save = ed.editing ? 'Update on the sheet' : 'Add to the sheet';
+    var w = r.warnings.concat(tb.warnings), save = addTxt(ed.editing ? 1 : 0);
     aplMsg('Imported: ' + nb.rotation.length + ' priority entries' + (tb.errors.length ? ' — see the checks' : '') + '. Press "' + save + '" in the build editor to keep it.', !!tb.errors.length);
     $('aplWarn').innerHTML = aplWarnHtml(w, r.notes, tb.errors);
     edMsg('Rotation imported from APL text (' + nb.rotation.length + ' entries' + (w.length ? ', ' + w.length + ' not exact: listed in the import box' : '') + ') — nothing is saved until you press "' + save + '".', !!tb.errors.length);
@@ -5492,7 +5498,7 @@
     else if (b) {
       var code = WL.encodeBuild(b.build), d = edLoadBuild(WL.decodeBuild(code)), errs = WL.validateBuild(d);
       $('edCode').value = code; $('editor').open = true; gbValKey = b.closest;
-      edMsg('"' + d.short + '" from the armory: your talents with the priority and demon of ' + b.closestShort + '.' + (errs.length ? ' See the checks.' : ' Press "Add to the sheet" to simulate it with the other builds.'), !!errs.length);
+      edMsg('"' + d.short + '" from the armory: your talents with the priority and demon of ' + b.closestShort + '.' + (errs.length ? ' See the checks.' : ' Press "' + addTxt() + '" to simulate it with the other builds.'), !!errs.length);
       shared = { custom: true };
     }
     gbSync(); gbSave();
@@ -5619,6 +5625,7 @@
     var mr = t.closest('tr[data-math]');                                // show / hide a spell's calculation (round 138)
     if (mr) { var mk = mr.getAttribute('data-math'); mathOpen[mk] = !mathOpen[mk]; render(); return; }
     if (t.closest('tr.mathrow')) return;
+    if (t.closest('tr.row [data-rk]')) return;                          // round 372: the ✕ / Remove? Yes / No of a row of yours (ranking.js)
     var tr = t.closest('tr.row');
     if (tr) { var k = tr.getAttribute('data-id'); open[k] = !open[k]; render(); }
   });

@@ -36,6 +36,7 @@
   var TAGS = 'ABCD';
   var PIN_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M10.5 1.5 14.5 5.5 13 6l-2.6 2.6.4 3.4-1.3 1.3L7 10.8 3.2 14.6l-.8-.8L6.2 10 3.7 7.5 5 6.2l3.4.4L11 4z"/></svg>';
   var st = {
+    rmAsk: null,                                  // round 372: the build key whose ✕ asks "Remove? Yes / No"
     sig: '', dens: 'roomy', W: null, spell: null, want: null, emitSpell: null, inRender: false, nc: 8, mode: 'one',
     titles: {}, ids: new WeakMap(), nid: 0, spells: new WeakMap(), raf: 0, w0: 0,
   };
@@ -167,7 +168,7 @@
       noCell(ctx.moves[bk], i + 1) +
       '<td class="bn" title="' + esc(b.name || b.short) + '"><div class="l1">' + splitHtml(b) + '<b>' + esc(b.short) + '</b>' +
         '<button type="button" class="xs act" data-editcopy="' + esc(bk) + '" title="' + (b.custom ? 'Edit this build in the build editor' : 'Edit a copy in the build editor') + '">' +
-        (b.custom ? 'Edit this build' : 'Edit a copy') + '</button></div><div class="l2">' +
+        (b.custom ? 'Edit this build' : 'Edit a copy') + '</button>' + (b.custom ? rmHtml(b) : '') + '</div><div class="l2">' +
         raceIco(r.race, raceName(r.race) + (A.myRace ? ' (the race you rank for)' : ' (best race for this build)')) +
         '<span class="rn">' + esc(raceName(r.race)) + (A.myRace && !all ? ' (ranked)' : '') + '</span>' + (b.custom ? '<span class="ytag">yours</span>' : '') +
         (others.length ? '<button type="button" class="morer" data-races="' + esc(bk) + '" aria-expanded="' + open + '" title="' + (open ? 'Hide' : 'Show') +
@@ -224,6 +225,23 @@
         return A.split(r.build) + ' ' + esc(r.build.short) + ' ' + f1(r.dps) + ' (' + ((r.dps / top - 1) * 100).toFixed(1) + '%)'; }).join(' · ') +
       '. Change the cut-off in Fight &amp; pets → Advanced (0 = show all), or show a build again by pinning it (📌) while the cut-off is 0. ' +
       '<button type="button" class="link" data-rk="showall" title="Sets Show builds within % of best (Fight &amp; pets → Advanced) to 0">Show them all</button></td></tr>';
+  }
+  // Round 372 (Xn: "add an easy way to remove custom builds straight from the build section ... instead of having to go into
+  // the build editor to remove it"; picked: a ✕ on the row that asks first). A row of yours gets a ✕ after "Edit this build";
+  // it turns into "Remove? Yes / No" in the same place; Yes removes the build from the sheet and this browser (app.js
+  // edRemove, as the editor's Remove); No, Escape or a click anywhere else puts the ✕ back.
+  function rmHtml(b) {
+    var k = esc(b.key), n = esc(b.short);
+    if (st.rmAsk === b.key) return '<span class="rmask" role="group" aria-label="Remove ' + n + '?">Remove?' +
+      '<button type="button" class="xs danger" data-rk="rmyes" data-key="' + k + '" title="Removes ' + n + ' from the sheet and from this browser">Yes</button>' +
+      '<button type="button" class="xs" data-rk="rmno" title="Keep it">No</button></span>';
+    return '<button type="button" class="xs act rm" data-rk="rm" data-key="' + k + '" aria-label="Remove ' + n + '" title="Remove ' + n + ' (asks first)">✕</button>';
+  }
+  function rmAsk(key) {
+    if (st.rmAsk === key) return;
+    st.rmAsk = key; st.sig = '';                  // the rows are drawn again with the question (or the ✕)
+    A.render();
+    if (key) { var y = document.querySelector('#results [data-rk="rmyes"]'); if (y) try { y.focus({ preventScroll: true }); } catch (e) { y.focus(); } }
   }
   function newRowHtml(nc) {
     return '<tr class="newrow"><td></td><td></td><td colspan="' + (nc - 2) + '"><button type="button" class="xs" data-proxy="edNew" data-proxy-reveal title="Start an empty build in the build editor">+ New build</button>' +
@@ -447,6 +465,15 @@
     if (a === 'unpin') { Object.keys(A.pins).forEach(function (k) { delete A.pins[k]; }); A.savePins(); A.render(); A.showStale(); return; }
     if (a === 'compare') { N.reveal('compare'); return; }
     if (a === 'hidedelta') { N.store('showDelta', false); N.emit('showDelta', false); return; }
+    if (a === 'rm') { rmAsk(b.getAttribute('data-key')); return; }                                  // round 372
+    if (a === 'rmno') { rmAsk(null); return; }
+    if (a === 'rmyes') {
+      if (A.running) { N.toast('A sim is running: wait for it to finish, or press Stop.', 2600); return; }
+      var key = b.getAttribute('data-key'), bd = WL.BUILDS.filter(function (x) { return x.key === key; })[0];
+      st.rmAsk = null; st.sig = '';
+      if (bd) { A.edRemove(key); N.toast('Removed "' + bd.short + '".', 2200); } else A.render();
+      return;
+    }
   }
   function notesOpen() { var f = panel() && panel().querySelector('.tnote .foot'); return !!f && !f.hidden; }
   function setNotes(on, keep) {
@@ -477,6 +504,10 @@
       });
       if (t) { t.addEventListener('click', onTable, true); t.addEventListener('keydown', onTableKey); }
       if (p) p.addEventListener('click', onPanel);
+      document.addEventListener('click', function (e) {                // round 372: a click anywhere else puts the ✕ back
+        if (st.rmAsk && !(e.target.closest && e.target.closest('.rmask, [data-rk="rm"]'))) rmAsk(null);
+      }, true);
+      document.addEventListener('keydown', function (e) { if (st.rmAsk && e.key === 'Escape') rmAsk(null); });
       N.on('select', function (id) {
         if (st.spell && st.spell.id !== id) st.spell = null;
         markSel(); keepInView(); followFocus();

@@ -182,7 +182,7 @@
       sub = nm + ' · quick sim running…';
     } else {
       sub = nm + ' · ' + (w.q && w.q.old ? 'changed since the quick sim · ' : 'no quick estimate yet · ') +
-        '<button type="button" class="link" data-proxy="edQuick" title="Simulate only this build: 300 fights per race with the current settings, next to the sheet\'s best build on the same fights">Quick sim this build</button>';
+        '<button type="button" class="link" data-proxy="edQuick" title="A preview: simulates only this build (300 fights per race) with the current settings, next to the ranking\'s best build. It does not add the build">Quick estimate</button>';
     }
     return '<div class="v">' + (v == null ? '–' : f1(v)) + '<small> DPS</small></div><div class="s">' + sub + '</div>';
   }
@@ -235,9 +235,9 @@
   // ---------- 2 Build, 3 Talents ----------
   function startNote() {
     var ed = edState(), s = srcBuild();
-    if (!s) return ed.held ? 'A build of yours that a game patch made illegal: fix it here, then press <b>Add to the sheet</b>.'
+    if (!s) return ed.held ? 'A build of yours that a game patch made illegal: fix it here, then press <b>Add to the ranking</b>.'
       : 'A new build of your own: empty, or from a build code.';
-    if (s.custom) return 'Your build <b>' + esc(s.short) + '</b>' + (ed.editing ? ': <b>Update on the sheet</b> (step 8) saves the changes; <b>Add to the sheet</b> keeps them as another build.' : '.');
+    if (s.custom) return 'Your build <b>' + esc(s.short) + '</b>' + (ed.editing ? ': <b>Update in the ranking</b> (step 8) saves the changes and sims them; <b>Add as a new build</b> keeps them as another build.' : '.');
     var n = String(s.notes || '').replace(/^\s*\d+\/\d+\/\d+\.\s*/, ''), first = n.split(/\.\s+/)[0];
     return 'Started from <b>' + esc(s.short) + '</b>' + (first ? ' — ' + esc(first.replace(/\.$/, '')) + '.' : '.');
   }
@@ -272,7 +272,7 @@
     }).join('') + '</tbody></table>';
     var row = w.kind === 'row';
     h += '<div class="kv"><span>' + (row ? 'In the ranking' : 'Quick estimate') + '</span><span class="m est">' + (w.kind ? f1(w.dps) + ' DPS · ' + esc(raceName(w.race))
-      : w.q && w.q.old ? 'out of date: press Quick sim again' : 'not yet: press Quick sim') + '</span>' +
+      : w.q && w.q.old ? 'out of date: press Quick estimate again' : 'not yet: press Quick estimate') + '</span>' +
       (w.kind && w.vs != null ? '<span>vs the ranking\'s best' + (row ? '' : ' (same fights)') + '</span><span class="m ' + (w.vs >= 0 ? 'd-good' : 'd-bad') + '">' +
         (row && Math.abs(w.vs) < 0.005 ? 'the best' : (w.vs >= 0 ? '+' : '−') + Math.abs(w.vs).toFixed(2) + '%') + '</span>' : '') +
       (w.pos ? '<span>' + (row ? 'Rank' : 'Would rank') + '</span><span class="m">#' + w.pos + ' of ' + w.of + '</span>' : '') + '</div>';
@@ -339,6 +339,7 @@
     setHtml(qs('#editor .edstart'), startNote());
     setHtml(qs('#editor .eddiff'), diffHtml());
     setHtml(qs('#editor .edsum'), sumHtml());
+    simNames(ed);
     chgTags();
     decorateList();
   }
@@ -349,17 +350,28 @@
   }
   function queue() { if (!S.q) S.q = requestAnimationFrame(tick); }
 
-  // ---------- Sim! (add mine) ----------
-  function simMine() {
+  // ---------- Add to the ranking (round 372: was "Sim! (add mine)" next to "Add to the sheet") ----------
+  // The names follow what the editor holds: a build of yours being edited → "Update in the ranking" + "Add as a new build".
+  function simNames(ed) {
+    var sm = $('edSimMine'), sn = $('edSimNew'), sv = $('edSaveNew'), mine = !!ed.editing;
+    var t = mine ? 'Update in the ranking' : 'Add to the ranking';
+    if (sm && sm.textContent !== t) {
+      sm.textContent = t;
+      sm.title = mine ? 'Saves the changes to your build and sims it at once: its row in the ranking is updated' : 'Saves the build in the editor and sims it at once: it joins the ranking';
+      var fb = qs('#cfoot [data-proxy="edSimMine"]'); if (fb) { fb.textContent = t; fb.title = sm.title; }   // the column's footer copy (column.js)
+    }
+    if (sn) { sn.hidden = !mine; sn.disabled = !sv || sv.disabled; }
+  }
+  function simMine(asNew) {
     if (A.running) { N.toast('A sim is running: wait for it to finish, or press Stop.', 2600); return; }
     if (A.quickRunning) { N.toast('Wait for the quick sim to finish.', 2200); return; }
-    var sv = $('edSave'), run = $('runBtn'), ed = edState();
+    var sv = $(asNew ? 'edSaveNew' : 'edSave'), run = $('runBtn'), ed = edState();
     if (!sv || sv.disabled) { N.toast('Fix the checks first.', 2200); revealIn('edErrs'); return; }
-    if (!ed.editing && !ed.held && draft() === null) {         // a build of the ranking, unchanged: no copy of it is added
+    if (!asNew && !ed.editing && !ed.held && draft() === null) {         // a build of the ranking, unchanged: no copy of it is added
       if (A.dirty && run && !run.disabled) { run.click(); return; }   // the settings changed: Sim! runs the ranking again, this build in it
       N.toast('This build is already in the ranking: change something first.', 2800); return;
     }
-    sv.click();                                                // app.js: edSave() (adds the build, or updates yours)
+    sv.click();                                                // app.js: edSave() (adds the build, or updates yours; asNew: edSave(true))
     if (run && !run.disabled) run.click();                     // app.js: Sim! (only the new build is simmed when the settings are unchanged)
   }
 
@@ -387,6 +399,7 @@
     ed.addEventListener('click', function (e) {
       var t = e.target, x; if (!t || !t.closest) return;
       if (t.closest('#edSimMine')) { e.preventDefault(); simMine(); return; }
+      if (t.closest('#edSimNew')) { e.preventDefault(); simMine(true); return; }   // round 372
       if ((x = t.closest('tr[data-edstep]'))) { N.focusStep(+x.getAttribute('data-edstep')); return; }   // core keeps the frame (steps 5-7); #bs-n scroll only #cbody
       if ((x = t.closest('[data-edx]'))) {
         var k = x.getAttribute('data-edx');

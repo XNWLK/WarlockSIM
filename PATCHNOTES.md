@@ -3,6 +3,10 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v278
+- **Remove your own builds from the ranking.** Each of your builds in the ranking has a small ✕ after "Edit this build". It asks "Remove? Yes / No" first; No, Escape or a click elsewhere keeps the build. No need to open the build editor for it any more.
+- **Sim your build (step 8 of the build editor): one button adds and sims.** "Add to the ranking" saves your build and sims it at once, so it shows up in the ranking right away (before, "Add to the sheet" saved it and it waited for Sim!). While you edit one of your builds the button reads "Update in the ranking", next to "Add as a new build"; both sim at once too. "Quick sim this build" is now "Quick estimate (not added)": a preview that adds nothing.
+
 ## v277
 - **What should I get next?** The Items choice is now **Pre-BiS** or **Phase 1**. Phase 1 is everything in the game in this phase: pre-raid gear and the raid loot of Onyxia's Lair, Hyjal Summit and the Barrow Deeps, including raid items whose boss is not known yet (Demonheart Leggings and Gloves, for example). Pre-BiS leaves raid drops out, as "Phase 1 (now)" did before. When Phase 2 comes, the choice becomes Phase 2: all the older items plus the new ones. The item list on the Gear tab keeps its own Phase 1 (now) / All items filter.
 - **Where five raid items drop** (from Wowhead, all in the Barrow Deeps): Sayaadstep Sandals (Darlissa), Legwraps of Gathering Flame and Defiance Waistcord (Umbrinoth), Circlet of Preserved Moments (Del'lynar's Effects) and Hunter's Trophy (Cache of the Warden). The BiS page shows them too; no list changed.

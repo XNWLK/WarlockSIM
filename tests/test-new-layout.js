@@ -142,6 +142,8 @@
   var REWORDED = {
     resetStats: 'Reset gear values, race, the crit option and Engineering to the defaults. Buffs, consumables and fight settings (the tabs below) are not touched.',
     resetSide: 'Reset raid buffs, boss debuffs, boss armor, consumables, fight settings, pet scaling and options to the defaults. Your stats (the Stats card above) are not touched.',
+    // round 372 (step 8: one add button that sims; Quick sim is a preview that adds nothing): the quick sim's own words
+    edQuick: 'A preview: simulates only this build (300 fights per race) with the current settings and shows its DPS here, next to the ranking\'s best build. It does not add the build: Add to the ranking does',
   };
   function planned(k, t) { return Object.prototype.hasOwnProperty.call(REWORDED, k) && norm(t || '') === REWORDED[k]; }
 

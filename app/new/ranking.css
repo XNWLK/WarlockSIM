@@ -54,6 +54,12 @@
 #results.rk td.bn > .l1 > b { margin-right: 6px; }
 #results.rk tr:hover td.bn .act, #results.rk tr:focus-within td.bn .act { opacity: .85; }
 #results.rk td.bn .act:hover, #results.rk td.bn .act:focus-visible { opacity: 1; color: var(--accent); border-color: var(--accent); }
+/* round 372: the ✕ of a row of yours (after "Edit this build") and its "Remove? Yes / No" */
+#results.rk td.bn .act.rm { margin-left: 4px; padding: 0 4px; }
+#results.rk td.bn .act.rm:hover, #results.rk td.bn .act.rm:focus-visible { color: var(--bad); border-color: var(--bad); }
+#results.rk td.bn .rmask { flex: none; margin-left: 4px; display: inline-flex; align-items: center; gap: 4px; font: 600 var(--fs-xs)/15px var(--f-text); color: var(--bad); white-space: nowrap; }
+#results.rk td.bn .rmask button { font-size: var(--fs-xs); line-height: 15px; padding: 0 6px; }
+#results.rk td.bn .rmask .danger { color: #fff; background: var(--bad); border-color: var(--bad); }
 #results.rk .tsplit { font: 600 var(--fs-m) var(--f-num); letter-spacing: -.02em; margin-right: 6px; }
 #results.rk .tsplit .ta { color: rgb(var(--tr-affliction)); }
 #results.rk .tsplit .td { color: rgb(var(--tr-demonology)); }

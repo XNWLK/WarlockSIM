@@ -638,17 +638,21 @@
       <div class="bsh"><i>▸</i><b>Sim your build</b><span class="meta">your build joins the ranking</span></div>
       <div class="edsum"></div>
       <div class="btnrow edsimrow">
-        <button type="button" class="primary" id="edSimMine" title="Adds the build in the editor to the ranking (or updates your build there), then presses Sim!">Sim! (add mine)</button>
+        <!-- round 372: one button saves AND sims (editor.js sets its name: Add to the ranking / Update in the ranking); #edSimNew
+             (a build of yours as a new build) shows while you edit one of yours. #edSave / #edSaveNew are what they press (app.js),
+             never shown here (editor.css) -->
+        <button type="button" class="primary" id="edSimMine" title="Saves the build in the editor and sims it at once: it joins the ranking (a build of yours: its row is updated)">Add to the ranking</button>
+        <button type="button" id="edSimNew" hidden title="Adds the build in the editor as a new build with its own name and sims it at once; the build you opened stays as it is">Add as a new build</button>
         <button type="button" id="edSave">Add to the sheet</button>
         <button type="button" id="edSaveNew" hidden title="Adds the build in the editor as a new build, with its own name; the build you opened stays as it is">Add to the sheet</button>
-        <button type="button" id="edQuick" title="Simulate only this build: 300 fights per race with the current settings, next to the sheet's best build on the same fights">Quick sim this build</button>
+        <button type="button" id="edQuick" title="A preview: simulates only this build (300 fights per race) with the current settings and shows its DPS here, next to the ranking's best build. It does not add the build: Add to the ranking does">Quick estimate (not added)</button>
       </div>
       <div class="btnrow">
         <button type="button" class="xs" data-proxy="edCopy">Copy build code</button>
         <button type="button" class="xs" data-proxy="edAplOut" title="The rotation of the build in the editor as APL text for another Forever sim's rotation import (or as JSON)">Export APL</button>
         <button type="button" class="xs" data-proxy="edPoints" title="Simulates this build once more for every talent it has points in, without that talent at all, on the same fights: what each talent adds to the DPS">Value of each talent</button>
       </div>
-      <p class="note">After the sim your build is a row of the ranking marked <span class="ytag">yours</span>, simmed with the same settings as the built-in builds.</p>
+      <p class="note"><b>Add to the ranking</b> saves your build and sims it at once: it becomes a row of the ranking marked <span class="ytag">yours</span>, simmed with the same settings as the built-in builds. <b>Quick estimate</b> only previews its DPS here.</p>
       <div class="ptslot"></div>
       <div id="edQuickOut" role="status"></div>
     </section>
