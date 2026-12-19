@@ -4957,7 +4957,9 @@
   // ----- what should I get next? (round 297, user) -----
   // The single items that raise the DPS of the "Value for" build the most over what the gear builder wears: the logic and the
   // runner are in app/next-gear.js (pool, stat weights, then paired fights on the worker pool). "Put it on" = the item list's.
-  var ngRes = null, ngRunning = false, ngHandle = null, ngRaid = false, ngMsg = '';
+  var ngRes = null, ngRunning = false, ngHandle = null, ngMsg = '';
+  // round 371: the Items choice of "What should I get next?" (WL.nextGearChoices: 'prebis' / 'phase'), kept in this browser
+  var ngPick = gbLoadJson('wfs.ngItems', 'phase') === 'prebis' ? 'prebis' : 'phase';
   function ngSig() {                                       // what a result belongs to: gear, build, race, phase, settings
     var g = gb(), ctx = gbValCtx();
     var c = snapNoCut(cfg); delete c.gb; delete c.gear; delete c.gm;
@@ -4972,7 +4974,7 @@
     var end = function () { ngRunning = chartRunning = false; ngHandle = null; R.secs = ((performance.now() - t0) / 1000).toFixed(0); renderNext(); };
     R.end = function () { R.stopped = true; end(); };
     var h = WL.nextGearRun({ gb: R.gb, cfg: JSON.parse(JSON.stringify(cfg)), build: ctx.b, race: ctx.race, w: ctx.w, share: ctx.share, pool: WL.SimPool,
-      o: { phase: +gbFilt.phase, raid: ngRaid && !+gbFilt.phase, faction: rc.faction || '' } },
+      o: WL.nextGearOpts(ngPick, rc.faction) },
       function (S) { R.S = S; if (S.done && S.done < S.total && ngProgress(S)) return; renderNext(); }, function (S) { R.S = S; end(); });
     R.S = h.state; ngHandle = h;
     renderNext();
@@ -5005,12 +5007,12 @@
     var why = !g.on ? 'Switch on "Use this gear for my stats" first: the search starts from the gear you put in above.'
       : !any ? 'No gear is on. Put in what you wear (click the slots, or load a gear code), then look for upgrades.'
       : !ctx ? 'Press Sim! first: the search uses the build chosen under "Value for".' : '';
-    var h = '<p class="meta">Finds the one item that would raise your DPS the most, over every slot. It looks at every item for your side that is in the chosen phase (no raid drops), ranks them by your stat weights and then fights the best ones against what you wear, on the same fights' +
+    var h = '<p class="meta">Finds the one item that would raise your DPS the most, over every slot. It looks at every item for your side that is in the chosen set (' +
+      (ngPick === 'prebis' ? 'Pre-BiS: what is in the game now, without raid drops' : 'Phase ' + (WL.PHASE_NOW || 1) + ': everything up to this phase, raid drops included') + '), ranks them by your stat weights and then fights the best ones against what you wear, on the same fights' +
       (ctx ? ': for ' + esc(ctx.b.short) + ' (' + esc(WL.RACES[ctx.race].name) + ')' + (listMode(cfg) ? ', from its ' + esc(listName(cfg.gearMode)) + ' list' : '') : '') + '. Enchants stay on the slot.</p>';
-    var phs = (WL.PHASE_CHOICES || []).map(function (p) { return '<option value="' + p.v + '"' + (+gbFilt.phase === p.v ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('');
+    var phs = (WL.nextGearChoices ? WL.nextGearChoices() : []).map(function (p) { return '<option value="' + p.v + '"' + (ngPick === p.v ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('');
     h += '<div class="btnrow">' + (ngRunning ? '<button type="button" id="ngStop">Stop</button>' : '<button type="button" class="primary" id="ngGo"' + (why ? ' disabled' : '') + '>Find my upgrades</button>') +
-      (phs ? '<label class="c" for="ngPhase">Items <select id="ngPhase"' + (ngRunning ? ' disabled' : '') + ' title="The same choice as in the item list">' + phs + '</select></label>' : '') +
-      (+gbFilt.phase ? '' : '<label class="c"><input type="checkbox" id="ngRaid"' + (ngRaid ? ' checked' : '') + (ngRunning ? ' disabled' : '') + '> raid drops too</label>') + '</div>';
+      (phs ? '<label class="c" for="ngPhase">Items <select id="ngPhase"' + (ngRunning ? ' disabled' : '') + ' title="Pre-BiS: everything in the game now except raid drops. Phase ' + (WL.PHASE_NOW || 1) + ': everything up to this phase, raid drops included">' + phs + '</select></label>' : '') + '</div>';
     if (ngRunning && S) h += '<div class="ngprog"><i id="ngBar" style="width:' + (S.total ? 100 * S.done / S.total : 0).toFixed(1) + '%"></i></div><p class="meta" id="ngTxt" role="status">' + esc(ngProgText(S)) + '</p>';
     if (why) h += '<p class="meta">' + esc(why) + '</p>';
     if (ngMsg) h += '<p class="meta" role="status">' + esc(ngMsg) + '</p>';
@@ -5257,8 +5259,7 @@
     var p = w.getAttribute('data-ngwear').split(':'); gbPutOn(p[0], p[1]);
   });
   $('gbNext').addEventListener('change', function (e) {
-    if (e.target.id === 'ngPhase') { gbFilt.phase = +e.target.value; gbKeep('wfs.gbFilter', gbFilt); renderNext(); if (gbSel) renderGearEdit(); }
-    if (e.target.id === 'ngRaid') ngRaid = e.target.checked;
+    if (e.target.id === 'ngPhase') { ngPick = e.target.value === 'prebis' ? 'prebis' : 'phase'; gbKeep('wfs.ngItems', ngPick); renderNext(); }   // round 371: its own choice
   });
   $('gbOpt').addEventListener('toggle', renderGbOpt);      // round 157: best combination
   $('gbOpt').addEventListener('click', function (e) {

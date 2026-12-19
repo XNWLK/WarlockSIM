@@ -3,6 +3,10 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v277
+- **What should I get next?** The Items choice is now **Pre-BiS** or **Phase 1**. Phase 1 is everything in the game in this phase: pre-raid gear and the raid loot of Onyxia's Lair, Hyjal Summit and the Barrow Deeps, including raid items whose boss is not known yet (Demonheart Leggings and Gloves, for example). Pre-BiS leaves raid drops out, as "Phase 1 (now)" did before. When Phase 2 comes, the choice becomes Phase 2: all the older items plus the new ones. The item list on the Gear tab keeps its own Phase 1 (now) / All items filter.
+- **Where five raid items drop** (from Wowhead, all in the Barrow Deeps): Sayaadstep Sandals (Darlissa), Legwraps of Gathering Flame and Defiance Waistcord (Umbrinoth), Circlet of Preserved Moments (Del'lynar's Effects) and Hunter's Trophy (Cache of the Warden). The BiS page shows them too; no list changed.
+
 ## v276
 - **The new layout is the page now**, at the plain address [xnwlk.github.io/WarlockSIM](https://xnwlk.github.io/WarlockSIM/) (no file name). Old links to new.html still work and keep their settings. The classic layout and the buttons that switched between the two are gone. The Layout button still lets you arrange the page the way you like.
 - **Racials by fight length fixed:** the table had not been measured again after v274's new Demonology builds, so it showed both Demo builds 17–30 DPS too low (Shadow Demo, Human, 180 s: 1111.5, not 1088.9; the 2- and 3-target rows too). The main results did not change.

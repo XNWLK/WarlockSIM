@@ -30,7 +30,8 @@ WL.nextGearGroupName = function (g) { return g.name || (WL.gearSlot(g.key) || { 
 // Demonheart Raiment like the raid piece of its slot (WL.gearSets, WL.setPiecesWorn), so the weights and WL.nextGearSetFx see the
 // bonuses it helps turn on. Round 338 (the user: "yes suggest them"): the four are proposed again (one at a time: Unique-Equipped
 // Artisan's Tier (1), see below). Items without any known source are left out by rule
-// (that covers the Watchers' rings, round 226: they come from the raid).
+// (that covers the Watchers' rings, round 226: they come from the raid). Round 371: not raid loot, whose source is the raid
+// (Demonheart Leggings / Gloves, Drape of the Black March, the 'Pending' items): it is listed whenever raid drops are.
 WL.NEXT_GEAR_SKIP = { 272407: 1 };
 // Items that cannot be worn together although no unique category says so (round 216): rewards of the same quest.
 WL.NEXT_GEAR_PAIRS = [[12545, 12543]];
@@ -50,6 +51,14 @@ WL.nextGearSource = function (it) {
   return it.from || { crafted: 'Crafted', quest: 'Quest', vendor: 'Vendor', drop: 'Drop', pvp: 'PvP' }[it.src] || 'Source not known';
 };
 
+// Round 371 (Xn, after a player found no raid loot among the upgrades: "make the drop down say "pre bis" and "phase 1" where phase 1 is everything in phase 1, so pre bis items as well as raid
+// items etc. basically everything we use for the current setup. and then when phase 2 comes out it'll be all the old stuff plus phase 2"):
+// the Items choice of "What should I get next?", its own now (the gear builder's item list keeps Phase 1 (now) / All items).
+// 'prebis': the items of the game now without raid drops (the old "Phase 1 (now)"); 'phase': everything up to the phase the
+// game is in, raid drops included ("Phase 1" now; "Phase 2" with WL.PHASE_NOW = 2: the old items plus Phase 2).
+WL.nextGearChoices = function () { return [{ v: 'prebis', name: 'Pre-BiS' }, { v: 'phase', name: 'Phase ' + (WL.PHASE_NOW || 1) }]; };
+WL.nextGearOpts = function (pick, faction) { return { phase: WL.PHASE_NOW || 1, raid: pick !== 'prebis', faction: faction || '' }; };
+
 // May this item be proposed at all? o = { phase: 1 … (0 = every item), raid: true (raid drops too), faction }.
 WL.nextGearListed = function (id, it, o) {
   o = o || {};
@@ -57,7 +66,7 @@ WL.nextGearListed = function (id, it, o) {
   if (ph >= 9 || WL.NEXT_GEAR_SKIP[id] || /^\[TMP\]/.test(it.name)) return false;   // not in the game
   if (+o.phase && ph > +o.phase) return false;
   if (it.raid && !o.raid) return false;
-  if (!it.from && !it.src) return false;
+  if (!it.from && !it.src && !it.raid) return false;           // round 371: raid loot's source is its raid
   if (it.req > 60) return false;
   if (side && o.faction && side !== o.faction) return false;
   return true;

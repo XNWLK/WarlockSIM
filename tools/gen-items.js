@@ -245,6 +245,17 @@ RAID_LINKED[278990] = ['Barrow Deeps', 'Drop: Umbrinoth'];
 // tooltips: Legion Commander Mantle (278922), Grips of Tortured Worlds (278923, −15 Spirit), Defiance Waistcord (278986) and
 // Drape of the Black March (278917). Wowhead names no source yet: the three without raid art stay 'Pending'; the Drape's
 // Hyjal Summit icon art puts it in Hyjal Summit (RAID_ART), with no boss.
+// Round 371 (2026-12-19, Xn: "pending ones count as phase 1. try to find out where they are from but if they're available in this
+// phase but we dont know which boss then it's fine to include them"): Wowhead Forever's item pages (read 2026-12-19) now name a
+// source for five of the eight: "Dropped by" Darlissa / Umbrinoth (npc zone 16871 = Barrow Deeps), "Contained in" two chests that
+// hold other Barrow Deeps loot (Del'lynar's Effects: Parallax, Gloves of Distant Self, Inverted Stopwatch; Cache of the Warden:
+// Signet of Darkhallow, Footpads of Final Judgment). Legion Commander Mantle, Grips of Tortured Worlds and Felbrand: still no source,
+// so they stay 'Pending' (Phase 1 raid loot all the same).
+RAID_LINKED[278556] = ['Barrow Deeps', 'Drop: Darlissa'];                // Sayaadstep Sandals
+RAID_LINKED[278970] = ['Barrow Deeps', 'Drop: Umbrinoth'];               // Legwraps of Gathering Flame
+RAID_LINKED[278986] = ['Barrow Deeps', 'Drop: Umbrinoth'];               // Defiance Waistcord
+RAID_LINKED[278940] = ['Barrow Deeps', "Drop: Del'lynar's Effects"];     // Circlet of Preserved Moments (a chest)
+RAID_LINKED[278980] = ['Barrow Deeps', 'Drop: Cache of the Warden'];     // Hunter's Trophy (a chest)
 FROM_FIX[278254] = 'Drop: Time-Lost Battalion';   // item scan 2026-12-11: Footwraps of the Fallen Watch (Wowhead's Hyjal loot guide; Wowhead's own drop list names no boss)
 FROM_FIX[278463] = 'Drop: Kathris';          // 2026-12-12, Xn: Shriekstep Slippers are from Kathris (see RAID_GUIDE)
 FROM_FIX[278964] = 'Drop: Darlissa'; FROM_FIX[278981] = 'Drop: Sonya Darkhallow';   // round 362 (see RAID_GUIDE)

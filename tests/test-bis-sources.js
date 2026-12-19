@@ -29,11 +29,16 @@
     // Dreambound's chest, item scan of round 360): Bracers of the Unmade King (Hyjal Summit, no boss yet) takes its place here
     // 2026-12-17 (round 364, item scan): Wowhead now names their bosses (Bracers of the Unmade King and King's Covenant: Valdrus
     // Blackthorne; Band of the Bound Wyrm: the Dreambound Cache), so three items Wowhead still names no source for take their place
-    [['278980', "Hunter's Trophy"], ['278556', 'Sayaadstep Sandals'], ['278940', 'Circlet of Preserved Moments']].forEach(function (x) {
+    // 2026-12-19 (round 371, Xn: "try to find out where they are from"): Wowhead names a source for those three now (below), so the items
+    // still without one take their place: Grips of Tortured Worlds (raid Pending), Drape of the Black March and Demonheart Gloves (Hyjal Summit)
+    [['278923', 'Grips of Tortured Worlds'], ['278917', 'Drape of the Black March'], ['280888', 'Demonheart Gloves']].forEach(function (x) {
       T.ok(IT[x[0]] && srcOf(x[0]) === NOSRC, x[1] + ': "' + NOSRC + '"', IT[x[0]] && srcOf(x[0])); });
     [['280208', 'Bracers of the Unmade King', 'Drop: Valdrus Blackthorne'], ['278495', "King's Covenant", 'Drop: Valdrus Blackthorne'], ['278395', 'Band of the Bound Wyrm', 'Drop: Dreambound Cache'],
      ['278946', 'Deepburn Mantle', 'Drop: Umbrinoth'], ['278964', "Darlissa's Embrace", 'Drop: Darlissa']].forEach(function (x) {
       T.ok(IT[x[0]] && srcOf(x[0]) === x[2], x[1] + ': "' + x[2] + '" (2026-12-17, round 364: Wowhead / Xn)', IT[x[0]] && srcOf(x[0])); });
+    [['278980', "Hunter's Trophy", 'Drop: Cache of the Warden'], ['278556', 'Sayaadstep Sandals', 'Drop: Darlissa'], ['278940', 'Circlet of Preserved Moments', "Drop: Del'lynar's Effects"],
+     ['278986', 'Defiance Waistcord', 'Drop: Umbrinoth']].forEach(function (x) {
+      T.ok(IT[x[0]] && srcOf(x[0]) === x[2] && IT[x[0]].raid === 'Barrow Deeps', x[1] + ': "' + x[2] + '", Barrow Deeps (2026-12-19, round 371: Wowhead)', IT[x[0]] && srcOf(x[0])); });
     // 2026-12-12, Xn: "shriekstep slippers ... they're from kathris"
     T.ok(IT['278463'] && srcOf('278463') === 'Drop: Kathris' && IT['278463'].raid === 'Hyjal Summit', 'Shriekstep Slippers: Drop: Kathris (Hyjal Summit)', IT['278463'] && srcOf('278463'));
     var pend = Object.keys(IT).filter(function (id) { return IT[id].raid === 'Pending'; });

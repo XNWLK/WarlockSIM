@@ -79,7 +79,8 @@
     T.ok(/else if \(T\.pairOf\(id\)\) \{ const p = T\.pairOf\(id\); gb\.slots\.trinket1 = \{ id: p\.ids\[0\] \}; gb\.slots\.trinket2 = \{ id: p\.ids\[1\] \}; \}/.test(run), 'trinkets.js: a pair wears both trinket slots');
     T.ok(/const pr = TL\.pairOf\(id\);/.test(dt) && /m\.pair = pr\.ids\.slice\(\)/.test(dt), 'data.js: a pair row\'s two items and both sources');
     T.ok(/pr = m\.pair \|\| null/.test(tp) && /<span class="tag pair"/.test(tp) && /\.tag\.pair \{/.test(tp) && /class="tkpair"/.test(tp), 'template.html: two icons, two names and a "Pair" tag');
-    if (nt) T.ok(/date: '2026-12-18'/.test(nt), 'notes.js CHANGES: dated 2026-12-18');
+    var cd = nt && /CHANGES: \{ date: '(\d{4}-\d\d-\d\d)'/.exec(nt);   // round 371: a later update moves the date on (2026-12-19)
+    if (nt) T.ok(!!cd && cd[1] >= '2026-12-18', 'notes.js CHANGES: dated 2026-12-18 or later', cd && cd[1]);
 
     T.group('Round 366: trinkets.json / trinkets-p1.json');
     [['trinkets.json', 'pre-raid'], ['trinkets-p1.json', 'Phase 1']].forEach(function (f) {
