@@ -3,6 +3,10 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v282
+- **A clearer Sim bar.** Sim! shows its key (S, or Esc while it is Stop), the status has a light (green when up to date, orange when the settings changed), and the stats of the selected row sit in one strip, each with a short line in its stat's colour.
+- **A nicer gear builder.** Every item's icon is framed in its quality colour and its slot faintly tinted with it, each slot shows the item level, the "≈ SP" value is a small pill, empty slots are dashed, and the slots have a bit more room.
+
 ## v281
 - **Stamina has a stat weight.** For Undead, Touch of the Grave hits for 4% of your maximum health, so Stamina adds damage (about 25 Stamina ≈ 1 spell power). The fights always counted it; now the stat weights measure it too, so item values, the gear builder, "Against one kind of enemy", What should I get next? and Best combination count an item's Stamina, and the Pawn scale has it. It is measured for Undead always; for other races it is 0 in normal fights (tick Stamina under Stat weights for to measure it anyway).
 - **Stat weights follow "Rank for".** With a race picked under Rank for, Sim! measures the stat weights on that race (they were always the build's best race). Pick Undead, press Sim!, and the values are Undead's. Without a pick, nothing changes.

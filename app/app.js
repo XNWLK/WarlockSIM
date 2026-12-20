@@ -4599,12 +4599,14 @@
     var vst = shown ? WL.itemValueStats(e, it.stats, cfg) : null, fxT = shown ? gbItemFxText(e) : '';   // round 300: with its pre-pull Use (round 350: none with a party member's Headmaster's Charge on)
     var fxw = shown ? WL.itemFxWorth(e.id != null && !e.custom ? e.id : e.custom && e.custom.id, cfg) : 0;   // round 349: its effect's rough worth, as the item list counts it
     var stats = shown ? gbStatText(it.stats) : '', val = shown ? gbValText(vst, ctx, false, fxw) : '';
-    return '<button type="button" class="gbslot' + (shown ? ' full' : '') + (off ? ' blocked' : '') + (sel ? ' sel' : '') + '" data-gslot="' + s.key + '" aria-expanded="' + sel + '" aria-controls="gbEdit"' +
+    // Round 376 (Xn liked mockup 4): the slot carries its item's quality (data-q: the icon frame's colour in gear.css) and level (.gbil)
+    return '<button type="button" class="gbslot' + (shown ? ' full' : '') + (off ? ' blocked' : '') + (sel ? ' sel' : '') + '" data-gslot="' + s.key + '"' + (shown && it.quality ? ' data-q="' + esc(it.quality) + '"' : '') + ' aria-expanded="' + sel + '" aria-controls="gbEdit"' +
       (shown ? ' data-gx="' + esc([en ? 'Enchant: ' + en.name + (gbStatText(en.stats) ? ' (' + gbStatText(en.stats) + ')' : '') : '', fxT ? 'In the sim: ' + fxT : '', val ? gbValText(vst, ctx, true, fxw) : ''].filter(Boolean).join('\n')) + '"' : '') + '>' +   // round 210: in-game tooltip on hover (gbTip)
       gbIconHtml(shown ? it : null, 34, shown ? it.name.charAt(0).toUpperCase() : '') +
       '<span class="gbtxt"><span class="gbsn">' + esc(s.name) + (val ? ' <span class="gbval">' + esc(val.replace(' spell power', ' SP')) + '</span>' : '') + '</span>' +
       '<span class="gbin"' + (shown ? ' style="color:' + (GB_QUALITY[it.quality] || 'var(--ink)') + '"' : '') + '>' + name + '</span>' +
-      (en ? '<span class="gben">' + esc(en.name) + '</span>' : '') + '</span></button>';
+      (en ? '<span class="gben">' + esc(en.name) + '</span>' : '') + '</span>' +
+      (shown && it.ilvl ? '<span class="gbil" title="Item level ' + it.ilvl + '">' + it.ilvl + '</span>' : '') + '</button>';
   }
   function gbSummaryHtml(ctx) {
     var g = gb(), r = WL.gearSheet(g, cfg), c = cfg.combat.critPerInt;

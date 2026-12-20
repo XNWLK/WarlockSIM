@@ -32,32 +32,46 @@ header .links .sep { opacity: .45; }
 header .links .lt { color: var(--muted); }
 
 /* ---------- the Sim bar: Sim! / Stop, the status, the selected row's chips; sticky at the top ---------- */
-.simbar { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 4px;
-          padding: 4px 8px; position: sticky; top: 0; z-index: 40; min-width: 0; }
-.simbar #runBtn { flex: none; min-width: 78px; padding: 4px 22px; font: 700 var(--fs-l)/18px var(--f-text); letter-spacing: .02em;
-                  box-shadow: 0 1px 0 color-mix(in srgb, var(--accent) 45%, transparent); }
-.simbar #runBtn:hover { filter: brightness(1.08); }
+/* Round 376 (Xn liked mockup 2): a lifted Sim bar, Sim! with its key (S, Esc while it is Stop), a status light, the chips as one strip */
+.simbar { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 10px; background: var(--surface); border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+          border-radius: 6px; padding: 5px 8px 5px 6px; position: sticky; top: 0; z-index: 40; min-width: 0;
+          box-shadow: 0 1px 0 color-mix(in srgb, var(--line) 70%, transparent), 0 6px 16px -10px rgb(0 0 0 / .45); }
+.simbar #runBtn { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-width: 96px; padding: 5px 10px 5px 18px; border-radius: 6px;
+                  font: 700 var(--fs-l)/18px var(--f-text); letter-spacing: .02em; border-color: color-mix(in srgb, var(--accent) 80%, #000);
+                  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 82%, #fff), var(--accent) 55%, color-mix(in srgb, var(--accent) 85%, #000));
+                  box-shadow: inset 0 1px 0 rgb(255 255 255 / .25), 0 2px 8px -2px color-mix(in srgb, var(--accent) 60%, transparent); text-shadow: 0 1px 0 rgb(0 0 0 / .15); }
+.simbar #runBtn::after { content: 'S'; font: 700 var(--fs-xs)/14px var(--f-text); padding: 0 4px; border-radius: 3px; text-shadow: none; letter-spacing: 0;
+                         border: 1px solid color-mix(in srgb, var(--surface) 45%, transparent); color: color-mix(in srgb, var(--surface) 85%, transparent); }
+.simbar #runBtn:hover { filter: brightness(1.06); transform: translateY(-1px); }
 .simbar #runBtn.stop { background: var(--bad); border-color: var(--bad); box-shadow: none; }
+.simbar #runBtn.stop::after { content: 'Esc'; }
 .simbar .simstatus { flex: 1 1 380px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-width: 0; font-size: var(--fs-m); color: var(--muted);
                      white-space: normal; overflow: visible; position: relative; }
 .simbar .simstatus > * { flex: none; }
 .simbar .simstatus > .last, .simbar .simstatus > .fight { flex: 0 1 auto; min-width: 0; }
 .simstatus b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
-.simstatus .st { font-weight: 600; color: var(--ink); }
-.simstatus .st.ok { color: var(--good); }
-.simstatus .st.warn { color: var(--c-crit); }
-.simstatus .last b { font: 700 var(--fs-l) var(--f-num); color: var(--ink); }
+.simstatus .st { display: inline-flex; align-items: center; gap: 6px; padding: 0 8px 0 6px; border-radius: 999px; line-height: 20px; font-weight: 600; color: var(--ink);
+                 background: color-mix(in srgb, var(--muted) 10%, transparent); }
+.simstatus .st::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+.simstatus .st.ok { color: var(--good); background: color-mix(in srgb, var(--good) 12%, transparent); }
+.simstatus .st.ok::before { background: var(--good); box-shadow: 0 0 0 3px color-mix(in srgb, var(--good) 22%, transparent); }
+.simstatus .st.warn { color: var(--c-crit); background: color-mix(in srgb, var(--c-crit) 13%, transparent); }
+.simstatus .st.warn::before { background: var(--c-crit); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-crit) 25%, transparent); }
+.simstatus .last b { font: 700 var(--fs-l) var(--f-num); color: var(--accent); }
 .simstatus .last .meta { font-size: inherit; }
 .simstatus .since { font: 600 var(--fs-m)/17px var(--f-text); border: 1px solid var(--line2); border-radius: 4px; background: var(--sunk); color: var(--ink); padding: 0 6px; }
 .simstatus .since[aria-expanded=true] { border-color: var(--accent); color: var(--accent); }
 .simstatus .simprog { display: block; flex: 0 1 160px; min-width: 60px; height: 4px; border-radius: 2px; background: var(--sunk); overflow: hidden; }
 .simstatus .simprog i { display: block; height: 100%; border-radius: 2px; background: var(--accent); transition: width .2s; }
-.simbar #statbar { display: flex; flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 4px; margin-left: auto; min-width: 0;
-                   background: none; border: 0; padding: 0; border-radius: 0; }
-#statbar .for { font-size: var(--fs-s); color: var(--muted); margin-right: 2px; white-space: nowrap; }
-#statbar .chip { display: inline-flex; align-items: baseline; gap: 4px; padding: 1px 7px; border-radius: 4px; background: var(--sunk); border-left: 3px solid var(--c, var(--muted)); }
-#statbar .chip b { font: 700 var(--fs-l) var(--f-num); color: var(--c, var(--ink)); font-variant-numeric: tabular-nums; }
-#statbar .chip span { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.simbar #statbar { display: flex; flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; align-items: stretch; gap: 0; margin-left: auto; min-width: 0;
+                   background: var(--sunk); border: 1px solid color-mix(in srgb, var(--line) 80%, transparent); padding: 2px 3px; border-radius: 6px; }
+#statbar .for { display: inline-flex; align-items: center; padding: 0 9px 0 6px; margin-right: 2px; border-right: 1px solid var(--line2);
+                font-size: var(--fs-s); font-weight: 600; color: var(--ink); white-space: nowrap; }
+#statbar .chip { position: relative; display: inline-grid; justify-items: center; gap: 0; padding: 1px 9px 4px; line-height: 1.1; }
+#statbar .chip + .chip { box-shadow: inset 1px 0 0 color-mix(in srgb, var(--line2) 70%, transparent); }
+#statbar .chip::after { content: ''; position: absolute; left: 9px; right: 9px; bottom: 1px; height: 2px; border-radius: 1px; background: var(--c, var(--muted)); opacity: .75; }
+#statbar .chip b { font: 700 var(--fs-l)/1.15 var(--f-num); color: var(--c, var(--ink)); font-variant-numeric: tabular-nums; }
+#statbar .chip span { font-size: var(--fs-xs); line-height: 1.1; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
 .simbar #simToTop { flex: none; }
 @media (min-width: 1101px) { .simbar #simToTop { display: none; } }   /* round 373: the page no longer scrolls on wide screens (a frame of the window): nothing to go back up to; it only took a line */
 .simstatus .tsl { white-space: nowrap; }

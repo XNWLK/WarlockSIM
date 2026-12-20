@@ -55,16 +55,31 @@
 #gbMsg:empty { display: none; }
 
 /* ---------- the slots: two columns (left / right), the weapons in a row of three under them ---------- */
-#gear .gbdoll { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: none; gap: 3px 6px; }
+#gear .gbdoll { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: none; gap: 5px 8px; }
 #gbLeft, #gbRight { grid-area: auto; min-width: 0; }
-#gear .gbcol { display: grid; gap: 3px; align-content: start; }
-#gbWeap { grid-area: auto; grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px 6px; justify-content: stretch; }
-#gear .gbslot { display: flex; flex-direction: row; align-items: center; gap: 6px; width: 100%; min-width: 0; min-height: 36px; padding: 2px 5px 2px 2px;
-  text-align: left; border: 1px solid var(--line); border-radius: 3px; background: var(--surface); color: var(--ink); font-weight: 400;
+#gear .gbcol { display: grid; gap: 5px; align-content: start; }
+#gbWeap { grid-area: auto; grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px 8px; justify-content: stretch; }
+/* Round 376 (Xn liked mockup 4): the item's quality (data-q from app.js; --vq) frames its icon and tints the slot; the item level as a badge; dashed empty slots */
+#gear .gbslot { --vq: var(--line2); display: flex; flex-direction: row; align-items: center; gap: 8px; width: 100%; min-width: 0; min-height: 42px; padding: 3px 7px 3px 3px;
+  text-align: left; border: 1px solid color-mix(in srgb, var(--line) 80%, transparent); border-radius: 6px; background: var(--surface); color: var(--ink); font-weight: 400;
   white-space: normal; cursor: pointer; opacity: 1; }
+#gear .gbslot[data-q=poor] { --vq: var(--muted); }
+#gear .gbslot[data-q=uncommon] { --vq: var(--q2); }
+#gear .gbslot[data-q=rare] { --vq: var(--q3); }
+#gear .gbslot[data-q=epic] { --vq: var(--q4); }
+#gear .gbslot[data-q=legendary] { --vq: var(--q5); }
 #gear .gbslot:hover { border-color: var(--line2); background: var(--sunk); }
-#gear .gbslot.sel, #gear .gbslot.sel:hover { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-#gear .gbslot.ch { border-left: 3px solid var(--new); padding-left: 0; }
+#gear .gbslot.full { background: linear-gradient(90deg, color-mix(in srgb, var(--vq) 11%, var(--surface)), var(--surface) 55%); }
+#gear .gbslot.full:hover { background: linear-gradient(90deg, color-mix(in srgb, var(--vq) 17%, var(--surface)), var(--sunk) 60%); border-color: color-mix(in srgb, var(--vq) 45%, var(--line2)); }
+#gear .gbslot:not(.full) { border-style: dashed; background: none; }
+#gear .gbslot:not(.full) .gbico { border-style: dashed; background-color: transparent; }
+#gear .gbslot.sel, #gear .gbslot.sel:hover { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent); }
+#gear .gbslot.ch { padding-left: 3px; box-shadow: inset 3px 0 0 var(--new); }
+#gear .gbslot.ch.sel { box-shadow: inset 3px 0 0 var(--new), 0 0 0 1px var(--accent), 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent); }
+#gear .gbil { flex: none; margin-left: auto; align-self: center; font: 700 var(--fs-xs)/16px var(--f-num); color: var(--muted); padding: 0 5px; border-radius: 4px;
+              border: 1px solid color-mix(in srgb, var(--vq) 40%, var(--line)); background: color-mix(in srgb, var(--vq) 7%, transparent); }
+#gear .gbil::before { content: 'ilvl '; font-weight: 400; opacity: .75; }
+#gbWeap .gbil::before { content: ''; }   /* the weapon row is narrow: the number alone */
 #gbRight .gbslot { flex-direction: row; text-align: left; }   /* classic mirrors the right column; M does not */
 #gbWeap .gbslot { width: auto; }
 #gear .gbico { flex: none; display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 3px; background-color: var(--sunk);
@@ -72,10 +87,14 @@
 /* app.js draws a slot's icon sprite for 34 px (its inline background-size / -position): drawn at 34, zoomed to M's 30 */
 #gear .gbslot .gbico.img { width: 34px; height: 34px; zoom: .88235; }
 #gear .gbslot.full .gbico:not(.img) { border: 1px solid var(--line2); background-color: var(--accent-soft); color: var(--accent); }
-#gear .gbico.img, #gear .gbslot.full .gbico.img { border: 1px solid #0008; box-shadow: inset 0 0 0 1px #fff2; background-color: #181818; }
-#gear .gbtxt { display: grid; min-width: 0; line-height: 1.2; }
-#gear .gbsn { font-size: var(--fs-xs); color: var(--muted); text-transform: uppercase; letter-spacing: .05em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#gear .gbval { margin-left: 2px; text-transform: none; letter-spacing: 0; color: var(--good); font-family: var(--f-num); font-weight: 400; }
+#gear .gbico.img, #gear .gbslot.full .gbico.img { border: 1px solid #0008; box-shadow: inset 0 0 0 1px #fff2; background-color: #181818; border-radius: 5px; }
+#gear .gbslot.full .gbico.img { border: 2px solid var(--vq);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--vq) 25%, transparent), 0 0 10px -2px color-mix(in srgb, var(--vq) 55%, transparent), inset 0 0 0 1px #0007; }
+#gear .gbslot .gbico { border-radius: 5px; }
+#gear .gbtxt { flex: 1 1 auto; display: grid; min-width: 0; line-height: 1.2; }
+#gear .gbsn { font-size: var(--fs-xs); color: var(--muted); text-transform: uppercase; letter-spacing: .07em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#gear .gbval { display: inline-block; margin-left: 5px; padding: 0 5px; border-radius: 999px; line-height: 14px; text-transform: none; letter-spacing: 0;
+               color: var(--good); font-family: var(--f-num); font-weight: 600; background: color-mix(in srgb, var(--good) 14%, transparent); }
 #gear .gbin { font-size: var(--fs-m); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #gear .gbslot:not(.full) .gbin { color: var(--muted); font-style: normal; font-weight: 400; }
 #gear .gbslot.blocked .gbin { font-style: italic; }
