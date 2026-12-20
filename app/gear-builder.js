@@ -255,10 +255,10 @@ WL.gearFxKey = function (gb) {
 // Round 148: an item's (or enchant's) worth for a build from its stat weights (DPS per 1 of each stat, as in the results
 // table), in DPS and in spell power. Intellect's weight already holds the crit it gives, so the item's own stats are used.
 // Shadow / Fire spell power count as spell power times the share of the build's damage done by your own spells of that
-// school (`share` = { shadow, fire }, 0–1). Spirit, Stamina and MP5 have no weight: listed in `unvalued`.
+// school (`share` = { shadow, fire }, 0–1). Spirit, Stamina and MP5 without a weight: listed in `unvalued` (round 374: Stamina has one for Undead, or when ticked).
 WL.gearValue = function (stats, w, share) {
   stats = stats || {}; share = share || {};
-  var per = { sp: w.sp, hitPct: w.hitPct, critPct: w.critPct, hastePct: w.hastePct, int: w.int, pierce: w.pierce, spellPen: w.spellPen, spi: w.spi, mp5: w.mp5,   // round 157: the last three when computed
+  var per = { sp: w.sp, hitPct: w.hitPct, critPct: w.critPct, hastePct: w.hastePct, int: w.int, pierce: w.pierce, spellPen: w.spellPen, spi: w.spi, mp5: w.mp5, sta: w.sta,   // round 157: the last three when computed; round 374: Stamina (always for Undead)
               shadowSp: w.sp * (share.shadow || 0), fireSp: w.sp * (share.fire || 0) };
   var dps = 0, unvalued = [];
   WL.GEAR_STAT_KEYS.forEach(function (k) {

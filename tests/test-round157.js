@@ -59,7 +59,7 @@
   });
 
   T.run('round 157: stat weights of your choice', function () {
-    T.ok(WL.WEIGHT_STATS.join() === 'sp,hitPct,critPct,hastePct,int,pierce,spellPen,spi,mp5' && WL.STAT_WEIGHT_KEYS.join() === 'sp,hitPct,critPct,hastePct,int,pierce', 'nine stats to choose from; the default six unchanged');
+    T.ok(WL.WEIGHT_STATS.join() === 'sp,hitPct,critPct,hastePct,int,pierce,spellPen,spi,sta,mp5' && WL.STAT_WEIGHT_KEYS.join() === 'sp,hitPct,critPct,hastePct,int,pierce', 'ten stats to choose from (round 375: Stamina); the default six unchanged');
     var D = WL.DEFAULT_CONFIG;
     T.ok(D.options.weightStats.join() === WL.STAT_WEIGHT_KEYS.join() && D.options.weightPrecision === 0, 'by default the six, one run');
     ['spellPen', 'spi', 'mp5'].forEach(function (k) { T.ok(D.weightDeltas[k] > 0 && D.extra[k] === 0, k + ': a step and a test slot'); });

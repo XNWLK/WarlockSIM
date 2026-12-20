@@ -3,6 +3,10 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v281
+- **Stamina has a stat weight.** For Undead, Touch of the Grave hits for 4% of your maximum health, so Stamina adds damage (about 25 Stamina ≈ 1 spell power). The fights always counted it; now the stat weights measure it too, so item values, the gear builder, "Against one kind of enemy", What should I get next? and Best combination count an item's Stamina, and the Pawn scale has it. It is measured for Undead always; for other races it is 0 in normal fights (tick Stamina under Stat weights for to measure it anyway).
+- **Stat weights follow "Rank for".** With a race picked under Rank for, Sim! measures the stat weights on that race (they were always the build's best race). Pick Undead, press Sim!, and the values are Undead's. Without a pick, nothing changes.
+
 ## v280
 - **Against one kind of enemy** (new, in the gear builder under Best combination): for every enemy type and kind of area that some item is better against, the swaps that beat what you wear only there, one per slot, valued by your build's stat weights at once. No need to switch Boss type and check each slot. Bark of the Scale and Shard of the Scale are tried together. "Put it on" and "Put them all on" wear them. A trinket swap that takes off a trinket with a damage effect (Prism of Duality) shows "up to": the stat weights cannot count that effect, so check it with Compare. Items that only add damage (Left Tusk of Umbrinoth, Smokey's Lighter …) are listed apart.
 - **14 more items count their extra damage against one kind of enemy** (only with that Boss type in Fight & pets): Vest of Unshackled Beasts, Courier's Clasp (Humanoids); Threadbare Trousers, Gloves of Undead Cleansing, Stygian Bone Amulet, Ancient Voodoo Pouch, Argent Crusader (Undead); Band of the Bound Wyrm, Demon Worshipper's Necklace (Demons); Astralthorn Dagger, Sandcaster's Mantle, Buzzer Blade, Vine Pruner's Cloak (Elementals); Shaper's Robe, Harvest Cloak (Beasts). Band of the Bound Wyrm counts in either ring slot. No default numbers change.

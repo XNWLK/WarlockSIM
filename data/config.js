@@ -156,7 +156,7 @@ WL.DEFAULT_CONFIG = {
   // Added on top of gear by the stat-weight runs (normally all 0).
   // Gear in Forever lists percentages (e.g. 1.2% hit), not ratings, so weights are measured per 1%.
   extra: { sp: 0, hitPct: 0, critPct: 0, hastePct: 0, int: 0, pierce: 0, spellPen: 0, spi: 0, mp5: 0 },   // spellPen / spi / mp5: round 157
-  weightDeltas: { sp: 100, hitPct: 2, critPct: 2, hastePct: 2, int: 120, pierce: 20, spellPen: 20, spi: 40, mp5: 10 },   // weights = DPS per 1 SP, per 1% hit/crit/haste, per 1 Int, per 1 Spell Pierce
+  weightDeltas: { sp: 100, hitPct: 2, critPct: 2, hastePct: 2, int: 120, pierce: 20, spellPen: 20, spi: 40, mp5: 10, sta: 200 },   // weights = DPS per 1 SP, per 1% hit/crit/haste, per 1 Int, per 1 Spell Pierce
   // Raid buffs from other classes (values from the Forever tooltips in the archived Wowhead data). Round 60 (user): Arcane
   // Intellect, Mark of the Wild, Fortitude, Divine Spirit, Kings, Wisdom and Moonkin aura on by default; the rest off [A38].
   // Personal in Forever and therefore NOT available to us: Shadow Weaving, Improved Scorch, Winter's Chill,

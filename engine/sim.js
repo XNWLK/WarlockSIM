@@ -2915,7 +2915,17 @@ window.WL = window.WL || {};
   // Pet melee hit (round 158, user): 8/17 of your spell hit above the base, from the hit stat itself (not capped). [A99]
   WL.petMeleeHit = function (stats, cb) { var t = cb.petMelee; return Math.max(0, stats.hitPctUncapped - cb.baseHitPct) * (t.hitFromSpell != null ? t.hitFromSpell : 1); };
   WL.STAT_WEIGHT_KEYS = ['sp', 'hitPct', 'critPct', 'hastePct', 'int', 'pierce'];
-  WL.WEIGHT_STATS = ['sp', 'hitPct', 'critPct', 'hastePct', 'int', 'pierce', 'spellPen', 'spi', 'mp5'];   // round 157: the ones a weight can be computed for
+  WL.WEIGHT_STATS = ['sp', 'hitPct', 'critPct', 'hastePct', 'int', 'pierce', 'spellPen', 'spi', 'sta', 'mp5'];   // round 157: the ones a weight can be computed for (round 374: Stamina)
+  // Round 374 (a player: "Xn's sim gives stamina 0 weight on DPS. For undead due to touch of the grave this is not the case"; the
+  // user: "yes add the stamina weight"): a race whose fights deal damage by its maximum health (Undead: Touch of the Grave, 4% of
+  // it) gets the Stamina weight always, whatever is ticked; others only when Stamina is ticked (their default fights: exactly 0).
+  WL.raceHealthDps = function (raceKey) {
+    var r = WL.RACES && WL.RACES[raceKey];
+    return !!(r && (r.racials || []).some(function (x) { return x.maxHealthPct > 0; }));
+  };
+  WL.weightKeysFor = function (keys, raceKey) {
+    return keys.indexOf('sta') < 0 && WL.raceHealthDps(raceKey) ? keys.concat(['sta']) : keys;
+  };
   // One stat-weight run: the baseline DPS (k = null) or the DPS with +weightDeltas[k] of stat k (round 76: split out so
   // the Web Workers can run the 7 runs of a build in parallel; WL.statWeights combines them exactly as before).
   WL.statWeightRun = function (build, raceKey, cfg, n, k) {

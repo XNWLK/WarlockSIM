@@ -201,7 +201,7 @@ WL.computeStats = function (build, raceKey, cfg) {
   if (kingsPct) add('spi', 'Blessing of Kings +' + kingsPct + '%', spiFlat * (1 + spiPct / 100) * kingsPct / 100);
   if (diPct) add('spi', 'Dark Inspiration +' + diPct + '%', spi - spiFlat * (1 + spiPct / 100) * (1 + kingsPct / 100));
   var staFlat = add('sta', 'Base (L60 Warlock) [A09]', base.sta) + add('sta', race.name + ' offset', race.offset.sta)
-          + add('sta', 'Gear', gear.sta) + buffStat('sta') + conStat('sta') + ppStat('sta');
+          + add('sta', 'Gear', gear.sta) + buffStat('sta') + conStat('sta') + ppStat('sta') + add('sta', 'Stat-weight test', ex.sta || 0);   // round 374
   var staPct = tv('demonicEmbrace', 'staPct');
   var sta = staFlat * (1 + staPct / 100) * (1 + kingsPct / 100);
   if (staPct) add('sta', 'Demonic Embrace +' + staPct + '%', staFlat * staPct / 100);

@@ -49,7 +49,8 @@ function runJobs(jobs) {
   builtins.forEach(b => {                              // best real race (the page: bestRow — highest DPS, stable order)
     const best = results.filter((r, i) => combos[i].key === b.key && r.race !== WL.BASELINE_RACE).sort((x, y) => y.dps - x.dps)[0];
     // Round 79: the unchanged base run = the best-race combo (same fights) when both use the same number of fights.
-    const stats = cfg.fight.weightIterations === cfg.fight.iterations ? WL.STAT_WEIGHT_KEYS : [null].concat(WL.STAT_WEIGHT_KEYS);
+    const ks = WL.weightKeysFor(WL.STAT_WEIGHT_KEYS, best.race);   // round 374: Stamina for Undead
+    const stats = cfg.fight.weightIterations === cfg.fight.iterations ? ks : [null].concat(ks);
     stats.forEach(stat => wj.push({ kind: 'weight', key: b.key, race: best.race, stat, base: best.dps, i: wj.length }));
   });
   const wr = await runJobs(wj), weights = {};

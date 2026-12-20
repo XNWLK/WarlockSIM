@@ -101,7 +101,7 @@
   var WS = { sp: ['SP', '--c-sp'], hitPct: ['Hit', '--c-hit'], critPct: ['Crit', '--c-crit'], hastePct: ['Haste', '--c-haste'], int: ['Int', '--c-int'], spi: ['Spirit', '--c-fight'], pierce: ['Pierce', '--c-pierce'] };
   // the rows of the "At your gear" table: app.js's STATS_ALL order (Spell Penetration, Spirit, MP5 when they were chosen)
   var WROWS = [['sp', 'SP', '--c-sp'], ['hitPct', 'Hit', '--c-hit'], ['critPct', 'Crit', '--c-crit'], ['hastePct', 'Haste', '--c-haste'], ['int', 'Int', '--c-int'],
-    ['pierce', 'Pierce', '--c-pierce'], ['spellPen', 'Spell Penetration', '--c-pierce'], ['spi', 'Spirit', '--c-int'], ['mp5', 'MP5', '--c-hit']];
+    ['pierce', 'Pierce', '--c-pierce'], ['spellPen', 'Spell Penetration', '--c-pierce'], ['spi', 'Spirit', '--c-int'], ['sta', 'Stamina', '--c-int'], ['mp5', 'MP5', '--c-hit']];   // round 374: Stamina (always for Undead)
   var PCT = { hitPct: 1, critPct: 1, hastePct: 1 };
   var W = { stat: 'hitPct', unit: 'sp', cmp: false, hover: null, key: null, drew: null };
   function xFmt(cs, x) { return fmt(x, x % 1 ? 1 : 0) + cs.unit; }

@@ -138,8 +138,8 @@
   ];
   var STATS_ALL = STATS.concat([
     { k: 'spellPen', label: 'per 1 Spell Penetration', unit: '1 Spell Penetration', c: '--c-pierce' }, { k: 'spi', label: 'per 1 Spirit', unit: '1 Spirit', c: '--c-int' },
-    { k: 'mp5', label: 'per 1 MP5', unit: '1 MP5', c: '--c-hit' }]);   // round 157: Spell Penetration, Spirit, MP5 when chosen
-  var WSTAT_NAMES = { sp: 'Spell power', hitPct: 'Hit', critPct: 'Crit', hastePct: 'Haste', int: 'Intellect', pierce: 'Spell Pierce', spellPen: 'Spell Penetration', spi: 'Spirit', mp5: 'MP5' };
+    { k: 'sta', label: 'per 1 Stamina', unit: '1 Stamina', c: '--c-int' }, { k: 'mp5', label: 'per 1 MP5', unit: '1 MP5', c: '--c-hit' }]);   // round 374: Stamina   // round 157: Spell Penetration, Spirit, MP5 when chosen
+  var WSTAT_NAMES = { sp: 'Spell power', hitPct: 'Hit', critPct: 'Crit', hastePct: 'Haste', int: 'Intellect', pierce: 'Spell Pierce', spellPen: 'Spell Penetration', spi: 'Spirit', sta: 'Stamina', mp5: 'MP5' };
   function wKeys(c) {                                     // round 157: the chosen stat weights (spell power always)
     var sel = ((c || runCfg).options || {}).weightStats || WL.STAT_WEIGHT_KEYS;
     return WL.WEIGHT_STATS.filter(function (k) { return k === 'sp' || sel.indexOf(k) >= 0; });
@@ -1163,6 +1163,8 @@
       var keys = builds.map(function (b) { return b.key; });
       results = results.filter(function (r) { return keys.indexOf(r.build.key) >= 0; });
       Object.keys(weights).forEach(function (k) { if (keys.indexOf(k) < 0) delete weights[k]; });
+      // Round 375: weights of another race than the one they are measured on now ("Rank for", else the best race) are measured again
+      bestRaceJobs(builds).forEach(function (x) { if (weights[x.b.key] && weights[x.b.key].race !== x.r) delete weights[x.b.key]; });
     } else {
       if (results.length) prevRun = runByRace();                         // round 110: for the rank arrows of the new run
       runCfg = JSON.parse(JSON.stringify(cfg)); weights = {};
@@ -1203,8 +1205,9 @@
       var keys = wKeys(), list = [], reuse = !batch && runCfg.fight.weightIterations === runCfg.fight.iterations;
       var c = runCfg; if (batch) { c = JSON.parse(JSON.stringify(runCfg)); c.fight.seed = runCfg.fight.seed + batch * 7919; }
       bestRaceJobs(builds).filter(function (x) { return only ? only[x.b.key] : !weights[x.b.key]; }).forEach(function (x) {
-        var acc = { race: x.r, base: reuse ? bestRow(x.b.key).dps : null, by: {}, left: (reuse ? 0 : 1) + keys.length, cfg: c };
-        (reuse ? [] : [null]).concat(keys).forEach(function (k) {
+        var ks = WL.weightKeysFor(keys, x.r);                             // round 374: Stamina always for Undead
+        var acc = { race: x.r, base: reuse ? x.row.dps : null, by: {}, left: (reuse ? 0 : 1) + ks.length, cfg: c };
+        (reuse ? [] : [null]).concat(ks).forEach(function (k) {
           list.push({ kind: 'weight', b: x.b, build: x.b, race: x.r, cfg: c, n: runCfg.fight.weightIterations, stat: k, acc: acc });
         });
       });
@@ -1284,11 +1287,14 @@
     return true;
   }
   function bestRaceJobs(builds) {   // stat weights only for builds that are shown (best race within the display cut-off)
+    // Round 375 (Xn: "Follow Rank for"): with a "Rank for" race, the weights are measured on that race's row (an Undead player
+    // gets Undead's weights, Stamina included); without one, on each build's best race as before.
     return builds.map(function (b) {
-      var best = bestRow(b.key);
-      return best && withinCut(best) ? { kind: 'weights', b: b, r: best.race } : null;
+      var best = bestRow(b.key), mine = myRace ? raceRowOf(b.key, myRace) : null, row = mine || best;
+      return best && withinCut(best) ? { kind: 'weights', b: b, r: row.race, row: row } : null;
     }).filter(Boolean);
   }
+  function raceRowOf(key, race) { return results.filter(function (x) { return x.build.key === key && x.race === race && !isBase(x); })[0] || null; }
   // "No race" baseline rows (user, round 28, A62): one per build, never a build's best race, shown whenever the build is.
   function isBase(r) { return r.race === WL.BASELINE_RACE; }
   function bestRow(key) {           // a build's best row among the real races
@@ -1297,8 +1303,8 @@
   function baseRow(key) { return results.filter(function (x) { return x.build.key === key && isBase(x); })[0]; }
   // "Rank for" (round 116, user): the race the list is ranked for. '' = each build's best race (the rule since round 44);
   // a race = every build is listed with that race's row, and "best", the cut-off, the tree tags and the rank
-  // arrows are all taken among the rows of that race. Remembered per browser. Stat weights stay those of the build's best
-  // race (their tooltip names it).
+  // arrows are all taken among the rows of that race. Remembered per browser. Stat weights: of the build's best race, or since
+  // round 375 of the "Rank for" race at the time of Sim! (their card names the race).
   var myRace = '';
   // Round 343 (Xn: "set the default to best race"): every visit starts on each build's best race; a "Rank for" pick (or a click on a
   // race heading) lasts for that visit only, and the one an older version remembered is dropped.
@@ -2245,7 +2251,7 @@
         (eq != null ? ' <span class="meta">= ' + eq.toFixed(2) + ' SP</span>' : '') + (pm ? ' <span class="meta">' + pm + '</span>' : '') + '</span>';
     }).join('') + '</div>' +
       '<div class="btnrow"><button type="button" class="resetbtn" data-pawn="' + esc(r.build.key) + '" title="Copies these weights as a Pawn scale (spell power = 1; hit, crit and haste per rating point), to paste into the Pawn addon">Copy as Pawn scale</button></div>' +
-      '<p class="meta">Computed on the build\'s best race with ' + fmt(runCfg.fight.weightIterations) + ' fights per stat' + (w.batches > 1 ? ', ' + w.batches + ' runs of them with new fights (± = 95%)' : '') + ' (common random numbers). ' +
+      '<p class="meta">Computed on ' + (bestRow(r.build.key) && bestRow(r.build.key).race === w.race ? 'the build\'s best race' : esc(WL.RACES[w.race].name) + ' (the race you rank for)') + ' with ' + fmt(runCfg.fight.weightIterations) + ' fights per stat' + (w.batches > 1 ? ', ' + w.batches + ' runs of them with new fights (± = 95%)' : '') + ' (common random numbers). ' +
       'The table shows hit / crit / haste / Int as spell power: "1% hit = 12 SP" means 1% hit adds as much DPS as 12 spell power. ' +
       'Spell Pierce is measured the same way (+' + fmt((runCfg.weightDeltas || {}).pierce || 20) + ' in real fights): it only adds bonus damage to direct hits once the resistance is below 0, and none while its share is under 1% (5 Spell Pierce or fewer past 0), so its worth per point is not even.</p></div>';   // round 336 (was: "not confirmed yet", from before rounds 210–249)
   }
@@ -2262,7 +2268,8 @@
     add('HitRating', w.w.hitPct != null ? w.w.hitPct / cb.ratingPerHitPct : null);
     add('CritRating', w.w.critPct != null ? w.w.critPct / cb.ratingPerCritPct : null);
     add('HasteRating', w.w.hastePct != null ? w.w.hastePct / cb.ratingPerHastePct : null);
-    add('Intellect', w.w.int); add('Spirit', w.w.spi); add('Mp5', w.w.mp5); add('SpellPenetration', w.w.pierce);
+    add('Intellect', w.w.int); add('Spirit', w.w.spi); add('Stamina', w.w.sta); add('Mp5', w.w.mp5);   // round 374: Stamina (Undead)
+    add('SpellPenetration', w.w.pierce);
     return '( Pawn: v1: "Warlock - ' + b.short.replace(/"/g, '') + '": ' + out.join(', ') + ' )';
   }
   document.addEventListener('click', function (e) {
