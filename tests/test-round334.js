@@ -188,7 +188,9 @@
     // Shadow Demo Revelation on Sageblade + Therazane's Touch, no item effect). 2026-12-15 BiS rerun: the Incinerate lists wield
     // Key to the Kingdom (no item effect). 2026-12-16 BiS rerun (round 362): the Soulrip Staff in four lists, Incinerate DS Parallax
     // (no item effect)
-    T.ok(KEYS.every(function (k) { var g = WL.cfgFor(bk(k), c), it = WL.equippedItemFx(g); return !WL.equippedEnchantFx(g).length && (k === 'destro_incin_ds' ? !it.length : it.length === 1 && it[0].id === 278229 && it[0].fx.proc); }),
+    // Round 374: Band of the Bound Wyrm's +12 against Demons (Shadow / Fire Demo) is an equip effect that holds only with Boss
+    // type Demon: left out here (the page's fights have no boss type).
+    T.ok(KEYS.every(function (k) { var g = WL.cfgFor(bk(k), c), it = WL.equippedItemFx(g).filter(function (x) { return !(x.fx.equip && x.fx.equip.vs); }); return !WL.equippedEnchantFx(g).length && (k === 'destro_incin_ds' ? !it.length : it.length === 1 && it[0].id === 278229 && it[0].fx.proc); }),
       'every list: no weapon enchant effect; the Soulrip Staff\'s proc in the fight, Incinerate DS (Parallax) no item effect (2026-12-16 rerun (round 362); the Incinerate lists Key to the Kingdom before, 2026-12-15 rerun; the Soulrip Staff in every list before that, 2026-12-14; Shadow Demo Revelation on Sageblade before that)');
     // the BiS page's way (private/bis-page alts-lib cfgOf): page defaults without a gear mode, the list in the gear builder,
     // the sheet from WL.gearSheet — the same fights, bit for bit

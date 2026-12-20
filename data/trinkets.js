@@ -472,6 +472,24 @@ WL.ITEM_FX = {
   278254: { name: 'Footwraps of the Fallen Watch', slot: 'feet', equip: { sp: 19, vs: { undead: 1 } } },   // Hyjal Summit
   278976: { name: 'Footpads of Final Judgment', slot: 'feet', equip: { sp: 30, vs: { humanoid: 1 } } },   // Barrow Deeps (round 362, its tooltip: +30 damage done to Humanoids by magical spells and effects)
   278504: { name: "Gharalis' Nightmare", slot: 'neck', equip: { sp: 23, vs: { undead: 1 } } },           // Hyjal Summit; + 42 attack power against Undead and Charm resistance do nothing here
+  // Round 374 (a player: Footpads of Final Judgment's extra damage to Humanoids is missing from its tooltip; the user: "not all
+  // items have their extra type dmg implemented"): every other item whose Wowhead Forever tooltip has "Equip: Increases damage
+  // done to <type> by magical spells and effects by up to N" (data/item-tips.js, 2026-12-20). A two-hander counts in the main hand.
+  13249:  { name: 'Argent Crusader', slot: 'mainHand', equip: { sp: 11, vs: { undead: 1 } } },
+  18346:  { name: 'Threadbare Trousers', slot: 'legs', equip: { sp: 23, vs: { undead: 1 } } },
+  2169:   { name: 'Buzzer Blade', slot: 'mainHand', equip: { sp: 9, vs: { elemental: 1 } } },
+  23084:  { name: 'Gloves of Undead Cleansing', slot: 'hands', equip: { sp: 18, vs: { undead: 1 } } },
+  278395: { name: 'Band of the Bound Wyrm', slot: 'finger', equip: { sp: 12, vs: { demon: 1 } } },
+  278454: { name: 'Astralthorn Dagger', slot: 'mainHand', equip: { sp: 14, vs: { elemental: 1 } } },
+  278541: { name: 'Vest of Unshackled Beasts', slot: 'chest', equip: { sp: 11, vs: { humanoid: 1 } } },
+  279833: { name: "Courier's Clasp", slot: 'neck', equip: { sp: 10, vs: { humanoid: 1 } } },
+  279835: { name: "Vine Pruner's Cloak", slot: 'back', equip: { sp: 5, vs: { elemental: 1 } } },
+  279880: { name: 'Ancient Voodoo Pouch', slot: 'offHand', equip: { sp: 12, vs: { undead: 1 } } },
+  286552: { name: "Sandcaster's Mantle", slot: 'shoulder', equip: { sp: 14, vs: { elemental: 1 } } },
+  287035: { name: "Demon Worshipper's Necklace", slot: 'neck', equip: { sp: 11, vs: { demon: 1 } } },
+  287037: { name: "Shaper's Robe", slot: 'chest', equip: { sp: 26, vs: { beast: 1 } } },
+  4771:   { name: 'Harvest Cloak', slot: 'back', equip: { sp: 4, vs: { beast: 1 } } },
+  6695:   { name: 'Stygian Bone Amulet', slot: 'neck', equip: { sp: 12, vs: { undead: 1 } } },
 };
 // Round 300: the pre-pull buffs of the worn items: [{ name, int, spi, sta }] (only while the gear builder is on).
 WL.ITEM_FX[17067].use = JSON.parse(JSON.stringify(WL.ITEM_FX[13353].use));   // round 342: the Grimoire's Skeleton = Book of the Dead's
@@ -512,11 +530,17 @@ WL.itemValueStats = function (entry, stats, cfg) {
 WL.equippedItemFx = function (cfg) {
   var gb = cfg && cfg.gearBuilder; if (!gb || !gb.on || !gb.slots) return [];
   var ohBlocked = WL.gearOffHandBlocked ? WL.gearOffHandBlocked(gb) : false;
-  return Object.keys(WL.ITEM_FX).map(function (id) {
-    var fx = WL.ITEM_FX[id], e = gb.slots[fx.slot], wid = e && (e.id != null ? e.id : e.custom && e.custom.id);
-    if (fx.slot === 'offHand' && ohBlocked) return null;
-    return wid != null && +wid === +id ? { slot: fx.slot, id: +id, fx: fx } : null;
-  }).filter(Boolean);
+  var out = [];
+  Object.keys(WL.ITEM_FX).forEach(function (id) {
+    var fx = WL.ITEM_FX[id];
+    if (fx.slot === 'offHand' && ohBlocked) return;
+    // Round 374: a ring (slot 'finger') counts in either ring slot, and twice when both wear it (as in the game).
+    (fx.slot === 'finger' ? ['finger1', 'finger2'] : [fx.slot]).forEach(function (s) {
+      var e = gb.slots[s], wid = e && (e.id != null ? e.id : e.custom && e.custom.id);
+      if (wid != null && +wid === +id) out.push({ slot: s, id: +id, fx: fx });
+    });
+  });
+  return out;
 };
 // Round 318 (user: "do all 4"; public evidence notes (Forever, 2026-09-27 … 11-25): health regeneration's HP5 ticks in combat)
 // [A83]: the items of the gear lists with "Equip: Restores +N health per 5 sec." (their Forever tooltips, data/item-tips.js,

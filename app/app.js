@@ -4397,7 +4397,7 @@
   var GB_TIP_STAT = { int: 'Intellect', spi: 'Spirit', sta: 'Stamina' };
   var GB_TIP_SLOT = { head: 'Head', neck: 'Neck', shoulder: 'Shoulder', back: 'Back', chest: 'Chest', wrist: 'Wrist', hands: 'Hands', waist: 'Waist', legs: 'Legs', feet: 'Feet',
     finger: 'Finger', trinket: 'Trinket', mainHand: 'Main Hand', oneHand: 'One-Hand', twoHand: 'Two-Hand', offHand: 'Held In Off-hand', ranged: 'Ranged' };
-  function gbTipMade(it) {                                 // a tooltip from the item's own data
+  function gbTipMade(it, id) {                             // a tooltip from the item's own data
     var q = { poor: 0, common: 1, uncommon: 2, rare: 3, epic: 4, legendary: 5 }[it.quality], s = it.stats || {}, l = [], eq = [], sl = GB_TIP_SLOT[it.slot] || '';
     l.push('<b class="q' + (q == null ? 1 : q) + '">' + esc(it.name) + '</b>');
     if (it.uniqueCat) l.push('Unique-Equipped: ' + esc(it.uniqueCat) + ' (' + esc(it.uniqueMax || 1) + ')'); else if (it.unique) l.push('Unique');   // round 241, item sync
@@ -4412,6 +4412,13 @@
     if (s.hastePct) eq.push('Increases your casting speed by ' + s.hastePct + '%.');
     if (s.spellPen) eq.push('Decreases the magical resistances of your spell targets by ' + s.spellPen + '.');
     if (s.mp5) eq.push('Restores ' + s.mp5 + ' mana per 5 sec.');
+    // Round 374 (a player: Footpads of Final Judgment's tooltip lacked its extra damage to Humanoids): an equip effect against a
+    // kind of enemy (WL.ITEM_FX / WL.TRINKET_FX equip.vs), worded as the game words it.
+    var fx = id != null && ((WL.ITEM_FX && WL.ITEM_FX[id]) || (WL.TRINKET_FX && WL.TRINKET_FX[id])), q2 = fx && fx.equip;
+    if (q2 && q2.sp && q2.vs) Object.keys(q2.vs).forEach(function (k) {
+      var b = WL.BOSS_TYPES.filter(function (x) { return x.key === k; })[0], n = b ? b.name : k;
+      eq.push('Increases damage done to ' + ({ Demon: 'Demons', Elemental: 'Elementals', Humanoid: 'Humanoids', Beast: 'Beasts', Giant: 'Giants' }[n] || n) + ' by magical spells and effects by up to ' + q2.sp + '.');
+    });
     eq.forEach(function (e) { l.push('<span class="q2">Equip: ' + esc(e) + '</span>'); });
     return '<table><tr><td>' + l.join('<br>') + '</td></tr></table>';
   }
@@ -4424,7 +4431,7 @@
     gbTipFor = { el: el, x: x, y: y };
     gbTipsLoad();
     if (!gbTipEl) { gbTipEl = document.createElement('div'); gbTipEl.id = 'gbTip'; gbTipEl.className = 'gbtip'; gbTipEl.setAttribute('role', 'tooltip'); document.body.appendChild(gbTipEl); }
-    var game = id != null && WL.ITEM_TIPS && WL.ITEM_TIPS[id] ? WL.ITEM_TIPS[id] : gbTipMade(it);   // data/item-tips.js: made safe by tools/gen-tooltips.js
+    var game = id != null && WL.ITEM_TIPS && WL.ITEM_TIPS[id] ? WL.ITEM_TIPS[id] : gbTipMade(it, id);   // data/item-tips.js: made safe by tools/gen-tooltips.js
     gbTipEl.innerHTML = '<div class="gbtipg">' + game + '</div>' + (gx ? '<div class="gbtipx">' + esc(gx).replace(/\n/g, '<br>') + '</div>' : '');
     // As in the game: the set line counts the pieces you wear (gear builder), which show in white.
     var worn = {}, box = el.hasAttribute('data-gitem') && el.closest('.dgear');   // round 221: on the Gear tab, the pieces that build wears
@@ -4817,7 +4824,7 @@
     $('gbMsg').textContent = gbMsgText;
     if (WL.ITEM_DB && $('gbDbInfo')) $('gbDbInfo').textContent = 'The ' + fmt(WL.ITEM_DB.count) + ' items come from the Wowhead Forever database (' + WL.ITEM_DB.collected + ': everything a Warlock can wear with at least one stat the sim uses)';   // round 154
     $('gbClear').disabled = !Object.keys(g.slots).length && !Object.keys(g.enchants).length;
-    renderGbSets(); renderGbOpt(); renderNext();          // round 157; round 297
+    renderGbSets(); renderGbOpt(); renderNext(); renderVsGear();   // round 157; round 297; round 374
     var list = gbValBuilds(), vs = $('gbValFor');
     vs.innerHTML = list.length ? list.map(function (b) { return '<option value="' + esc(b.key) + '">' + esc(b.short) + '</option>'; }).join('') : '<option value="">— after Sim! —</option>';
     vs.disabled = !list.length; if (ctx) vs.value = ctx.b.key;
@@ -4959,6 +4966,51 @@
         'Enchants stay where they are, except that another weapon in the main hand gets its enchant as when you put it on: a two-hander +65 Spell Power (unless yours is a two-hand enchant). Differences below the ± of the run are noise.</p>';   // round 252
     }
     box.innerHTML = h;
+  }
+  // ----- against one kind of enemy (round 374; a player: "it would be nice to see what items are technically bis against one
+  // type of enemy, and i would like to not have to go through every enemy type for each item type"; the user's picks: a gear
+  // builder card, stat weights, instant). The logic: app/vs-gear.js. Items of the phase the game is in, raid drops included. -----
+  function vsWearAttr(picks) { return Object.keys(picks).map(function (s) { return s + ':' + picks[s]; }).join(','); }
+  function vsRowHtml(r) {
+    var first = Object.keys(r.picks)[0], it = WL.ITEMS[r.picks[first]], two = r.ids.length > 1;
+    var names = r.ids.map(function (id) { return WL.ITEMS[id].name; }).join(' + ');
+    var fxT = r.ids.map(function (id) { return WL.TRINKET_FX[id] ? trkText(WL.TRINKET_FX[id]) : WL.ITEM_FX[id] ? WL.itemFxText(WL.ITEM_FX[id], cfg) : ''; }).filter(Boolean);
+    var meta = [two ? 'both ' + WL.nextGearGroupName(r.group).toLowerCase() : WL.gearSlot(first).name, r.was.length ? 'instead of ' + r.was.join(' and ') : 'empty slot', WL.nextGearSource(it)].join(' · ');
+    var gx = [WL.nextGearSource(it), gbStatText(it.stats), fxT.length ? 'In the sim: ' + fxT.join('; ') : ''].concat(r.unc.length ? ['The stat weights do not count ' + r.unc.join(' and ') + ' (a damage effect or a set bonus that comes off): the real gain is smaller. Check it with Compare.'] : []).filter(Boolean).join('\n');
+    var sp = r.sp != null ? fmt(r.sp, Math.abs(r.sp) < 10 ? 1 : 0) : null;
+    return '<li><div class="ngitem" tabindex="0" data-gitem="' + r.ids[0] + '" data-gx="' + esc(gx) + '">' + gbIconHtml(it, 28, it.name.charAt(0).toUpperCase()) +
+      '<span class="gbhn" style="color:' + (GB_QUALITY[it.quality] || 'var(--ink)') + '">' + esc(names) + '</span><span class="gbhm">' + esc(meta) + '</span>' +
+      '<span class="ngv ' + (r.sp != null && r.sp >= 1 && !r.unc.length ? 'up' : 'same') + '">' + (sp != null ? (r.unc.length ? 'up to ' : '') + '+' + sp + ' SP' : '') + '<small>' + (r.unc.length ? esc(r.unc.join(', ')) + ' comes off: not counted' : '+' + fmt(r.d, 1) + ' DPS') + '</small></span></div>' +
+      '<button type="button" class="resetbtn" data-vswear="' + esc(vsWearAttr(r.picks)) + '" aria-label="Put on ' + esc(names) + '">Put ' + (two ? 'them' : 'it') + ' on</button></li>';
+  }
+  function renderVsGear() {
+    var box = $('gbVsBody'); if (!box || !$('gbVs').open) return;
+    var g = gb(), ctx = gbValCtx(), any = Object.keys(g.slots).some(function (k) { return WL.gearItem(g.slots[k]); });
+    var why = !g.on ? 'Switch on "Use this gear for my stats" first: the swaps are measured against the gear you put in above.'
+      : !any ? 'No gear is on. Put in what you wear (click the slots, or load a gear code or a set) first.'
+      : !ctx ? 'Press Sim! first: the swaps are valued by the stat weights of the build chosen under "Value for".' : '';
+    var h = '<p class="meta">Some items are better only against one kind of enemy or in one kind of area. For every one that an item names: the swaps, one per slot, that beat what you wear only there' +
+      (ctx ? ', valued by the stat weights of ' + esc(ctx.b.short) + ' (as the item list values them)' : '') + '. Items of Phase ' + (WL.PHASE_NOW || 1) + ', raid drops included. To fight it, set Boss type or Zone in Fight &amp; pets.</p>';
+    if (why) { box.innerHTML = h + '<p class="meta">' + esc(why) + '</p>'; return; }
+    var rc = WL.RACES[ctx.race] || {}, list = WL.vsGear({ build: ctx.b, race: ctx.race, cfg: cfg, gb: g, w: ctx.w, share: ctx.share, o: WL.nextGearOpts('phase', rc.faction) });
+    var shown = list.filter(function (R) { return R.rows.length; }), rest = list.filter(function (R) { return !R.rows.length; });
+    h += shown.map(function (R) {
+      var all = R.all && R.all.rows > 1 ? '<span class="vsall">all ' + R.all.rows + ' ≈ ' + (R.rows.some(function (r) { return r.unc.length; }) ? 'up to ' : '') + '+' + fmt(R.all.sp, Math.abs(R.all.sp) < 10 ? 1 : 0) + ' SP <button type="button" class="resetbtn" data-vswear="' + esc(vsWearAttr(R.all.picks)) + '">Put them all on</button></span>' : '';
+      return '<div class="vsg"><h4>' + esc(R.sit.name) + (R.sit.is ? ' <span class="meta">(' + esc(WL.BOSS_TYPES.filter(function (b) { return b.key === R.sit.is; })[0].name) + ' items count too)</span>' : '') + all + '</h4>' +
+        '<ul class="nglist">' + R.rows.map(vsRowHtml).join('') + '</ul>' +
+        (R.worn.length ? '<p class="meta">You wear ' + esc(R.worn.join(', ')) + ' already.</p>' : '') +
+        (R.other.length ? '<p class="meta">Also there, not counted by the stat weights (a damage effect; the BiS page\'s Trinkets tab measures the trinkets): ' + esc(R.other.map(function (o) { return o.it.name; }).join(', ')) + '.</p>' : '') + '</div>';
+    }).join('');
+    if (!shown.length) h += '<p class="meta">Nothing beats what you wear against any one kind of enemy.</p>';
+    var none = rest.filter(function (R) { return R.worn.length || R.other.length; });
+    if (none.length) h += '<p class="meta">No swap wins by the weights: ' + none.map(function (R) { return esc(R.sit.name) + (R.worn.length ? ' (you wear ' + esc(R.worn.join(', ')) + ')' : '') + (R.other.length ? ' (not counted: ' + esc(R.other.map(function (o) { return o.it.name; }).join(', ')) + ')' : ''); }).join('; ') + '.</p>';
+    h += '<p class="meta">Gains are by the stat weights; "up to" = it replaces an item whose damage effect they do not count, or breaks a set bonus they cannot see. Swaps of different slots add up only roughly.</p>';
+    box.innerHTML = h;
+  }
+  function vsWear(attr) {
+    var g = gb(), names = [];
+    attr.split(',').forEach(function (p) { var q = p.split(':'); g.slots[q[0]] = { id: +q[1] }; names.push(WL.ITEMS[q[1]].name); });
+    gbChanged(names.join(', ') + (names.length > 1 ? ' are' : ' is') + ' on.' + (/mainHand:/.test(attr) ? gbWield(g) : ''));
   }
   // ----- what should I get next? (round 297, user) -----
   // The single items that raise the DPS of the "Value for" build the most over what the gear builder wears: the logic and the
@@ -5267,6 +5319,10 @@
   $('gbNext').addEventListener('change', function (e) {
     if (e.target.id === 'ngPhase') { ngPick = e.target.value === 'prebis' ? 'prebis' : 'phase'; gbKeep('wfs.ngItems', ngPick); renderNext(); }   // round 371: its own choice
   });
+  if ($('gbVs')) {                                          // round 374: against one kind of enemy (not on classic.html)
+    $('gbVs').addEventListener('toggle', renderVsGear);
+    $('gbVs').addEventListener('click', function (e) { var w = e.target.closest('[data-vswear]'); if (w) vsWear(w.getAttribute('data-vswear')); });
+  }
   $('gbOpt').addEventListener('toggle', renderGbOpt);      // round 157: best combination
   $('gbOpt').addEventListener('click', function (e) {
     if (e.target.closest('#gbOptGo')) return gbOptRun();

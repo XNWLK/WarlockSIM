@@ -172,6 +172,14 @@
 #gear table.gbotab td { padding: 2px 5px; vertical-align: top; font-size: var(--fs-m); }
 #gear table.gbotab td:first-child { white-space: nowrap; font-weight: 600; color: var(--ink); }
 #gear .gboc { margin-right: 8px; font-size: var(--fs-s); }
+/* round 374: against one kind of enemy (#gbVs) — one block per enemy type / area, the Upgrades list's rows */
+#gbVsBody { display: grid; gap: 6px; min-width: 0; }
+#gbVsBody .meta { margin: 0; font-size: var(--fs-m); line-height: 1.4; }
+#gbVsBody .vsg h4 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 6px 0 2px; font-size: var(--fs-m); font-weight: 600; color: var(--ink); }
+#gbVsBody .vsg h4 .meta { font-weight: 400; }
+#gbVsBody .vsall { margin-left: auto; font: 400 var(--fs-s) var(--f-num); color: var(--muted); display: inline-flex; align-items: baseline; gap: 6px; }
+#gbVsBody .nglist li { padding: 2px 4px; border-bottom: 1px solid var(--line); border-radius: 0; }
+#gbVsBody .nglist li:last-child { border-bottom: 0; }
 #gear .gbnextl { font-size: var(--fs-m); }
 #gear .gbnextl button.link { white-space: normal; text-align: left; font-size: var(--fs-m); }
 

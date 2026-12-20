@@ -3,6 +3,11 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v280
+- **Against one kind of enemy** (new, in the gear builder under Best combination): for every enemy type and kind of area that some item is better against, the swaps that beat what you wear only there, one per slot, valued by your build's stat weights at once. No need to switch Boss type and check each slot. Bark of the Scale and Shard of the Scale are tried together. "Put it on" and "Put them all on" wear them. A trinket swap that takes off a trinket with a damage effect (Prism of Duality) shows "up to": the stat weights cannot count that effect, so check it with Compare. Items that only add damage (Left Tusk of Umbrinoth, Smokey's Lighter …) are listed apart.
+- **14 more items count their extra damage against one kind of enemy** (only with that Boss type in Fight & pets): Vest of Unshackled Beasts, Courier's Clasp (Humanoids); Threadbare Trousers, Gloves of Undead Cleansing, Stygian Bone Amulet, Ancient Voodoo Pouch, Argent Crusader (Undead); Band of the Bound Wyrm, Demon Worshipper's Necklace (Demons); Astralthorn Dagger, Sandcaster's Mantle, Buzzer Blade, Vine Pruner's Cloak (Elementals); Shaper's Robe, Harvest Cloak (Beasts). Band of the Bound Wyrm counts in either ring slot. No default numbers change.
+- **Footpads of Final Judgment's tooltip** now shows its +30 against Humanoids (items without a Wowhead tooltip yet show their effect against a kind of enemy).
+
 ## v279
 - **The page fits the window** (screens wider than 1100 px). The page itself no longer scrolls: the Sim bar, the ranking, the analytics and the column always fill the window, and each box scrolls on its own, so the mouse wheel only moves the box it is over. The analytics show from the start, under the ranking.
 - **Drag the line between the ranking and the analytics** (the bar on top of the analytics) to give either more room; it is kept in this browser. Double-click it, press Home on it, or use the ⋯ menu to go back to the default split.
