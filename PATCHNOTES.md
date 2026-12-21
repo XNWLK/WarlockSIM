@@ -3,6 +3,9 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v284
+- **New item: Band of Fallen Ambition** (ring, 1.6% hit; Valdrus Blackthorne, Hyjal Summit), in the gear builder and in What should I get next?. Its Strength and Agility do nothing for you. It is 9 to 21 DPS behind the rings of the Phase 1 lists, so no list changes.
+
 ## v283
 - **Time of day** (new, in Fight & pets → Encounter, under Zone): Day (default) or Night, for item effects that count at night only. Today that is Moonwoven Leggings (+7 more spell power at night). "Against one kind of enemy" checks the night too.
 - **Item effects the sim did not count before:** Blackthorne Boots (+6% crit while the boss is below 25% health), Legwraps of Gathering Flame (+15 spell power while you stand still) and Darlissa's Embrace (+35 spell power against Demons, only with Boss type Demon or Satyr).

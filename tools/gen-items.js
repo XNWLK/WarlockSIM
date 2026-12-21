@@ -41,6 +41,7 @@ EXCLUDE[237820] = 'Outrider\'s Silk Leggings ilvl 78: no source or reputation on
 [226921, 226922, 226923, 226924, 226925, 226926, 226927, 226928].forEach(id => { EXCLUDE[id] = 'Deathmist (set 1681 piece list, new ids, no source): the Wowhead set page lists 226905–226912 (round 245)'; });
 [288831, 288837, 288906, 288910, 288914, 288915, 288917, 288919, 288923, 288924].forEach(id => { EXCLUDE[id] = 'Molten Core names at item level 30, required level 1, no source: template data, not in the game'; });
 EXCLUDE[237815] ='Sentinel\'s Silk Leggings ilvl 78: the Alliance twin of 237820, no reputation on Wowhead; the Silverwing Exalted pants are 22752 (round 232)';
+EXCLUDE[18023] = 'Blood Ruby Pendant: Wowhead Forever says "This item is not available to players", no source (round 378, 2026-12-21)';
 // Stats where Wowhead's item list disagrees with the item's own tooltip: the tooltip's numbers are used.
 const STATS_FIX = { 254013: { s: { splpwr: 18, spldmg: 6, spi: 7 }, why: 'Earthen Silk Slippers: tooltip +24 damage / +18 healing; the list said 6 / 11 on 2026-11-13' },
   // Round 211 (user: "looks like bad hat lost the shadow dmg on it"): in the game it no longer has its +23 Shadow damage.
