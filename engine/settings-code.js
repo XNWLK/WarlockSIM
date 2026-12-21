@@ -78,6 +78,8 @@ WL.applySettings = function (c, o) {
   if (o.fight && !('clipReaction' in o.fight) && c.fight && WL.DEFAULT_CONFIG) c.fight.clipReaction = WL.DEFAULT_CONFIG.fight.clipReaction;
   // Round 315: a code from before the seconds variation was made with the % one; it keeps that, whatever the page had.
   if (o.fight && !('durationVarMode' in o.fight) && c.fight) c.fight.durationVarMode = 'pct';
+  // Round 377: a code from before the Time of day setting was made by day.
+  if (o.fight && !('timeOfDay' in o.fight) && c.fight) c.fight.timeOfDay = 'day';
   // Round 318: a code from before the leech factor gets its default (1: the full heal, as before round 318), not whatever
   // the page had.
   if (o.fight && !('leechFactor' in o.fight) && c.fight && WL.DEFAULT_CONFIG) c.fight.leechFactor = WL.DEFAULT_CONFIG.fight.leechFactor;

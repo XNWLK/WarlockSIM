@@ -7,7 +7,7 @@
 // in app/app.js (renderVsGear). Nothing here is read by the fight engine.
 window.WL = window.WL || {};
 
-// The situations: { kind: 'boss' | 'zone', key, name, is } in the order of WL.BOSS_TYPES / WL.ZONE_TYPES, only those some item names.
+// The situations: { kind: 'boss' | 'zone' | 'time' (round 377: at night), key, name, is } in the order of WL.BOSS_TYPES / WL.ZONE_TYPES, only those some item names.
 WL.vsGearFxList = function () {                           // [{ id, fx, kind: 'trinket' | 'item' }]
   var out = [];
   Object.keys(WL.TRINKET_FX || {}).forEach(function (id) { out.push({ id: +id, fx: WL.TRINKET_FX[id], kind: 'trinket' }); });
@@ -16,21 +16,24 @@ WL.vsGearFxList = function () {                           // [{ id, fx, kind: 't
 };
 WL.vsGearParts = function (fx) { return [fx.equip, fx.proc, fx.use].filter(Boolean); };
 WL.vsGearSits = function () {
-  var boss = {}, zone = {};
+  var boss = {}, zone = {}, night = false;
   WL.vsGearFxList().forEach(function (x) {
     WL.vsGearParts(x.fx).forEach(function (p) {
       Object.keys(p.vs || {}).forEach(function (k) { boss[k] = 1; });
       Object.keys(p.zones || {}).forEach(function (k) { if (p.zones[k] > 1 || x.fx.equip) zone[k] = 1; });   // "halved in …" is no reason to go there
+      if (p.night) night = true;                                                                              // round 377
     });
   });
   // A subtype (Orc, Elf …) is its own row when an item names it; its parent's items count there too (WL.bossIs).
   return WL.BOSS_TYPES.filter(function (b) { return b.key && boss[b.key]; }).map(function (b) { return { kind: 'boss', key: b.key, name: b.name, is: b.is || null }; })
-    .concat(WL.ZONE_TYPES.filter(function (z) { return z.key && zone[z.key]; }).map(function (z) { return { kind: 'zone', key: z.key, name: z.name + ' areas' }; }));
+    .concat(WL.ZONE_TYPES.filter(function (z) { return z.key && zone[z.key]; }).map(function (z) { return { kind: 'zone', key: z.key, name: z.name + ' areas' }; }))
+    .concat(night ? [{ kind: 'time', key: 'night', name: 'At night' }] : []);
 };
-// The settings with that situation (and only it) in the fight: the other of boss type / zone is cleared.
+// The settings with that situation (and only it) in the fight: the others of boss type / zone / time of day are cleared.
 WL.vsGearCfg = function (cfg, sit) {
   var c = JSON.parse(JSON.stringify(cfg)); c.fight = c.fight || {};
   c.fight.bossType = sit.kind === 'boss' ? sit.key : ''; c.fight.zone = sit.kind === 'zone' ? sit.key : '';
+  c.fight.timeOfDay = sit.kind === 'time' ? sit.key : 'day';
   return c;
 };
 // Does an item's effect depend on the situation (and help there)?
@@ -38,6 +41,7 @@ WL.vsGearNames = function (fx, sit) {
   var c = WL.vsGearCfg({ fight: {} }, sit);
   return WL.vsGearParts(fx).some(function (p) {
     if (sit.kind === 'boss') return Object.keys(p.vs || {}).some(function (k) { return WL.bossIs(c, k); });
+    if (sit.kind === 'time') return !!p.night;
     return !!(p.zones && p.zones[sit.key] && (p.zones[sit.key] > 1 || fx.equip));
   });
 };

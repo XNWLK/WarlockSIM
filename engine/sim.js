@@ -312,7 +312,11 @@ window.WL = window.WL || {};
       var ex = WL.binaryPierceHit(resProf(SPELLS[k].school, ti || 0, false, k).R);
       return ex > 0 ? Math.min(cb.maxHitPct, h + ex) : h;
     }
-    function critRoll(k, pct, ti) { var x = R.crit() * 100; return !!(CHC_ON && CHC[k]) || x < pct + (TRX ? trCrit(k, ti) : 0); }   // + trinket crit (round 166); ti > 1: an extra target (round 241)
+    // Round 377: crit while the boss is below a share of its health (Blackthorne Boots: 6% below 25%); extra targets follow the
+    // boss's health line [A24]. LC = null without such an item: nothing changes.
+    var LC = stats.lowCrit && stats.lowCrit.length ? stats.lowCrit : null;
+    function lowCrit() { var c = 0; for (var i = 0; i < LC.length; i++) if (S.targetHpPct < LC[i].belowPct) c += LC[i].pct; return c; }
+    function critRoll(k, pct, ti) { var x = R.crit() * 100; return !!(CHC_ON && CHC[k]) || x < pct + (TRX ? trCrit(k, ti) : 0) + (LC ? lowCrit() : 0); }   // + trinket crit (round 166); ti > 1: an extra target (round 241)
     function L(type, spell, extra) {
       if (!logOn) return;
       var e = { t: +S.t.toFixed(3), type: type, spell: spell, mana: Math.round(S.mana) };
@@ -924,7 +928,7 @@ window.WL = window.WL || {};
         var amt = (p.min + (p.max - p.min) * R.proc()) * trMult(p);          // round 265: × boss type (Kindling Stave: ×3 against Plants)
         var coe = ti > 1 ? S.xDebLeft(ti, 'coe') > 0 : S.buff('coe');
         if (coe && COE_SCHOOLS[p.school]) amt *= 1 + SPELLS.curseOfElements.dmgTakenPct / 100;
-        var crit = R.crit() * 100 < stats.critPct; if (crit) amt *= cb.critMultiplier;
+        var crit = R.crit() * 100 < stats.critPct + (LC ? lowCrit() : 0); if (crit) amt *= cb.critMultiplier;
         deal(key, amt, crit, false, ti > 1 ? ti : undefined);
         L('hit', key, { dmg: Math.round(amt), crit: crit, mana: p.mana ? g : undefined });
       });
@@ -977,7 +981,7 @@ window.WL = window.WL || {};
       var sc = Array.isArray(u.school) ? WL.pickSchool(u.school, R.proc()) : u.school;   // round 333: Prism of Duality — Nature or Arcane at random [A150]
       if ((ti > 1 ? S.xDebLeft(ti, 'coe') > 0 : S.buff('coe')) && COE_SCHOOLS[sc || 'fire']) amt *= 1 + SPELLS.curseOfElements.dmgTakenPct / 100;   // round 209: not on Holy / Nature
       if (sc === 'physical') amt *= 1 - armorRed;                       // round 241 (user: "implement everything"): Everlook Pathcarver — the boss's armor after debuffs, as for your demon's melee [A129]
-      var crit = R.crit() * 100 < stats.critPct; if (crit) amt *= cb.critMultiplier;
+      var crit = R.crit() * 100 < stats.critPct + (LC ? lowCrit() : 0); if (crit) amt *= cb.critMultiplier;
       deal(key, amt, crit, false, ti > 1 ? ti : undefined);
       if (logOn) L('hit', key, { dmg: Math.round(amt), crit: crit });
     }
@@ -2323,7 +2327,7 @@ window.WL = window.WL || {};
     function expVuln(school, ti, periodic, sk) {                  // round 239: with the spell's resist rule (a binary spell's land chance)
       return resProf(school, ti, periodic, sk).exp;
     }
-    function expCrit(critPct, critMult) { return 1 + Math.max(0, Math.min(100, critPct)) / 100 * (critMult - 1); }
+    function expCrit(critPct, critMult) { return 1 + Math.max(0, Math.min(100, critPct + (LC ? lowCrit() : 0))) / 100 * (critMult - 1); }
     function lmult(key, ti, periodic) { return ti > 1 ? liveMultX(key, ti, periodic) : liveMult(key, periodic); }
     function hitChance(k, ti) { var h = Math.min(100, stats.hitPct); return (k ? binHit(k, ti, h) : h) / 100; }   // k, ti: round 358, a binary spell's Spell Pierce hit [A151]
     // Time a cast takes away from other casts: cast time or GCD, a channel its full duration.

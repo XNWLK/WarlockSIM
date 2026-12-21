@@ -303,8 +303,12 @@ WL.computeStats = function (build, raceKey, cfg) {
   if (petActive && build.pet === 'imp') mul('fire', 'Master Demonologist (Imp)', tv('masterDemonologist', 'schoolPct'));
   if (petActive) mul('all', 'Soul Link', tv('soulLink', 'dmgPct'));
 
+  // Round 377: crit that counts only while the boss is below a share of its health (Blackthorne Boots); the fight adds it
+  // (engine/sim.js lowCrit), the sheet and your demon's crit leave it out.
+  var lowCrit = trEq.filter(function (q) { return q.critPct && q.belowPct; }).map(function (q) { return { name: q.name, pct: q.critPct, belowPct: q.belowPct }; });
+
   return {
-    race: raceKey, int: int, spi: spi, sta: sta, maxMana: maxMana, maxHealth: maxHealth,
+    lowCrit: lowCrit, race: raceKey, int: int, spi: spi, sta: sta, maxMana: maxMana, maxHealth: maxHealth,
     sp: sp, dkSp: dkSp, schoolSp: schoolSp, hitPct: hitPct, hitPctUncapped: hitRaw, critPct: critPct, hastePct: hastePct, speedMult: speedMult, mp5: mp5, mp5Tick: mp5Tick, gearCritPct: gearCritPct, pierce: pierce, spellPen: spellPen,
     mult: mult, petActive: petActive, sacrificeActive: sacrificeActive, oilName: oils.length ? oils.map(function (o) { return o.name; }).join(' + ') : WL.OILS.none.name, breakdown: bd,
   };

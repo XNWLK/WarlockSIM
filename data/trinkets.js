@@ -83,6 +83,10 @@ WL.bossIs = function (cfg, type) {
 WL.fxOn = function (cfg, o) {
   return !(o && o.onlyVs && o.vs) || Object.keys(o.vs).some(function (k) { return WL.bossIs(cfg, k); });
 };
+// Round 377 (user: "implement time of day in the fight settings. let the default be day"): fight.timeOfDay; an equip effect with
+// night: 1 counts only at night (Moonwoven Leggings). Anything but 'night' is day (old saves and codes have no such setting).
+WL.TIMES_OF_DAY = [{ key: 'day', name: 'Day' }, { key: 'night', name: 'Night' }];
+WL.isNight = function (cfg) { return !!(cfg && cfg.fight && cfg.fight.timeOfDay === 'night'); };
 // The multiplier of an effect's vs / zones conditions in this fight (1 = none apply; 0 = an onlyVs effect that does not count).
 WL.fxMult = function (cfg, o) {
   if (!WL.fxOn(cfg, o)) return 0;
@@ -96,7 +100,15 @@ WL.fxHolds = function (cfg, o) {
   var z = cfg && cfg.fight && cfg.fight.zone;
   if (o.vs && !Object.keys(o.vs).some(function (k) { return WL.bossIs(cfg, k); })) return false;
   if (o.zones && !(z && o.zones[z])) return false;
+  if (o.night && !WL.isNight(cfg)) return false;
+  if (o.still && !(WL.stillShare(cfg, o.still) > 0)) return false;
   return true;
+};
+// Round 377: the share of the fight in which you have not moved for `secs` s (Legwraps of Gathering Flame). 1 without movement
+// (the default); with it (fight.moveEvery / moveDuration) the time in each interval after the move and those seconds.
+WL.stillShare = function (cfg, secs) {
+  var f = (cfg && cfg.fight) || {}, ev = +f.moveEvery || 0, du = +f.moveDuration || 0;
+  return ev > 0 && du > 0 ? Math.max(0, (ev - du - secs) / ev) : 1;
 };
 
 WL.TRINKET_FX = {
@@ -226,7 +238,7 @@ WL.trinketEquipFx = function (cfg) {
   var items = WL.equippedItemFx(cfg).filter(function (x) { return x.fx.equip && !x.fx.use; });   // an item with a use is already in equippedTrinkets
   return WL.equippedTrinkets(cfg).concat(items).map(function (x) { return { name: x.fx.name, equip: x.fx.equip }; }).concat(WL.setEquipFx(cfg))
     .filter(function (x) { return x.equip && WL.fxHolds(cfg, x.equip); })
-    .map(function (x) { var e = x.equip; return { name: x.name, sp: e.sp || 0, pierce: e.pierce || 0, spellPen: e.spellPen || 0, mp5: e.mp5 || 0, petMp5: e.petMp5 || 0, pet: e.pet || null }; });
+    .map(function (x) { var e = x.equip; return { name: x.name, sp: (e.sp || 0) * (e.still ? WL.stillShare(cfg, e.still) : 1), critPct: e.critPct || 0, belowPct: e.belowPct || 0, pierce: e.pierce || 0, spellPen: e.spellPen || 0, mp5: e.mp5 || 0, petMp5: e.petMp5 || 0, pet: e.pet || null }; });
 };
 
 // Set bonuses with an effect in the fight (round 210, user: "start implementing the set bonuses for phase 1 items"). [A116]
@@ -479,6 +491,17 @@ WL.ITEM_FX = {
   18346:  { name: 'Threadbare Trousers', slot: 'legs', equip: { sp: 23, vs: { undead: 1 } } },
   2169:   { name: 'Buzzer Blade', slot: 'mainHand', equip: { sp: 9, vs: { elemental: 1 } } },
   23084:  { name: 'Gloves of Undead Cleansing', slot: 'hands', equip: { sp: 18, vs: { undead: 1 } } },
+  // Round 377 (Xn: "check if other items have additional effects we are not using"; Wowhead Forever tooltips, 2026-12-21):
+  // Darlissa's Embrace's Demon line; Legwraps of Gathering Flame's +15, doubled "when you have not moved for 5 sec"; Blackthorne
+  // Boots' crit against targets below 25% health (your spells' and item hits'; not your demon's: its crit follows your character
+  // sheet's) — about: its rough worth in spell power for the item lists; Fang of the Forlorn's and Black Horn Necklace's zone
+  // parts, which their item stats counted everywhere until then (tools/gen-items.js STATS_FIX).
+  278964: { name: "Darlissa's Embrace", slot: 'chest', equip: { sp: 35, vs: { demon: 1 } } },
+  278970: { name: 'Legwraps of Gathering Flame', slot: 'legs', equip: { sp: 15, still: 5 } },
+  278203: { name: 'Moonwoven Leggings', slot: 'legs', equip: { sp: 7, night: 1 } },   // "+7 … This effect is doubled at Night"
+  278501: { name: 'Blackthorne Boots', slot: 'feet', about: 15, equip: { critPct: 6, belowPct: 25 } },
+  278223: { name: 'Fang of the Forlorn', slot: 'mainHand', equip: { sp: 6, zones: { snowy: 1 } } },
+  279863: { name: 'Black Horn Necklace', slot: 'neck', equip: { sp: 4, zones: { city: 1 } } },
   278395: { name: 'Band of the Bound Wyrm', slot: 'finger', equip: { sp: 12, vs: { demon: 1 } } },
   278454: { name: 'Astralthorn Dagger', slot: 'mainHand', equip: { sp: 14, vs: { elemental: 1 } } },
   278541: { name: 'Vest of Unshackled Beasts', slot: 'chest', equip: { sp: 11, vs: { humanoid: 1 } } },
@@ -588,7 +611,8 @@ WL.itemFxText = function (fx, cfg) {   // cfg (round 342): for the note of a sum
       (ppRep ? ' — but not with the same buff from ' + ppRep.name + ', which is on (Buffs): your own Use adds nothing' : '');
   }
   var vs = function (o) { return o.vs ? ', ×' + o.vs[Object.keys(o.vs)[0]] + ' against ' + Object.keys(o.vs).map(function (k) { var b = WL.BOSS_TYPES.filter(function (y) { return y.key === k; })[0]; return b ? b.name : k; }).join(' / ') : ''; };
-  if (fx.equip) { var q = fx.equip; return 'Equip: +' + q.sp + ' spell power' + (q.vs ? ' against ' + Object.keys(q.vs).map(function (k) { var b = WL.BOSS_TYPES.filter(function (y) { return y.key === k; })[0]; return b ? b.name : k; }).join(' / ') + ' (only with that Boss type in Fight & pets)' : ''); }   // round 333 [A150]
+  if (fx.equip && fx.equip.critPct) return 'Equip: +' + fx.equip.critPct + '% crit with your spells while the boss is below ' + fx.equip.belowPct + '% health';   // round 377
+  if (fx.equip) { var q = fx.equip; return 'Equip: +' + q.sp + ' spell power' + (q.still ? ' while you have not moved for ' + q.still + ' s (always, unless you set movement in Fight & pets)' : '') + (q.zones ? ' in ' + Object.keys(q.zones).map(function (k) { var z = WL.ZONE_TYPES.filter(function (y) { return y.key === k; })[0]; return z ? z.name : k; }).join(' / ') + ' areas (only with that Zone in Fight & pets)' : '') + (q.night ? ' at night (only with Time of day Night in Fight & pets)' : '') + (q.vs ? ' against ' + Object.keys(q.vs).map(function (k) { var b = WL.BOSS_TYPES.filter(function (y) { return y.key === k; })[0]; return b ? b.name : k; }).join(' / ') + ' (only with that Boss type in Fight & pets)' : ''); }   // round 333 [A150]
   if (u && u.kind === 'melee') return 'Use: a fighter for ' + u.duration + ' s (' + (u.cd >= 60 ? u.cd / 60 + ' min' : u.cd + ' s') + ' cooldown, once a fight): a swing every ' + u.every + ' s from ' + u.first +
     ' s after the use, ' + u.min + '–' + u.max + ' ' + cap(u.school) + ' damage less the boss\'s armor; its own attack table (' + u.missPct + '% miss, ' + u.dodgePct + '% dodge, ' + u.glancePct + '% glancing at ' +
     u.glanceDmgPct + '%, no crit) — not your demon (no Demonic Brand, no demon buffs)' + (u.summon ? '. ' + WL.itemSummonNote(fx, cfg) : '');   // round 342
@@ -628,7 +652,7 @@ WL.itemSummonNote = function (fx, cfg) {
 // A rough spell-power worth of an effect (its spell power × the part of the time it is up), for sorting the item list.
 // Round 209: with the fight's boss type and zone (cfg), an equip effect that holds counts in full, a proc of 100% too.
 WL.trinketSpWorth = function (fx, cfg) {
-  if (fx && fx.equip) return fx.equip.sp && WL.fxHolds(cfg, fx.equip) ? fx.equip.sp : 0;
+  if (fx && fx.equip) return !WL.fxHolds(cfg, fx.equip) ? 0 : fx.equip.critPct ? fx.about || 0 : (fx.equip.sp || 0) * (fx.equip.still ? WL.stillShare(cfg, fx.equip.still) : 1);   // round 377: crit below a health share (about), standing still
   var p = fx && fx.proc; if (p && p.kind === 'sp') return p.sp * WL.fxMult(cfg, p) * (p.icd ? Math.min(1, p.duration / p.icd) : Math.min(1, p.chancePct / 100 * 4));   // about 4 casts per 10 s; with an internal cooldown: up duration / icd
   var u = fx && fx.use; if (!u || !u.cd) return 0;
   if (u.kind === 'sp') return u.sp * WL.fxMult(cfg, u) * u.duration / u.cd;

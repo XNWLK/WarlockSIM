@@ -3,6 +3,13 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v283
+- **Time of day** (new, in Fight & pets → Encounter, under Zone): Day (default) or Night, for item effects that count at night only. Today that is Moonwoven Leggings (+7 more spell power at night). "Against one kind of enemy" checks the night too.
+- **Item effects the sim did not count before:** Blackthorne Boots (+6% crit while the boss is below 25% health), Legwraps of Gathering Flame (+15 spell power while you stand still) and Darlissa's Embrace (+35 spell power against Demons, only with Boss type Demon or Satyr).
+- **Two items counted too much:** Fang of the Forlorn's +6 spell power now counts only in Snowy areas, and Black Horn Necklace's +4 only in cities.
+- **Moonkin / Feral aura:** the Moonkin buff's new name. Either Druid gives the raid 3% crit, and the two don't stack. The number is the same as before.
+- 21 items that had no tooltip have one now. No build's default DPS and no BiS list changes.
+
 ## v282
 - **A clearer Sim bar.** Sim! shows its key (S, or Esc while it is Stop), the status has a light (green when up to date, orange when the settings changed), and the stats of the selected row sit in one strip, each with a short line in its stat's colour.
 - **A nicer gear builder.** Every item's icon is framed in its quality colour and its slot faintly tinted with it, each slot shows the item level, the "≈ SP" value is a small pill, empty slots are dashed, and the slots have a bit more room.

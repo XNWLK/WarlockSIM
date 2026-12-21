@@ -213,7 +213,7 @@
     soulHarvestEvery: 'soulHarvestEvery',   // round 330 [A140]
     petDmgTaken: 'petDmgTaken', petResummon: 'o_petResummon', petSacrificeBelow: 'petSacrificeBelow', petTaunt: 'o_petTaunt',   // round 330e [A142]
     petTaintedBlood: 'o_petTaintedBlood', petSpellLock: 'o_petSpellLock', petDevourPerMin: 'petDevourPerMin', petSoothingKiss: 'o_petSoothingKiss',
-    bossType: 'bossType', zone: 'zone' };
+    bossType: 'bossType', zone: 'zone', timeOfDay: 'timeOfDay' };
   var OPT_IDS = { useCurseOfElements: 'o_coe', includePetDamage: 'o_pet', weightPrecision: 'weightPrecision', activesPolicy: 'o_actives', bookRanks: 'o_bookRanks', dotEndCheck: 'o_dotEnd' };
   var OPT_LABEL = { cheat: 'Cheat mode', weightStats: 'Stat weights for', activesTimeline: 'Cooldown timeline', activesRacialSplit: 'Cooldown timeline: one per race',
     activesAmpLeft: 'Pop cooldowns: Amplify Curse seconds left', trinketUse: 'Trinket use', alwaysShowBestTrees: 'Best build of each tree always shown' };

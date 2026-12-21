@@ -544,6 +544,8 @@
     $('bossType').value = cfg.fight.bossType || '';
     $('zone').innerHTML = WL.ZONE_TYPES.map(function (z) { return '<option value="' + z.key + '">' + esc(z.name) + '</option>'; }).join('');
     $('zone').value = cfg.fight.zone || '';
+    $('timeOfDay').innerHTML = WL.TIMES_OF_DAY.map(function (x) { return '<option value="' + x.key + '">' + esc(x.name) + '</option>'; }).join('');   // round 377
+    $('timeOfDay').value = WL.isNight(cfg) ? 'night' : 'day';
     gbSync();                                             // gear builder on (a loaded code): its sums into the sheet
     armorNote(); renderTotals(); tabCounts(); renderCdTl(); advNote(); renderGear(); renderGearEdit();
   }
@@ -900,7 +902,7 @@
     cfg.options.activesPolicy = $('o_actives').value;
     cfg.fight.precast = $('precast').value;
     cfg.fight.durationVarMode = $('durVarMode').value === 'sec' ? 'sec' : 'pct';   // round 315
-    cfg.fight.bossType = $('bossType').value; cfg.fight.zone = $('zone').value;   // round 209
+    cfg.fight.bossType = $('bossType').value; cfg.fight.zone = $('zone').value; cfg.fight.timeOfDay = $('timeOfDay').value;   // round 209; time of day: round 377
     gbSync();
     armorNote(); renderTotals(); tabCounts(); renderCdTl();
     if (gb().on) renderGear();
@@ -4999,7 +5001,7 @@
       : !any ? 'No gear is on. Put in what you wear (click the slots, or load a gear code or a set) first.'
       : !ctx ? 'Press Sim! first: the swaps are valued by the stat weights of the build chosen under "Value for".' : '';
     var h = '<p class="meta">Some items are better only against one kind of enemy or in one kind of area. For every one that an item names: the swaps, one per slot, that beat what you wear only there' +
-      (ctx ? ', valued by the stat weights of ' + esc(ctx.b.short) + ' (as the item list values them)' : '') + '. Items of Phase ' + (WL.PHASE_NOW || 1) + ', raid drops included. To fight it, set Boss type or Zone in Fight &amp; pets.</p>';
+      (ctx ? ', valued by the stat weights of ' + esc(ctx.b.short) + ' (as the item list values them)' : '') + '. Items of Phase ' + (WL.PHASE_NOW || 1) + ', raid drops included. To fight it, set Boss type, Zone or Time of day in Fight &amp; pets.</p>';
     if (why) { box.innerHTML = h + '<p class="meta">' + esc(why) + '</p>'; return; }
     var rc = WL.RACES[ctx.race] || {}, list = WL.vsGear({ build: ctx.b, race: ctx.race, cfg: cfg, gb: g, w: ctx.w, share: ctx.share, o: WL.nextGearOpts('phase', rc.faction) });
     var shown = list.filter(function (R) { return R.rows.length; }), rest = list.filter(function (R) { return !R.rows.length; });

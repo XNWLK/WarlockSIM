@@ -68,6 +68,7 @@ WL.DEFAULT_CONFIG = {
     // Round 209 (user): what the boss is and where the fight is — only trinket effects depend on them (WL.BOSS_TYPES,
     // WL.ZONE_TYPES in data/trinkets.js; '' = not set). [A113]
     bossType: '', zone: '',
+    timeOfDay: 'day',        // round 377 (user): 'day' (default) or 'night' (WL.TIMES_OF_DAY): some item effects count at night only [A155]
   },
   combat: {
     baseHitPct: 83,         // L63 boss: 17% miss [A01] (user-confirmed)
@@ -187,7 +188,7 @@ WL.DEFAULT_CONFIG = {
     // + MP5) on 31 of 31 lines): 5 × (your Spirit regeneration + your MP5) while casting; the periodic energize ticks (tick:
     // true — Blessing of Wisdom, Mana Spring, Restorative Totems) are not scaled. Rounds 114–243: 5 × Spirit regeneration only.
     innervate:        { on: false, id: 29166, name: 'Innervate',                     cls: 'Druid',   desc: '5× mana regen (Spirit and MP5, not Blessing of Wisdom / Mana Spring ticks) while casting for 20 s, when you drop below 50% mana (once per Innervate)', innervate: { mult: 5, duration: 20 }, count: 1, maxCount: 5 },   // count: round 157
-    moonkinAura:      { on: true, id: 24858, name: 'Moonkin Form aura',             cls: 'Druid',   desc: '+3% spell crit (raid)', critPct: 3 },
+    moonkinAura:      { on: true, id: 24858, name: 'Moonkin / Feral aura',          cls: 'Druid',   desc: "+3% crit (raid), from either Druid; the two don't stack", critPct: 3 },   // round 377 (user): the two auras exclude each other and each gives 3% crit of every kind; was 'Moonkin Form aura', '+3% spell crit (raid)'
     // Round 157 (user: ideas from another sim): Atiesh, Greatstaff of the Guardian's party auras — one per holder in your
     // party (Classic values; Forever's not checked) [A97]; Blood Pact of another Warlock's Imp in your party (Rank 5, Classic).
     atieshWarlock:    { on: false, id: 28143, name: 'Atiesh aura (Warlock)',          cls: 'Warlock', desc: '+33 spell damage and healing (another Warlock in your party holds Atiesh)', sp: 33 },

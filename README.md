@@ -47,7 +47,7 @@ Click a build for:
   maximum set of buffs and consumables; **presets** (one "Presets ▾" list: load, save, delete) and **Restore all defaults** sit next to
   "Your character and the fight". Buffs are a compact grid; consumables one slot per group.
 - **Raid buffs:** Arcane Intellect, Mark of the Wild, Fortitude, Divine Spirit, Kings, Wisdom, Mana Spring (+ Restorative
-  Totems), Mana Tide, Innervate, Moonkin aura, Power Infusion.
+  Totems), Mana Tide, Innervate, Moonkin / Feral aura, Power Infusion.
 - **Boss debuffs:** Sunder / Expose Armor, Faerie Fire, Curse of Recklessness, another Warlock's Curse of the Elements,
   Judgement of Wisdom; boss armor and resistances.
 - **Consumables:** flasks, elixirs, food, drinks, weapon oils, Spellstone / Firestone, mana and Spellblasting potions,

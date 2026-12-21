@@ -44,6 +44,10 @@ EXCLUDE[237815] ='Sentinel\'s Silk Leggings ilvl 78: the Alliance twin of 237820
 // Stats where Wowhead's item list disagrees with the item's own tooltip: the tooltip's numbers are used.
 const STATS_FIX = { 254013: { s: { splpwr: 18, spldmg: 6, spi: 7 }, why: 'Earthen Silk Slippers: tooltip +24 damage / +18 healing; the list said 6 / 11 on 2026-11-13' },
   // Round 211 (user: "looks like bad hat lost the shadow dmg on it"): in the game it no longer has its +23 Shadow damage.
+  // Round 377: Wowhead's list adds up both of the item's lines; the part that counts only in one kind of area is an effect
+  // (data/trinkets.js WL.ITEM_FX): "+6 while in Snowy areas", "+4 … doubled in Strongholds and Cities".
+  278223: { s: { spldmg: 61, splheal: 184, spi: 13, sta: 14 }, why: 'Fang of the Forlorn: its +6 only in Snowy areas is an item effect' },
+  279863: { s: { splpwr: 4, splheal: 11, sta: 8, str: 5 }, why: 'Black Horn Necklace: its second +4 only in cities is an item effect' },
   260212: { s: { splpwr: 12, splheal: 25, int: 17, spi: 17 }, why: 'Bad Hat: no Shadow damage in the game any more (user); Wowhead still lists +23' },
   // Round 216 (user: "when i hover over channeler's it shows a different tooltip than when i click on it"): Wowhead changed it after
   // our list of 2026-11-14 — now +14 Intellect, 1% hit, +9 spell damage and healing, no Spirit (its page, read 2026-11-15).

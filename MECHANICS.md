@@ -185,7 +185,7 @@ point of Spell Pierce beyond the target's resistance (since 2026-12-15, section 
 crit chance = sheet crit
             + (Intellect above your sheet's Intellect) ÷ 60
             + (your race's Intellect: Gnome +3, Human 0, Undead −2, Orc −3, Troll −4) ÷ 60
-            + raid buffs (Moonkin Form aura 3%)
+            + raid buffs (Moonkin / Feral aura 3%)
             + consumables
             + Firestone 2% + weapon oil crit
             + Ruthless 1% (Human)
@@ -288,7 +288,7 @@ The examples use the build **Shadow Demo** as an Undead in its Phase 1 BiS gear 
 - Maximum health: 1,414 + 20 + 15 × (326.7 − 20) = **6,034.5**
 - Spell power: 451 gear + 150 Flask of Supreme Power + 35 Greater Arcane Elixir + 28 Baked Salmon / Lobster Stew + 24 Wizard Oil + 60 Demonic Knowledge = **748**; Shadow spells: + 90 gear + 21 Major Spellstone + 40 Elixir of Shadow Power = **899**
 - Hit: 83 base against a level-63 boss + 1 Suppression + 14.9 gear = **98.9%**
-- Crit: 11.62 sheet + 1.3 from 78 Intellect above the sheet ÷ 60 + 3 Moonkin Form aura + 2 Elixir of the Mongoose − 0.03 from the Undead's −2 Intellect ÷ 60 = **17.89%**
+- Crit: 11.62 sheet + 1.3 from 78 Intellect above the sheet ÷ 60 + 3 Moonkin / Feral aura + 2 Elixir of the Mongoose − 0.03 from the Undead's −2 Intellect ÷ 60 = **17.89%**
 - Haste: **3%** (Major Spellstone + Wizard Oil).
 
 #### 2. Shadow Bolt
@@ -899,7 +899,7 @@ threat = damage × (1 − Suppression 4% per point) × spell factor
 | Restorative Totems (on Mana Spring) | Shaman | on | Mana Spring +25% |
 | Mana Tide Totem | Shaman | off | 290 mana every 3 s for 12 s, once, when you drop below 50% mana |
 | Innervate | Druid | off | 5× mana regen (Spirit and MP5, not Blessing of Wisdom / Mana Spring ticks) while casting for 20 s, when you drop below 50% mana (once per Innervate) |
-| Moonkin Form aura | Druid | on | +3% spell crit (raid) |
+| Moonkin / Feral aura | Druid | on | +3% crit (raid), from either Druid; the two don't stack |
 | Atiesh aura (Warlock) | Warlock | off | +33 spell damage and healing (another Warlock in your party holds Atiesh) |
 | Atiesh aura (Mage) | Mage | off | +2% spell crit (a Mage in your party holds Atiesh) |
 | Atiesh aura (Druid) | Druid | off | 11 mana every 5 s (a Druid in your party holds Atiesh) |
@@ -1159,6 +1159,9 @@ as a Beast). Other gear and set bonuses with spell power against a kind of enemy
 Desert, Wasteland, Haunted, Stronghold / City. Nothing else in the sim depends on them. A few effects work only against
 one kind of enemy (Scented Runewood Brooch, Dismantle): with any other boss type, or none set, they do nothing.
 
+**Time of day** (Fight & pets → Encounter; Day by default, or Night): for item effects that count at night only. Today that is
+Moonwoven Leggings; nothing else in the sim depends on it.
+
 | Trinket | In the sim |
 |---|---|
 | Talisman of Ephemeral Power | +175 spell power for 15 s, 90 s cooldown. |
@@ -1232,6 +1235,11 @@ made before round 342 open with it on (the summons counted then). The Arcanite D
 | Soulrip Staff (two-handed, +94 spell power, +15 Intellect, +31 Spirit) | Like Lord Sakrasis' Scepter, each spell you cast that lands on an enemy rolls (curses, DoT and channel casts too; never a tick, Life Tap or Hellfire): 2 procs a minute on cast time, at least 1.5 s (a guess: the tooltip gives no rate), at most one a second. Each deals 82–114 Shadow damage like a trinket hit (no spell power; your spell hit and crit × 1.5; Curse of the Elements), three times as much against Undead. The 98 mana it drains from the target is not counted. |
 | Eventide Blade (main hand) / Footwraps of the Fallen Watch / Gharalis' Nightmare (neck) | +12 / +19 / +23 spell power against Undead, only with Boss type Undead (their other stats always). Gharalis' Nightmare's attack power and Charm resistance do nothing here. |
 | Every other item with "Increases damage done to … by magical spells and effects by up to N" | That much spell power, only with that Boss type (or one of its kind: a Humanoid item also counts against an Orc, an Elf …; their other stats always). Humanoids: Footpads of Final Judgment +30, Vest of Unshackled Beasts +11, Courier's Clasp +10. Undead: Threadbare Trousers +23, Gloves of Undead Cleansing +18, Stygian Bone Amulet +12, Ancient Voodoo Pouch +12, Argent Crusader +11. Demons: Band of the Bound Wyrm +12 (in either ring slot; twice if both wear it), Demon Worshipper's Necklace +11. Elementals: Astralthorn Dagger +14, Sandcaster's Mantle +14, Buzzer Blade +9, Vine Pruner's Cloak +5. Beasts: Shaper's Robe +26, Harvest Cloak +4. |
+| Darlissa's Embrace (chest) | +35 spell power against Demons, only with Boss type Demon (or Satyr). |
+| Blackthorne Boots | +6% crit for your spells and item hits while the boss is below 25% health (its health falls evenly, so the last quarter of the fight; extra targets follow the boss). Not on your character sheet, and not for your demon. The item lists value it at about 15 spell power. |
+| Legwraps of Gathering Flame | Their +15 spell power doubles while you have not moved for 5 s: always, unless you set movement in Fight & pets; then for the part of the time you have stood still that long. |
+| Moonwoven Leggings | +7 spell power, and 7 more at night, only with Time of day Night in Fight & pets. |
+| Fang of the Forlorn / Black Horn Necklace (neck) | +6 spell power in Snowy areas / +4 in Strongholds and Cities, only with that Zone in Fight & pets. |
 | Headmaster's Charge (two-handed, +90 spell power, +30 Stamina, +20 Spirit) | Use (15 min, 10 min cooldown): +20 Intellect to your party. Used before the pull and up the whole fight: +20 Intellect for you, counted once, added with your raid buffs like Arcane Intellect (Blessing of Kings multiplies it; crit, mana and your demon's mana regeneration follow). It stacks with Arcane Intellect, elixirs and everything else (user, as it is in game today), but not with another Headmaster's Charge: with Buffs → Headmaster's Charge (party member) on, your own Use adds nothing (section 13). No global cooldown, no cast in the fight, no setting, no cooldown shared with trinkets. It is a buff, so it is not in the sheet (gear) values. Source: the in-game tooltip. |
 
 **Set bonuses with an effect** (the gear builder's items; their plain stat bonuses count like item stats):
