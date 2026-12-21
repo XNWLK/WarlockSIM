@@ -241,6 +241,11 @@ WL.ITEM_PHASE_SET = {
   272553: 1,   // Premier Felweave Gloves
   272630: 1,   // Premier Felweave Legguards
   272643: 1,   // Premier Felweave Cowl
+  // round 380 (Xn, 2026-12-21: "yes, move the cloaks and insignias to phase 1 too"): the last four Premier pieces
+  272578: 1,   // Premier Sergeant's Cloak
+  272698: 1,   // Premier Sergeant's Cloak
+  274968: 1,   // Premier Senior Sergeant's Insignia
+  274969: 1,   // Premier Master Sergeant's Insignia
   // round 379 (Xn, 2026-12-21: "yes they're in the game now"): the epic Premier PvP pieces of both sides, Phase 1 (PvP rule: 2)
   272452: 1,   // Premier High Warlord's Blade
   272554: 1,   // Premier Centurion's Felweave Boots

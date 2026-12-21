@@ -3,6 +3,9 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v286
+- **The last four Premier PvP pieces are Phase 1 too:** both Premier Sergeant's Cloaks and both Premier Insignias. They have no spell power, so no BiS list changes.
+
 ## v285
 - **Premier PvP gear is Phase 1.** The 30 epic Premier pieces of both sides and the eight blue Premier Felweave pieces are in the game, so they show in the gear builder with the Phase 1 filter and in What should I get next?, which now offers each side only its own (Felweave for the Horde, Dreadweave for the Alliance).
 - **Phase 1 BiS stays the same:** none of the epic pieces beats a Phase 1 list. The closest single swap loses about 8 DPS, all six set pieces more than 100, mostly because the set has no hit.
