@@ -306,22 +306,23 @@ WL.GEAR_CODE_PREFIX = 'WFG1:';
     try { o = JSON.parse(decodeURIComponent(escape(atob(s.slice(WL.GEAR_CODE_PREFIX.length))))); }
     catch (e) { throw new Error('The gear code is damaged (could not be decoded)'); }
     if (!o || o.v !== 1) throw new Error('Unknown gear-code version');
+    o = WL.plainData(o);                                                // round 381
     var slots = {}, enchants = {}, ignored = [];
     Object.keys(o.items || {}).forEach(function (k) {
       var x = o.items[k] || {}, sl = WL.gearSlot(k);
       if (!sl) { ignored.push('slot "' + k + '"'); return; }
-      if (x.id != null && WL.ITEMS[x.id]) { slots[k] = { id: x.id }; return; }
+      if (x.id != null && Object.prototype.hasOwnProperty.call(WL.ITEMS, x.id)) { slots[k] = { id: x.id }; return; }
       if (!x.name) { ignored.push(sl.name + ' (no name)'); return; }
       var it = { name: String(x.name).slice(0, 80), slot: sl.fits.indexOf(x.slot) >= 0 ? x.slot : sl.fits[0], stats: cleanStats(x.stats) };
-      if (x.id != null) it.id = x.id; if (x.quality) it.quality = String(x.quality); if (x.weapon) it.weapon = String(x.weapon);
+      if (WL.plainNumber(x.id) !== undefined) it.id = +x.id; if (/^\w{1,30}$/.test(x.quality || '')) it.quality = x.quality; if (/^\w{1,30}$/.test(x.weapon || '')) it.weapon = x.weapon;
       slots[k] = { custom: it };
     });
     Object.keys(o.enchants || {}).forEach(function (k) {
       var x = o.enchants[k] || {}, sl = WL.gearSlot(k);
       if (!sl || !sl.enchant) { ignored.push('enchant on "' + k + '"'); return; }
-      if (x.id != null && WL.ENCHANTS[x.id]) { enchants[k] = { id: x.id }; return; }
+      if (x.id != null && Object.prototype.hasOwnProperty.call(WL.ENCHANTS, x.id)) { enchants[k] = { id: x.id }; return; }
       if (!x.name) { ignored.push(sl.name + ' enchant (no name)'); return; }
-      var en = { name: String(x.name).slice(0, 80), stats: cleanStats(x.stats) }; if (x.id != null) en.id = x.id;
+      var en = { name: String(x.name).slice(0, 80), stats: cleanStats(x.stats) }; if (WL.plainNumber(x.id) !== undefined) en.id = +x.id;
       enchants[k] = { custom: en };
     });
     // Round 157: the items in the bags (the in-game addon's "Bags too"), as slot entries — a listed item by its id, any other
@@ -331,11 +332,11 @@ WL.GEAR_CODE_PREFIX = 'WFG1:';
     (Array.isArray(o.bag) ? o.bag : []).forEach(function (x) {
       if (!x) return;
       var key = x.id != null ? 'i' + x.id : 'n' + x.name; if (seen[key]) return;
-      if (x.id != null && WL.ITEMS[x.id]) { seen[key] = 1; bag.push({ id: +x.id }); return; }
+      if (x.id != null && Object.prototype.hasOwnProperty.call(WL.ITEMS, x.id)) { seen[key] = 1; bag.push({ id: +x.id }); return; }
       var st = cleanStats(x.stats), types = WL.GEAR_SLOTS.reduce(function (a, s) { return a.concat(s.fits); }, []);
       if (!x.name || types.indexOf(x.slot) < 0 || !Object.keys(st).some(function (k) { return k !== 'sta'; })) return;
       var it = { name: String(x.name).slice(0, 80), slot: x.slot, stats: st, unlisted: true };
-      if (x.id != null) it.id = x.id; if (x.quality) it.quality = String(x.quality); if (x.weapon) it.weapon = String(x.weapon);
+      if (WL.plainNumber(x.id) !== undefined) it.id = +x.id; if (/^\w{1,30}$/.test(x.quality || '')) it.quality = x.quality; if (/^\w{1,30}$/.test(x.weapon || '')) it.weapon = x.weapon;
       seen[key] = 1; bag.push({ custom: it });
     });
     return { slots: slots, enchants: enchants, ignored: ignored, bag: bag };

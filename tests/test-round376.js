@@ -18,7 +18,7 @@
     T.ok(/#gear \.gbslot:not\(\.full\) \{ border-style: dashed/.test(g), 'empty slots dashed');
     T.ok(/#gear \.gbil \{/.test(g) && /#gear \.gbil::before \{ content: 'ilvl '; /.test(g) && /#gbWeap \.gbil::before \{ content: ''; \}/.test(g), 'the item level badge (the number alone in the weapon row)');
     T.ok(/#gear \.gbval \{[^}]*border-radius: 999px/.test(g), 'the value as a pill');
-    T.ok(/\(shown && it\.quality \? ' data-q="' \+ esc\(it\.quality\) \+ '"' : ''\)/.test(a) && /<span class="gbil" title="Item level ' \+ it\.ilvl/.test(a), 'app.js writes the quality and the item level');
+    T.ok(/\(shown && it\.quality \? ' data-q="' \+ esc\(it\.quality\) \+ '"' : ''\)/.test(a) && /<span class="gbil" title="Item level ' \+ esc\(it\.ilvl\)/.test(a), 'app.js writes the quality and the item level');
     T.ok(/\.gbil \{ display: none; \}/.test(cl), 'the classic page hides the badge');
     var ids = Object.keys(WL.ITEMS || {}), noLvl = ids.filter(function (k) { return !WL.ITEMS[k].ilvl; });
     T.eq(noLvl.length, 0, 'every item has an item level', noLvl.slice(0, 5));

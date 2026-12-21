@@ -3928,7 +3928,7 @@
     initSettings();
     var what = '', older = p.d && p.f !== WL.defaultsMark();           // made with other default settings than this page has
     p.s = snap;
-    if (typeof p.b === 'string' && WL.BUILDS.some(function (b) { return b.key === p.b; })) { shared = { key: p.b, race: p.r }; what = ' The build it names opens below.'; }
+    if (typeof p.b === 'string' && WL.BUILDS.some(function (b) { return b.key === p.b; })) { shared = { key: p.b, race: WL.RACES.hasOwnProperty(p.r) ? p.r : undefined }; what = ' The build it names opens below.'; }
     else if (p.b && typeof p.b === 'object') {
       try {
         var d = edLoadBuild(buildFromRaw(p.b));
@@ -4348,6 +4348,7 @@
   if (gbFilt.phase == null) gbFilt.phase = WL.PHASE_NOW || 0;   // round 210: Phase 1 (now) / All items
   var gbFav = gbLoadJson('wfs.gbFav', {});
   var gbSets = gbLoadJson('wfs.gbSets', []);
+  gbSets = (Array.isArray(gbSets) ? gbSets : []).filter(function (s) { return s && typeof s === 'object'; }).map(function (s) { var c = WL.cleanGearBuilder(s), o = {}; Object.keys(s).forEach(function (k) { var v = WL.plainData(s[k]); if (v !== undefined) o[k] = v; }); o.name = WL.plainText(s.name, 80); o.slots = c.slots; o.enchants = c.enchants; return o; });   // round 381
   var GB_SRC = [['crafted', 'Crafted'], ['quest', 'Quest'], ['vendor', 'Vendor'], ['drop', 'Drop'], ['pvp', 'PvP']];
   var GB_RAIDS = ['Molten Core', "Onyxia's Lair", 'Barrow Deeps', 'Hyjal Summit', 'Pending', 'Blackwing Lair', "Zul'Gurub", "Ruins of Ahn'Qiraj", "Temple of Ahn'Qiraj", 'Naxxramas'];   // round 333: + the Forever raids; 'Pending' = their loot whose raid is not known yet
   function gbPasses(id, it) {                            // the filters, for the item list only
@@ -4472,7 +4473,7 @@
   }
   try {
     var gb0 = JSON.parse(localStorage.getItem(GB_STORE) || 'null');
-    if (gb0 && typeof gb0 === 'object') cfg.gearBuilder = { on: false, slots: gb0.slots || {}, enchants: gb0.enchants || {}, manual: {} };
+    if (gb0 && typeof gb0 === 'object') { gb0 = WL.cleanGearBuilder(gb0); cfg.gearBuilder = { on: false, slots: gb0.slots, enchants: gb0.enchants, manual: {} }; }   // cleaned: round 381
   } catch (e) { /* nothing kept */ }
   function gbSave() {
     preBisCheck();                      // round 211: a change to the Pre-BiS list makes it your own gear
@@ -4608,7 +4609,7 @@
       '<span class="gbtxt"><span class="gbsn">' + esc(s.name) + (val ? ' <span class="gbval">' + esc(val.replace(' spell power', ' SP')) + '</span>' : '') + '</span>' +
       '<span class="gbin"' + (shown ? ' style="color:' + (GB_QUALITY[it.quality] || 'var(--ink)') + '"' : '') + '>' + name + '</span>' +
       (en ? '<span class="gben">' + esc(en.name) + '</span>' : '') + '</span>' +
-      (shown && it.ilvl ? '<span class="gbil" title="Item level ' + it.ilvl + '">' + it.ilvl + '</span>' : '') + '</button>';
+      (shown && it.ilvl ? '<span class="gbil" title="Item level ' + esc(it.ilvl) + '">' + esc(it.ilvl) + '</span>' : '') + '</button>';
   }
   function gbSummaryHtml(ctx) {
     var g = gb(), r = WL.gearSheet(g, cfg), c = cfg.combat.critPerInt;
@@ -4848,7 +4849,7 @@
   // swap changes (as in "compare"), simulated for the "Value for" build on the same fights. Up to GB_OPT_ALL combinations
   // are all simulated; more: one slot at a time (every candidate of that slot with the others as they are), repeated
   // until a whole pass finds nothing better.
-  var gbBag = gbLoadJson('wfs.gbBag', []), gbOpt = { lock: {}, off: {} }, gbOptRes = null, gbOptRunning = false, GB_OPT_ALL = 240;
+  var gbBag = (function (b) { return (Array.isArray(b) ? b : []).map(WL.cleanGearEntry).filter(Boolean); })(gbLoadJson('wfs.gbBag', [])), gbOpt = { lock: {}, off: {} }, gbOptRes = null, gbOptRunning = false, GB_OPT_ALL = 240;
   var GB_GROUPS = [['head'], ['neck'], ['shoulder'], ['back'], ['chest'], ['wrist'], ['hands'], ['waist'], ['legs'], ['feet'], ['finger1', 'finger2'], ['trinket1', 'trinket2'], ['mainHand', 'offHand'], ['ranged']];
   function gbEntryKey(e) { return e ? (e.id != null && !e.custom ? 'i' + e.id : 'c' + JSON.stringify(e.custom)) : 'none'; }
   function gbCands(slotKey) {                              // the entries that can go in a slot (no duplicates)
@@ -5554,7 +5555,7 @@
     readSettings();
     if (r.items) {                                         // no gear on the armory: yours stays
       cfg.gearMode = null; preBisShown = null; preBisShownMode = null;
-      cfg.gearBuilder = { on: true, slots: r.slots, enchants: r.enchants, manual: {} }; gbSel = null; gbCmp = null;
+      var rg = WL.cleanGearBuilder(r); cfg.gearBuilder = { on: true, slots: rg.slots, enchants: rg.enchants, manual: {} }; gbSel = null; gbCmp = null;   // cleaned: round 381
     }
     if (r.stone) Object.keys(cfg.consumables).forEach(function (k) { var c = cfg.consumables[k]; if (c.group === 'stone') c.on = c.stone === r.stone; });
     var race = r.race || $('t_race').value;

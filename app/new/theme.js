@@ -4,6 +4,12 @@
 // Theme button (round 85, user): Auto (default — follows the system, or the theme the artifact viewer stamps on <html>),
 // Light or Dark. An explicit choice sets data-theme on <html> (the CSS already has light / dark token sets for it) and is
 // remembered per browser; Auto puts back whatever the viewer had stamped.
+// Round 381: on the site (and the local copy of it) the browser runs only the page's own script files, nothing written into the page.
+(function () {
+  if (!/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname) || !document.head) return;
+  var m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy'; m.content = "script-src 'self'; object-src 'none'; base-uri 'none'";
+  document.head.appendChild(m);
+})();
 (function () {
   var root = document.documentElement, host = root.getAttribute('data-theme'), mine = null, mode = 'auto';
   try { var m = localStorage.getItem('wfs.theme'); if (m === 'light' || m === 'dark') mode = m; } catch (e) { /* storage off: Auto */ }

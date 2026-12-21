@@ -252,18 +252,49 @@ WL.migrateTalents = function (t) {
   return { talents: out, notes: notes };
 };
 
+// ---------- what comes from outside (codes, links, saved data) ----------
+// Round 381: every settings, gear and build code and every share link goes through these, so that a value is what the sim expects:
+// a number is a finite number, a text is plain text (no markup, limited length), a name is a plain key.
+WL.plainText = function (v, max) {
+  var s = typeof v === 'string' ? v : typeof v === 'number' || typeof v === 'boolean' ? String(v) : '', was;
+  s = s.replace(/[\u0000-\u001f\u007f]+/g, ' ');
+  do { was = s; s = s.replace(/<(?=[a-z\/!?])/gi, ''); } while (s !== was);          // "<" and "<=" of a condition stay
+  return s.slice(0, max || 200);
+};
+// A number, also from a text that is one ("180"); anything else → undefined.
+WL.plainNumber = function (v) {
+  if (typeof v === 'string' && /^\s*[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?\s*$/i.test(v)) v = +v;
+  return typeof v === 'number' && isFinite(v) ? v : undefined;
+};
+var BAD_KEY = { __proto__: null, constructor: 1, prototype: 1, hasOwnProperty: 1, toString: 1, valueOf: 1 };
+WL.plainKey = function (k) { return k !== '__proto__' && !BAD_KEY[k]; };
+// A copy of any JSON value with only finite numbers, plain texts, true / false / null, lists and objects of those.
+WL.plainData = function (v, depth) {
+  depth = depth || 0;
+  if (v === null || typeof v === 'boolean') return v;
+  if (typeof v === 'number') return isFinite(v) ? v : undefined;
+  if (typeof v === 'string') return WL.plainText(v);
+  if (typeof v !== 'object' || depth > 40) return undefined;
+  if (Array.isArray(v)) return v.slice(0, 2000).map(function (x) { var y = WL.plainData(x, depth + 1); return y === undefined ? null : y; });
+  var out = {};
+  Object.keys(v).slice(0, 2000).forEach(function (k) { if (!WL.plainKey(k)) return; var y = WL.plainData(v[k], depth + 1); if (y !== undefined) out[WL.plainText(k, 80)] = y; });
+  return out;
+};
+
 WL.decodeBuild = function (code) {
   var s = String(code || '').replace(/\s+/g, '');
   if (s.indexOf(WL.BUILD_CODE_PREFIX) !== 0) throw new Error('Not a build code (it must start with ' + WL.BUILD_CODE_PREFIX + ')');
   var o;
   try { o = JSON.parse(decodeURIComponent(escape(atob(s.slice(WL.BUILD_CODE_PREFIX.length))))); }
   catch (e) { throw new Error('The build code is damaged (could not be decoded)'); }
-  if (!o || o.v !== 1 || typeof o.talents !== 'object') throw new Error('Unknown build-code version');
+  if (!o || o.v !== 1 || !o.talents || typeof o.talents !== 'object') throw new Error('Unknown build-code version');
+  o = WL.plainData(o);                                                // round 381
+  var word = function (v) { return typeof v === 'string' && v ? v : null; };
   var mt = WL.migrateTalents(o.talents);
-  var b = { short: String(o.short || 'Custom build').slice(0, 40), talents: mt.talents, pet: o.pet || null, sacrifice: o.sacrifice || null,
-           oil: o.oil || 'none', rotation: Array.isArray(o.rotation) ? WL.migrateRotation(o.rotation) : [],
+  var b = { short: String(o.short || 'Custom build').slice(0, 40), talents: mt.talents, pet: word(o.pet), sacrifice: word(o.sacrifice),
+           oil: word(o.oil) || 'none', rotation: Array.isArray(o.rotation) ? WL.migrateRotation(o.rotation.filter(word)) : [],
            params: WL.cleanParams(o.p),
-           timeline: Array.isArray(o.tl) ? o.tl.map(function (x) { return { t: +x[0], k: String(x[1]) }; }).filter(function (e) { return e.k !== 'shadowBoltR2'; }) : undefined };
+           timeline: Array.isArray(o.tl) ? o.tl.filter(Array.isArray).map(function (x) { return { t: +x[0], k: String(x[1]) }; }).filter(function (e) { return isFinite(e.t) && e.k !== 'shadowBoltR2'; }) : undefined };
   if (mt.notes.length) b.migrated = mt.notes;                       // round 149: what a patch changed in this build
   if (typeof o.g === 'string' && o.g) b.gearOf = o.g.slice(0, 40);   // round 281: the build it came from (its Pre-BiS gear list); old codes: none
   if (Array.isArray(o.rules)) b.rules = o.rules.filter(function (r) { return r && typeof r.spell === 'string'; }).map(function (r) { var x = { spell: r.spell }; if (r.when) x.when = r.when; if (r.name) x.name = String(r.name).slice(0, 40); if (r.recastTick > 0 && r.recastTick <= 5) x.recastTick = Math.round(r.recastTick); return x; });   // round 157; recastTick: round 288

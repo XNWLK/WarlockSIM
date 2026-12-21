@@ -59,11 +59,89 @@ WL.decodeSettings = function (code) {
   try { o = JSON.parse(decodeURIComponent(escape(atob(s.slice(WL.SETTINGS_CODE_PREFIX.length))))); }
   catch (e) { throw new Error('The code is damaged (could not be decoded)'); }
   if (!o || o.v !== 1) throw new Error('Unknown settings-code version');
-  return o;
+  return WL.cleanSettings(o);
+};
+
+// Round 381: a snapshot from outside with only values of the kind each setting has. A number written as text ("180") counts as
+// the number; a value of the wrong kind becomes the default; the limits keep a fight one that can be simulated.
+var FIGHT_LIMITS = { duration: [1, 3600], iterations: [1, 1000000], weightIterations: [1, 1000000], executePct: [0, 100], targets: [1, 20], seed: [-1e15, 1e15],
+  durationVarPct: [0, 100], durationVarSec: [0, 3600], petDevourPerMin: [0, 60], petSacrificeBelow: [0, 100], leechFactor: [0, 10] };
+var EVERY = { moveEvery: 1, hitEvery: 1, healEvery: 1, tankHitEvery: 1, soulHarvestEvery: 1 };   // "every … s": 0 = never, else at least 0.1 s
+// The settings that are lists or tables (options): each keeps its own shape; undefined = the default.
+var WORD = /^\w[\w:]{0,39}$/;   // with ":" (cheat mode's demon spells: "pet:firebolt")
+function table(x, val) { var o = {}; Object.keys(x && typeof x === 'object' && !Array.isArray(x) ? x : {}).forEach(function (k) { var v = WL.plainKey(k) && WORD.test(k) ? val(x[k]) : undefined; if (v !== undefined) o[k] = v; }); return o; }
+var SHAPE = {
+  weightStats: function (x) { var l = Array.isArray(x) ? x.filter(function (k) { return typeof k === 'string' && (WL.WEIGHT_STATS || Object.keys(WL.DEFAULT_CONFIG.weightDeltas)).indexOf(k) >= 0; }) : []; return l.length ? l : undefined; },
+  cheat: function (x) { var on = function (v) { return v === true || v === 1 ? true : undefined; }; return { hit: table(x.hit, on), crit: table(x.crit, on) }; },
+  trinketUse: function (x) { return table(x, function (v) { return typeof v === 'string' && WORD.test(v) ? v : undefined; }); },
+  activesTimeline: function (x) { return table(x, function (l) { return Array.isArray(l) ? l.slice(0, 200).map(function (t) { return t === 'exec' || t === 'doom' ? t : WL.plainNumber(t); }).filter(function (t) { return t !== undefined; }) : undefined; }); },
+  alwaysShowBestTrees: function (x) { return Array.isArray(x) ? x.slice(0, 20).filter(function (t) { return t && typeof t.tree === 'string' && WORD.test(t.tree); }).map(function (t) { return { tree: t.tree, minPoints: WL.plainNumber(t.minPoints) || 0 }; }) : undefined; }
+};
+WL.cleanSettings = function (o) {
+  var D = WL.DEFAULT_CONFIG, src = o && typeof o === 'object' ? o : {}, out = {}, num = WL.plainNumber;
+  var obj = function (v) { return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; };
+  Object.keys(src).forEach(function (k) {
+    if (!WL.plainKey(k)) return;
+    var v = src[k];
+    if (k === 'fight' || k === 'gear' || k === 'options') {
+      if (!v || typeof v !== 'object') return;
+      var sec = out[k] = {};
+      Object.keys(obj(v)).forEach(function (f) {
+        if (!WL.plainKey(f)) return;
+        var d = (D[k] || {})[f], x = v[f], y;
+        if (typeof d === 'number') {
+          y = num(x); if (y === undefined) y = d;
+          if (k === 'fight') { var lim = FIGHT_LIMITS[f] || [0, 1e7]; y = Math.min(lim[1], Math.max(lim[0], y)); if (EVERY[f] && y > 0 && y < 0.1) y = 0.1; }
+        } else if (typeof d === 'boolean') y = typeof x === 'boolean' ? x : x === 1 || x === 'true' ? true : x === 0 || x === 'false' ? false : d;
+        else if (typeof d === 'string') y = k === 'gear' ? (typeof x === 'string' ? WL.plainText(x, 200) : d) : typeof x === 'string' && /^[\w-]{0,40}$/.test(x) ? x : d;   // gear.name is free text, the others are choices
+        else if (d && typeof d === 'object') { y = SHAPE[f] && x && typeof x === 'object' ? SHAPE[f](x) : undefined; if (y === undefined) y = JSON.parse(JSON.stringify(d)); }
+        else y = WL.plainData(x);                                           // not a setting of this version: only its name is shown
+        if (y !== undefined) sec[WL.plainText(f, 60)] = y;
+      });
+    } else if (k === 'buffs' || k === 'debuffs' || k === 'cons') out[k] = (Array.isArray(v) ? v : []).filter(function (x) { return typeof x === 'string' && WL.plainKey(x); }).map(function (x) { return WL.plainText(x, 60); });
+    else if (k === 'gb') { if (v && typeof v === 'object') out.gb = WL.cleanGearBuilder(v); }
+    else if (k === 'counts' || k === 'succ' || k === 'resist') { out[k] = {}; Object.keys(obj(v)).forEach(function (f) { var y = num(v[f]); if (WL.plainKey(f) && y !== undefined) out[k][WL.plainText(f, 60)] = y; }); }
+    else if (k === 'petSpPct' || k === 'bossArmor' || k === 'v') { var y = num(v); if (y !== undefined) out[k] = y; }
+    else { var z = WL.plainData(v); if (z !== undefined) out[WL.plainText(k, 60)] = z; }
+  });
+  return out;
+};
+// The gear builder's part of it (also what this browser kept): { slots, enchants, manual }, each entry { id } or { custom: item }.
+WL.cleanGearBuilder = function (g) {
+  var out = { slots: {}, manual: {}, enchants: {} }, num = WL.plainNumber; g = g && typeof g === 'object' ? g : {};
+  function stats(s) { var o = {}; Object.keys(s && typeof s === 'object' ? s : {}).forEach(function (k) { var v = num(s[k]); if (WL.plainKey(k) && /^\w{1,40}$/.test(k) && v !== undefined) o[k] = v; }); return o; }
+  ['slots', 'enchants'].forEach(function (part) {
+    Object.keys(g[part] && typeof g[part] === 'object' ? g[part] : {}).forEach(function (k) {
+      var e = WL.cleanGearEntry(g[part][k]); if (e && WL.plainKey(k) && /^\w{1,40}$/.test(k)) out[part][k] = e;
+    });
+  });
+  out.manual = stats(g.manual);
+  return out;
+};
+WL.cleanGearEntry = function (e) {
+  if (!e || typeof e !== 'object') return null;
+  var out = {}, id = WL.plainNumber(e.id), c = e.custom;
+  if (id !== undefined) out.id = id;
+  if (c && typeof c === 'object' && !Array.isArray(c)) {
+    var it = out.custom = {};
+    Object.keys(c).forEach(function (k) {
+      if (!WL.plainKey(k) || !/^\w{1,40}$/.test(k)) return;
+      var v = c[k], n;
+      if (k === 'name' || k === 'text' || k === 'from') { it[k] = WL.plainText(v, k === 'name' ? 80 : 200); return; }
+      if (k === 'slot' || k === 'weapon' || k === 'quality' || k === 'src' || k === 'side') { if (typeof v === 'string' && /^\w{1,30}$/.test(v)) it[k] = v; return; }
+      if (k === 'stats') { it.stats = {}; Object.keys(v && typeof v === 'object' ? v : {}).forEach(function (s) { var x = WL.plainNumber(v[s]); if (WL.plainKey(s) && /^\w{1,40}$/.test(s) && x !== undefined) it.stats[s] = x; }); return; }
+      if (typeof v === 'boolean') { it[k] = v; return; }
+      n = WL.plainNumber(v); if (n !== undefined) it[k] = n;               // id, icon, ilvl, req …: numbers only
+    });
+    if (!it.stats) it.stats = {};
+    if (!it.name) it.name = 'Item';
+  }
+  return out.id === undefined && !out.custom ? null : out;
 };
 
 // Applies a snapshot onto config `c` in place. Returns the list of names in the code that this version does not know.
 WL.applySettings = function (c, o) {
+  o = WL.cleanSettings(o);                                                // round 381
   var unknown = [];
   if (c.options && !((o.options || {}).cheat)) c.options.cheat = { hit: {}, crit: {} };   // round 166: a code without cheat mode = none
   ['fight', 'gear', 'options'].forEach(function (sec) {
@@ -158,7 +236,14 @@ WL.describeSettings = function (o) {
     // the write side is silenced here, or the browser logs an uncaught error on top of the page's own message.
     var w = stream.writable.getWriter(), quiet = function () {};
     w.write(bytes).catch(quiet); w.close().catch(quiet);
-    return new Response(stream.readable).arrayBuffer().then(function (b) { return new Uint8Array(b); });
+    var rd = stream.readable.getReader(), parts = [], n = 0;               // round 381: at most 5 MB (a link unpacks to some 10 KB)
+    return (function next() {
+      return rd.read().then(function (r) {
+        if (r.done) { var o = new Uint8Array(n), at = 0; parts.forEach(function (p) { o.set(p, at); at += p.length; }); return o; }
+        n += r.value.length; if (n > 5e6) { rd.cancel().catch(quiet); throw new Error('too big'); }
+        parts.push(r.value); return next();
+      });
+    })();
   }
   WL.canZipShare = function () { return typeof CompressionStream !== 'undefined' && typeof DecompressionStream !== 'undefined' && typeof Response !== 'undefined'; };
   WL.encodeShare = function (payload, noZip) {
@@ -170,6 +255,7 @@ WL.describeSettings = function (o) {
   WL.decodeShare = function (code) {
     var m = /^([01])\.([A-Za-z0-9_-]+)$/.exec(String(code || '').trim()), bytes;
     if (!m) return Promise.reject(new Error('That is not a share link of the sim.'));
+    if (m[2].length > 400000) return Promise.reject(new Error('The share link is damaged.'));   // round 381: a link has a few thousand characters
     try { bytes = unb64u(m[2]); } catch (e) { return Promise.reject(new Error('The share link is damaged.')); }
     function parse(b) {
       var o;
@@ -232,8 +318,8 @@ WL.describeSettings = function (o) {
     return p;
   };
   WL.shareSnapshot = function (p) {
-    if (p && p.s) return p.s;
-    var d = (p && p.d) || {}, o = WL.settingsMerge(d), d2 = null;
+    if (p && p.s) return WL.cleanSettings(p.s);
+    var d = WL.cleanSettings((p && p.d) || {}), o = WL.settingsMerge(d), d2 = null;
     if (!('gm' in d)) {
       var was = p && (LIST_GM[p.g] || p.g === 'custom') ? p.g : 'preBis';
       if (was !== o.gm) { d2 = JSON.parse(JSON.stringify(d)); d2.gm = was; }

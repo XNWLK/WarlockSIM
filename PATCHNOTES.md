@@ -3,6 +3,9 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v287
+- **Links and codes are checked more strictly.** Share links, settings, build and gear codes now open only with values of the right kind: a number has to be a number, everything else stays plain text. Your old links and codes open as before; a damaged one falls back to the default for what it got wrong and no longer stops the page at "0 / 30".
+
 ## v286
 - **The last four Premier PvP pieces are Phase 1 too:** both Premier Sergeant's Cloaks and both Premier Insignias. They have no spell power, so no BiS list changes.
 
