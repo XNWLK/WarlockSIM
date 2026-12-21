@@ -232,4 +232,44 @@ WL.ITEM_PHASE_SET = {
   272797: 1,   // Premier Dreadweave Belt
   272800: 1,   // Premier Dreadweave Robe
   272801: 1,   // Premier Dreadweave Mantle
+  // round 379 (Xn, 2026-12-21: "yes to all three"): the blue Horde Premier Felweave pieces too, like the blue Dreadweave ones
+  272548: 1,   // Premier Felweave Robe
+  272549: 1,   // Premier Felweave Shoulders
+  272550: 1,   // Premier Felweave Belt
+  272551: 1,   // Premier Felweave Bracers
+  272552: 1,   // Premier Felweave Boots
+  272553: 1,   // Premier Felweave Gloves
+  272630: 1,   // Premier Felweave Legguards
+  272643: 1,   // Premier Felweave Cowl
+  // round 379 (Xn, 2026-12-21: "yes they're in the game now"): the epic Premier PvP pieces of both sides, Phase 1 (PvP rule: 2)
+  272452: 1,   // Premier High Warlord's Blade
+  272554: 1,   // Premier Centurion's Felweave Boots
+  272555: 1,   // Premier Legionnaire's Felweave Bracers
+  272556: 1,   // Premier Champion's Felweave Gloves
+  272557: 1,   // Premier Legionnaire's Felweave Belt
+  272558: 1,   // Premier General's Felweave Mantle
+  272559: 1,   // Premier Warlord's Felweave Hood
+  272560: 1,   // Premier Warlord's Felweave Robe
+  272561: 1,   // Premier General's Felweave Pants
+  272596: 1,   // Premier High Warlord's Razor
+  272603: 1,   // Premier High Warlord's War Staff
+  272683: 1,   // Premier High Warlord's Spellblade
+  272684: 1,   // Premier High Warlord's Quickblade
+  272685: 1,   // Premier High Warlord's Tome of Destruction
+  272686: 1,   // Premier High Warlord's Tome of Mending
+  272693: 1,   // Premier Grand Marshal's Longsword
+  272802: 1,   // Premier Field Marshal's Dreadweave Coronal
+  272803: 1,   // Premier Marshal's Dreadweave Leggings
+  272804: 1,   // Premier Marshal's Dreadweave Shoulders
+  272805: 1,   // Premier Field Marshal's Dreadweave Robe
+  272806: 1,   // Premier Knight-Captain's Dreadweave Cuffs
+  272807: 1,   // Premier Knight-Champion's Dreadweave Boots
+  272808: 1,   // Premier Lieutenant Commander's Dreadweave Gloves
+  272809: 1,   // Premier Knight-Captain's Dreadweave Sash
+  272843: 1,   // Premier Grand Marshal's Dirk
+  272850: 1,   // Premier Grand Marshal's Stave
+  272856: 1,   // Premier Grand Marshal's Mageblade
+  272859: 1,   // Premier Grand Marshal's Swiftblade
+  278157: 1,   // Premier Grand Marshal's Tome of Restoration
+  278158: 1,   // Premier Grand Marshal's Tome of Power
 };

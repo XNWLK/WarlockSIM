@@ -63,7 +63,7 @@ WL.vsGearUncounted = function (e, cfgS) {
 WL.vsGearSetLost = function (gb, after) {
   var now = WL.nextGearSetFx(after);
   return WL.nextGearSetFx(gb).filter(function (k) { return now.indexOf(k) < 0; }).map(function (k) {
-    var m = /^set(\d+)_(?:tap)?(\d+)$/.exec(k), sf = m && WL.SET_FX[m[1]];
+    var m = /^set(\d+)_(?:tap|cast)?(\d+)$/.exec(k), sf = m && WL.SET_FX[m[1]];
     return sf ? sf.name + ' (' + m[2] + ')' : k;
   }).filter(function (x, i, l) { return l.indexOf(x) === i; });
 };

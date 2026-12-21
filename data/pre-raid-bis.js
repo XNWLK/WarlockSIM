@@ -223,7 +223,7 @@ WL.MAX_PRE_RAID_BIS = {
     finger2: 272406,    // Channeler's Ring
     trinket1: 18467,    // Royal Seal of Eldre'Thalas (round 342, Xn: item summons off by default: "calculate the dps without the pet"): +5.3 DPS over Zarla's Snack Pouch without its Whelp
     trinket2: 272438,   // Weakness Analyzer
-    mainHand: 20220,    // Ironbark Staff (▲ upgrade of the pre-raid page)
+    mainHand: 272603,   // Premier High Warlord's War Staff (round 379, Xn: "yes to all three"): +6.2 ± 0.1 DPS over Ironbark Staff, 16 × 1,000 paired fights
     ranged: 13938,      // Bonecreeper Stylus
   },
   destro_incin_succ: { // Destruction – Incinerate, Succubus out
@@ -241,7 +241,7 @@ WL.MAX_PRE_RAID_BIS = {
     finger2: 272406,    // Channeler's Ring
     trinket1: 13968,    // Eye of the Beast (search: +0.7 DPS over Weakness Analyzer)
     trinket2: 272438,   // Weakness Analyzer (round 258, Zarla's Snack Pouch from a combat log: +1.5 ± 0.1 DPS over the pouch, 100 × 1,000 paired fights; was the pouch + Eye of the Beast)
-    mainHand: 20220,    // Ironbark Staff (▲ upgrade of the pre-raid page)
+    mainHand: 272603,   // Premier High Warlord's War Staff (round 379, Xn: "yes to all three"): +11.8 ± 0.2 DPS over Ironbark Staff, 16 × 1,000 paired fights
     ranged: 13938,      // Bonecreeper Stylus
   },
   destro_incin_ds: { // Destruction – Incinerate, Succubus sacrificed
@@ -259,7 +259,7 @@ WL.MAX_PRE_RAID_BIS = {
     finger2: 272406,    // Channeler's Ring
     trinket1: 18467,    // Royal Seal of Eldre'Thalas (round 342, Xn: item summons off by default: "calculate the dps without the pet"): +5.4 DPS over Zarla's Snack Pouch without its Whelp
     trinket2: 272438,   // Weakness Analyzer
-    mainHand: 20220,    // Ironbark Staff (▲ upgrade of the pre-raid page)
+    mainHand: 272603,   // Premier High Warlord's War Staff (round 379, Xn: "yes to all three"): +18.0 ± 0.2 DPS over Ironbark Staff, 16 × 1,000 paired fights
     ranged: 13938,      // Bonecreeper Stylus
   },
   wrack_ds: { // Wrack DS – Affliction (Wrack), Imp sacrificed

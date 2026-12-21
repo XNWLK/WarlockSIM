@@ -1252,6 +1252,7 @@ made before round 342 open with it on (the summons counted then). The Arcanite D
 | Rotmender's Raiment (4) | Below 15% mana: 200 mana, once every 5 min. |
 | Demonheart Raiment (4), (5) | (4) +21 spell power against Demons, only with Boss type Demon (or Satyr). (5) Life Tap gives 20% more mana for the same health, added to Improved Life Tap's 10 / 20% (so × 1.40 with both; whether the game adds or multiplies them is not known). Its (2) hit and (4) +14 spell power are plain stats; (3) Banish does nothing here. The crafted Demonheart Leggings, Gloves, Spaulders and Boots count toward the set like the raid piece of their slot (checked in game, round 338). |
 | Scale of the Gods (2) | Bark of the Scale and Shard of the Scale together: +53 spell power against Dragonkin, only with Boss type Dragonkin. Bark of the Scale's 15 health per 5 s counts like other gear's. |
+| Champion's / Lieutenant Commander's Threads (4), Warlord's / Field Marshal's Threads (3) | The PvP sets, the Premier ones included: Immolate casts 0.2 s faster, before haste and on top of Bane. With Bane 5/5 that is no real gain: Immolate's 1.5 s cast is as short as the global cooldown already. Their Stamina and +23 spell power are plain stats. |
 | Deathmist Raiment | The pieces available in the game (set 1681) and its bonuses: (3) 8 MP5, (6) +23 spell power (the others: resistances, a heal, a fear). |
 
 **Cheat mode** (Fight & pets): ticked spells always hit and / or always crit, your demon's attacks too (its melee: no miss

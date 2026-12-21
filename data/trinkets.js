@@ -265,7 +265,8 @@ WL.trinketEquipFx = function (cfg) {
 // only melees), Dreadmist's / Deathmist's heal (healing), anything defensive.
 // Round 333 [A150]: equipAt = { pieces worn: { sp, vs } } — spell power that counts only against that kind of enemy (like a
 // trinket's equip effect: WL.trinketEquipFx below adds it); tapAt = { pieces worn: pct } — Life Tap gives pct % more mana at
-// the same health cost (WL.gearTapPct). Neither is a proc: WL.equippedSetFx leaves them out.
+// the same health cost (WL.gearTapPct). Round 379: castAt = { pieces worn: { spell: s } } — that spell casts s seconds faster
+// (WL.gearCastRed). None of these is a proc: WL.equippedSetFx leaves them out.
 WL.SET_FX = {
   // Round 244: 13.9% (13.93% [12.97, 14.89] in 5,793 landings of five wearers, one a Warlock; rounds 210–243: 100%, Wowhead's
   // listed chance). By spell 11–19%, not following cast time. Rain of Fire damage, Bane of Havoc and ticks never roll it.
@@ -295,6 +296,15 @@ WL.SET_FX = {
   // Scale of the Gods (Onyxia's Lair: Bark of the Scale + Shard of the Scale): (2) "Increases damage done to Dragonkin by
   // magical spells and effects by up to 53" → 53 spell power against Dragonkin; its +10 all resistances does nothing here.
   241:  { name: 'Scale of the Gods', pieces: [278476, 17064], at: {}, equipAt: { 2: { sp: 53, vs: { dragonkin: 1 } } } },
+  // Round 379 (Xn: "make those three changes") [A156]: the PvP sets' "Reduces the casting time of your Immolate spell by 0.2 sec" (spell
+  // 23047): 4 pieces of the blue Premier sets, 3 of the epic ones. castAt = { pieces worn: { spell: seconds off its cast time } },
+  // before haste and on top of Bane. Their spell power and Stamina are item-set stats (data/item-db.js).
+  345: { name: "Champion's Threads", pieces: [272548, 272549, 272552, 272553, 272630, 272643], at: {}, castAt: { 4: { immolate: 0.2 } } },
+  346: { name: "Lieutenant Commander's Threads", pieces: [272657, 272671, 272794, 272796, 272800, 272801], at: {}, castAt: { 4: { immolate: 0.2 } } },
+  391: { name: "Warlord's Threads", pieces: [272554, 272556, 272558, 272559, 272560, 272561], at: {}, castAt: { 3: { immolate: 0.2 } } },
+  392: { name: "Field Marshal's Threads", pieces: [272802, 272803, 272804, 272805, 272807, 272808], at: {}, castAt: { 3: { immolate: 0.2 } } },
+  1734: { name: "Warlord's Threads", pieces: [231588, 231589, 231590, 231591, 231592, 231593], at: {}, castAt: { 3: { immolate: 0.2 } } },
+  1746: { name: "Field Marshal's Threads", pieces: [231582, 231583, 231584, 231585, 231586, 231587], at: {}, castAt: { 3: { immolate: 0.2 } } },
 };
 // Round 244: the 5-piece's Arcane Elemental (1324322) only melees — a physical swing every 2.0 s for about 20 s, each hit about
 // 0.62 × 2 s of the creature auto-attack DPS for your level before armor, no spell power — after a 0.95-a-minute roll on cast
@@ -342,6 +352,12 @@ WL.gearTapPct = function (cfg) {
   Object.keys(n).forEach(function (sid) { var t = WL.SET_FX[sid].tapAt || {}; Object.keys(t).forEach(function (need) { if (n[sid] >= +need) pct += t[need]; }); });
   return pct;
 };
+// Round 379 [A156]: the seconds the sets you wear take off spell `key`'s cast time (the PvP sets: Immolate 0.2).
+WL.gearCastRed = function (cfg, key) {
+  var n = WL.setPiecesWorn(cfg), red = 0;
+  Object.keys(n).forEach(function (sid) { var t = WL.SET_FX[sid].castAt || {}; Object.keys(t).forEach(function (need) { if (n[sid] >= +need) red += t[need][key] || 0; }); });
+  return red;
+};
 // What the sim does with a set bonus (for the gear builder's list of sets).
 WL.setBonusNote = function (sid, b) {
   var s = WL.SET_FX[sid], fx = s && s.at[b.n], ns = (WL.SET_NOT_SIMULATED[sid] || {})[b.n];
@@ -349,6 +365,8 @@ WL.setBonusNote = function (sid, b) {
   // Round 333 [A150]: a bonus against a kind of enemy, Life Tap's mana (the text tells which of a step's bonuses it is)
   var eq = s && s.equipAt && s.equipAt[b.n], tap = s && s.tapAt && s.tapAt[b.n];
   if (eq && /when fighting|done to/.test(b.text || '')) return 'in the fight, only with Boss type ' + Object.keys(eq.vs).map(function (k) { var x = WL.BOSS_TYPES.filter(function (y) { return y.key === k; })[0]; return x ? x.name : k; }).join(' / ') + ' (Fight & pets)';
+  var cr = s && s.castAt && s.castAt[b.n];
+  if (cr && /casting time/.test(b.text || '')) return 'in the fight: Immolate casts ' + cr.immolate + ' s faster (no real gain with Bane 5/5: its cast is as short as the global cooldown already)';
   if (tap && /Life Tap/.test(b.text || '')) return 'in the fight: Life Tap +' + tap + '% mana';
   if (fx) return 'in the fight' + (fx.chancePct === 100 ? ' (on every landed damaging cast)' : fx.ppm ? ' (' + fx.ppm + ' a minute on cast time)' : fx.onManaCast ? ' (' + fx.chancePct + '% per cast that costs mana)' : fx.chancePct ? ' (' + fx.chancePct + '% per landing)' : '');   // round 244; round 314: onManaCast
   if (b.stats) return '';

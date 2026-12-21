@@ -353,8 +353,8 @@ window.WL = window.WL || {};
     var castParts = [];
     if (s.kind === 'channel') castParts.push('Channelled for ' + s.duration + ' s (haste does not shorten it)');
     else if (e.cast > 0) {
-      var hsm = stats.speedMult || 1, hf = (1 + stats.hastePct / 100) * hsm, redBy = s.cast - e.cast;   // round 359: × the world buff [A153]
-      castParts.push('Cast ' + f(e.cast / hf, 2) + ' s' + (redBy > 1e-9 || stats.hastePct || hsm !== 1 ? ' (' + s.cast + ' s' + (redBy > 1e-9 ? ' − ' + f(redBy, 1) + ' s ' + (bk === 'corruption' ? 'Improved Corruption' : 'Bane') : '') + (stats.hastePct ? ', ÷ ' + (1 + stats.hastePct / 100).toFixed(2) + ' haste' : '') + (hsm !== 1 ? ', ÷ ' + hsm.toFixed(2) + ' world buff' : '') + ')' : ''));
+      var hsm = stats.speedMult || 1, hf = (1 + stats.hastePct / 100) * hsm, redBy = s.cast - e.cast - (e.setCast || 0);   // round 379: e.setCast = a set bonus [A156]; round 359: × the world buff [A153]
+      castParts.push('Cast ' + f(e.cast / hf, 2) + ' s' + (redBy > 1e-9 || e.setCast || stats.hastePct || hsm !== 1 ? ' (' + s.cast + ' s' + (redBy > 1e-9 ? ' − ' + f(redBy, 1) + ' s ' + (bk === 'corruption' ? 'Improved Corruption' : 'Bane') : '') + (e.setCast ? ' − ' + f(e.setCast, 1) + ' s set bonus' : '') + (stats.hastePct ? ', ÷ ' + (1 + stats.hastePct / 100).toFixed(2) + ' haste' : '') + (hsm !== 1 ? ', ÷ ' + hsm.toFixed(2) + ' world buff' : '') + ')' : ''));
     } else castParts.push(s.cast > 0 ? 'Instant with your talents' : 'Instant');
     castParts.push(f(e.cost, 0) + ' mana' + (e.cost < s.cost ? ' (' + s.cost + ' − Cataclysm)' : ''));
     if (e.cd) castParts.push(f(e.cd, 0) + ' s cooldown' + (e.cd < s.cd ? ' (' + s.cd + ' s − Decimation)' : ''));

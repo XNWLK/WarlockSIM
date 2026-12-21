@@ -37,9 +37,9 @@ WL.NEXT_GEAR_SKIP = { 272407: 1 };
 WL.NEXT_GEAR_PAIRS = [[12545, 12543]];
 // The item list carries no side, so it is read from the name and the vendor (honor and reputation gear of one side).
 WL.NEXT_GEAR_SIDE = {
-  Alliance: { name: /^(Sentinel's|Knight's|Knight-Lieutenant's|Knight-Captain's|Lieutenant Commander's|Commander's|Marshal's|Field Marshal's|Grand Marshal's|Premier Grand Marshal's|Stormpike|Silverwing|Arathor|Highlander's|Stormwind|Ironforge|Darnassian|Gnomeregan|Exodar)/,
+  Alliance: { name: /^(Sentinel's|Knight's|Knight-Lieutenant's|Knight-Captain's|Lieutenant Commander's|Commander's|Marshal's|Field Marshal's|Grand Marshal's|Premier (?:Grand Marshal's|Field Marshal's|Marshal's|Lieutenant Commander's|Knight-|Dreadweave)|Stormpike|Silverwing|Arathor|Highlander's|Stormwind|Ironforge|Darnassian|Gnomeregan|Exodar)/,
     from: /Samuel Hawke|Illiyana Moonblaze|Captain Dirgehammer/ },
-  Horde: { name: /^(Outrider's|Blood Guard's|Legionnaire's|Champion's|General's|Warlord's|High Warlord's|Premier High Warlord's|Frostwolf|Warsong|Defiler's|Darkspear|Orgrimmar|Undercity|Thunder Bluff)/,
+  Horde: { name: /^(Outrider's|Blood Guard's|Legionnaire's|Champion's|General's|Warlord's|High Warlord's|Premier (?:High Warlord's|Warlord's|General's|Champion's|Legionnaire's|Centurion's|Felweave)|Frostwolf|Warsong|Defiler's|Darkspear|Orgrimmar|Undercity|Thunder Bluff)/,
     from: /Kelm Hargunth|Rutherford Twing|Creeg Bothunk/ }
 };
 WL.nextGearSide = function (it) {                         // 'Alliance' | 'Horde' | '' (both)
@@ -130,7 +130,8 @@ WL.nextGearValuer = function (a) {                        // a = { build, race, 
 // (WL.SET_FX tapAt: Demonheart Raiment 5) — a candidate that turns one on is always fought.
 WL.nextGearSetFx = function (gb) {
   var c = { gearBuilder: Object.assign({}, gb, { on: true }) }, n = WL.setPiecesWorn ? WL.setPiecesWorn(c) : {}, out = WL.equippedSetFx(c).map(function (x) { return x.slot; });
-  Object.keys(n).forEach(function (sid) { Object.keys(WL.SET_FX[sid].tapAt || {}).forEach(function (need) { if (n[sid] >= +need) out.push('set' + sid + '_tap' + need); }); });
+  Object.keys(n).forEach(function (sid) { Object.keys(WL.SET_FX[sid].tapAt || {}).forEach(function (need) { if (n[sid] >= +need) out.push('set' + sid + '_tap' + need); });
+    Object.keys(WL.SET_FX[sid].castAt || {}).forEach(function (need) { if (n[sid] >= +need) out.push('set' + sid + '_cast' + need); }); });   // round 379: a spell that casts faster
   return out;
 };
 

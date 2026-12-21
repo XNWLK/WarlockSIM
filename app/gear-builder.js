@@ -249,7 +249,7 @@ WL.gearFxKey = function (gb) {
   var c = { gearBuilder: Object.assign({}, gb || {}, { on: true }) }, ids = function (l) { return (l || []).map(function (x) { return x.slot + ':' + (x.id != null ? x.id : x.fx && x.fx.name); }); };
   return JSON.stringify([ids(WL.equippedTrinkets ? WL.equippedTrinkets(c) : []), ids(WL.equippedItemFx ? WL.equippedItemFx(c) : []),
     (WL.equippedSetFx ? WL.equippedSetFx(c) : []).map(function (x) { return x.slot || x.name; }), (WL.setEquipFx ? WL.setEquipFx(c) : []).map(function (x) { return x.name; }),
-    ids(WL.equippedEnchantFx ? WL.equippedEnchantFx(c) : []), WL.gearTapPct ? WL.gearTapPct(c) : 0, WL.gearHp5 ? WL.gearHp5(c) : 0]);
+    ids(WL.equippedEnchantFx ? WL.equippedEnchantFx(c) : []), WL.gearTapPct ? WL.gearTapPct(c) : 0, WL.gearCastRed ? WL.gearCastRed(c, 'immolate') : 0, WL.gearHp5 ? WL.gearHp5(c) : 0]);
 };
 
 // Round 148: an item's (or enchant's) worth for a build from its stat weights (DPS per 1 of each stat, as in the results

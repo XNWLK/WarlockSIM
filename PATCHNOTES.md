@@ -3,6 +3,12 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v285
+- **Premier PvP gear is Phase 1.** The 30 epic Premier pieces of both sides and the eight blue Premier Felweave pieces are in the game, so they show in the gear builder with the Phase 1 filter and in What should I get next?, which now offers each side only its own (Felweave for the Horde, Dreadweave for the Alliance).
+- **Phase 1 BiS stays the same:** none of the epic pieces beats a Phase 1 list. The closest single swap loses about 8 DPS, all six set pieces more than 100, mostly because the set has no hit.
+- **Max Pre-BiS:** Premier High Warlord's War Staff with +65 Spell Power replaces Ironbark Staff for Incinerate DS (+18 DPS), Incinerate Pandemic (+12) and Fire Demo (+6). Shadow Demo and Wrack DS keep Ironbark Staff.
+- **The PvP sets' "Immolate casts 0.2 sec faster" counts now.** With Bane 5/5 it is no real gain: Immolate's 1.5 s cast is as short as the global cooldown already. It helps builds with less Bane.
+
 ## v284
 - **New item: Band of Fallen Ambition** (ring, 1.6% hit; Valdrus Blackthorne, Hyjal Summit), in the gear builder and in What should I get next?. Its Strength and Agility do nothing for you. It is 9 to 21 DPS behind the rings of the Phase 1 lists, so no list changes.
 

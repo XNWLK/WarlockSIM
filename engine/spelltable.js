@@ -17,6 +17,7 @@ WL.inReach = function (cfg, reach) { var d = WL.fightDistance(cfg); return !d ||
 WL.buildSpellTable =function (build, stats, cfg) {
   cfg = WL.cfgFor(build, cfg);   // round 211: Pre-BiS gear per build
   var tv = function (k, f) { return WL.talentValue(build, k, f); };
+  var immoRed = WL.gearCastRed ? WL.gearCastRed(cfg, 'immolate') : 0;   // round 379: the PvP sets' bonus [A156]
   var table = {}, SPELLS = WL.spellsFor(cfg, build);      // trainer ranks, or AQ20 book ranks (round 42); the build's own ranks (round 317)
   Object.keys(SPELLS).forEach(function (key) {
     var s = SPELLS[key];
@@ -31,6 +32,7 @@ WL.buildSpellTable =function (build, stats, cfg) {
     // Cast time (before haste).
     var cast = s.cast || 0;
     if (WL.isShadowBolt(key) || key === 'immolate' || key === 'incinerate') cast -= tv('bane', 'castRed');   // Bane: Shadow Bolt, Immolate, Incinerate
+    if (key === 'immolate' && immoRed) { cast -= immoRed; e.setCast = immoRed; }
     if (key === 'soulFire') cast -= tv('bane', 'sfCastRed');
     if (key === 'corruption') cast -= tv('improvedCorruption', 'castRed');
     e.cast = Math.max(0, +cast.toFixed(3));

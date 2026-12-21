@@ -71,7 +71,8 @@
         T.ok(ME.mainHand === REVELATION && ME.offHand === OH_INT_SPI, k + ': Revelation on it, +6 Intellect +5 Spirit on the off hand (2026-12-10; was +65 Spell Power)');
         return;
       }
-      T.ok(M.mainHand === IRONBARK && !('offHand' in M), k + ': Ironbark Staff, no off hand');
+      var w = { demo_pact_fire: 1, destro_incin_succ: 1, destro_incin_ds: 1 }[k] ? 272603 : IRONBARK;   // round 379: Premier High Warlord's War Staff (+6.2 / +11.8 / +18.0 DPS)
+      T.ok(M.mainHand === w && !('offHand' in M), k + ': ' + WL.ITEMS[w].name + ', no off hand');
       T.ok(ME.mainHand === SP65 && !('offHand' in ME), k + ': +65 Spell Power on it, no off-hand enchant');
     });
 
