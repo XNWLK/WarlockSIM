@@ -78,7 +78,8 @@
         var x = J.combos[c].builds[k]; if (!x) return;
         var bad = x.rows.filter(function (r) { return r.ideal.dps < r.gen.dps - 1e-9; }), conds = [], odd = [];
         // Round 383: the error of a value from 2 chunks is itself a guess; it counts as at least the generic one's spread at that many chunks.
-        var seOf = function (q, g) { return Math.max(q.se, g.se * Math.sqrt((g.n || 1) / (q.n || 1))); };
+        // Round 387: and as at least 0.45 at 60 s with 2 chunks (one pair of 1,000 fights varies by 2.6 for a proc trinket there, measured on 48 pairs).
+        var seOf = function (q, g) { return Math.max(q.se, g.se * Math.sqrt((g.n || 1) / (q.n || 1)), /-60$/.test(c) && (q.n || 1) <= 2 ? 0.45 : 0); };
         x.rows.forEach(function (r) { (r.conds || []).forEach(function (q) { conds.push(q); if (q.dps < r.gen.dps - Math.max(0.5, 4 * Math.hypot(seOf(q, r.gen), r.gen.se))) odd.push(r.id + ' ' + q.dps + ' < ' + r.gen.dps); }); });
         T.ok(!bad.length && !odd.length, c + ' ' + k + ': ideal is never below generic beyond the noise (' + x.rows.length + ' rows) ' + odd.join('; '));
         var s = L.order(x.rows, 'gen').map(function (r) { return r.id; }).join();

@@ -43,6 +43,7 @@ WL.ENCHANT_PHASE_GUESS = {
   1904: 1,  // Intellect +9 (mainHand) — classic enchanting, guess
   2504: 1,  // Spell Power +30 (mainHand) — Phase 1 since the raid release: user 2026-12-10 ("30 spellpowr on onehanders is now available"; its formula drops in Barrow Deeps). Was 2 (round 245: "30 spellpower isn't available yet.")
   2505: 1,  // Healing Spells +55 (mainHand) — classic enchanting, guess
+  2543: 1,  // Haste +1% (head, legs) — Arcanum of Rapidity, a Dire Maul book like Arcanum of Focus (round 388: casting speed too since the hotfix of 2026-12-22)
   2544: 1,  // Healing and Spell Damage +8 (head, legs) — user: head and legs 8 spell power in Phase 1
   2565: 5,  // Mana Regen 4 per 5 sec. (wrist) — bracer Mana Regeneration: Cenarion Circle
   2566: 5,  // Healing Spells +24 (wrist) — bracer Healing Power: Cenarion Circle

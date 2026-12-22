@@ -3,6 +3,16 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v292
+- **New enchant: Arcanum of Rapidity (Haste +1%, head and legs).** The hotfix of 22 December made it speed up casting too; before it was attack speed only. Both Incinerate builds now wear it on the head in their Phase 1 lists instead of Spell Power +8: about +3.5 DPS for Incinerate DS and +1.9 for Incinerate Pandemic (Orc, 2 to 5 minute fights). A Gnome playing Incinerate DS should keep Spell Power +8 on the head. The other builds do more damage with Spell Power +8 on both slots.
+- **Incinerate DS: Undead is now its best race** (1,055 DPS, Phase 1 BiS); it was Gnome.
+- **Prism of Duality procs 2.6 times a minute** instead of 2, as measured in combat logs (8,850 procs). Phase 1 BiS: Shadow Demo 1,187 → 1,191, Fire Demo 1,095 → 1,096.
+- **The original PvP rank gear is marked "Not in the game"** (Grand Marshal's, High Warlord's and the other ranks): nobody wore a piece of it in 100,686 combat log reports. It still shows under "All items". The Premier pieces stay in Phase 1.
+- **Shadow Demo, pre-raid: Spell Power +30 on Sageblade instead of Revelation, 998 → 982 DPS.** Combat logs show that low-rank spells do not trigger Revelation (0 in 13,123 rolls), and this build's filler is Rank 2 Shadow Bolt. The sim gave it the full chance, so the old number was too high; with Revelation the list would do about 973. Rank 2 still uses up a Revelation that is there. Phase 1 lists wear no Revelation.
+- **Insight** follows the same rule: a low rank gives less of it or none.
+- **Revelation from item hits:** Prism of Duality, Left Tusk of Umbrinoth, Blade of Eternal Darkness and Soulrip Staff hits that do not crit can now trigger it, as the logs show for items of your level.
+- **Gear builder:** Revelation ranks below Spell Power +30 in the enchant list, as it does in the fights of all five builds.
+
 ## v291
 - **Gear builder: "+ proc" and "+ use".** The ≈ SP number of an item leaves out some procs and on-use effects (Prism of Duality's damage, Weakness Analyzer's crit). Those items now say so, with the reason on hover: the fights do count the effect, so such an item can beat one with a higher number.
 

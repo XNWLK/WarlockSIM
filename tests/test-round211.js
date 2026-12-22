@@ -101,10 +101,10 @@
     var gl = {}; WL.BUILDS.forEach(function (x) { if (WL.PRE_RAID_BIS[x.key]) gl[x.key] = WL.preRaidBisEnchants(x.key).hands; });
     T.ok(gl.demo_pact_fire === 8492 && gl.wrack_ds === 8492 && gl.demo_pact_succ_sb === 931 && gl.destro_incin_succ === 931 && gl.destro_incin_ds === 931, 'gloves per build (round 214): the armor kit for Fire Demo and Wrack DS, haste for the others (whichever simmed higher)');
     T.eq(WL.PRE_BIS_GEAR.wrack_ds.enchants.hands.id, 8492, 'the generated Pre-BiS gear has the per-build gloves');
-    // 2026-12-10: WL.BUILDS[0] is Shadow Demo, whose Sageblade wears Revelation (WL.PRE_RAID_BIS_ENCHANTS_BY_BUILD); round 251–: +65 Spell Power, no weapon effect
+    // 2026-12-10: WL.BUILDS[0] is Shadow Demo, whose Sageblade wore Revelation until round 386; round 251–: +65 Spell Power, no weapon effect
     var cw = WL.cfgFor(WL.BUILDS.filter(function (x) { return x.key === 'demo_pact_fire'; })[0], c);
-    T.ok(ce.gearBuilder.enchants.mainHand.id === 8217 && WL.equippedEnchantFx(ce).length === 1 && cw.gearBuilder.enchants.mainHand.id === 2504 && !WL.equippedEnchantFx(cw).length && cw.gearBuilder.enchants.offHand.id === 7661,
-      '2026-12-10: in the fight Shadow Demo\'s Sageblade wears Revelation (its weapon effect), Fire Demo\'s Spell Power +30 (no effect), the off hand +6 Intellect +5 Spirit (round 251–: +65 Spell Power, no weapon effect)');
+    T.ok(ce.gearBuilder.enchants.mainHand.id === 2504 && !WL.equippedEnchantFx(ce).length && cw.gearBuilder.enchants.mainHand.id === 2504 && !WL.equippedEnchantFx(cw).length && cw.gearBuilder.enchants.offHand.id === 7661,
+      'round 387: in the fight Shadow Demo\'s Sageblade wears Spell Power +30 like Fire Demo\'s (no effect; Revelation from 2026-12-10 to round 386), the off hand +6 Intellect +5 Spirit (round 251–: +65 Spell Power, no weapon effect)');
     T.eq(WL.cfgFor(WL.BUILDS[0], c).gear.hastePct, 1, '+1% haste from the gloves (' + WL.BUILDS[0].key + ')');
     T.ok([2544, 8218, 8492, 931, 2504, 8217, 7665, 7661].every(function (id) { return WL.enchantPhase(id) === 1; }) && WL.enchantPhase(7655) === 2 && WL.enchantPhase(7659) === 1 && WL.enchantPhase(2721) === 6 && WL.enchantPhase(2605) === 4 && WL.enchantPhase(7645) > 1, 'enchant phases: the lists\' enchants Phase 1 (Spell Power +30 since 2026-12-10, was +65 Spell Power; +12 SP wrist Phase 2; +9 Int off-hand Phase 1 again since 2026-12-15 (a Phase 1 quest teaches it); was: +12 SP wrist and +9 Int off-hand Phase 2 since 2026-12-10); Scourge 6, Zandalar 4, Living Stats later');
     T.ok(Object.keys(WL.ENCHANTS).every(function (id) { return WL.ENCHANT_PHASE_GUESS[id] != null; }), 'every enchant has a phase guess (data/enchant-phases.js)');

@@ -7,7 +7,7 @@
     var ep = ids.filter(function (i) { return WL.ITEMS[i].quality === 'epic'; });
     T.eq(ep.length, 30, '30 epic Premier pieces');
     T.ok(ep.every(function (i) { return !WL.ITEMS[i].phase && WL.ITEM_PHASE_SET[i] === 1; }), 'all of them Phase 1');
-    T.ok([17581, 17591, 231590, 18874, 23451].every(function (i) { return WL.ITEMS[i].phase === 2; }), 'the older Marshal / Warlord epics stay Phase 2');
+    T.ok([17581, 17591, 231590, 18874, 23451].every(function (i) { return WL.ITEMS[i].phase === 9; }), 'the older Marshal / Warlord epics are not in the game (round 388; Phase 2 before)');
     T.ok([272548, 272549, 272550, 272551, 272552, 272553, 272630, 272643].every(function (i) { return !WL.ITEMS[i].phase; }), 'the blue Premier Felweave pieces (Horde) are Phase 1 too');
     // Round 380 (Xn: "yes, move the cloaks and insignias to phase 1 too")
     T.ok(ids.every(function (i) { return !WL.ITEMS[i].phase; }), 'every Premier piece is Phase 1, the cloaks and insignias too (' + ids.length + ')');

@@ -908,7 +908,7 @@ window.WL = window.WL || {};
     // cast at an enemy (curses, DoT / channel casts included, once per target; never ticks), at procsPerMin × max(minCast,
     // the cast time of the cast that launched it) / 60. landCT: that cast time, set right before each landing.
     // Round 265: only items with a proc (Book of the Dead's use is in TRK, with the trinkets). [A132]
-    var IFX = P0.IFX, ifs = {}, landCT = 0;
+    var IFX = P0.IFX, ifs = {}, landCT = 0, landS = null;            // landS (round 387): the spell landing now, at its rank (epRoll, Insight)
     IFX.forEach(function (x) { ifs[x.id] = { icdUntil: -1 }; });
     // Round 314 (a public combat-log study: an area channel's cast landing on each enemy is priced on 1 s, Moonshadow Stave's
     // 2.7% a Hurricane roll; the Kindling Stave and Blade of Eternal Darkness notes take it): aoe = Rain of Fire's cast, on
@@ -933,6 +933,7 @@ window.WL = window.WL || {};
         var crit = R.crit() * 100 < stats.critPct + (LC ? lowCrit() : 0); if (crit) amt *= cb.critMultiplier;
         deal(key, amt, crit, false, ti > 1 ? ti : undefined);
         L('hit', key, { dmg: Math.round(amt), crit: crit, mana: p.mana ? g : undefined });
+        if (REV && p.rollsRev) revRoll(crit);                            // round 387, as in trHit [A106]
       });
     }
     // Round 209 (user) [A113]: the fight's boss type / zone multiply an effect (WL.fxMult); new kinds hit, stats, costRed,
@@ -986,6 +987,7 @@ window.WL = window.WL || {};
       var crit = R.crit() * 100 < stats.critPct + (LC ? lowCrit() : 0); if (crit) amt *= cb.critMultiplier;
       deal(key, amt, crit, false, ti > 1 ? ti : undefined);
       if (logOn) L('hit', key, { dmg: Math.round(amt), crit: crit });
+      if (REV && u.rollsRev) revRoll(crit);                             // round 387: an item's direct spell of your level rolls Revelation too [A106]
     }
     // Round 265 (public evidence notes of live-realm combat logs, Forever 70938–71139) [A132]: one swing of a summoned fighter
     // (Book of the Dead's Summoned Skeleton) — its own one-roll table (miss → dodge → glancing → hit, never a crit against a
@@ -1033,7 +1035,7 @@ window.WL = window.WL || {};
     function epRoll(x) {
       var p = x.fx.proc, st = eps[x.id];
       if (p.cd && S.t < st.cdUntil - EPS) return;
-      if (R.proc() * 100 < p.chancePct) {
+      if (R.proc() * 100 < p.chancePct * (p.lowRank ? WL.spellLevelShare(landS) : 1)) {   // round 387: less or nothing on a low rank
         st.until = S.t + p.duration; if (p.cd) st.cdUntil = S.t + p.cd; L('buff', x.fx.name);
         if (p.mana) { var g = Math.min(p.mana, stats.maxMana - S.mana); S.mana += g; res.manaFromConsumables = (res.manaFromConsumables || 0) + g; }
       }
@@ -1098,10 +1100,11 @@ window.WL = window.WL || {};
     }
     // Revelation (round 167; rules of round 243, the user's choices, from a public log study of Warcraft Logs reports,
     // Forever 1.60.1.70862–70959; channels and area ticks changed in round 250) [A106]: + pct % crit for 15 s (a new
-    // trigger while it is up resets the 15 s).
+    // trigger while it is up resets the 15 s). Round 387 (the same study): the chance × the share of the spell's level
+    // (WL.spellLevelShare: Rank 2 Shadow Bolt never rolls), and an item's direct spell of about your level rolls it too (rollsRev).
     //  * Trigger: a landed direct hit that does not crit (any target), and each Hellfire / Rain of Fire tick whose first
     //    landed hit does not crit (once per tick since round 250, the first landing deciding since round 253, below), rolls 11% × (1 − 2 × crit) (WL.revelationChancePct;
-    //    crit = your sheet crit, as since round 167). Never: DoT ticks, drain / Wrack ticks, your demon, trinket and item procs.
+    //    crit = your sheet crit, as since round 167). Never: DoT ticks, drain / Wrack ticks, your demon, other trinket and item hits.
     //  * Spent at the cast: a direct spell (or Immolate's direct part) cast while it is up takes it when the cast completes
     //    (instants: when cast) and crits when it lands, even after travel time — or not at all if it misses. Nothing else
     //    can use it meanwhile. DoTs, curses and Life Tap neither use nor spend it.
@@ -1120,8 +1123,8 @@ window.WL = window.WL || {};
     //      tick (aoeTick).
     var rv = REV ? eps[REV.id] : null;
     function revUp() { return rv.until > S.t + EPS; }                // is it up now
-    function revRoll(crit) {                                         // a landed direct hit / an area tick
-      if (crit || R.proc() * 100 >= WL.revelationChancePct(cb, stats.critPct)) return;
+    function revRoll(crit, s) {                                      // a landed direct hit / an area tick of spell s; round 387: less or nothing on a low rank (WL.spellLevelShare)
+      if (crit || R.proc() * 100 >= WL.revelationChancePct(cb, stats.critPct) * WL.spellLevelShare(s)) return;
       rv.until = S.t + REV.fx.proc.duration; L('buff', REV.fx.name);
     }
     function revTake(key) {                                          // the cast of `key` completes now: does it use (and spend) it?
@@ -1542,6 +1545,7 @@ window.WL = window.WL || {};
     function landExtra(key, eureka, castMult, ti, rev, nf) {         // rev, nf: as for land (rounds 243, 317)
       var s = SPELLS[key], e = table[key], rk = xkey(ti, key), r = row(rk);
       if (nf && e.nf !== undefined) { e = e.nf; s = e.spell; }
+      landS = s;
       if (missRoll(key, ti)) { r.misses++; L('miss', rk); return false; }
       if (binResisted(key, ti)) { r.misses++; r.resisted = (r.resisted || 0) + 1; L('miss', rk, { resisted: true }); return false; }   // round 239 [A128]
       r.landed++;
@@ -1562,7 +1566,7 @@ window.WL = window.WL || {};
         }
         amt *= vulnMult(s.school, ti, false, key);
         var crit = critRoll(key, e.critPct + (rev ? REV.fx.proc.pct : 0), ti);   // Revelation on an extra target too (round 243)
-        if (REV && !rev) revRoll(crit);
+        if (REV && !rev) revRoll(crit, s);
         if (crit) amt *= e.critMult;
         deal(rk, amt, crit, false, ti);
         if (logOn) L('hit', rk, Object.assign({ dmg: Math.round(amt), crit: crit, rev: rev || undefined, rank: s.rankPicked ? s.rank : undefined }, vulnLog(amt)));
@@ -1627,7 +1631,7 @@ window.WL = window.WL || {};
         if (logOn) L('tick', rk, Object.assign({ dmg: Math.round(amt), crit: crit, rev: rvc ? true : undefined, n: i + 1, of: e.ticks, rank: s.rankPicked ? s.rank : undefined }, vulnLog(amt), DRG && ti === 1 ? fbLog(s.school) : null));
         if (CC_STUN) ccStun(ti, ccStunTick(key));                        // round 330: Pyroclasm, on each target the tick damages [A144]
       }
-      if (REV && !rvc && first === false) revRoll(false);                // round 253: one roll per tick, only if its first landing did not crit [A106]
+      if (REV && !rvc && first === false) revRoll(false, s);                // round 253: one roll per tick, only if its first landing did not crit [A106]
       if (s.selfDamage) { loseHealth(selfTick(key), 'self'); petLink(selfTick(key)); }     // Hellfire: the tick's base damage to yourself, no damage talents, no crit (round 119); less with Molten Skin / Soul Link (round 132); round 330e: Soul Link's share to the demon [A142]
     }
 
@@ -1640,6 +1644,7 @@ window.WL = window.WL || {};
       if (target > 1) return landExtra(key, eureka, castMult, target, rev, nf);
       var s = SPELLS[key], e = table[key], r = row(key);
       if (nf && e.nf !== undefined) { e = e.nf; s = e.spell; }
+      landS = s;
       if (missRoll(key)) { r.misses++; L('miss', key); return false; }                  // [A01][A17]; cheat mode (round 166)
       if (binResisted(key, 0)) { r.misses++; r.resisted = (r.resisted || 0) + 1; L('miss', key, { resisted: true }); return false; }   // a binary spell fully resisted (round 239) [A128]
       r.landed++;
@@ -1667,7 +1672,7 @@ window.WL = window.WL || {};
       if (DRG && s.school === 'fire') amt += fbAdd(s.coef);                 // round 332: Flame Buffet's stacks on the boss [A147]
       amt *= vulnMult(s.school, 0, false, key);
       var crit = critRoll(key, e.critPct + (rev ? REV.fx.proc.pct : 0));     // Revelation (round 167; taken at the cast, round 243)
-      if (REV && !rev) revRoll(crit);
+      if (REV && !rev) revRoll(crit, s);
       if (crit) amt *= e.critMult;
       deal(key, amt, crit, false);
       if (crit && TRK.length) trCritDone();                                  // Weakness Analyzer ends on a direct crit (round 166)
@@ -1787,7 +1792,7 @@ window.WL = window.WL || {};
           r.misses++; if (chRes) r.resisted = (r.resisted || 0) + 1; L('miss', key, chRes ? { resisted: true } : undefined); if (fromTL) TL.turn = true; S.busyUntil = S.t; S.gcdReady = S.t + gcdT; scheduleDecide(S.gcdReady); return;
         }
         r.landed++;
-        landCT = 0;                                                       // a channel prices as an instant (round 244: never a stale cast time)
+        landS = s; landCT = 0;                                            // a channel prices as an instant (round 244: never a stale cast time)
         // Round 244 (the user's pick "Hellfire cast rolls no procs"; a public combat-log study, Warcraft Logs, Forever): every
         // effect of Hellfire's cast targets you, so it rolls nothing — no Blade of Eternal Darkness, Touch of the Grave,
         // Judgement of Wisdom, set, trinket or enchant procs (0 of 877 Judgement of Wisdom, 0 of 100 Touch of the Grave, 0 of

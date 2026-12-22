@@ -270,8 +270,14 @@ WL.spellAtRank = function (k, r) {
   if (r.id !== a.id) delete o.lvl;
   WL.RANK_FIELDS.forEach(function (f) { if (r[f] !== undefined) o[f] = r[f]; });
   if (r.book) o.book = r.book; else delete o.book;
+  o.level = r.level;                                               // round 387: the rank's spell level (WL.spellLevelShare)
   return o;
 };
+// Round 387 (public evidence notes of live-realm combat logs) [A106]: a spell far under your level rolls some weapon enchants
+// (Revelation, Insight) at a smaller share of their chance: clamp((spell level + 32 − your level) / 20, 0, 1) — all of it from
+// spell level 48 up at level 60, none at 28 and below (0 procs in 13,123 rolls of spells of level 1 to 26). A rank's spell
+// level is the level it is learned at. WL.SPELLS hold no level: every highest rank is of level 52 or more, so the whole chance.
+WL.spellLevelShare = function (s) { return s && s.level != null ? Math.max(0, Math.min(1, (s.level + 32 - 60) / 20)) : 1; };
 // The ranks of build b that change something under cfg: { key: rank entry } (a spell at its "Highest" rank is left out)
 // and nf = the Nightfall rank entry when it is another rank than the Shadow Bolt the build casts otherwise. null = none.
 WL.pickedRanks = function (cfg, b) {

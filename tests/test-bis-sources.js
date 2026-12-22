@@ -14,7 +14,8 @@
     if (!dt || !tp) { T.warn('private/bis-page not readable here'); return; }
     T.ok(tp.indexOf("var NOSRC = '" + NOSRC + "';") >= 0, 'template.html: the text');
     T.ok(/function srcOf\(id\) \{ var it = IT\[id\]; return \(it && it\.from\) \|\| \(it && it\.raid \? NOSRC : 'Source not listed'\); \}/.test(tp), 'template.html srcOf: no source on a raid item → the text (round 382: not on every epic); anything else → "Source not listed"');
-    T.ok(/'<span class="src">' \+ esc\(srcOf\(id\)\) \+ raidTag\(id\) \+ '<\/span><\/span><\/button>'/.test(tp), 'template.html: the slot rows (main item) use srcOf, same .src style');
+    T.ok(tp.indexOf("'</span><span class=\"src\">' + esc(slotSrc(id)) + '</span>'") >= 0 && /function slotSrc\(id\) \{\s+var t = srcOf\(id\)/.test(tp), 'template.html: the slot rows (main item) show the short source of srcOf (round 386), same .src style');
+    T.ok(/\.doll \.slot, \.weap \.slot \{ height: 76px;/.test(tp) && /\.sts \{ display: grid; grid-template-columns: repeat\(5,/.test(tp) && /\.bsum \{ display: grid; grid-template-columns: minmax\(0, 1fr\) 200px auto;/.test(tp), 'template.html (round 386): slot rows of one height, ten stat fields in a fixed grid, the DPS box in one place');
     T.ok(/function src\(id\) \{ return '<span class="src">' \+ esc\(srcOf\(id\)\) \+ raidTag\(id\) \+ '<\/span>'; \}/.test(tp), 'template.html: src() (▲ and the main line) uses srcOf');
     T.ok(/esc\(x\.src \|\| srcOf\(x\.id\)\) \+ raidTag\(x\.id\)/.test(tp) && /esc\(x\.ohSrc \|\| srcOf\(x\.oh\)\) \+ raidTag\(x\.oh\)/.test(tp), 'template.html: ▼ rows and setup off hands fall back to srcOf');
     T.ok(/'<div class="tipx">' \+ esc\(srcOf\(a\.getAttribute\('data-id'\)\)\) \+ '<\/div>'/.test(tp), 'template.html: the tooltip shows the source, unknown ones too');

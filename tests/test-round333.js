@@ -33,7 +33,7 @@
     T.ok(WL.BOSS_TYPES.some(function (b) { return b.key === 'elf' && b.is === 'humanoid'; }), 'boss type Elf (a Humanoid)');
     var g = WL.TRINKET_FX[278419], p = WL.TRINKET_FX[278304] && WL.TRINKET_FX[278304].proc;
     T.ok(g && g.equip.sp === 35 && g.equip.vs.elemental === 1, 'Old Gloomlurker Eye: +35 against Elementals');
-    T.ok(p && p.kind === 'dmg' && p.min === 123 && p.max === 185 && p.school.join() === 'nature,arcane' && p.vs.elf === 3 && p.ppm === 2 && p.minCast === 1.5, 'Prism of Duality: 123–185 Nature or Arcane, ×3 against Elves, 2 a minute on cast time (a guess)');
+    T.ok(p && p.kind === 'dmg' && p.min === 123 && p.max === 185 && p.school.join() === 'nature,arcane' && p.vs.elf === 3 && p.ppm === 2.6 && p.minCast === 1.5, 'Prism of Duality: 123–185 Nature or Arcane, ×3 against Elves, 2.6 a minute on cast time (round 388; 2 before, a guess)');
     var s = WL.ITEM_FX[278229] && WL.ITEM_FX[278229].proc;
     T.ok(s && s.kind === 'ppmCast' && s.min === 82 && s.max === 114 && s.school === 'shadow' && s.vs.undead === 3 && s.icd === 1 && !s.mana, 'Soulrip Staff: 82–114 Shadow, ×3 against Undead, 1 s cooldown, the drained mana not counted');
     [[278221, 'mainHand', 12], [278254, 'feet', 19], [278504, 'neck', 23]].forEach(function (x) {

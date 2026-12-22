@@ -11,7 +11,8 @@
 // Revelation (for: the spell) when a cast takes it; hits and ticks that had it carry rev: true.
 (function () {
   function det(f) { var c = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG)); c.fight.durationVarPct = c.fight.durationVarSec = 0; if (f) f(c); return c; }
-  function sheet(k) { return JSON.parse(JSON.stringify(WL.BUILDS.filter(function (b) { return b.key === k; })[0])); }
+  // round 387: every spell at its highest rank (a low rank rolls Revelation less or never, tests/test-round387.js)
+  function sheet(k) { var x = JSON.parse(JSON.stringify(WL.BUILDS.filter(function (b) { return b.key === k; })[0])); delete x.ranks; return x; }
   function wield(c, ench) { c.gearBuilder = { on: true, slots: { mainHand: { id: 1 } }, enchants: ench ? { mainHand: { id: ench } } : {}, manual: {} }; return c; }
   function base(k) { return String(k).replace(/^x\d:/, ''); }
   function kindOf(k) { var s = WL.SPELLS[base(k)]; return s ? s.kind : ''; }

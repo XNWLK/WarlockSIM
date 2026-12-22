@@ -32,7 +32,7 @@
     // Round 328 (patch 2026-12-08): Touch of the Grave 4% of maximum health (was 5%) undoes this: Undead −2.3 … −2.9 DPS,
     // Incinerate DS's best race Gnome (881.6; Undead 881.0), Incinerate Pandemic's Orc (904.0; Undead 901.5).
     // Round 334 (the page's default gear Phase 1 BiS, 158–178 Stamina from gear): Undead 990.3 edges out Gnome 989.2 (a tie, ± 2.0).
-    T.eq(best('destro_incin_ds'), 'gnome', 'Incinerate DS: Gnome by 0.24 DPS over Undead (a tie) since the 2026-12-16 rerun (round 362; the BiS page keeps Undead); Undead rounds 334–361, Phase 1 BiS (Gnome rounds 328–333; Undead rounds 313–327, Touch of the Grave 5% then)');
+    T.eq(best('destro_incin_ds'), 'undead', 'Incinerate DS: Undead again since round 388 (Arcanum of Rapidity on the head: 1054.6, Gnome 1050.5); Gnome by 0.24 DPS over Undead (a tie) since the 2026-12-16 rerun (round 362; the BiS page keeps Undead); Undead rounds 334–361, Phase 1 BiS (Gnome rounds 328–333; Undead rounds 313–327, Touch of the Grave 5% then)');
     ['demo_pact_succ_sb', 'demo_pact_fire', 'wrack_ds'].forEach(function (k) { T.eq(best(k), 'orc', k + ': Orc stays the best race'); });
     // round 321b: with Sandworm Skin Gloves Incinerate Pandemic's Undead (904.1) edged out Orc (904.0); round 328: Orc again
     T.eq(best('destro_incin_succ'), 'orc', 'destro_incin_succ: Orc (round 328; Undead or Orc, a tie, rounds 321b–327)');

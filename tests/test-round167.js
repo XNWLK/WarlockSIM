@@ -1,7 +1,7 @@
 // Round 167 tests (user: "start implementing enchants as well (like revelation)"): weapon enchant effects. [A106]
 (function () {
   function det(f) { var c = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG)); c.fight.durationVarPct = c.fight.durationVarSec = 0; if (f) f(c); return c; }
-  function sheet(k) { return JSON.parse(JSON.stringify(WL.BUILDS.filter(function (b) { return b.key === k; })[0])); }
+  function sheet(k) { var x = JSON.parse(JSON.stringify(WL.BUILDS.filter(function (b) { return b.key === k; })[0])); delete x.ranks; return x; }   // round 387: every spell at its highest rank (a low rank rolls less, test-round387.js)
   function wield(c, ench) { c.gearBuilder = { on: true, slots: { mainHand: { id: 1 } }, enchants: ench ? { mainHand: { id: ench } } : {}, manual: {} }; return c; }
   T.run('round 167: weapon enchants with an effect', function () {
     var b = sheet('demo_pact_succ_sb');

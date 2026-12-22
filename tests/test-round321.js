@@ -35,7 +35,7 @@
     // 2026-12-10 (user: "since 30sp can be enchanted on everyone it now becomes an option for pre raid bis as well as P1" → "Best 1H
     // setup"): Sageblade + an off hand for Headmaster's Charge with +65 Spell Power moved the sums again (round 321's numbers in the messages)
     // round 342 (item summons off by default): Therazane's Touch (29 spell power) for Book of the Dead (16 Shadow) → 391 + 56
-    T.ok(G.demo_pact_succ_sb.sums.sp === 391 && G.demo_pact_succ_sb.sums.shadowSp === 56, 'Shadow Demo spell power from gear 391 + 56 Shadow (round 342: Therazane\'s Touch for Book of the Dead; 362 + 72 on 2026-12-10: Sageblade, Book of the Dead, Revelation; round 321: 419 → 423)');
+    T.ok(G.demo_pact_succ_sb.sums.sp === 421 && G.demo_pact_succ_sb.sums.shadowSp === 56, 'Shadow Demo spell power from gear 421 + 56 Shadow (round 387: +30 on the weapon; round 342: Therazane\'s Touch for Book of the Dead; 362 + 72 on 2026-12-10: Sageblade, Book of the Dead, Revelation; round 321: 419 → 423)');
     T.eq(G.demo_pact_fire.sums.sp, 469, 'Fire Demo spell power from gear 469 (2026-12-10: Sageblade + Therazane\'s Touch; round 321: 467 → 471)');
     T.ok(G.destro_incin_succ.sums.sp === 463 && G.destro_incin_ds.sums.sp === 463, 'both Incinerate builds 463 (2026-12-10; round 321: 461 → 465)');
     T.ok(G.demo_pact_fire.sums.int === 109 && G.demo_pact_fire.sums.spi === 24 && G.demo_pact_fire.sums.sta === 85, 'Fire Demo Int 109, Spirit 24, Stamina 85 (2026-12-10: no Headmaster\'s Charge; round 321: Int 101 → 97, Spirit 47 → 39, Stamina 93 → 101)');

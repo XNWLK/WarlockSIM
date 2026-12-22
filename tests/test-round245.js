@@ -18,8 +18,8 @@
     T.eq(WL.enchantPhase(2504), 1, 'WL.enchantPhase(2504) = 1: the gear builder\'s Phase 1 offers it');
     // round 247: Wrack DS wielded Intellect +22 (2568); round 251: every list wielded a staff with +65 Spell Power (7662);
     // 2026-12-10 (user: "since 30sp can be enchanted on everyone it now becomes an option for pre raid bis as well as P1" → "Best
-    // 1H setup"): every list wields Sageblade with Spell Power +30, Shadow Demo with Revelation (8217)
-    T.ok(WL.BUILDS.every(function (b) { return !WL.PRE_RAID_BIS[b.key] || WL.preRaidBisEnchants(b.key).mainHand === (b.key === 'demo_pact_succ_sb' ? 8217 : 2504); }), 'the Pre-BiS lists use Spell Power +30 on the weapon now, Shadow Demo Revelation (2026-12-10; +65 Spell Power on the staff in rounds 251 … 332, before that not Phase 1)');
+    // 1H setup"): every list wields Sageblade with Spell Power +30 (Shadow Demo with Revelation until round 386)
+    T.ok(WL.BUILDS.every(function (b) { return !WL.PRE_RAID_BIS[b.key] || WL.preRaidBisEnchants(b.key).mainHand === 2504; }), 'the Pre-BiS lists use Spell Power +30 on the weapon now (2026-12-10; Shadow Demo since round 387; +65 Spell Power on the staff in rounds 251 … 332, before that not Phase 1)');
   });
 
   T.run('round 245: Deathmist Raiment is set 1681 (226905–226912)', function () {

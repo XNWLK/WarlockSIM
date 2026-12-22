@@ -60,7 +60,7 @@
     var D = JSON.parse(dj), IT = D.items, all = D.builds.concat((D.p1 || {}).builds || []), bad = [], reps = [], n = 0, not = 'Alliance';
     var see = function (id, where) { if (!id || !I[id]) return; n++; if (WL.nextGearSide(I[id]) === not) bad.push(where + ': ' + I[id].name); };
     all.forEach(function (b, i) {
-      not = b.key === 'destro_incin_ds' ? 'Horde' : 'Alliance';        // a Gnome's list; the others are for the Horde races
+      not = /^(Gnome|Human)$/.test(b.race) ? 'Horde' : 'Alliance';     // by the list's race (round 388: Incinerate DS Undead in Phase 1, Gnome pre-raid)
       var l = i < D.builds.length ? 'pre ' : 'p1 ';
       Object.keys(b.slots).forEach(function (s) { see(b.slots[s], l + b.key + ' ' + s); });
       Object.keys(b.alts).forEach(function (s) { var a = b.alts[s]; [a.up].concat(a.alts || []).forEach(function (x) { if (!x) return;

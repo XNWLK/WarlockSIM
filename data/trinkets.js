@@ -197,15 +197,16 @@ WL.TRINKET_FX = {
   // Use (stealth detection) does nothing here, its Nature resistance neither.
   278419: { name: 'Old Gloomlurker Eye',                equip: { sp: 35, vs: { elemental: 1 } } },
   // Prism of Duality (Hyjal Summit, + 1.2% spell hit as item stats): "Chance on harmful spellcast to deal 123 to 185 Nature or
-  // Arcane damage. Deals 3 times as much damage to Elves. (100ms cooldown)". No rate is known: 2 a minute on cast time, at
-  // least 1.5 s, is a GUESS (the measured items of this kind run 1.8–2.0: Blade of Eternal Darkness, Kindling Stave, Lord
+  // Arcane damage. Deals 3 times as much damage to Elves. (100ms cooldown)". Its rate runs on cast time, at least 1.5 s; rounds
+  // 333-387: 2 a minute, a GUESS (the measured items of this kind run 1.8–2.0: Blade of Eternal Darkness, Kindling Stave, Lord
   // Sakrasis' Scepter). Once per enemy a spell lands on. Each proc is Nature or Arcane at random (half each): Curse of the
   // Elements only on the Arcane ones.
   // Round 363 (2026-12-16, a public combat-log study, EV-0297; Xn: "make it so curses dont roll it"): curses and Bane of Doom
   // never roll it (0 of 496 lone landings: Curse of the Elements 0 of 125, Curse of Recklessness 0 of 49, Bane of Doom 0 of 66 …);
   // dots that land with damage over time do (Corruption, Wrack, Bane of Agony, Siphon Life). Rounds 333–362: onCurse (curses
-  // rolled it). The rate stays the sim's 2 a minute (Xn, 2026-12-13: keep our implementation; the study reads 2.8). [A154]
-  278304: { name: 'Prism of Duality',                   proc: { kind: 'dmg', ppm: 2, minCast: 1.5, icd: 0.1, min: 123, max: 185, school: ['nature', 'arcane'], vs: { elf: 3 }, perTarget: true, noRoll: { baneOfDoom: 1 } } },
+  // rolled it). The rate stayed the sim's 2 a minute (Xn, 2026-12-13).
+  // Round 388 (Xn, 2026-12-22): 2.6 a minute, as the study now measures it (8,850 procs of 90 casters; Warlocks alone 2.75). [A154]
+  278304: { name: 'Prism of Duality',                   proc: { kind: 'dmg', rollsRev: true, ppm: 2.6, minCast: 1.5, icd: 0.1, min: 123, max: 185, school: ['nature', 'arcane'], vs: { elf: 3 }, perTarget: true, noRoll: { baneOfDoom: 1 } } },
   // Round 366 (2026-12-18, user: "wild god's blessing … and bark of the scale are missing in the trinkets. maybe more are missing?
   // check"; Wowhead Forever tooltips read again 2026-12-18):
   // Wild God's Blessing (Hyjal Summit, Valdrus Blackthorne): "Increases damage done to Beasts by magical spells and effects by up
@@ -224,7 +225,7 @@ WL.TRINKET_FX = {
   // that launched the landing, at least 1.5 s, a GUESS. "Harmful spell casts" as the Scented Runewood Brooch's: curses roll it too
   // (onCurse), once per enemy a spell lands on (perTarget). Shadowflame: Shadow or Fire at random (half each, Prism's style;
   // Curse of the Elements counts on both). The Right Tusk is its melee twin (not for Warlocks).
-  278990: { name: 'Left Tusk of Umbrinoth',             proc: { kind: 'dmg', ppm: 2, minCast: 1.5, icd: 0.1, min: 368, max: 416, school: ['shadow', 'fire'], vs: { demon: 1 }, onlyVs: true, onCurse: true, perTarget: true } },
+  278990: { name: 'Left Tusk of Umbrinoth',             proc: { kind: 'dmg', rollsRev: true, ppm: 2, minCast: 1.5, icd: 0.1, min: 368, max: 416, school: ['shadow', 'fire'], vs: { demon: 1 }, onlyVs: true, onCurse: true, perTarget: true } },
 };
 // Not here (no effect on a Warlock's damage in the sim): threat, defence, resistance, movement and utility trinkets, pets of
 // their own (the Mechanical and Mithril dragonlings, Vanquished Tentacle; round 332: the Arcanite Dragonling is simulated, as
@@ -385,6 +386,11 @@ WL.setBonusNote = function (sid, b) {
 //            landing; round 250 (a live hotfix, the user): a channel tick that comes while it is up takes it — that one
 //            tick crits (an area tick on every target) and it is spent (engine/sim.js; rules from a public log study of
 //            Warcraft Logs reports, Forever 1.60.1.70862–70959, and the user's hotfix note of 2026-11-24).
+//            Round 387 (public evidence notes of live-realm combat logs): × WL.spellLevelShare of the spell (Rank 2 Shadow Bolt
+//            never triggers it), and an item's direct spell that does not crit rolls too when its spell level is near yours:
+//            rollsRev on the items whose hit has spell level 55 or 60 in the game files (Prism of Duality, Left Tusk of
+//            Umbrinoth, Blade of Eternal Darkness, Soulrip Staff; a Paladin item of that kind rolled 8.0% of 7,751). Not Kindling
+//            Stave (spell level 1) nor the on-use trinkets (none, or a guess would be needed).
 //   'dmg'    (round 241) a hit of min…max (school) like a trinket's: no spell power, your spell hit and crit (×1.5), Curse of
 //            the Elements on its schools — per landed damaging cast of yours (not your demon's), at combat.dismantleChancePct
 //            (a guess; chancePct when that is not set). vs / onlyVs as for trinkets.
@@ -398,11 +404,11 @@ WL.ENCHANT_FX = {
   // Round 314 (a public combat-log study of Insight wearers, Forever 1.60.1.71091–71139): 35% per landing (Chain Heal 33.6%
   // [26.0, 42.1] of 128, Wrath 36.2% of 105, the four spells 34.0% of 394; the row's 35%) once its 45 s cooldown has run out
   // (the smallest gap between two gains is 45.0 s), one roll per cast however many targets it reaches (a cast on an extra
-  // target is a cast of its own). The 5.4% of round 244 was the rate over every landing, cooldown included. Not simulated: a
-  // spell 40 or more levels under the wearer rolls nothing (every rank a level-60 Warlock casts is well within that). about:
+  // target is a cast of its own). The 5.4% of round 244 was the rate over every landing, cooldown included. Round 387: a low
+  // rank rolls less or not at all (WL.spellLevelShare; 0 gains in 1,217 landings of spells 40 or more levels under). about:
   // still ≈ 20% uptime (10 s up, then 45 s cooldown and about 3 casts to the next gain).
-  8216: { name: 'Insight',        about: 7,  proc: { kind: 'spiPct', chancePct: 35, cd: 45, pct: 100, duration: 10 } },       // 1248758 → 1299796
-  8217: { name: 'Revelation',     about: 33, proc: { kind: 'crit', pct: 100, duration: 15 } },                               // 1248806 → 1248808 (+100% crit, 15 s)
+  8216: { name: 'Insight',        about: 7,  proc: { kind: 'spiPct', chancePct: 35, lowRank: true, cd: 45, pct: 100, duration: 10 } },       // 1248758 → 1299796
+  8217: { name: 'Revelation',     about: 24, proc: { kind: 'crit', pct: 100, duration: 15 } },                               // 1248806 → 1248808 (+100% crit, 15 s); about: round 387, below Spell Power +30 on all five builds (−0.8 to −8.4 DPS, Wrack DS −23.4; was 33)
   // Round 241 (user: "implement everything") [A129]: Enchant Weapon - Dismantle (item 273590, spell 435481), "all spells and
   // attacks to sometimes deal 60 to 90 additional damage to mechanical creatures". Aura 435467 (all magic schools, "Aura proc
   // chance 100%", value 10) → 439164 Dismantle, 60–90 Nature; a second aura 442206 says 30%. The real chance is a server
@@ -419,7 +425,8 @@ WL.equippedEnchantFx = function (cfg) {
 };
 // Round 243 (the user's choice: "Chance 11% × (1 − 2C)") [A106]: Revelation's trigger chance in % for a non-periodic spell
 // that does not crit, at your crit chance critPct (%): combat.revelationChancePct × max(0, 1 − revelationCritFactor ×
-// crit). 0 from 50% crit on. A config without revelationCritFactor uses 1 (the rounds 167–242 formula).
+// crit). 0 from 50% crit on. A config without revelationCritFactor uses 1 (the rounds 167–242 formula). Round 387: × the
+// share of the spell's level (WL.spellLevelShare, data/spells.js; applied in engine/sim.js revRoll): Rank 2 Shadow Bolt never.
 WL.revelationChancePct = function (cb, critPct) {
   var f = cb && cb.revelationCritFactor != null ? cb.revelationCritFactor : 1;
   return ((cb && cb.revelationChancePct) || 0) * Math.max(0, 1 - f * (critPct || 0) / 100);
@@ -451,7 +458,7 @@ WL.ITEM_FX = {
   // 9% on a 3 s cast; harmful spells that deal no damage roll too (Corruption, Bane of Agony, Wrack and curse casts:
   // 34 procs in 963 landings, 3.5%); DoT ticks never.
   17780: { name: 'Blade of Eternal Darkness', slot: 'mainHand', about: 7,   // about: its rough worth in spell power for the list (round 235: 3.6 to 10.2 by build, 4 × 1000 fights)
-           proc: { kind: 'ppmCast', procsPerMin: 1.8, minCast: 1.5, icd: 0.1, min: 112, max: 112, school: 'shadow', mana: 104, binary: 'engulfingShadows', areaCastPerTarget: true } },   // areaCastPerTarget: round 314 (a public combat-log study: "an area channel's cast landing on each enemy is priced on 1 s"; an area spell rolls once for each target) — Rain of Fire's cast rolls on each enemy in its area (rounds 235–313: the boss only)   // binary: round 277 (user: "yes add both"; public evidence notes of live-realm combat logs, Forever, 2026-11-27): Engulfing Shadows is fully resisted at the average share while the target has resistance left (41 of 99 casts, 39.8 expected), never partly, and takes no Spell Pierce bonus (0 of 484)
+           proc: { kind: 'ppmCast', rollsRev: true, procsPerMin: 1.8, minCast: 1.5, icd: 0.1, min: 112, max: 112, school: 'shadow', mana: 104, binary: 'engulfingShadows', areaCastPerTarget: true } },   // areaCastPerTarget: round 314 (a public combat-log study: "an area channel's cast landing on each enemy is priced on 1 s"; an area spell rolls once for each target) — Rain of Fire's cast rolls on each enemy in its area (rounds 235–313: the boss only)   // binary: round 277 (user: "yes add both"; public evidence notes of live-realm combat logs, Forever, 2026-11-27): Engulfing Shadows is fully resisted at the average share while the target has resistance left (41 of 99 casts, 39.8 expected), never partly, and takes no Spell Pierce bonus (0 of 484)
   // Round 265 (user: "do it anyway"; public evidence notes of live-realm combat logs, Forever 70888–71139, 2026-11-11 … 11-26,
   // 397 wearers) [A132]: Ignition, 60–81 Fire (×3 against Plants), rolled once per enemy a harmful spell of yours lands on,
   // 1.85 a minute on cast time, at least 1.5 s (fit 1.837, 1.810–1.865; Warlocks alone 1.800); 10 ms cooldown (one proc per
@@ -496,7 +503,7 @@ WL.ITEM_FX = {
   // Lord Sakrasis' Scepter (the game files' rate of that kind; Blade of Eternal Darkness and Kindling Stave measured 1.8–1.85).
   // The drained mana is not counted (it is taken from the target; whether it reaches you is not known). about: a guess.
   278229: { name: 'Soulrip Staff', slot: 'mainHand', about: 3,
-            proc: { kind: 'ppmCast', procsPerMin: 2, minCast: 1.5, icd: 1, min: 82, max: 114, school: 'shadow', vs: { undead: 3 } } },
+            proc: { kind: 'ppmCast', rollsRev: true, procsPerMin: 2, minCast: 1.5, icd: 1, min: 82, max: 114, school: 'shadow', vs: { undead: 3 } } },
   // Spell power against one kind of enemy (equip, like a trinket's; only with that Boss type in Fight & pets):
   278221: { name: 'Eventide Blade', slot: 'mainHand', equip: { sp: 12, vs: { undead: 1 } } },               // Hyjal Summit, main hand
   278254: { name: 'Footwraps of the Fallen Watch', slot: 'feet', equip: { sp: 19, vs: { undead: 1 } } },   // Hyjal Summit

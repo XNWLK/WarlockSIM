@@ -38,7 +38,7 @@
   // round 342: Shadow Demo's Max list is back on Ironbark Staff with +65 Spell Power (with Royal Seal, +5.5 ± 0.3 DPS over
   // Sageblade + Book of the Dead without its Skeleton): no Max list is one-handed (2026-12-10: 'demo_pact_succ_sb', Sageblade + Book of the Dead)
   var MAX_1H = null;
-  var WENCH = { demo_pact_succ_sb: REVELATION, demo_pact_fire: SP30, destro_incin_succ: SP30, destro_incin_ds: SP30, wrack_ds: SP30 };
+  var WENCH = { demo_pact_succ_sb: SP30, demo_pact_fire: SP30, destro_incin_succ: SP30, destro_incin_ds: SP30, wrack_ds: SP30 };
   var ALT = {}; ALT[HEADMASTER] = ROD; ALT[ELEMENTAL] = SORROW;
   function staff(id) { var it = WL.ITEMS[id]; return !!(it && it.slot === 'twoHand' && it.weapon === 'staff' && (it.phase || 1) === 1 && !it.raid); }
 
@@ -61,7 +61,7 @@
     });
     T.eq(WL.PRE_RAID_BIS_ENCHANTS.mainHand, SP30, 'the common enchant table: Spell Power +30 (2026-12-10; +65 Spell Power from round 251; was Revelation)');
     T.eq(WL.PRE_RAID_BIS_ENCHANTS.offHand, OH_INT_SPI, '… and +6 Intellect +5 Spirit on the off hand (2026-12-10; none from round 251; was +9 Intellect)');
-    T.ok(KEYS.every(function (k) { var o = (WL.PRE_RAID_BIS_ENCHANTS_BY_BUILD[k] || {}).mainHand; return k === 'demo_pact_succ_sb' ? o === REVELATION : o == null; }), 'only Shadow Demo overrides the weapon enchant: Revelation (2026-12-10; Wrack DS\'s Intellect +22 is gone since round 251)');
+    T.ok(KEYS.every(function (k) { var o = (WL.PRE_RAID_BIS_ENCHANTS_BY_BUILD[k] || {}).mainHand; return o == null; }), 'no build overrides the weapon enchant (round 387; Shadow Demo had Revelation from 2026-12-10; Wrack DS\'s Intellect +22 is gone since round 251)');
 
     T.group('Max Pre-BiS (WL.MAX_PRE_RAID_BIS)');
     KEYS.forEach(function (k) {

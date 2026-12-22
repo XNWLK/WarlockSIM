@@ -24,7 +24,7 @@ WL.PHASE_RULES = {
     2159: 1, 16597: 1, 16871: 1,                           // Onyxia's Lair, Hyjal Summit, Barrow Deeps: the Forever raids, open since 2026-12-10
   },
   npcs: { 'Azuregos': 2, 'Lord Kazzak': 2, 'Ysondre': 4, 'Lethon': 4, 'Emeriss': 4, 'Taerar': 4 },   // world bosses
-  pvpRank: 2,                                              // PvP rank gear (the honor system)
+  pvpRank: 9,                                              // the original PvP rank gear (Grand Marshal's, High Warlord's, ...): not in the game (round 388, Xn 2026-12-22; a public study of 100,686 reports: worn 0 times, the Premier pieces 442,096 times). Rounds 210-387: 2. The Premier pieces: Phase 1 (tools/gen-items.js, the list below)
   darkmoon: 3,                                             // Darkmoon Faire (cards and their rewards)
 };
 
@@ -270,6 +270,10 @@ WL.ITEM_PHASE_SET = {
   272806: 1,   // Premier Knight-Captain's Dreadweave Cuffs
   272807: 1,   // Premier Knight-Champion's Dreadweave Boots
   272808: 1,   // Premier Lieutenant Commander's Dreadweave Gloves
+  // round 388 (Xn, 2026-12-22): two pieces of the original rank gear whose name the rule does not know
+  23207: 6,    // Mark of the Champion (Naxxramas quest; "Champion" is no rank here)
+  220886: 9,   // Knight's Dreadweave Vest
+  220888: 9,   // Knight's Dreadweave Leggings
   272809: 1,   // Premier Knight-Captain's Dreadweave Sash
   272843: 1,   // Premier Grand Marshal's Dirk
   272850: 1,   // Premier Grand Marshal's Stave

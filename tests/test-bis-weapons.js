@@ -61,6 +61,6 @@
     T.ok(/\(!P1 && \(require\('\.\/notes\.js'\)\.PRE_RACE \|\| \{\}\)\[k\]\) \|\| DR\.weights\[k\]\.race/.test(tj) && /E\.BIS_LIST !== 'p1' && \(require\('\.\/notes\.js'\)\.PRE_RACE/.test(rc), 'trinkets.js (pre-raid tab; the Phase 1 tab since 2026-12-15 the sim\'s race) and rcache.js probes take the list race');
     if (!dj) return; var D = JSON.parse(dj), pre = D.builds.filter(function (b) { return b.key === 'destro_incin_ds'; })[0], p1 = D.p1 && D.p1.builds.filter(function (b) { return b.key === 'destro_incin_ds'; })[0];
     T.ok(pre && pre.race === 'Gnome' && Math.abs(pre.dps - 887.3) < 1.5, 'data.json: pre-raid Incinerate DS is Gnome, about 887 DPS', pre && pre.race + ' ' + pre.dps);
-    T.ok(p1 && p1.race === 'Gnome', 'data.json: Phase 1 Incinerate DS is Gnome, the sim\'s race (2026-12-16 (round 363); Undead before)', p1 && p1.race);
+    T.ok(p1 && p1.race === 'Undead', 'data.json: Phase 1 Incinerate DS is Undead, the sim\'s race (round 388; Gnome from round 363)', p1 && p1.race);
   });
 })();

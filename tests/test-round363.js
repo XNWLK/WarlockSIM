@@ -26,7 +26,7 @@
   T.run('round 363: Prism of Duality rolls on no curse and not on Bane of Doom [A154]', function () {
     T.group('round 363: Prism of Duality and curses');
     var p = WL.TRINKET_FX[PRISM].proc;
-    T.ok(p && !p.onCurse && p.noRoll && p.noRoll.baneOfDoom === 1 && p.ppm === 2, 'data: no onCurse, noRoll Bane of Doom, the rate stays 2 a minute (Xn, 2026-12-13)');
+    T.ok(p && !p.onCurse && p.noRoll && p.noRoll.baneOfDoom === 1 && p.ppm === 2.6, 'data: no onCurse, noRoll Bane of Doom, 2.6 a minute (round 388; 2 before)');
     var now = { doom: [0, 0], coe: [0, 0], corr: [0, 0] }, old = { doom: [0, 0], coe: [0, 0] };
     for (var s = 1; s <= 4; s++) {
       var a = run(true, s), b = run(false, s);

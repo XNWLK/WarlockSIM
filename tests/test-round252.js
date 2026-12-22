@@ -83,7 +83,7 @@
 
     T.group('loading a Pre-raid BiS list (your Revelation and off-hand +9 Intellect before; 2026-12-10: "Best 1H setup")');
     KEYS.forEach(function (k) {
-      var b = bisLoad(k, MINE), it = WL.gearItem(b.slots.mainHand), oh = WL.gearItem(b.slots.offHand), we = k === 'demo_pact_succ_sb' ? REVELATION : SP30;
+      var b = bisLoad(k, MINE), it = WL.gearItem(b.slots.mainHand), oh = WL.gearItem(b.slots.offHand), we = SP30;   // round 387: Shadow Demo too
       T.ok(it && id(b.slots.mainHand) === SAGEBLADE && it.slot !== 'twoHand' && id(b.enchants.mainHand) === we && oh && id(b.slots.offHand) === WL.PRE_RAID_BIS[k].offHand && id(b.enchants.offHand) === OH_INT_SPI,
         k + ': ' + (it && it.name) + ' with ' + (WL.ENCHANTS[we] || {}).name + ', ' + (oh && oh.name) + ' with +6 Intellect +5 Spirit (2026-12-10; round 252: a staff with +65 Spell Power, no off hand)');
       T.ok(id(b.enchants.head) === 2544 && Object.keys(b.enchants).length === 3, k + ': your head enchant stays, nothing else of yours is added (round 211)');

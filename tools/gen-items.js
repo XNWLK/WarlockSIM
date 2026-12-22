@@ -206,7 +206,7 @@ function phaseOf(id, x, kind) {
     const zid = m.z || (m.t === 5 ? m.c : 0), z = PR.zones[zid]; if (z && z > p) { p = z; why = 'zone ' + zid; }   // c = a quest's zone (for a recipe it is the profession list)
     const n = m.n && PR.npcs[m.n]; if (n && n > p) { p = n; why = m.n; }
   });
-  if (kind === 'pvp' && PR.pvpRank > p) { p = PR.pvpRank; why = 'PvP rank'; }
+  if (kind === 'pvp' && !/^Premier\b/.test(x.n) && PR.pvpRank > p) { p = PR.pvpRank; why = 'PvP rank'; }
   if (/Darkmoon/.test(x.n) && PR.darkmoon > p) { p = PR.darkmoon; why = 'Darkmoon Faire'; }
   return { p, why };
 }
@@ -473,7 +473,11 @@ const ENCH_USEFUL = USEFUL.concat(['sta']);
 // enchant — the item that applies it when it is not an Enchanting recipe (kit, arcanum: item=…), else its spell (spell=…)
 const whOf = e => { const ench = /^Enchant/.test(e.from || ''); return e.item && !ench ? 'item=' + e.item : e.spell ? 'spell=' + e.spell : e.item ? 'item=' + e.item : null; };   // kits / arcanums: their item
 const enchants = {}, enchDropped = { noSlot: 0, otherClass: 0, noStat: 0 };
-(raw.enchants || []).forEach(e => {
+// Round 388: enchants the game changed after the scan. Arcanum of Rapidity: +1% attack speed until the hotfix of 2026-12-22, now
+// +1% haste (melee, ranged and casting speed), named "Haste +1%". A newer scan that has the new name is left as it is.
+const ENCH_PATCH = { 2543: { from: 'Attack Speed +1%', n: 'Haste +1%', desc: 'Permanently adds 1% haste (attack and casting speed) to a leg or head slot item. Does not stack with other enchantments for the selected equipment slot.' } };
+(raw.enchants || []).forEach(e0 => {
+  const ep = ENCH_PATCH[e0.id], e = ep && decode(e0.n) === ep.from ? Object.assign({}, e0, { n: ep.n, desc: ep.desc }) : e0;
   const text = decode(e.desc), slots = enchSlots(text);
   const name = /^\$/.test(e.n) ? decode(e.sn) : decode(e.n);       // an unfinished game text ("$@spelldesc…"): the item's name
   const src = /^Enchant /.test(e.from) ? 'Enchanting' : e.from;   // an enchanting scroll counts as Enchanting

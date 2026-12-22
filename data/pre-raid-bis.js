@@ -157,9 +157,10 @@ WL.PRE_RAID_BIS_ENCHANTS = {
 // higher on that build's list (page defaults, 4 seeds × 5000 fights, kit − haste: Shadow Demo −1.7, Fire Demo +6.2,
 // Incinerate −0.7, Incinerate DS −4.2, Wrack DS +2.4).
 WL.PRE_RAID_BIS_ENCHANTS_BY_BUILD = {
-  demo_pact_succ_sb: { mainHand: 8217 },   // 2026-12-10: Revelation beats Spell Power +30 on Shadow Demo's Sageblade (real fights)
+  // Shadow Demo: Spell Power +30 like the others since round 387 (+8.1 ± 0.1 DPS over Revelation, 10 × 1,000 paired fights: its Rank 2
+  // Shadow Bolt never triggers Revelation); Revelation 8217 from 2026-12-10 to round 386.
   demo_pact_fire: { hands: 8492 },
-  // Round 247 had Wrack DS's one-hander on Intellect +22 (2568); round 251: every build's staff wore +65 Spell Power; 2026-12-10: Sageblade with +30 (Shadow Demo: Revelation).
+  // Round 247 had Wrack DS's one-hander on Intellect +22 (2568); round 251: every build's staff wore +65 Spell Power; 2026-12-10: Sageblade with +30.
   wrack_ds: { hands: 8492 },
 };
 WL.preRaidBisEnchants = function (buildKey) {
@@ -420,11 +421,13 @@ WL.P1_BIS = {
 // +65 Spell Power on the Soulrip Staff (was Revelation on Sageblade, off hand +6 Intellect and +5 Spirit on Therazane's Touch); the others unchanged.
 // 2026-12-16 BiS rerun (round 362): unchanged in every list (the new pieces take the enchants of the items before them).
 // 2026-12-15 BiS rerun (round 361): unchanged in every list (the new gloves and Key to the Kingdom take the enchants of the items before them).
+// Round 388 (2026-12-22, Xn): Arcanum of Rapidity (Haste +1%, casting speed since that day's hotfix) on the head of both Incinerate lists
+// instead of Arcanum of Focus (Spell Power +8): +3.6 (DS) and +1.9 (Pandemic) DPS over 2 to 5 minute fights; not on the legs.
 WL.P1_BIS_ENCHANTS = {
   demo_pact_succ_sb: { head: 2544, neck: 8218, chest: 8492, wrist: 7665, hands: 931, legs: 2544, feet: 8492, mainHand: 7662 },
   demo_pact_fire: { head: 2544, neck: 8218, chest: 8492, wrist: 7665, hands: 8492, legs: 2544, feet: 8492, mainHand: 7662 },
-  destro_incin_succ: { head: 2544, neck: 8218, chest: 8492, wrist: 7665, hands: 931, legs: 2544, feet: 8492, mainHand: 7662 },
-  destro_incin_ds: { head: 2544, neck: 8218, chest: 8492, wrist: 7665, hands: 931, legs: 2544, feet: 8492, mainHand: 7662 },
+  destro_incin_succ: { head: 2543, neck: 8218, chest: 8492, wrist: 7665, hands: 931, legs: 2544, feet: 8492, mainHand: 7662 },
+  destro_incin_ds: { head: 2543, neck: 8218, chest: 8492, wrist: 7665, hands: 931, legs: 2544, feet: 8492, mainHand: 7662 },
   wrack_ds: { head: 2544, neck: 8218, chest: 8492, wrist: 7665, hands: 8492, legs: 2544, feet: 8492, mainHand: 7662 },
 };
 // ---- end Phase 1 BiS ----
