@@ -137,6 +137,9 @@
 #gear .gbhn { font-size: var(--fs-m); font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #gear .gbhm { grid-column: 2 / 4; font-size: var(--fs-xs); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #gear .gbhv { grid-column: 3; grid-row: 1; font: 600 var(--fs-s) var(--f-num); color: var(--good); white-space: nowrap; text-align: right; }
+#gear .gbunc { margin-left: 4px; font: 600 var(--fs-xs) var(--f-num); color: var(--muted); text-transform: none; letter-spacing: 0; }   /* round 385: + proc / + use, not in the ≈ SP */
+#gear .gbslot .gbunc { display: none; }   /* a narrow slot card has no room for it (its tooltip says it) */
+@container gear (min-width: 540px) { #gear .gbslot .gbunc { display: inline; } }
 #gear .gbwarn { color: #C98A1B; }
 #gear .gblist .gbstar, #gear .gblist .gbcmpb { flex: none; width: 24px; height: auto; padding: 0; border: 0; border-left: 1px solid var(--line); border-radius: 0;
   background: none; color: var(--muted); font-size: var(--fs-l); text-align: center; }

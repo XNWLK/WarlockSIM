@@ -243,6 +243,14 @@ WL.itemFxWorth = function (id, cfg) {
   var t = WL.TRINKET_FX && WL.TRINKET_FX[id], f = WL.ITEM_FX && WL.ITEM_FX[id];
   return (t ? WL.trinketSpWorth(t, cfg) : 0) + (f ? (f.equip ? WL.trinketSpWorth(f, cfg) : WL.itemFxAbout(f, cfg)) : 0);
 };
+// Round 385: an item's proc or on-use effect that this number leaves out although the fights count it: 'proc' (Prism of Duality's
+// damage), 'use' (Weakness Analyzer's crit), else ''. Nothing for one that does not work in this fight (only against another kind
+// of enemy; a summon while item summons are off).
+WL.itemFxUncounted = function (id, cfg) {
+  var fx = id != null && ((WL.TRINKET_FX && WL.TRINKET_FX[id]) || (WL.ITEM_FX && WL.ITEM_FX[id])), o = fx && (fx.proc || fx.use);
+  if (!o || fx.equip || !WL.fxOn(cfg, o) || WL.itemSummonOff(cfg, fx.use) || WL.itemFxWorth(id, cfg) > 0) return '';
+  return fx.proc ? 'proc' : 'use';
+};
 // Round 349: a signature of the effects gear `gb` brings into the fight (trinkets, other items, sets, enchants, Life Tap, HP5):
 // two gears with the same signature fight the same, stats aside.
 WL.gearFxKey = function (gb) {

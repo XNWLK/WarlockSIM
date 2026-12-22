@@ -3,6 +3,9 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v291
+- **Gear builder: "+ proc" and "+ use".** The ≈ SP number of an item leaves out some procs and on-use effects (Prism of Duality's damage, Weakness Analyzer's crit). Those items now say so, with the reason on hover: the fights do count the effect, so such an item can beat one with a higher number.
+
 ## v290
 - **Spell tooltips show the rank the build casts.** Shadow Demo's two Shadow Bolt icons both said Rank 9; the filler now shows Rank 2 with its own mana, cast time and damage.
 
