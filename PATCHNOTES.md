@@ -3,6 +3,9 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v290
+- **Spell tooltips show the rank the build casts.** Shadow Demo's two Shadow Bolt icons both said Rank 9; the filler now shows Rank 2 with its own mana, cast time and damage.
+
 ## v289
 - **Shadow Demo does about 6% more damage: 1,120 → 1,187 DPS** (Orc, Phase 1 BiS, 3 minutes). Rank 2 Shadow Bolt gets the full spell power for 40 mana, so it is the filler now. The highest rank is cast while you have 50% mana or more and in the last 12 seconds. Life Tap is no longer needed. The gain grows with the fight: level at 1 minute, about +57 at 2 and +80 at 5. Spell power and haste are worth more to it now, hit, crit and Intellect less.
 - **New in the build editor: "Shadow Bolt (highest rank)"**, with your own mana % and seconds left, for builds that use two ranks. Build codes and rotation import and export know it. The breakdown, the timeline and the priority list name the rank.

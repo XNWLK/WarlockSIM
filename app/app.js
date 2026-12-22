@@ -201,7 +201,7 @@
     if (s && nf && s.nf) s = s.nf;                        // round 317: the Shadow Bolt cast under Shadow Trance
     if (!s) return '';
     if (!(WL.SPELL_TEXT || {})[s.id] && s.id !== (WL.SPELLS[key] || {}).id) {   // round 317: a rank without game text of its own
-      var dmg = s.base != null ? (+s.base.toFixed(1)) + ' damage (+' + s.coef + ' × spell power)' : s.tickBase != null ? (+s.tickBase.toFixed(1)) + ' damage every ' + s.tickEvery + ' s (+' + s.tickCoef + ' × spell power per tick)' + (s.duration ? ' for ' + s.duration + ' s' : '')
+      var dmg = s.base != null ? (+s.base.toFixed(1)) + ' ' + ({ shadow: 'Shadow ', fire: 'Fire ' }[s.school] || '') + 'damage on average (+' + (+(100 * s.coef).toFixed(1)) + '% of Spell Power)' : s.tickBase != null ? (+s.tickBase.toFixed(1)) + ' damage every ' + s.tickEvery + ' s (+' + s.tickCoef + ' × spell power per tick)' + (s.duration ? ' for ' + s.duration + ' s' : '')
         : s.manaBase != null ? 'Converts ' + s.healthCost + ' + Spirit health into ' + s.manaBase + ' + Spirit mana' : '';
       var cast0 = s.kind === 'channel' ? 'Channeled' : s.cast ? secs(s.cast) + ' cast' : 'Instant';
       return '<div class="tt-row tt-head"><span class="tt-name">' + esc(s.name) + '</span><span class="tt-rank">Rank ' + s.rank + (s.book ? ' (AQ20 book)' : '') + '</span></div>' +
@@ -322,12 +322,13 @@
     if (TALENT_SIM[t.key]) h += '<div class="tt-rule">In the sim: ' + esc(TALENT_SIM[t.key][1]) + '</div>';
     return h;
   }
-  function spellTipByKey(k) {
+  // Round 384: b = the build whose fights are shown: its own spell rank and range (Shadow Demo's Shadow Bolt is Rank 2), not the highest rank's.
+  function spellTipByKey(k, b) {
     if (k === 'pet:firebolt') return '<div class="tt-name">Firebolt (Imp)</div><div class="tt-meta">2 s cast · 115 mana</div><div class="tt-body">' + para(PET_TEXT.firebolt) + '</div>';
     if (k === 'pet:lashOfPain') return '<div class="tt-name">Lash of Pain (Succubus)</div><div class="tt-meta">Instant · 160 mana · 12 s cooldown</div><div class="tt-body">' + para(PET_TEXT.lashOfPain) + '</div>';
     if (k === 'pet:brand') return talentTip(WL.TALENT_BY_KEY.demonicBrand, 3);
     if (k === 'pet:fireShield') return '<div class="tt-name">Fire Shield (Imp)</div><div class="tt-meta">Instant · 165 mana · on the tank</div><div class="tt-body">' + para(PET_TEXT.fireShield) + '</div>';   // round 330 [A139]
-    return WL.SPELLS[k] ? spellBlock(k) : '';
+    return WL.SPELLS[k] ? spellBlock(k, b) : '';
   }
   var tipEl = null;
   function tipShow(e) {
@@ -1623,7 +1624,7 @@
       var ico, bar;
       if (s === 'bane') {
         var parts = hasBane.map(function (k) { return { k: k, amt: byBase[k] }; });
-        var tip = spellTipByKey('baneOfDoom') + '<hr>' + spellTipByKey('baneOfAgony') + '<div class="tt-rule">Together ' + fmt(pct, 1) + '% of the damage · ' + fmt(amt / dur, 1) + ' DPS: ' +
+        var tip = spellTipByKey('baneOfDoom', r.build) + '<hr>' + spellTipByKey('baneOfAgony', r.build) + '<div class="tt-rule">Together ' + fmt(pct, 1) + '% of the damage · ' + fmt(amt / dur, 1) + ' DPS: ' +
           parts.map(function (p) { return spellName(p.k) + ' ' + fmt(100 * p.amt / total, 1) + '% (' + fmt(p.amt / dur, 1) + ' DPS' + extra(p.k) + ')'; }).join(' · ') +
           '<br>One Bane per target: Doom while it will explode in time, Agony otherwise — so they share one slot.' + rule + '</div>';
         ico = '<span class="ico ico2" role="img" aria-label="Bane of Doom / Bane of Agony" data-tip="' + esc(tip) + '">' +
@@ -1631,7 +1632,7 @@
         bar = '<i class="pbar"><span class="pbarin" style="width:' + (100 * amt / max).toFixed(1) + '%">' + parts.map(function (p) {
           return '<b style="width:' + (100 * p.amt / amt).toFixed(1) + '%;background:' + schoolColor(p.k, r.build) + (p.k === 'baneOfAgony' ? ';opacity:.6' : '') + '"></b>'; }).join('') + '</span></i>';   // round 177: by school
       } else {
-        var tip1 = spellTipByKey(s) + '<div class="tt-rule">' + fmt(pct, 1) + '% of the damage · ' + fmt(amt / dur, 1) + ' DPS' + extra(s) + (rankedName(s, r.build) !== spellName(s) ? '<br>This build casts ' + esc(rankedName(s, r.build)) + '.' : '') + rule + '</div>';
+        var tip1 = spellTipByKey(s, r.build) + '<div class="tt-rule">' + fmt(pct, 1) + '% of the damage · ' + fmt(amt / dur, 1) + ' DPS' + extra(s) + rule + '</div>';
         ico = icon(iconKeyOf(s), spellName(s), '', tip1);
         bar = '<i class="pbar"><b style="width:' + (100 * amt / max).toFixed(1) + '%;background:' + schoolColor(s, r.build) + '"></b></i>';
       }
@@ -1857,7 +1858,7 @@
         var x = r.bySpell[k], att = x.landed + x.misses, crits = x.crits + x.tickCrits, ev = x.hits + x.ticks;
         var mk = id(r) + '|' + k, mx = WL.explainSpell(r.build, r.race, runCfg, k, r.stats, r.table), mOpen = mx && !!mathOpen[mk];   // show the maths (round 138)
         return '<tr' + (mx ? ' class="mrow' + (mOpen ? ' open' : '') + '" data-math="' + esc(mk) + '" tabindex="0" aria-expanded="' + mOpen + '" title="' + (mOpen ? 'Hide' : 'Show') + ' how this is calculated"' : '') +
-          '><td><span class="sw" style="background:' + colorOf(k) + '"></span>' + icon(iconKeyOf(k), spellName(k), '', spellTipByKey(k)) + ' ' + esc(rankedName(k, r.build)) + (mx ? '<span class="mchev" aria-hidden="true"></span>' : '') + '</td>' +
+          '><td><span class="sw" style="background:' + colorOf(k) + '"></span>' + icon(iconKeyOf(k), spellName(k), '', spellTipByKey(k, r.build)) + ' ' + esc(rankedName(k, r.build)) + (mx ? '<span class="mchev" aria-hidden="true"></span>' : '') + '</td>' +
           '<td class="dmgcell">' + (total && x.dmg > 0 ? '<span class="dmgbar"><i style="width:' + (100 * x.dmg / topDmg).toFixed(1) + '%;background:' + schoolColor(k, b) + '"></i></span><span class="n">' + fmt(100 * x.dmg / total, 1) + '%</span>' : '<span class="meta">–</span>') + '</td><td class="n">' + fmt(x.dmg / dur, 1) + '</td><td class="n">' + (x.threat ? fmt(x.threat / dur, 1) : '–') + '</td>' +
           '<td class="n">' + (x.castTime > 1e-9 && x.dmg ? fmt(x.dmg / x.castTime, 0) : '–') + '</td>' +
           '<td class="n">' + (x.casts ? fmt(x.casts, 1) : '–') + '</td><td class="n">' + (x.hits ? fmt(x.hits, 1) : '–') + '</td>' +
@@ -2609,6 +2610,10 @@
     var list = Object.keys(src).sort(function (x, y) { return Math.max(dps(A, y, dA), dps(B, y, dB)) - Math.max(dps(A, x, dA), dps(B, x, dB)); });
     var maxD = list.reduce(function (m, k) { return Math.max(m, dps(A, k, dA), dps(B, k, dB)); }, 1e-9);
     var cell = function (r, k, f) { var x = r.bySpell[k]; return '<td class="n">' + (x ? f(x) : '–') + '</td>'; };
+    // round 384: the rank each build casts; two different ones: both tooltips, the plain name
+    var ofAB = function (k, f) { return [A, B].filter(function (r) { return r.bySpell[k]; }).map(function (r) { return f(r.build); }).filter(function (x, i, a) { return a.indexOf(x) === i; }); };
+    var tipAB = function (k) { return ofAB(k, function (b) { return spellTipByKey(baseKey(k), b); }).join('<hr>'); };
+    var nameAB = function (k) { var n = ofAB(k, function (b) { return rankedName(k, b); }); return n.length === 1 ? n[0] : spellName(k); };
     var casts = function (x) { return x.casts ? fmt(x.casts, 1) : '–'; };
     var critPct = function (x) { var ev = x.hits + x.ticks; return ev ? fmt(100 * (x.crits + x.tickCrits) / ev, 1) : '–'; };
     var perCast = function (x) { return x.casts && x.dmg ? fmt(x.dmg / x.casts, 0) : '–'; };
@@ -2617,7 +2622,7 @@
       '<th class="n a">A casts</th><th class="n b">B casts</th><th class="n a">A crit %</th><th class="n b">B crit %</th><th class="n a">A dmg / cast</th><th class="n b">B dmg / cast</th></tr></thead><tbody>' +
       list.map(function (k) {
         var a = dps(A, k, dA), b = dps(B, k, dB);
-        return '<tr><td><span class="sw" style="background:' + colorOf(k) + '"></span>' + icon(iconKeyOf(k), spellName(k), '', spellTipByKey(baseKey(k))) + ' ' + esc(spellName(k)) + '</td>' +
+        return '<tr><td><span class="sw" style="background:' + colorOf(k) + '"></span>' + icon(iconKeyOf(k), spellName(k), '', tipAB(k)) + ' ' + esc(nameAB(k)) + '</td>' +
           '<td class="n">' + (a ? fmt(a, 1) : '–') + '</td><td class="n">' + (a ? fmt(100 * A.bySpell[k].dmg / tA, 1) : '–') + '</td>' +
           '<td><span class="twin"><i style="width:' + (100 * a / maxD).toFixed(1) + '%"></i><i class="b" style="width:' + (100 * b / maxD).toFixed(1) + '%"></i></span></td>' +
           '<td class="n">' + (b ? fmt(b, 1) : '–') + '</td><td class="n">' + (b ? fmt(100 * B.bySpell[k].dmg / tB, 1) : '–') + '</td><td class="n">' + diff(b - a, 1) + '</td>' +
@@ -3371,7 +3376,7 @@
     var rows = results.filter(function (r) { return r.build.key === src.key && !isBase(r); });
     if (!rows.length) return null;
     var top = cmpBuilds()[0];
-    return { sheet: true, sig: buildSig(ed.b), n: rows[0].iterations, name: ed.b.short,
+    return { sheet: true, b: src, sig: buildSig(ed.b), n: rows[0].iterations, name: ed.b.short,
       rows: rows.map(function (r) { return { race: r.race, dps: r.dps, err: r.dpsErr, bySpell: r.bySpell, dur: r.avgDuration }; }).sort(function (a, z) { return z.dps - a.dps; }),
       ref: top && top.build.key !== src.key ? { b: top.build, race: top.race, dps: top.dps } : null };
   }
@@ -3391,7 +3396,7 @@
     }, function () {
       quickRunning = false; $('edQuick').disabled = false;
       var ref = out.filter(function (o) { return o.job.ref; })[0];
-      quick = { sig: sig, n: n, name: name, changed: changed,
+      quick = { sig: sig, n: n, name: name, changed: changed, b: b,
         rows: out.filter(function (o) { return !o.job.ref; }).map(function (o) { return { race: o.job.race, dps: o.r.dps, err: o.r.dpsErr, bySpell: o.r.bySpell, dur: o.r.avgDuration }; })
           .sort(function (a, z) { return z.dps - a.dps; }),
         ref: ref ? { b: ref.job.build, race: ref.job.race, dps: ref.r.dps } : null };
@@ -3510,7 +3515,7 @@
     Object.keys(sel.bySpell).forEach(function (k) { var dm = sel.bySpell[k].dmg; if (!(dm > 0)) return; var bk = baseKey(k); by[bk] = (by[bk] || 0) + dm; total += dm; });
     var keys = Object.keys(by).sort(function (a, z) { return by[z] - by[a]; }), max = keys.length ? by[keys[0]] : 1;
     h += '<div><h3>Damage breakdown · ' + esc(WL.RACES[sel.race].name) + ' <span class="meta">— share of the damage · DPS</span></h3><div class="qdmg">' + keys.map(function (k) {
-      return (icon(iconKeyOf(k), spellName(k), '', spellTipByKey(k)) || '<span></span>') + '<span class="qn">' + esc(spellName(k)) + '</span>' +
+      return (icon(iconKeyOf(k), spellName(k), '', spellTipByKey(k, q.b)) || '<span></span>') + '<span class="qn">' + esc(rankedName(k, q.b)) + '</span>' +
         '<span class="qbar"><i style="width:' + (100 * by[k] / max).toFixed(1) + '%;background:' + schoolColor(k, ed.b) + '"></i></span>' +   // round 177: by school
         '<span class="n">' + fmt(100 * by[k] / total, 1) + '%</span><span class="n meta">' + fmt(by[k] / sel.dur, 1) + '</span>';
     }).join('') + '</div></div>';
