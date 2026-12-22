@@ -118,6 +118,12 @@ label.c > input[type=checkbox]:disabled { cursor: not-allowed; }
 .seg button + button { border-left: 1px solid var(--line); }
 .seg button[aria-pressed=true] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
 .seg button[disabled] { opacity: .5; cursor: default; }
+/* round 382: phones: a row that does not fit wraps (its lines between the buttons stay: the outer ones are clipped) */
+@media (max-width: 760px) {
+  .seg { flex: 0 1 auto; flex-wrap: wrap; min-width: 0; max-width: 100%; }
+  .seg button { flex: 1 1 auto; margin-top: -1px; border-top: 1px solid var(--line); }
+  .seg button + button { margin-left: -1px; }
+}
 
 /* ---------- the tab look: a row of tab buttons (aria-selected) with the accent underline. Class .ntabs, never .tabs (that
    one is only the settings tab row, which app.js drives); a count in .cnt, a step number in .sn, a changed mark in .dot.

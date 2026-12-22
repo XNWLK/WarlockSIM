@@ -43,7 +43,7 @@ Click a build for:
 - **Stats:** spell power (also Shadow / Fire only), hit, crit, haste, Intellect, Spirit, Stamina, MP5, Spell Pierce;
   a **quick setup** bar above the build list switches between Phase 1 BiS gear (every build in its own Phase 1 best-in-slot list,
   raid loot included; the default), Realistic Pre-BiS and Max Pre-BiS (every build in its own pre-raid list, no raid items) and
-  Custom (your own gear, starting naked), and between the default and the
+  Custom (your own gear, kept in your browser), and between the default and the
   maximum set of buffs and consumables; **presets** (one "Presets ▾" list: load, save, delete) and **Restore all defaults** sit next to
   "Your character and the fight". Buffs are a compact grid; consumables one slot per group.
 - **Raid buffs:** Arcane Intellect, Mark of the Wild, Fortitude, Divine Spirit, Kings, Wisdom, Mana Spring (+ Restorative
@@ -118,8 +118,8 @@ World of Warcraft, Warcraft and Blizzard Entertainment are trademarks or registe
 Entertainment, Inc. in the U.S. and/or other countries. Game content shown or used by this tool — spell, talent and
 item names, tooltip text, numbers and icons — belongs to its respective owners and is used for reference only.
 
-Game data was gathered from Wowhead and from measurements in the game. No Wowhead data files are included in this
-repository.
+Game data was gathered from Wowhead and from measurements in the game. The item, spell and
+tooltip data in `data/` and the notes in `research/` come from there.
 
 ### No warranty
 The simulator is provided "as is", without warranty of any kind. Its results are estimates built on documented

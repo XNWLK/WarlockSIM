@@ -25,8 +25,8 @@
     for (var w = 275968; w <= 275983; w++) OUT[w] = 1;                                         // The Watchers' rings (raid)
     Object.keys(M).forEach(function (k) {
       var L = M[k], E = ME[k] || {}, bad = [], two = WL.ITEMS[L.mainHand] && WL.ITEMS[L.mainHand].slot === 'twoHand';
-      Object.keys(L).forEach(function (s) { var it = WL.ITEMS[L[s]]; if (!it || !WL.gearFits(s, it) || (it.phase || 1) > 1 || it.raid || it.side === 'Alliance' || OUT[L[s]]) bad.push(s + ' ' + L[s]); });
-      T.ok(!bad.length, k + ': ' + Object.keys(L).length + ' items, each in the item list, fits its slot, Phase 1, not from a raid, not Alliance-only, not one the user took out', bad.join(', '));
+      Object.keys(L).forEach(function (s) { var it = WL.ITEMS[L[s]]; if (!it || !WL.gearFits(s, it) || (it.phase || 1) > 1 || it.raid || it.side === (k === 'destro_incin_ds' ? 'Horde' : 'Alliance') || OUT[L[s]]) bad.push(s + ' ' + L[s]); });
+      T.ok(!bad.length, k + ': ' + Object.keys(L).length + ' items, each in the item list, fits its slot, Phase 1, not from a raid, not one of the other side only (round 382: Incinerate DS is for a Gnome), not one the user took out', bad.join(', '));
       T.ok(L.finger1 !== L.finger2 && L.trinket1 !== L.trinket2 && !(L.finger1 === 12543 && L.finger2 === 12545) && !(L.finger1 === 12545 && L.finger2 === 12543), k + ': two different rings and trinkets (Songstone of Ironforge and Eye of Orgrimmar not together)');
       T.ok(!(two && L.offHand), k + ': no off hand with a two-hander');
       T.ok(!WL.gearUniqueOver(gbOf(L)).length, k + ': no unique-equipped category worn too often');
@@ -48,7 +48,7 @@
       ['wrack_ds', 'trinket1', 18467, "Royal Seal of Eldre'Thalas (a tie with Zarla's Snack Pouch)"], ['wrack_ds', 'hands', 14146, 'Gloves of Spell Mastery (a tie with Felcloth Gloves)'],
       ['wrack_ds', 'legs', 10252, "Master's Leggings of Shadow Wrath (a tie with Leggings of Torment)"], ['destro_incin_succ', 'trinket1', 13968, "Eye of the Beast kept (Zarla's Snack Pouch −1.5 DPS in this list)"],
       ['destro_incin_succ', 'hands', 14146, 'Gloves of Spell Mastery'], ['demo_pact_fire', 'hands', 226911, 'Deathmist Wraps'], ['destro_incin_ds', 'hands', 226911, 'Deathmist Wraps'],
-      ['demo_pact_fire', 'legs', 22747, "Outrider's Silk Leggings"], ['destro_incin_ds', 'legs', 22747, "Outrider's Silk Leggings"], ['demo_pact_succ_sb', 'legs', 22342, 'Leggings of Torment']
+      ['demo_pact_fire', 'legs', 22747, "Outrider's Silk Leggings"], ['destro_incin_ds', 'legs', 22752, "Sentinel's Silk Leggings (round 382: a Gnome's list, the Alliance's Outrider's)"], ['demo_pact_succ_sb', 'legs', 22342, 'Leggings of Torment']
     ].forEach(function (x) { T.eq(M[x[0]][x[1]], x[2], x[0] + ' ' + x[1] + ': ' + x[3]); });
 
     T.group('the generated gear (data/pre-bis-gear.js WL.MAX_BIS_GEAR)');

@@ -35,7 +35,8 @@ WL.nextGearGroupName = function (g) { return g.name || (WL.gearSlot(g.key) || { 
 WL.NEXT_GEAR_SKIP = { 272407: 1 };
 // Items that cannot be worn together although no unique category says so (round 216): rewards of the same quest.
 WL.NEXT_GEAR_PAIRS = [[12545, 12543]];
-// The item list carries no side, so it is read from the name and the vendor (honor and reputation gear of one side).
+// The item's own side (it.side, tools/gen-items.js, round 382) comes first; the name and the vendor say it for the honor gear whose
+// item data names none. The pre-raid page's alternatives use the same function (private/bis-page/alts-lib.js).
 WL.NEXT_GEAR_SIDE = {
   Alliance: { name: /^(Sentinel's|Knight's|Knight-Lieutenant's|Knight-Captain's|Lieutenant Commander's|Commander's|Marshal's|Field Marshal's|Grand Marshal's|Premier (?:Grand Marshal's|Field Marshal's|Marshal's|Lieutenant Commander's|Knight-|Dreadweave)|Stormpike|Silverwing|Arathor|Highlander's|Stormwind|Ironforge|Darnassian|Gnomeregan|Exodar)/,
     from: /Samuel Hawke|Illiyana Moonblaze|Captain Dirgehammer/ },

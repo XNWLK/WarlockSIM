@@ -158,8 +158,8 @@
     setFold(false); N.view('char');
     var t = $(tabId); if (!t) return;
     if (t.getAttribute('aria-selected') !== 'true') t.click();
-    var card = t.closest('.card') || t;
-    bringIn(card);
+    var card = N.boxOf(t.closest('.card') || t);   // round 382: the Gear tab's card has no box, its tab row has
+    N.unstuck(card, function () { bringIn(card); });
     N.flash(card);
   }
   // Scroll a part of the column into view: inside the column's own scroll box on wide screens (the page itself stays where

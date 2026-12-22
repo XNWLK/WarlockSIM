@@ -154,6 +154,7 @@ WL.actionLabel = function (b, key) {
   return A.label.replace(/_/g, function () { var p = A.params[i++]; return p ? String(v[p.key]) : '_'; });
 };
 // Keeps only numbers of known actions (build codes, saved builds). undefined when nothing is left.
+// rotation: the actions it uses, those in groups too (WL.actionsInUse; round 382: a group's action lost its numbers).
 WL.cleanParams = function (params, rotation) {
   var out = {}, any = false;
   Object.keys(params || {}).forEach(function (a) {
@@ -215,7 +216,7 @@ WL.parseWowheadTalents = function (text) {
 WL.encodeBuild = function (b) {
   var o = { v: 1, short: b.short, talents: b.talents, pet: b.pet || null, sacrifice: b.sacrifice || null, oil: b.oil, rotation: b.rotation };
   if (b.timeline && b.timeline.length) o.tl = b.timeline.map(function (e) { return [Math.round(e.t * 100) / 100, e.k]; });   // round 70
-  var p = WL.cleanParams(b.params, b.rotation); if (p) o.p = p;                                                        // round 104
+  var p = WL.cleanParams(b.params, WL.actionsInUse(b)); if (p) o.p = p;                                                        // round 104
   if (b.rules && b.rules.length) o.rules = b.rules;                                                                    // round 157
   if (b.groups && Object.keys(b.groups).length) o.groups = b.groups;
   if (b.vars && Object.keys(b.vars).length) o.vars = b.vars;
@@ -291,10 +292,13 @@ WL.decodeBuild = function (code) {
   o = WL.plainData(o);                                                // round 381
   var word = function (v) { return typeof v === 'string' && v ? v : null; };
   var mt = WL.migrateTalents(o.talents);
+  var gone = 0;                                                      // round 382: talents and timeline spells that do not exist are left out
+  Object.keys(mt.talents).forEach(function (k) { if (!WL.TALENT_BY_KEY.hasOwnProperty(k) || !(mt.talents[k] > 0)) { delete mt.talents[k]; gone++; } });
+  if (gone) mt.notes.push(gone + ' unknown talent' + (gone > 1 ? 's' : '') + ' left out');
   var b = { short: String(o.short || 'Custom build').slice(0, 40), talents: mt.talents, pet: word(o.pet), sacrifice: word(o.sacrifice),
            oil: word(o.oil) || 'none', rotation: Array.isArray(o.rotation) ? WL.migrateRotation(o.rotation.filter(word)) : [],
            params: WL.cleanParams(o.p),
-           timeline: Array.isArray(o.tl) ? o.tl.filter(Array.isArray).map(function (x) { return { t: +x[0], k: String(x[1]) }; }).filter(function (e) { return isFinite(e.t) && e.k !== 'shadowBoltR2'; }) : undefined };
+           timeline: Array.isArray(o.tl) ? o.tl.filter(Array.isArray).map(function (x) { return { t: +x[0], k: String(x[1]) }; }).filter(function (e) { return isFinite(e.t) && WL.SPELLS.hasOwnProperty(e.k); }) : undefined };
   if (mt.notes.length) b.migrated = mt.notes;                       // round 149: what a patch changed in this build
   if (typeof o.g === 'string' && o.g) b.gearOf = o.g.slice(0, 40);   // round 281: the build it came from (its Pre-BiS gear list); old codes: none
   if (Array.isArray(o.rules)) b.rules = o.rules.filter(function (r) { return r && typeof r.spell === 'string'; }).map(function (r) { var x = { spell: r.spell }; if (r.when) x.when = r.when; if (r.name) x.name = String(r.name).slice(0, 40); if (r.recastTick > 0 && r.recastTick <= 5) x.recastTick = Math.round(r.recastTick); return x; });   // round 157; recastTick: round 288
@@ -430,7 +434,7 @@ WL.buildWithoutPoint = function (b, key) {
   }
   if (key === 'demonicSacrifice' && c.sacrifice) { c.sacrifice = null; notes.push('no demon sacrificed'); }
   if (!c.rotation.some(function (a) { return WL.ACTIONS[a] && WL.ACTIONS[a].filler; })) { c.rotation.push('shadowBolt'); notes.push('Shadow Bolt added as the filler'); }
-  c.params = WL.cleanParams(b.params, c.rotation);
+  c.params = WL.cleanParams(b.params, WL.actionsInUse(c));
   return { build: c, notes: notes };
 };
 // Round 325b (user: "can we instead change the table to how much dps the talent adds vs not having it at all"): a copy of

@@ -63,7 +63,7 @@
   });
   // The page itself, in a frame (browser only)
   if (typeof document === 'undefined' || typeof document.createElement !== 'function' || typeof location === 'undefined' || !/^https?:$/.test(location.protocol) || typeof Promise === 'undefined' || !T.async) return;
-  T.async('round 381: links on the page', function (done) {
+  (T.page || T.async)('round 381: links on the page', function (done) {
     T.group('round 381: links on the page');
     var f = document.createElement('iframe'), kept = {}, keys = ['wfs.gearBuilder', 'wfs.tour', 'wfs.simmed'], sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
     keys.forEach(function (k) { kept[k] = localStorage.getItem(k); }); localStorage.setItem('wfs.tour', '1');

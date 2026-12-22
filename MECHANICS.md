@@ -1319,7 +1319,8 @@ every target, as "Keep DoTs on the extra targets"; Bane of Havoc as usual).
   average: 1.96 × standard deviation ÷ √fights.
 - **Stat weights.** The build is simulated again with +100 spell power, +2% hit, +2% crit, +2% haste, +120 Intellect and
   +20 Spell Pierce (and, when you choose them, +20 Spell Penetration, +40 Spirit, +10 MP5), on exactly the same fights and
-  rolls. The weight is the DPS gained per point. Hit, crit, haste and Intellect are shown as the spell power they are worth
+  rolls. The weight is the DPS gained per point. Closer than 2% to the hit cap only the hit that still fits is added (under
+  0.5%: 2% is taken away instead), so the hit weight holds for the hit you can still use; at the cap more hit gives nothing. Hit, crit, haste and Intellect are shown as the spell power they are worth
   (their weight ÷ the spell power weight). With a precision set, the weights are measured again on new fights (up to 10
   times) until each is known to ± that much spell power; the ± is then shown with them.
 - **Before / in the execute phase** splits the damage at 35% boss health.

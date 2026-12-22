@@ -58,7 +58,7 @@ function runJobs(jobs) {
     const mine = wj.filter(j => j.key === b.key), by = {};
     const base = mine[0].stat === null ? wr[mine[0].i].dps : mine[0].base;
     mine.filter(j => j.stat).forEach(j => { by[j.stat] = wr[j.i].dps; });
-    weights[b.key] = { race: mine[0].race, w: WL.combineWeights(cfg, base, by) };
+    weights[b.key] = { race: mine[0].race, w: WL.combineWeights(cfg, base, by, b, mine[0].race) };
   });
   // Self-check for the page: DPS of fight #1 of every row. The page re-simulates these 78 single fights (~0.1 s) and uses
   // the file only if all match exactly — a changed engine or a browser with other floating-point results → live run.

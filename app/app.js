@@ -690,7 +690,7 @@
   //   Pre-BiS — cfg.gearMode 'preBis': every build fights in its own list (data/pre-raid-bis.js; engine/stats.js WL.cfgFor).
   //             The gear builder and the Stats panel show the list of the build under "Value for". Changing anything there
   //             makes it your own gear (Custom) for every build, starting from what you see.
-  //   Custom  — your own gear: starts naked (the gear builder on and empty, every Sheet (gear) value 0 except the sheet's
+  //   Custom  — your own gear (round 382: the gear kept in this browser comes back); without any it starts naked (the gear builder on and empty, every Sheet (gear) value 0 except the sheet's
   //             crit, which is the level-60 base crit plus base Intellect / 60 like the character sheet; base Intellect,
   //             Spirit and Stamina are added by the sim as always). Rounds 110–210 had Default (starter gear) and
   //             Hit-capped (1000 SP, 17% hit) here instead.
@@ -739,7 +739,7 @@
     var tips = { 'qgear:p1bis': 'Every build in its own Phase 1 best-in-slot gear, raid loot included (Barrow Deeps, Onyxia\'s Lair, Hyjal Summit): the default. The gear builder shows the list of the build under "Value for"; change anything there and it becomes your own gear (Custom).',   // round 334
       'qgear:prebis': 'Every build in its own pre-raid best-in-slot gear (Phase 1, no raid items). The gear builder shows the list of the build under "Value for"; change anything there and it becomes your own gear (Custom).',
       'qgear:maxbis': 'Every build in its own Max Pre-BiS gear: the strongest Phase 1 pieces and enchants (no raid items), whatever the reputation, cost or effort. The gear builder shows the list of the build under "Value for"; change anything there and it becomes your own gear (Custom).',   // round 248
-      'qgear:custom': 'Your own gear. Clicking it starts naked: every gear stat 0 (the level-60 base Intellect, Spirit, Stamina and crit stay). Put items in the gear builder or type numbers in the Stats panel.',
+      'qgear:custom': 'Your own gear: the items and enchants you put on last, kept in this browser. Without any it starts naked: every gear stat 0 (the level-60 base Intellect, Spirit, Stamina and crit stay). Put items in the gear builder or type numbers in the Stats panel.',   // round 382: kept gear comes back
       'qside:default': 'An ideal Phase 1 raid (round 212): the raid buffs of a full raid (Shaman and Paladin ones too), Sunder Armor, Faerie Fire, Judgement of Wisdom, and every Phase 1 consumable — flask, elixirs, Nightfin Soup, Wizard Oil, Major Spellblasting Potion, Demonic Rune.',
       'qside:max': 'Every raid buff, every boss debuff that stacks, and the best consumable of each group (flask, elixirs, food, weapon oil, Major Spellblasting Potion, rune).' };
     Array.prototype.forEach.call(document.querySelectorAll('#quickbar button[data-qgear], #quickbar button[data-qside]'), function (b) {
@@ -750,12 +750,12 @@
   }
   function quickSetup(kind, which) {
     readSettings();
-    var race = $('t_race').value;
+    var race = $('t_race').value, own = false;
     if (kind === 'gear' && (which === 'p1bis' || which === 'prebis' || which === 'maxbis')) { cfg.gearMode = which === 'p1bis' ? 'p1Bis' : which === 'maxbis' ? 'maxBis' : 'preBis'; preBisShow(true); }   // round 248: + Max Pre-BiS; round 334: + Phase 1 BiS
-    else if (kind === 'gear') { cfg.gearMode = null; cfg.gearBuilder = { on: true, slots: {}, enchants: {}, manual: {} }; preBisShown = null; gbSync(); gbSave(); }
+    else if (kind === 'gear') own = gbCustom();
     else applySidePreset(cfg, which);
     initSettings(); $('t_race').value = race; renderTotals(); markDirty(); renderGear();
-    $('quickMsg').textContent = (kind === 'gear' ? (which === 'p1bis' ? 'Phase 1 BiS gear: every build in its own list, raid loot included' : which === 'prebis' ? 'Realistic Pre-BiS gear: every build in its own list' : which === 'maxbis' ? 'Max Pre-BiS gear: every build in its own list of the strongest Phase 1 pieces' : 'Custom gear: naked — put items in the gear builder or type your numbers')
+    $('quickMsg').textContent = (kind === 'gear' ? (which === 'p1bis' ? 'Phase 1 BiS gear: every build in its own list, raid loot included' : which === 'prebis' ? 'Realistic Pre-BiS gear: every build in its own list' : which === 'maxbis' ? 'Max Pre-BiS gear: every build in its own list of the strongest Phase 1 pieces' : own ? 'Custom gear: your own items and enchants' : 'Custom gear: naked — put items in the gear builder or type your numbers')
       : which === 'max' ? 'Max buffs & consumables: ' + WL.activeBuffs(cfg).length + ' raid buffs, ' + WL.activeConsumables(cfg).length + ' consumables'
       : 'Default buffs & consumables') + ' — press Sim!';
   }
@@ -790,7 +790,7 @@
     if (same) return;
     var b = WL.BUILDS.filter(function (x) { return x.key === preBisShown; })[0];
     var nm = listName(cfg.gearMode);
-    cfg.gearMode = null; preBisShown = null; preBisShownMode = null;
+    cfg.gearMode = null; preBisShown = null; preBisShownMode = null; gbFromList = true;
     gbMsgText = 'This is your own gear now (Custom), for every build — it started from ' + (b ? b.short + '\'s' : 'the') + ' ' + nm + ' list. ' + nm + ' in the quick setup brings the lists back.';
     renderSetupBar();
   }
@@ -1249,7 +1249,7 @@
         var a = j.acc; if (j.stat) a.by[j.stat] = res.dps; else a.base = res.dps;
         if (--a.left === 0) {
           var k = j.b.key; if (!batch) wAcc[k] = [];
-          wAcc[k].push(WL.combineWeights(runCfg, a.base, a.by));
+          wAcc[k].push(WL.combineWeights(runCfg, a.base, a.by, j.b, a.race));
           var o = settle(k, a.race); weights[k] = o;
           if (batch + 1 < WMAX && !precise(o)) pend[k] = 1;
         }
@@ -2255,6 +2255,7 @@
       '<div class="btnrow"><button type="button" class="resetbtn" data-pawn="' + esc(r.build.key) + '" title="Copies these weights as a Pawn scale (spell power = 1; hit, crit and haste per rating point), to paste into the Pawn addon">Copy as Pawn scale</button></div>' +
       '<p class="meta">Computed on ' + (bestRow(r.build.key) && bestRow(r.build.key).race === w.race ? 'the build\'s best race' : esc(WL.RACES[w.race].name) + ' (the race you rank for)') + ' with ' + fmt(runCfg.fight.weightIterations) + ' fights per stat' + (w.batches > 1 ? ', ' + w.batches + ' runs of them with new fights (± = 95%)' : '') + ' (common random numbers). ' +
       'The table shows hit / crit / haste / Int as spell power: "1% hit = 12 SP" means 1% hit adds as much DPS as 12 spell power. ' +
+      'Hit counts only up to the cap: close to it, the weight is measured over the hit that still fits. ' +   // round 382
       'Spell Pierce is measured the same way (+' + fmt((runCfg.weightDeltas || {}).pierce || 20) + ' in real fights): it only adds bonus damage to direct hits once the resistance is below 0, and none while its share is under 1% (5 Spell Pierce or fewer past 0), so its worth per point is not even.</p></div>';   // round 336 (was: "not confirmed yet", from before rounds 210–249)
   }
 
@@ -2817,7 +2818,7 @@
       notes: 'Your own build (build editor). Build code: ' + WL.encodeBuild(b), talents: JSON.parse(JSON.stringify(b.talents)),
       pet: b.pet || null, sacrifice: b.sacrifice || null, oil: b.oil, rotation: b.rotation.slice(), custom: true,
       timeline: b.timeline && b.timeline.length ? b.timeline.map(function (e) { return { t: e.t, k: e.k }; }) : undefined,   // round 70
-      params: WL.cleanParams(b.params, b.rotation),                                                                          // round 104
+      params: WL.cleanParams(b.params, WL.actionsInUse(b)),                                                                          // round 104
       rules: b.rules && b.rules.length ? JSON.parse(JSON.stringify(b.rules)) : undefined,                                   // round 157
       groups: b.groups && Object.keys(b.groups).length ? JSON.parse(JSON.stringify(b.groups)) : undefined,
       vars: b.vars && Object.keys(b.vars).length ? JSON.parse(JSON.stringify(b.vars)) : undefined,
@@ -2842,10 +2843,22 @@
     renderEditor();
   }
   // Puts a decoded build into the editor as a new build (build code loaded, round 102).
+  // Round 382: a build the editor cannot draw (a damaged code) is refused and the one before is put back: the editor keeps working.
   function edLoadBuild(d) {
-    ed.b = d; ed.editing = null; ed.held = null; ed.from = null; quick = null; quickSel = null;
-    tl.sel = -1; $('edTlOn').checked = !!d.timeline; $('edFrom').value = '';
-    renderEditor();
+    var was = { b: ed.b, editing: ed.editing, held: ed.held, from: ed.from, quick: quick, quickSel: quickSel, sel: tl.sel };
+    try {
+      ed.b = d; ed.editing = null; ed.held = null; ed.from = null; quick = null; quickSel = null;
+      tl.sel = -1; $('edTlOn').checked = !!d.timeline; $('edFrom').value = '';
+      renderEditor();
+    } catch (e) {
+      if (!was.b) edStart(null);
+      else {
+        ed.b = was.b; ed.editing = was.editing; ed.held = was.held; ed.from = was.from; quick = was.quick; quickSel = was.quickSel; tl.sel = was.sel;
+        $('edTlOn').checked = !!was.b.timeline; $('edFrom').value = was.from || '';
+        renderEditor();
+      }
+      throw new Error('That build could not be read: the code is damaged. The build in the editor stays as it was.');
+    }
     return d;
   }
   function edOptions() {
@@ -3319,7 +3332,7 @@
   function buildSig(b) {                                   // what decides a build's numbers (its name does not)
     var t = b.talents || {};
     return JSON.stringify([Object.keys(t).sort().map(function (k) { return k + t[k]; }), b.pet || null, b.sacrifice || null, b.oil, b.rotation,
-      b.timeline && b.timeline.length ? b.timeline : null, WL.cleanParams(b.params, b.rotation) || null, b.rules || null, b.groups || null, b.vars || null, b.actWhen || null, WL.cleanRanks(b.ranks) || null]);   // round 172: APL parts too; round 317: spell ranks
+      b.timeline && b.timeline.length ? b.timeline : null, WL.cleanParams(b.params, WL.actionsInUse(b)) || null, b.rules || null, b.groups || null, b.vars || null, b.actWhen || null, WL.cleanRanks(b.ranks) || null]);   // round 172: APL parts too; round 317: spell ranks
   }
   function quickFromSheet() {
     if (!ed.from || running || dirty) return null;
@@ -3931,9 +3944,9 @@
     if (typeof p.b === 'string' && WL.BUILDS.some(function (b) { return b.key === p.b; })) { shared = { key: p.b, race: WL.RACES.hasOwnProperty(p.r) ? p.r : undefined }; what = ' The build it names opens below.'; }
     else if (p.b && typeof p.b === 'object') {
       try {
-        var d = edLoadBuild(buildFromRaw(p.b));
-        $('edCode').value = WL.encodeBuild(d); shared = { custom: true };
-        edMsg('This build came with a shared link. It is not on your sheet: press "' + addTxt() + '" to keep it.');
+        var d = buildFromRaw(p.b), dc = WL.encodeBuild(d); edLoadBuild(d);   // round 382: everything that can fail before the editor holds it
+        $('edCode').value = dc; shared = { custom: true };
+        edMsg('This build came with a shared link' + (d.migrated ? ' (' + d.migrated.join('; ') + ')' : '') + '. It is not on your sheet: press "' + addTxt() + '" to keep it.');
         what = ' Its build "' + d.short + '" is open in the build editor, with a quick sim.';
       } catch (e) { what = ' Its build could not be read.'; }
     } else if (p.b) what = ' The build it names is not on this page\'s sheet.';
@@ -4471,14 +4484,40 @@
     if (!g.enchants) g.enchants = {};
     return g;
   }
-  try {
-    var gb0 = JSON.parse(localStorage.getItem(GB_STORE) || 'null');
-    if (gb0 && typeof gb0 === 'object') { gb0 = WL.cleanGearBuilder(gb0); cfg.gearBuilder = { on: false, slots: gb0.slots, enchants: gb0.enchants, manual: {} }; }   // cleaned: round 381
-  } catch (e) { /* nothing kept */ }
+  // Your own items and enchants as kept in this browser (cleaned: round 381), or null. gbKept: the same, for a page without storage.
+  var gbKept = null;
+  function gbOwn() {
+    var o = gbKept;
+    try { o = JSON.parse(localStorage.getItem(GB_STORE) || 'null'); } catch (e) { /* page only */ }
+    if (!o || typeof o !== 'object') return null;
+    o = WL.cleanGearBuilder(o);
+    return Object.keys(o.slots).length || Object.keys(o.enchants).length ? { slots: o.slots, enchants: o.enchants } : null;
+  }
+  // The quick setup's Custom (round 382: it emptied the kept gear, e.g. after a reload): your own gear back on; naked only when
+  // there is none (Take everything off empties it). Worn already: nothing changes, what you typed on top stays. True: own gear.
+  function gbCustom() {
+    var own = gbOwn(), g = gb(), key = function (x) { x = WL.cleanGearBuilder(x); return JSON.stringify([x.slots, x.enchants]); };
+    if (own && !listMode(cfg) && g.on && key(g) === key(own)) return true;
+    cfg.gearMode = null; preBisShown = null; preBisShownMode = null; gbSel = null; gbCmp = null; gbFromList = false;
+    cfg.gearBuilder = { on: true, slots: own ? own.slots : {}, enchants: own ? own.enchants : {}, manual: {} };
+    gbSync(); return !!own;
+  }
+  var gb0 = gbOwn(); if (gb0) cfg.gearBuilder = { on: false, slots: gb0.slots, enchants: gb0.enchants, manual: {} };
+  // Round 382 (Xn: "do everything"): gear that started from a BiS list takes the place of your own gear; the own gear of before is
+  // kept as a gear set (unless a set holds it already). Says so under the gear builder (gbKeptText).
+  var gbFromList = false, gbKeptText = '';
+  function gbKeepOwn(g) {
+    var own = gbOwn(), key = function (x) { x = WL.cleanGearBuilder(x); var o = {}; ['slots', 'enchants'].forEach(function (p) { o[p] = Object.keys(x[p]).sort().map(function (k) { return [k, x[p][k]]; }); }); return JSON.stringify(o); };
+    if (!own || key(own) === key(g) || gbSets.some(function (s) { return key(s) === key(own); })) return;
+    var name = 'My own gear', n = 1; while (gbSets.some(function (s) { return s.name === name; })) name = 'My own gear ' + (++n);
+    gbSets.push({ name: name, slots: own.slots, enchants: own.enchants }); gbKeep('wfs.gbSets', gbSets);
+    gbKeptText = ' The own gear you had before is kept as the gear set "' + name + '".';
+  }
   function gbSave() {
     preBisCheck();                      // round 211: a change to the Pre-BiS list makes it your own gear
     if (listMode(cfg)) return;   // the lists are not your items: what you kept in this browser stays
-    var g = gb();
+    var g = gb(); gbKeptText = ''; if (gbFromList) { gbFromList = false; gbKeepOwn(g); }
+    gbKept = JSON.parse(JSON.stringify({ slots: g.slots, enchants: g.enchants }));
     try {
       if (Object.keys(g.slots).length || Object.keys(g.enchants).length) localStorage.setItem(GB_STORE, JSON.stringify({ slots: g.slots, enchants: g.enchants }));
       else localStorage.removeItem(GB_STORE);
@@ -4557,7 +4596,7 @@
     g.on = on;
     if (on) { g.manual = {}; gbMsgText = 'Your stats now come from this gear: a naked character plus your items and enchants. What you type in the Stats panel is added on top. Press Sim! to simulate.'; }
     else gbMsgText = 'The gear builder is off. Your stats keep these numbers; you can change them in the Stats panel as before.';
-    gbSync(); gbSave(); renderTotals(); markDirty(); renderGear();
+    gbSync(); preBisCheck(); renderTotals(); markDirty(); renderGear();   // round 382: no gbSave — the items did not change, and a list's would replace your own
   }
 
   // ----- item value (round 148, idea 1): stat weights of a build on the sheet → DPS and spell power -----
@@ -4833,7 +4872,7 @@
     $('gbOn').checked = !!g.on;
     $('gbLeft').innerHTML = col('left'); $('gbRight').innerHTML = col('right'); $('gbWeap').innerHTML = col('weapons');
     $('gbMid').innerHTML = gbSummaryHtml(ctx);
-    $('gbMsg').textContent = gbMsgText;
+    $('gbMsg').textContent = gbMsgText + gbKeptText;
     if (WL.ITEM_DB && $('gbDbInfo')) $('gbDbInfo').textContent = 'The ' + fmt(WL.ITEM_DB.count) + ' items come from the Wowhead Forever database (' + WL.ITEM_DB.collected + ': everything a Warlock can wear with at least one stat the sim uses)';   // round 154
     $('gbClear').disabled = !Object.keys(g.slots).length && !Object.keys(g.enchants).length;
     renderGbSets(); renderGbOpt(); renderNext(); renderVsGear();   // round 157; round 297; round 374
@@ -5249,7 +5288,7 @@
     if (sb) {
       var k = sb.getAttribute('data-gslot'); gbSel = gbSel === k ? null : k; gbFind = ''; gbEnFind = ''; gbMsgText = '';
       renderGear(); renderGearEdit();
-      if (gbSel) { var f = $('gbName'); if (f) f.focus({ preventScroll: true }); $('gbEdit').scrollIntoView({ block: 'nearest' }); }
+      if (gbSel) { var f = $('gbFind'); if (!f || f.disabled) f = $('gbName'); if (f) f.focus({ preventScroll: true }); $('gbEdit').scrollIntoView({ block: 'nearest' }); }
       return;
     }
     var fv = t.closest('[data-gfav]');                     // round 157: favourite, compare from the list

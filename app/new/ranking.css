@@ -230,3 +230,13 @@
   #results.rk { min-width: 760px; }
   .rank .tray { position: static; }
 }
+/* round 382: phones: pin, #, build and DPS fit the screen (the rest a swipe to the right). No Pets column, no "Edit a copy" (your
+   own builds keep their buttons); the build's lines wrap in what is left of the box (121px: the other three columns + padding) */
+@media (max-width: 480px) {
+  .tbox { container-type: inline-size; }
+  #results.rk { min-width: 0; }
+  #results.rk th.pc, #results.rk tr > td.pc, #results.rk tr:not(.yours) td.bn .act { display: none; }
+  #results.rk td.bn > .l1, #results.rk td.bn > .l2 { width: calc(100cqw - 121px); flex-wrap: wrap; }
+  #results.rk td.bn > .l1 > b { white-space: normal; }
+  #results.rk tr.racerow .rcl { max-width: calc(100cqw - 220px); }
+}

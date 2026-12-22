@@ -34,7 +34,7 @@
     T.ok(g.slots.mainHand === 22383 && g.slots.offHand === 19315 && g.enchants.mainHand.id === 2504 && !g.sums.fireSp, 'the generated gear follows (Sageblade + Therazane\'s Touch, Spell Power +30 since 2026-12-10; no Fire spell power of Elemental Mage Staff left)');
     T.eq(WL.PRE_BIS_GEAR._common.slots.mainHand, 22383, '_common: Sageblade (2026-12-10; Headmaster\'s Charge from round 251)');
     // round 342 (item summons off by default): Shadow Demo's Max list is back on Ironbark Staff (2026-12-10: Sageblade + Book of the Dead)
-    T.ok(KEYS.every(function (k) { var w = { demo_pact_fire: 1, destro_incin_succ: 1, destro_incin_ds: 1 }[k] ? 272603 : 20220; return WL.MAX_PRE_RAID_BIS[k].mainHand === w && WL.MAX_BIS_GEAR[k].slots.mainHand === w; }), 'Max Pre-BiS: Ironbark Staff, since round 379 Premier High Warlord\'s War Staff for the two Incinerate builds and Fire Demo (round 342: Shadow Demo\'s too; 2026-12-10: Shadow Demo\'s Max list Sageblade + Book of the Dead)');
+    T.ok(KEYS.every(function (k) { var w = { demo_pact_fire: 272603, destro_incin_succ: 272603, destro_incin_ds: 272850 }[k] || 20220; return WL.MAX_PRE_RAID_BIS[k].mainHand === w && WL.MAX_BIS_GEAR[k].slots.mainHand === w; }), 'Max Pre-BiS: Ironbark Staff, since round 379 Premier High Warlord\'s War Staff for the two Incinerate builds and Fire Demo (round 342: Shadow Demo\'s too; 2026-12-10: Shadow Demo\'s Max list Sageblade + Book of the Dead)');
     var b = bk('destro_incin_ds'), N = 500;
     var run = function (id) {
       var keep = WL.PRE_BIS_GEAR.destro_incin_ds, c;

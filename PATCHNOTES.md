@@ -3,6 +3,15 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v288
+- **Hit is valued right near the cap.** With less than 2% hit missing, the stat weight of hit came out too low; it is now measured over the hit that still fits. 1% hit for Shadow Demo: about 11.4 DPS instead of 6.3, the Incinerate builds 2.9 instead of 1.7. The Pawn scale, the gear builder's values and "What should I get next?" use the new values.
+- **Your own gear comes back.** The Custom button puts on the gear you built last instead of deleting it. Changing a BiS list still makes it your own gear, but the own gear you had before is now kept as a gear set ("My own gear").
+- **Horde and Alliance items.** Items only one side can get are no longer offered to the other (Songstone of Ironforge is Alliance, Eye of Orgrimmar Horde). The Max Pre-BiS list of Incinerate DS, a Gnome, wears the Alliance versions with the same stats: Sentinel's Silk Leggings and Premier Grand Marshal's Stave.
+- **Phones:** the page fits the screen, and the DPS column is visible without swiping.
+- **Links:** several Power Infusions or Innervates arrive as set (three opened as one). A damaged build no longer blocks the build editor.
+- **Build editor:** actions inside a group keep their numbers in codes. Two unusual conditions of your own no longer stop the fight: a filler that asks for the Death Coil finisher, and the cast time of a spell your build does not have.
+- "5 Gear" scrolls to the Gear tab, and clicking a gear slot puts the cursor into the item search.
+
 ## v287
 - **Links and codes are checked more strictly.** Share links, settings, build and gear codes now open only with values of the right kind: a number has to be a number, everything else stays plain text. Your old links and codes open as before; a damaged one falls back to the default for what it got wrong and no longer stops the page at "0 / 30".
 

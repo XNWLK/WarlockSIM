@@ -49,6 +49,6 @@
     if (WL.gearFxKey) T.ok(WL.gearFxKey(c3.gearBuilder) !== WL.gearFxKey(c2.gearBuilder), 'and counts it as another fight');
     // The Max Pre-BiS lists
     var MX = WL.MAX_PRE_RAID_BIS || {};
-    if (MX.demo_pact_fire) T.ok(['demo_pact_fire', 'destro_incin_succ', 'destro_incin_ds'].every(function (k) { return MX[k].mainHand === 272603 && WL.MAX_BIS_GEAR[k].slots.mainHand === 272603 && WL.MAX_BIS_GEAR[k].sums.pierce >= 10; }) && MX.demo_pact_succ_sb.mainHand === 20220 && MX.wrack_ds.mainHand === 20220, 'Max Pre-BiS: the War Staff for Fire Demo and the two Incinerate builds, Ironbark Staff for Shadow Demo and Wrack DS');
+    if (MX.demo_pact_fire) T.ok(['demo_pact_fire', 'destro_incin_succ', 'destro_incin_ds'].every(function (k) { var w = k === 'destro_incin_ds' ? 272850 : 272603; return MX[k].mainHand === w && WL.MAX_BIS_GEAR[k].slots.mainHand === w && WL.MAX_BIS_GEAR[k].sums.pierce >= 10; }) && MX.demo_pact_succ_sb.mainHand === 20220 && MX.wrack_ds.mainHand === 20220, 'Max Pre-BiS: the War Staff for Fire Demo and the two Incinerate builds, Ironbark Staff for Shadow Demo and Wrack DS');
   });
 })();

@@ -211,10 +211,12 @@ WL.ACTIONS = {
   deathCoilFinisher: {
     label: 'Death Coil as the finisher (when the filler would not land before the boss dies)',
     pick: function (S) {
-      if (!S.ready('deathCoil')) return null;
+      if (!S.ready('deathCoil') || S.inFinisher) return null;           // round 382: a filler whose own condition asks for this check (it would never end): no
       var F = prioOf(S).fillers, f = null;
+      S.inFinisher = true;
       // what the list would cast as its filler right now: a conditional filler (preFiller, round 106) when it applies, else the filler
       for (var i = 0; i < F.length && !f; i++) f = F[i].pick(S);
+      S.inFinisher = false;
       var sf = f && (S.spells || WL.SPELLS)[f], need = !f ? S.gcd() : sf.kind === 'channel' ? sf.tickEvery : Math.max(S.castTime(f), 0.001);
       var travel = Math.max(0, (S.cfg.fight.travelMs || 0) / 1000);
       return S.remaining < need - 1e-6 && S.remaining > travel + 1e-6 ? 'deathCoil' : null;
@@ -403,7 +405,7 @@ WL.RULE_OPS = ['<', '<=', '>', '>=', '='];
 function ruleCmp(a, op, b) { return op === '<' ? a < b : op === '<=' ? a <= b : op === '>' ? a > b : op === '>=' ? a >= b : Math.abs(a - b) < 1e-6; }
 WL.ruleNum = function (v, build, S) {
   if (v && typeof v === 'object' && v.var != null) { var x = ((build && build.vars) || {})[v.var]; return x && typeof x.num === 'number' ? x.num : NaN; }
-  if (v && typeof v === 'object' && v.cast != null) return !WL.SPELLS[v.cast] ? NaN : S ? S.castTime(v.cast) : 1;   // round 172 (S: in a fight; without it a stand-in for the checks)
+  if (v && typeof v === 'object' && v.cast != null) return !WL.SPELLS[v.cast] ? NaN : S ? ruleCast(S, v.cast) : 1;   // round 172 (S: in a fight; without it a stand-in for the checks)
   if (v && typeof v === 'object' && v.exec) return S ? S.cfg.fight.executePct : 1;
   if (v && typeof v === 'object') return NaN;
   return +v;
@@ -442,8 +444,10 @@ WL.ruleCond = function (n, S, build, depth) {
 };
 // Round 311 (speed): the same condition as a function of S, for an action / rule that is asked at every decision (the build given
 // to WL.actionOf; its numbers and variables are read once, when it is first asked). Each node gives what WL.ruleCond gives.
+// Round 382: the cast time a condition asks for; a spell this build does not have: its plain cast time (it stopped the fight).
+function ruleCast(S, k) { return S.table && !S.table[k] ? WL.SPELLS[k].cast || 0 : S.castTime(k); }
 function ruleNumOf(v, b) {                                                // the number: { n } fixed, or { f: function of S }
-  if (v && typeof v === 'object' && v.var == null && v.cast != null && WL.SPELLS[v.cast]) { var k = v.cast; return { n: 0, f: function (S) { return S.castTime(k); } }; }
+  if (v && typeof v === 'object' && v.var == null && v.cast != null && WL.SPELLS[v.cast]) { var k = v.cast; return { n: 0, f: function (S) { return ruleCast(S, k); } }; }
   if (v && typeof v === 'object' && v.var == null && v.cast == null && v.exec) return { n: 0, f: function (S) { return S.cfg.fight.executePct; } };
   return { n: WL.ruleNum(v, b), f: null };
 }

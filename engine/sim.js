@@ -245,6 +245,7 @@ window.WL = window.WL || {};
     };
     var inst = 0, decideToken = 0, BU = S.buffs;
     S.spells = SPELLS;                                                   // round 317: the spells at the build's ranks (engine/rotation.js)
+    S.table = table;                                                     // round 382: the build's own spells (a rule's cast time, engine/rotation.js ruleCast)
     S.prio = P0.prio;                                                   // round 311: the fillers / DoTs of the priority (engine/rotation.js WL.prioOf)
     var res = { bySpell: {}, lifeTaps: 0, manaFromTaps: 0, manaFromSpirit: 0, fsrOutTime: 0, manaFromSac: 0, threat: 0,
       // health (round 119): lowest point, health paid for Life Tap / lost to your own spells and items, health gained from the
@@ -2932,19 +2933,28 @@ window.WL = window.WL || {};
   };
   // One stat-weight run: the baseline DPS (k = null) or the DPS with +weightDeltas[k] of stat k (round 76: split out so
   // the Web Workers can run the 7 runs of a build in parallel; WL.statWeights combines them exactly as before).
+  // Round 382: how much of stat k the run adds. Hit only counts up to the cap (99%): with less room than the step the run adds
+  // exactly the room, so that the weight is per 1% you can still use (rounds 5–381 divided the gain by the full 2%); with under
+  // 0.5% of room, too small a step to measure, it takes 2% away instead. At or over the cap the step stays (more hit: no gain).
+  WL.weightStep = function (build, raceKey, cfg, k) {
+    var d = cfg.weightDeltas[k]; if (k !== 'hitPct' || !build) return d;
+    var room = cfg.combat.maxHitPct - WL.computeStats(build, raceKey, cfg).hitPctUncapped;
+    return !(room > 1e-6) || room >= d ? d : room < 0.5 ? -d : room;
+  };
   WL.statWeightRun = function (build, raceKey, cfg, n, k) {
     var c = cfg;
-    if (k) { c = JSON.parse(JSON.stringify(cfg)); c.extra = c.extra || {}; c.extra[k] = (c.extra[k] || 0) + cfg.weightDeltas[k]; }
+    if (k) { c = JSON.parse(JSON.stringify(cfg)); c.extra = c.extra || {}; c.extra[k] = (c.extra[k] || 0) + WL.weightStep(build, raceKey, cfg, k); }
     return WL.simulate(build, raceKey, c, { iterations: n, log: false }).dps;
   };
-  WL.combineWeights = function (cfg, base, dpsByKey) {
+  // build, raceKey: whose weights these are (for the step of hit, WL.weightStep).
+  WL.combineWeights = function (cfg, base, dpsByKey, build, raceKey) {
     var out = { base: base };
-    WL.WEIGHT_STATS.forEach(function (k) { if (k in dpsByKey) out[k] = (dpsByKey[k] - base) / cfg.weightDeltas[k]; });   // round 157: the stats that were run, in a fixed order
+    WL.WEIGHT_STATS.forEach(function (k) { if (k in dpsByKey) out[k] = (dpsByKey[k] - base) / WL.weightStep(build, raceKey, cfg, k); });   // round 157: the stats that were run, in a fixed order
     return out;
   };
   WL.statWeights = function (build, raceKey, cfg, n) {
     var base = WL.statWeightRun(build, raceKey, cfg, n, null), by = {};
     WL.STAT_WEIGHT_KEYS.forEach(function (k) { by[k] = WL.statWeightRun(build, raceKey, cfg, n, k); });
-    return WL.combineWeights(cfg, base, by);
+    return WL.combineWeights(cfg, base, by, build, raceKey);
   };
 })(window.WL, Math, Infinity, Object, Array, isFinite, Float64Array, Int32Array);

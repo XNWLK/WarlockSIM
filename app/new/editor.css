@@ -343,3 +343,4 @@
   #editor .edsum table.edsteps td:last-child { display: none; }
   #editor .edsum table.edsteps td:first-child { width: 40%; }
 }
+@media (max-width: 374px) { #editor .trees { grid-template-columns: repeat(2, max-content); } }   /* round 382: three trees need 323px: the third one goes under */

@@ -333,6 +333,33 @@ const iconOf = ic => { ic = ic || 'inv_misc_questionmark'; if (iconAt[ic] == nul
 // quest category: -161 Mage, -262 Priest, …) carries no class flag, but a Warlock cannot get it — left out.
 const CLASS_QUEST = { '-81': 'Warrior', '-82': 'Shaman', '-141': 'Paladin', '-161': 'Mage', '-162': 'Rogue', '-261': 'Hunter', '-262': 'Priest', '-263': 'Druid' };
 const otherClassQuest = x => x.sm && x.sm.length && x.sm.every(s => s.t === 5 && CLASS_QUEST[s.c]);
+// Round 382: an item's side ('Alliance' / 'Horde' / '' both) from the item data: the race mask, the factions of the tooltip's
+// "Requires <faction> - <standing>" lines (one line per side = both sides), the rank pair "Requires <Alliance rank> / <Horde rank>
+// (Rank n)" with the rank in the item's name, and the quest it comes from. A faction in neither table counts as both sides and is printed.
+const FACTION_SIDE = { 'Stormpike Guard': 'Alliance', 'Silverwing Sentinels': 'Alliance', 'The League of Arathor': 'Alliance', 'Theramore Expeditionary Force': 'Alliance',
+  'Frostwolf Clan': 'Horde', 'Warsong Outriders': 'Horde', 'The Defilers': 'Horde', 'Darkspear Raiders': 'Horde' };
+const FACTION_BOTH = ['Booty Bay', 'Everlook', 'Gadgetzan', 'Ratchet', 'Brood of Nozdormu', 'The Watchers'];
+// The item data names no side for a quest. Faction pairs: Saving Sharpbeak (Alliance) / Job Opening: Guard Captain of Revantusk Village
+// (Horde), trinkets of round 306; The Princess's Surprise (Alliance: Songstone of Ironforge) / The Princess Saved? (Horde: Eye of Orgrimmar).
+const QUEST_SIDE = { 2994: 'Alliance', 7862: 'Horde', 4363: 'Alliance', 4004: 'Horde' };
+const unplaced = {};
+function sideOf(x) {
+  if (x.rr && !(x.rr & HORDE)) return 'Alliance';
+  if (x.rr && !(x.rr & ALLIANCE)) return 'Horde';
+  const tip = TIP[x.id] || '', sides = {}; let m;
+  const re = /Requires (?!Level )([A-Z][\w' ]*?) - (?:Neutral|Friendly|Honored|Revered|Exalted)\b/g;
+  while ((m = re.exec(tip))) {
+    if (!FACTION_SIDE[m[1]] && FACTION_BOTH.indexOf(m[1]) < 0) (unplaced[m[1]] = unplaced[m[1]] || []).push(x.id);
+    sides[FACTION_SIDE[m[1]] || 'both'] = 1;
+  }
+  if ((m = /Requires (?!Level )([A-Z][\w ]*?) \/ ([A-Z][\w ]*?) \(Rank \d+\)/.exec(tip))) {
+    if (x.n.indexOf(m[1] + "'s ") >= 0) sides.Alliance = 1; else if (x.n.indexOf(m[2] + "'s ") >= 0) sides.Horde = 1;
+  }
+  const quests = (x.sm || []).filter(s => s.t === 5), q = quests.length ? QUEST_SIDE[quests[0].ti] : '';
+  if (q && quests.every(s => QUEST_SIDE[s.ti] === q)) sides[q] = 1;
+  const k = Object.keys(sides);
+  return k.length === 1 && k[0] !== 'both' ? k[0] : '';
+}
 const dropped = { otherClass: 0, otherClassSet: 0, otherClassQuest: 0, excluded: 0, test: 0, slot: 0, noStat: 0 }, items = {};
 raw.items.slice().sort((a, b) => a.id - b.id).forEach(x => {
   if (EXCLUDE[x.id]) { dropped.excluded++; return; }
@@ -353,8 +380,7 @@ raw.items.slice().sort((a, b) => a.id - b.id).forEach(x => {
   if (x.mx === 1) it.unique = true;
   const uc = uniqueCat(x); if (uc) { it.uniqueCat = uc.cat; it.uniqueMax = uc.max; }   // round 241, item sync
   if (UNIQUE_FIX[x.id] && !uc) { it.uniqueCat = UNIQUE_FIX[x.id]; it.uniqueMax = 1; }   // round 313
-  const side = x.rr && !(x.rr & HORDE) ? 'Alliance' : x.rr && !(x.rr & ALLIANCE) ? 'Horde' : '';
-  if (side) it.side = side;
+  const side = sideOf(x); if (side) it.side = side;            // round 382
   const db = !(x.src || []).length && droppedBy(x);           // item scan 2026-12-10: no source on Wowhead, a boss in the tooltip
   const f = FROM_FIX[x.id] || (RAID_LINKED[x.id] || [])[1] || from(x) || (db ? 'Drop: ' + db : ''); if (f) it.from = f;
   const sc = srcKind(x) || ((db || /^Drop: /.test(FROM_FIX[x.id] || '')) ? 'drop' : ''); if (sc) it.src = sc;
@@ -519,6 +545,8 @@ Object.keys(SET_GAME).forEach(sid => { if (itemSets[sid]) { itemSets[sid].bonuse
 Object.keys(itemSets).forEach(sid => itemSets[sid].bonuses.forEach(b => { const st = setStats(b.text); if (Object.keys(st).length) b.stats = st; }));
 console.log('item sets: ' + Object.keys(itemSets).length + ', with bonuses ' + Object.keys(itemSets).filter(k => itemSets[k].bonuses.length).length);
 if (unlinked.length) console.log('set links dropped (not in the set\'s piece list, round 241): ' + unlinked.join(', '));
+console.log('one side only (round 382): ' + ['Alliance', 'Horde'].map(s => s + ' ' + Object.keys(items).filter(id => items[id].side === s).length).join(', ') +
+  '; factions without a known side (left for both): ' + (Object.keys(unplaced).map(f => f + ' (' + unplaced[f].join(' ') + ')').join(', ') || 'none'));
 const ucats = {}; Object.keys(items).forEach(id => { const c = items[id].uniqueCat; if (c) (ucats[c + ' (' + items[id].uniqueMax + ')'] = ucats[c + ' (' + items[id].uniqueMax + ')'] || []).push(id); });
 if (Object.keys(ucats).length) console.log('unique-equipped categories: ' + Object.keys(ucats).map(c => c + ': ' + ucats[c].join(' ')).join('; '));
 

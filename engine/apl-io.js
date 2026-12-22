@@ -1530,7 +1530,7 @@ window.WL = window.WL || {};
       b.rotation.push(bf);
       warn('No row is always cast (a filler): "' + WL.ACTIONS[bf].label + '" from the build was added at the end');
     }
-    b.params = WL.cleanParams(b.params, b.rotation);
+    b.params = WL.cleanParams(b.params, WL.actionsInUse(b));
     if (b.actWhen && !Object.keys(b.actWhen).length) delete b.actWhen;
     if (b.rules && !b.rules.length) delete b.rules;
     var rk = importRanks(used, warn); if (rk) b.ranks = rk;    // round 317

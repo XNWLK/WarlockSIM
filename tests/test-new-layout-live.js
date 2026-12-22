@@ -74,7 +74,7 @@
     putBack(); done();
   }
 
-  T.async('round 323: classic.html and index.html live, side by side', function (done) {
+  (T.page || T.async)('round 323: classic.html and index.html live, side by side', function (done) {
     putAside();
     var fI = frame(), fN = frame(); frames.push(fI, fN);
     (async function () {

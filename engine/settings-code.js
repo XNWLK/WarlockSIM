@@ -270,7 +270,7 @@ WL.describeSettings = function (o) {
   };
   // What a snapshot has that differs from `base` (default: the default settings): changed keys of fight / gear / options,
   // and each of the other parts as a whole if it differs. WL.settingsMerge puts it back onto a base.
-  var SECTIONS = ['fight', 'gear', 'options'], WHOLE = ['buffs', 'debuffs', 'cons', 'prof', 'petSpPct', 'succ', 'bossArmor', 'resist', 'levelResist', 'resModel', 'gb', 'gm', 'itemSummons'];   // itemSummons: round 342
+  var SECTIONS = ['fight', 'gear', 'options'], WHOLE = ['buffs', 'debuffs', 'cons', 'prof', 'petSpPct', 'succ', 'bossArmor', 'resist', 'levelResist', 'resModel', 'gb', 'gm', 'itemSummons', 'counts'];   // counts: round 382 (two Innervates in a link opened as one)   // itemSummons: round 342
   var same = function (a, b) { return JSON.stringify(a) === JSON.stringify(b); };
   // Round 211: the page's default settings = WL.DEFAULT_CONFIG with the page's gear mode (data/config.js WL.PAGE_GEAR_MODE).
   // Round 212: + the page's raid buffs and consumables (data/config.js WL.applyPageDefaults).

@@ -71,7 +71,7 @@
         T.ok(ME.mainHand === REVELATION && ME.offHand === OH_INT_SPI, k + ': Revelation on it, +6 Intellect +5 Spirit on the off hand (2026-12-10; was +65 Spell Power)');
         return;
       }
-      var w = { demo_pact_fire: 1, destro_incin_succ: 1, destro_incin_ds: 1 }[k] ? 272603 : IRONBARK;   // round 379: Premier High Warlord's War Staff (+6.2 / +11.8 / +18.0 DPS)
+      var w = { demo_pact_fire: 272603, destro_incin_succ: 272603, destro_incin_ds: 272850 }[k] || IRONBARK;   // round 382: a Gnome's list wears the Alliance's   // round 379: Premier High Warlord's War Staff (+6.2 / +11.8 / +18.0 DPS)
       T.ok(M.mainHand === w && !('offHand' in M), k + ': ' + WL.ITEMS[w].name + ', no off hand');
       T.ok(ME.mainHand === SP65 && !('offHand' in ME), k + ': +65 Spell Power on it, no off-hand enchant');
     });
@@ -128,8 +128,8 @@
       T.eq(b.ench.mainHand, WL.ENCHANTS[WENCH[b.key]].name, b.key + ': its enchant is ' + WL.ENCHANTS[WENCH[b.key]].name + ' (2026-12-10; round 251: +65 Spell Power)');
       T.eq(b.ench.offHand, WL.ENCHANTS[OH_INT_SPI].name, b.key + ': the off hand\'s enchant is +6 Intellect +5 Spirit');
       // the staves: ▲ / ▼ by rule, each with +65 Spell Power; Ironbark Staff among them (▲ where it beats Sageblade), its note Arathi Basin Exalted only
-      var ib = rows.filter(function (x) { return x.id === IRONBARK; })[0];
-      T.ok(ib && ib.ench === '+65 Spell Power' && (ib.minus || []).join('|') === 'Arathi Basin Exalted', b.key + ': Ironbark Staff with +65 Spell Power among the weapon\'s ' + (a.up && a.up.id === IRONBARK ? '▲' : '▼') + ', its note Arathi Basin Exalted');
+      var IB = b.key === 'destro_incin_ds' ? 20069 : IRONBARK, ib = rows.filter(function (x) { return x.id === IB; })[0];   // round 382: a Gnome's, the Alliance's Ironbark Staff
+      T.ok(ib && ib.ench === '+65 Spell Power' && (ib.minus || []).join('|') === 'Arathi Basin Exalted', b.key + ': Ironbark Staff with +65 Spell Power among the weapon\'s ' + (a.up && a.up.id === IB ? '▲' : '▼') + ', its note Arathi Basin Exalted');
       T.ok(rows.filter(function (x) { var it = WL.ITEMS[x.id]; return it && it.slot === 'twoHand'; }).every(function (x) { return x.ench === '+65 Spell Power'; }), b.key + ': every two-hander on the weapon row shows +65 Spell Power (the enchant it was measured with)');
       Object.keys(b.alts).filter(function (s) { return s !== 'mainHand'; }).forEach(function (s) { [b.alts[s].up].concat(b.alts[s].alts || []).forEach(function (x) { var it = x && WL.ITEMS[x.id]; if (it && it.slot === 'twoHand') oneH.push(b.key + ' ' + s + ' ' + it.name); }); });
     });

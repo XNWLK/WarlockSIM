@@ -38,7 +38,7 @@
     var rings = WL.nextGearPool(GB, grp('finger1'), P1);
     T.ok(!rings.some(function (x) { return x.id === BIS.finger1 || x.id === BIS.finger2; }), 'the ring pool leaves out both worn rings');
     T.ok(Object.keys(WL.PRE_RAID_BIS).every(function (k) { return Object.keys(WL.PRE_RAID_BIS[k]).every(function (s) { var id = WL.PRE_RAID_BIS[k][s]; return !id || WL.nextGearListed(id, WL.ITEMS[id], P1); }); }), 'every item of the pre-raid lists is in the pool');
-    T.ok(Object.keys(WL.MAX_BIS_GEAR || {}).every(function (k) { var sl = WL.MAX_BIS_GEAR[k].slots; return Object.keys(sl).every(function (s) { return !sl[s] || WL.nextGearListed(sl[s], WL.ITEMS[sl[s]], P1); }); }), 'every item of the Max lists too');
+    T.ok(Object.keys(WL.MAX_BIS_GEAR || {}).every(function (k) { var sl = WL.MAX_BIS_GEAR[k].slots; return Object.keys(sl).every(function (s) { return !sl[s] || WL.nextGearListed(sl[s], WL.ITEMS[sl[s]], k === 'destro_incin_ds' ? { phase: 1, raid: false, faction: 'Alliance' } : P1); }); }), 'every item of the Max lists too (round 382: Incinerate DS for the Alliance)');
     T.eq(WL.nextGearSource({ from: 'Drop: X', src: 'drop' }) + '/' + WL.nextGearSource({ src: 'pvp' }) + '/' + WL.nextGearSource({}), 'Drop: X/PvP/Source not known', 'source text');
   });
 

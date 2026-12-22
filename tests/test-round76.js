@@ -17,7 +17,7 @@
     T.ok(fp.seed === ((c.fight.seed * 7919) >>> 0) && Math.abs(fp.duration - c.fight.duration) <= WL.durVarSec(c.fight) + 1e-9, 'fight params: seed × 7919 + i, length within ' + WL.durVarText(c.fight));   // round 316: ± 5 s by default
     var w = WL.statWeights(b0, 'human', c, 30), base = WL.statWeightRun(b0, 'human', c, 30, null), by = {};
     WL.STAT_WEIGHT_KEYS.forEach(function (k) { by[k] = WL.statWeightRun(b0, 'human', c, 30, k); });
-    T.eq(JSON.stringify(WL.combineWeights(c, base, by)), JSON.stringify(w), 'the 7 separate runs combine to the same stat weights');
+    T.eq(JSON.stringify(WL.combineWeights(c, base, by, b0, 'human')), JSON.stringify(w), 'the 7 separate runs combine to the same stat weights');
   });
 
   T.async('round 76: Web Workers', function (done) {
@@ -75,7 +75,7 @@
         else if (j.stat) by[j.stat] = res.dps; else base = res.dps;
       }, function () {
         T.group('shipped default results: re-simulated on a worker (its own shipped config) = shipped'); 
-        T.eq(JSON.stringify(WL.combineWeights(WL.DEFAULT_CONFIG, base, by)), JSON.stringify(wr.w), 'stat weights of ' + byKey[wk].short + ' re-simulated = shipped');
+        T.eq(JSON.stringify(WL.combineWeights(WL.pageDefaultConfig(), base, by, byKey[wk], wr.race)), JSON.stringify(wr.w), 'stat weights of ' + byKey[wk].short + ' re-simulated = shipped');
         done();
       });
     });

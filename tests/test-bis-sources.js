@@ -13,7 +13,7 @@
     T.group('BiS sources: "Raid drop, boss not known yet"');
     if (!dt || !tp) { T.warn('private/bis-page not readable here'); return; }
     T.ok(tp.indexOf("var NOSRC = '" + NOSRC + "';") >= 0, 'template.html: the text');
-    T.ok(/function srcOf\(id\) \{ var it = IT\[id\]; return \(it && it\.from\) \|\| \(it && \(it\.raid \|\| it\.q === 'epic'\) \? NOSRC : 'Source not listed'\); \}/.test(tp), 'template.html srcOf: no source on a raid item / an epic → the text; anything else → "Source not listed"');
+    T.ok(/function srcOf\(id\) \{ var it = IT\[id\]; return \(it && it\.from\) \|\| \(it && it\.raid \? NOSRC : 'Source not listed'\); \}/.test(tp), 'template.html srcOf: no source on a raid item → the text (round 382: not on every epic); anything else → "Source not listed"');
     T.ok(/'<span class="src">' \+ esc\(srcOf\(id\)\) \+ raidTag\(id\) \+ '<\/span><\/span><\/button>'/.test(tp), 'template.html: the slot rows (main item) use srcOf, same .src style');
     T.ok(/function src\(id\) \{ return '<span class="src">' \+ esc\(srcOf\(id\)\) \+ raidTag\(id\) \+ '<\/span>'; \}/.test(tp), 'template.html: src() (▲ and the main line) uses srcOf');
     T.ok(/esc\(x\.src \|\| srcOf\(x\.id\)\) \+ raidTag\(x\.id\)/.test(tp) && /esc\(x\.ohSrc \|\| srcOf\(x\.oh\)\) \+ raidTag\(x\.oh\)/.test(tp), 'template.html: ▼ rows and setup off hands fall back to srcOf');
@@ -43,7 +43,7 @@
     T.ok(IT['278463'] && srcOf('278463') === 'Drop: Kathris' && IT['278463'].raid === 'Hyjal Summit', 'Shriekstep Slippers: Drop: Kathris (Hyjal Summit)', IT['278463'] && srcOf('278463'));
     var pend = Object.keys(IT).filter(function (id) { return IT[id].raid === 'Pending'; });
     T.ok(pend.length > 0 && pend.every(function (id) { return srcOf(id) && srcOf(id) !== 'Source not listed'; }), 'every raid "Pending" item on the page shows a source (' + pend.length + ')');
-    T.ok(Object.keys(IT).every(function (id) { var it = IT[id]; return !!srcOf(id) && (it.from || (it.raid || it.q === 'epic' ? srcOf(id) === NOSRC : srcOf(id) === 'Source not listed')); }), 'no item on the page has a blank source');
+    T.ok(Object.keys(IT).every(function (id) { var it = IT[id]; return !!srcOf(id) && (it.from || (it.raid ? srcOf(id) === NOSRC : srcOf(id) === 'Source not listed')); }), 'no item on the page has a blank source');
     T.ok(IT['280887'] && IT['280887'].raid === "Onyxia's Lair" && /Onyxia/.test(IT['280887'].from), 'Demonheart Skullcap: Onyxia\'s Lair (token from Onyxia)', IT['280887'] && IT['280887'].raid);
     T.ok(IT['280883'] && /The Wild King/.test(IT['280883'].from), 'Demonheart Robes: The Wild King', IT['280883'] && IT['280883'].from);
     if (D.trinkets) { var tm = D.trinkets.meta;

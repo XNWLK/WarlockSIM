@@ -253,13 +253,13 @@ WL.MAX_PRE_RAID_BIS = {
     wrist: 19595,       // Dryad's Wrist Bindings (▲ upgrade of the pre-raid page)
     hands: 226911,      // Deathmist Wraps (▲ upgrade of the pre-raid page)
     waist: 18405,       // Belt of the Archmage (▲ upgrade of the pre-raid page)
-    legs: 22747,        // Outrider's Silk Leggings (▲ upgrade of the pre-raid page)
+    legs: 22752,        // Sentinel's Silk Leggings (round 382: a Gnome's list; the Alliance's Outrider's Silk Leggings, same stats; ▲ upgrade of the pre-raid page)
     feet: 11822,        // Omnicast Boots
     finger1: 22339,     // Rune Band of Wizardry (▲ upgrade of the pre-raid page)
     finger2: 272406,    // Channeler's Ring
     trinket1: 18467,    // Royal Seal of Eldre'Thalas (round 342, Xn: item summons off by default: "calculate the dps without the pet"): +5.4 DPS over Zarla's Snack Pouch without its Whelp
     trinket2: 272438,   // Weakness Analyzer
-    mainHand: 272603,   // Premier High Warlord's War Staff (round 379, Xn: "yes to all three"): +18.0 ± 0.2 DPS over Ironbark Staff, 16 × 1,000 paired fights
+    mainHand: 272850,   // Premier Grand Marshal's Stave (round 382: the Alliance's Premier High Warlord's War Staff, same stats; round 379, Xn: "yes to all three"): +18.0 ± 0.2 DPS over Ironbark Staff, 16 × 1,000 paired fights
     ranged: 13938,      // Bonecreeper Stylus
   },
   wrack_ds: { // Wrack DS – Affliction (Wrack), Imp sacrificed

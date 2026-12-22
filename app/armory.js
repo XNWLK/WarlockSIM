@@ -341,7 +341,7 @@ WL.armoryReduce = function (state) {
     if (!b.pet && !b.sacrifice) { b.pet = 'succubus'; notes.push('Succubus out'); }
     if (gone.length) notes.push('taken out of the priority: ' + gone.join(', '));
     if (!WL.expandGroups(b).some(function (a) { var A = WL.actionOf(a, b); return A && A.filler; })) { b.rotation.push('shadowBolt'); notes.push('Shadow Bolt added as the filler'); }
-    b.params = WL.cleanParams(b.params, b.rotation);
+    b.params = WL.cleanParams(b.params, WL.actionsInUse(b));
     if (b.actWhen && WL.dropUnusedActWhen) WL.dropUnusedActWhen(b);
     return { key: null, short: b.short, build: b, closest: src.key, closestShort: src.short, shared: best, notes: notes };
   };

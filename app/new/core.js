@@ -196,15 +196,27 @@
   var OPEN = window.HTMLDetailsElement && Object.getOwnPropertyDescriptor(HTMLDetailsElement.prototype, 'open');
   function setOpen(d, v) { if (OPEN && OPEN.set) OPEN.set.call(d, v); else d.open = v; }
   function openDetails(n) { if (n.tagName === 'DETAILS' && !n.open) { coreOpened.add(n); setOpen(n, true); } }
+  // Round 382: a part without a box of its own (the settings card while the Gear tab is open: display: contents, column.css)
+  // stands for its first child with one (the tab row). unstuck: a sticky row is scrolled to where it belongs, not to where it sticks.
+  NEWUI.boxOf = function (t) {
+    if (t.getClientRects().length || getComputedStyle(t).display !== 'contents') return t;
+    return slice(t.children).filter(function (c) { return c.getClientRects().length; })[0] || t;
+  };
+  NEWUI.unstuck = function (t, fn) {
+    var was = t.style.position, stuck = getComputedStyle(t).position === 'sticky';
+    if (stuck) t.style.position = 'static';
+    try { fn(); } finally { if (stuck) t.style.position = was; }
+  };
   // scrollIntoView also scrolls the window. In M's frame (#app is a grid of the window's height, 1101 px and up: only the
   // list, the dock and the column scroll) a target inside #app keeps the frame in place: when the call moved the window,
   // the window goes back to the frame's top (hooks P1-1, P5-2, P7-3). Outside #app (#chartArea) and in one column
   // (#app a block, the page scrolls): the browser's own scroll, as before.
   function scrollIn(t, block) {
+    t = NEWUI.boxOf(t);
     if (!t.getClientRects().length || !t.scrollIntoView) return;
     var app = $('app'), x = window.scrollX, y = window.scrollY;
     var framed = !!app && app !== t && app.contains(t) && getComputedStyle(app).display === 'grid';
-    t.scrollIntoView({ block: block || 'nearest', inline: 'nearest' });
+    NEWUI.unstuck(t, function () { t.scrollIntoView({ block: block || 'nearest', inline: 'nearest' }); });
     if (framed && (window.scrollX !== x || window.scrollY !== y)) window.scrollTo(x, Math.max(0, Math.round(app.getBoundingClientRect().top + window.scrollY)));
   }
   NEWUI.reveal = function (target, opts) {
@@ -285,7 +297,7 @@
       target = $(id); if (!target) return false;
       NEWUI.reveal(target, { scroll: false });
       if (target.getAttribute('aria-selected') !== 'true') target.click();
-      mark = target.closest('.card') || target;
+      mark = NEWUI.boxOf(target.closest('.card') || target);
     } else if ((n >= 1 && n <= 4) || n === 8) {
       target = $('bs-' + n) || $('editor'); if (!target) return false;
       NEWUI.reveal(target, { scroll: false });
