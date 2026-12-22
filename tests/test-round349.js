@@ -116,8 +116,8 @@
     if (!APP) { T.warn('app/app.js not readable here (file://)'); return; }
     var fn = function (name) { var i = APP.indexOf('function ' + name + '('); return i < 0 ? '' : APP.slice(i, APP.indexOf('\n  }\n', i)); };
     T.ok(/WL\.gearSwapCfg\(cfg, gb\(\), pick\)/.test(fn('gbOptCfg')) && /c\.gearMode = null/.test(fn('gbOptCfg')), 'Best combination: WL.gearSwapCfg, these numbers');
-    T.ok(/WL\.gearSwapCfg\(c0, c0\.gearBuilder/.test(fn('gbCompare')) && /WL\.cfgFor\(b, cfg\)/.test(fn('gbCompare')), 'compare: WL.gearSwapCfg on each build\'s own settings (its list)');
-    T.ok(/WL\.gearFxKey/.test(fn('gbCompare')) && /fxSp/.test(fn('gbCompare')) && /C\.fxSp/.test(fn('renderGbCmp')), 'compare: runs for an effect alone; "Weights say" counts the effects');
+    T.ok(/g0 = c0\.gearBuilder \|\| g, x = WL\.gearSwapCfg\(c0, g0/.test(fn('gbCompare')) && /WL\.cfgFor\(b, cfg\)/.test(fn('gbCompare')), 'compare: WL.gearSwapCfg on each build\'s own settings (its list)');
+    T.ok(/WL\.gearFxKey/.test(fn('gbCompare')) && /fxSp/.test(fn('gbCompare')) && /r\.c\[2\]\.fxSp/.test(fn('renderGbCmp')), 'compare: runs for an effect alone; "Weights say" counts the effects');
     T.ok(/WL\.itemFxWorth\(x\.id, cfg\)/.test(fn('gbHitsHtml')) && /WL\.itemFxWorth\(/.test(fn('gbSlotHtml')), 'the item list and the slots value an item\'s effect the same way');
     T.ok(APP.indexOf('function gbExtraAdd(') < 0, 'no cfg.extra on top of a worn Use (WL.gearSwapCfg does it only with the builder off)');
   });

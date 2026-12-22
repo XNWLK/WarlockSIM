@@ -5295,13 +5295,14 @@
     // wears the item for its effects too (WL.gearSwapCfg: cfg.gearBuilder = the gear after the swap — in a list mode the swap is
     // made in that build's own list, and its sheet change is that list's); rounds 148–348 only added the stat change, so the new
     // item's effects never counted (Jewel of the Guard Captain's +16 spell power in Forest areas) and the worn one's still did.
-    var cfgs = function (b) { var c0 = JSON.parse(JSON.stringify(WL.cfgFor(b, cfg))); return [c0, WL.gearSwapCfg(c0, c0.gearBuilder || g, s.key, entry).cfg]; };
+    var cfgs = function (b) { var c0 = JSON.parse(JSON.stringify(WL.cfgFor(b, cfg))); var g0 = c0.gearBuilder || g, x = WL.gearSwapCfg(c0, g0, s.key, entry);
+      // round 389: this build's own change for "Weights say" (in a list mode its own list wears something else in the slot than the one shown)
+      return [c0, x.cfg, { delta: x.delta, prepull: x.prepull, fxSp: g0.on ? WL.gearFxWorth(x.after, c0) - WL.gearFxWorth(g0, c0) : 0 }]; };
     var rows = order.map(function (b) { var mr = mainRow(b.key); return { b: b, race: mr ? mr.race : (myRace || 'undead'), now: null, with: null, c: cfgs(b) }; });
     var jobs = [], done = 0, t0 = performance.now();
     rows.forEach(function (r, i) { jobs.push({ kind: 'weight', build: r.b, race: r.race, cfg: r.c[0], n: n, stat: null, i: i, side: 'now' }); jobs.push({ kind: 'weight', build: r.b, race: r.race, cfg: r.c[1], n: n, stat: null, i: i, side: 'with' }); });
     var cur = WL.gearItem(g.slots[s.key]);
-    var fxSp = g.on ? WL.gearFxWorth(after, cfg) - WL.gearFxWorth(g, cfg) : 0;   // round 349: the effects' rough worth for "Weights say" (new item's minus the worn one's)
-    gbCmp = { slot: s.key, item: item.name, cur: cur ? cur.name : null, delta: d, prepull: pp, fxSp: fxSp, fxOn: !!g.on, rows: rows, n: n, busy: 'Simulating 0 / ' + jobs.length + '…' };
+    gbCmp = { slot: s.key, item: item.name, cur: cur ? cur.name : null, delta: d, prepull: pp, fxOn: !!g.on, rows: rows, n: n, busy: 'Simulating 0 / ' + jobs.length + '…' };
     gbCmpRunning = chartRunning = true; renderGbCmp();
     WL.SimPool.run(jobs, function (j, res) { rows[j.i][j.side] = res.dps; gbCmp.busy = 'Simulating ' + (++done) + ' / ' + jobs.length + '…'; renderGbCmp(); },
       function () { gbCmpRunning = chartRunning = false; gbCmp.busy = null; gbCmp.secs = ((performance.now() - t0) / 1000).toFixed(1); renderGbCmp(); });
@@ -5311,15 +5312,14 @@
     var C = gbCmp; if (!C || C.slot !== gbSel) { box.innerHTML = ''; return; }
     if (C.same) { box.innerHTML = '<p class="meta">' + esc(C.item) + ' changes none of your stats here: nothing to compare.</p>'; return; }
     var dtext = WL.GEAR_STAT_KEYS.filter(function (k) { return C.delta[k]; }).map(function (k) { return (C.delta[k] > 0 ? '+' : '') + gbNum(C.delta[k], k) + (isPctStat(k) ? '% ' : ' ') + statLabel(k).replace(/ %$/, ''); }).join(', ');
-    var pp = C.prepull || {}, ppText = Object.keys(pp).filter(function (k) { return pp[k]; }).map(function (k) { return (pp[k] > 0 ? '+' : '') + pp[k] + ' ' + statLabel(k); }).join(', '), all = Object.assign({}, C.delta);   // round 300
-    Object.keys(pp).forEach(function (k) { if (pp[k]) all[k] = (all[k] || 0) + pp[k]; });
+    var pp = C.prepull || {}, ppText = Object.keys(pp).filter(function (k) { return pp[k]; }).map(function (k) { return (pp[k] > 0 ? '+' : '') + pp[k] + ' ' + statLabel(k); }).join(', ');   // round 300
     var h = '<h4>' + esc(C.item) + ' instead of ' + (C.cur ? esc(C.cur) : 'nothing') + '</h4><p class="meta">Your sheet changes by: ' + esc(dtext || 'nothing') + '.' + (ppText ? ' Use before the pull: ' + esc(ppText) + '.' : '') + '</p>';
     if (C.busy) { box.innerHTML = h + '<p class="meta">' + esc(C.busy) + '</p>'; return; }
     var rows = C.rows.slice().sort(function (a, z) { return (z.with - z.now) - (a.with - a.now); });
     h += '<div class="scroll"><table class="gbcmpt"><thead><tr><th>Build</th><th>Race</th><th class="n">Now</th><th class="n">With it</th><th class="n">Change</th>' +
       '<th class="n" title="What the stat weights of the last run predict for this change (no new fights)">Weights say</th></tr></thead><tbody>' + rows.map(function (r) {
         var ch = r.with - r.now, pct = r.now ? 100 * ch / r.now : 0, w = weights[r.b.key];
-        var est = w ? WL.gearValue(all, w.w, gbShareOf(r.b.key)).dps + (C.fxSp && w.w.sp > 0 ? C.fxSp * w.w.sp : 0) : null;   // round 349: + the effects' rough worth
+        var est = w ? WL.gearValue(WL.gearSwapValueStats(r.c[2], w.w, cfg), w.w, gbShareOf(r.b.key)).dps + (r.c[2].fxSp && w.w.sp > 0 ? r.c[2].fxSp * w.w.sp : 0) : null;   // round 349: + the effects' rough worth
         return '<tr><td>' + esc(r.b.short) + '</td><td>' + esc(WL.RACES[r.race].name) + '</td><td class="n">' + fmt(r.now, 1) + '</td><td class="n">' + fmt(r.with, 1) + '</td>' +
           '<td class="n" style="color:var(' + (ch >= 0 ? '--good' : '--bad') + ')">' + (ch >= 0 ? '+' : '') + fmt(ch, 1) + ' (' + (pct >= 0 ? '+' : '') + pct.toFixed(2) + '%)</td>' +
           '<td class="n meta">' + (est == null ? '–' : (est >= 0 ? '+' : '') + fmt(est, 1)) + '</td></tr>';

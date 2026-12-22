@@ -276,6 +276,17 @@ WL.gearValue = function (stats, w, share) {
   return { dps: dps, sp: w.sp > 0 ? dps / w.sp : null, unvalued: unvalued };
 };
 
+// Round 389 (a user: "it was taking the int delta * the weight, and the crit delta * the weight but the crit already included the
+// crit from int"): the stats of a gear swap (WL.gearSwapDiff: { delta, prepull }) as WL.gearValue wants them. `delta` is what the
+// SHEET changes by, whose crit holds Intellect / 60; the Intellect weight holds that crit too, so it comes off here (once is
+// enough). Without an Intellect weight it stays: nothing else counts it. The pre-pull stats are plain ones: added as they are.
+WL.gearSwapValueStats = function (sw, w, cfg) {
+  var all = Object.assign({}, sw.delta), pp = sw.prepull || {};
+  if (w && w.int != null && isFinite(w.int) && all.int) all.critPct = WL.gearRound((all.critPct || 0) - all.int * cfg.combat.critPerInt);
+  Object.keys(pp).forEach(function (k) { if (pp[k]) all[k] = (all[k] || 0) + pp[k]; });
+  return all;
+};
+
 // ---------- gear code (round 148): your gear as a line of text, made by the in-game addon or by this page ----------
 // "WFG1:" + base64(UTF-8 JSON) — the same wrapping as settings codes (WFS1:). JSON:
 //   { v: 1,

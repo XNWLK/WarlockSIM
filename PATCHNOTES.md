@@ -3,6 +3,11 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v293
+
+- **Gear builder, Compare: "Weights say" no longer counts Intellect's crit twice.** The change on your sheet already has the crit that Intellect gives, and so does the Intellect weight, so items with Intellect looked too good: +30 Intellect was valued at 13.4 DPS for Shadow Demo instead of 7.4 (the fights: 8.5). The fights beside it, the stat weights, the item list and all DPS results were right all along.
+- **"Weights say" now uses each build's own gear list.** With "each build in its own list" it valued the change of the list on screen for every build, although every build fought in its own.
+
 ## v292
 - **New enchant: Arcanum of Rapidity (Haste +1%, head and legs).** The hotfix of 22 December made it speed up casting too; before it was attack speed only. Both Incinerate builds now wear it on the head in their Phase 1 lists instead of Spell Power +8: about +3.5 DPS for Incinerate DS and +1.9 for Incinerate Pandemic (Orc, 2 to 5 minute fights). A Gnome playing Incinerate DS should keep Spell Power +8 on the head. The other builds do more damage with Spell Power +8 on both slots.
 - **Incinerate DS: Undead is now its best race** (1,055 DPS, Phase 1 BiS); it was Gnome.
