@@ -70,7 +70,7 @@
       T.ok(m && /Off by default\./.test(m[1]), x[0] + ': the setting\'s hover text says it is off by default');
       T.ok(/<input id="o_levelRes" type="checkbox">/.test(x[1]) && !/<input id="o_levelRes" type="checkbox" checked/.test(x[1]), x[0] + ': the box is not checked in the page itself');
     });
-    T.ok(/Level resistance is off by default \(round 336\)/.test(mech), 'MECHANICS.md says so (tools/gen-mechanics.js)');
+    T.ok(/Level resistance is off by default/.test(mech), 'MECHANICS.md says so (tools/gen-mechanics.js)');
     T.ok(!/How Spell Pierce works in Forever is not confirmed yet/.test(app), 'the stat-weights card no longer calls Spell Pierce unconfirmed');
   });
 })();

@@ -3,6 +3,17 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v289
+- **Shadow Demo does about 6% more damage: 1,120 → 1,187 DPS** (Orc, Phase 1 BiS, 3 minutes). Rank 2 Shadow Bolt gets the full spell power for 40 mana, so it is the filler now. The highest rank is cast while you have 50% mana or more and in the last 12 seconds. Life Tap is no longer needed. The gain grows with the fight: level at 1 minute, about +57 at 2 and +80 at 5. Spell power and haste are worth more to it now, hit, crit and Intellect less.
+- **New in the build editor: "Shadow Bolt (highest rank)"**, with your own mana % and seconds left, for builds that use two ranks. Build codes and rotation import and export know it. The breakdown, the timeline and the priority list name the rank.
+- **Charts say when they are out of date:** drawn with earlier settings, they are dimmed and offer "Draw chart again". Greyed-out parts of the page are readable.
+- **Gear search:** the item you wear is marked "on", and the list keeps its place when you pick something.
+- **The page shows up faster**, most of all on slow computers.
+- **Your own rules:** a rule waiting for a cooldown to be 0 no longer misses the moment the spell is ready.
+- **Fight timeline:** a Life Tap or Hellfire you do not have the health for waits, or is skipped when the next entry is due. Bane of Havoc needs its mana.
+- **Old links and codes** open the same on every page: settings they do not know get their defaults.
+- **Items:** eleven items got their missing negative stats, and Wisdom of Ursol's mana counts only in forest zones.
+
 ## v288
 - **Hit is valued right near the cap.** With less than 2% hit missing, the stat weight of hit came out too low; it is now measured over the hit that still fits. 1% hit for Shadow Demo: about 11.4 DPS instead of 6.3, the Incinerate builds 2.9 instead of 1.7. The Pawn scale, the gear builder's values and "What should I get next?" use the new values.
 - **Your own gear comes back.** The Custom button puts on the gear you built last instead of deleting it. Changing a BiS list still makes it your own gear, but the own gear you had before is now kept as a gear set ("My own gear").

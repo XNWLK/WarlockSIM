@@ -66,9 +66,11 @@
     T.ok(has(wl, MASTERS) && (has(wl, MASTERS).minus || []).indexOf('Expensive') >= 0, 'with its downside "Expensive"');
     T.ok(has(wl, MASTERS) && has(wl, MASTERS).tie, 'shown as about the same DPS');
     T.ok(has(wl, SKYSHROUD), 'Wrack DS legs: Skyshroud Leggings among the ▼');
-    T.ok(has(sl, MASTERS), 'page: Shadow Demo legs: the Shadow Wrath legs among the ▼');
-    T.ok(has(sl, MASTERS) && (has(sl, MASTERS).minus || []).indexOf('Expensive') >= 0, 'with its downside "Expensive"');
-    T.ok(sl && (!sl.up || sl.up.id !== MASTERS), 'Shadow Demo: not also its ▲');
+    // Round 383: with the two ranks of Shadow Bolt they are better than Torment (+0.59), so by the user's rule above they are its ▲ now; either way once, with the cost.
+    var sm = sl && (sl.up && sl.up.id === MASTERS ? sl.up : has(sl, MASTERS));
+    T.ok(sm && (sl.up === sm) === (sm.dps > 0.5), 'page: Shadow Demo legs: the Shadow Wrath legs are the ▲ when better than Torment, else among the ▼');
+    T.ok(sm && (sm.minus || []).indexOf('Expensive') >= 0, 'with its downside "Expensive"');
+    T.ok(sl && !(sl.up === sm && has(sl, MASTERS)), 'Shadow Demo: not in both places');
     T.ok(/tags\(x\.minus\)/.test(tp) && /tags\(up\.minus\)/.test(tp), 'the template shows the downside on the ▲ and each ▼ (round 289: as tags)');
     T.group('What changed');
     T.ok(N.CHANGES && /^\d{4}-\d\d-\d\d$/.test(N.CHANGES.date) && N.CHANGES.items.length >= 1 && N.CHANGES.items.length <= 8, 'notes.js CHANGES: a date and 1–8 lines');

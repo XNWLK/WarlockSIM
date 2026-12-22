@@ -349,11 +349,8 @@
     box.dataset.l = L0; box.dataset.r = R; box.dataset.w = w0; box.dataset.x0 = x0; box.dataset.x1 = x1; box.dataset.curve = anyCurve ? '1' : '';
   }
   function chartBusy() { var b = $('chRun'); return !!(A.running || A.quickRunning || (b && b.disabled)); }
-  // the settings a drawn chart belongs to (taken when it is drawn): a later change marks the curve as old
-  var chartSeen = null, chartSnap = null;
-  function snap() { try { return A.snapshot(); } catch (e) { return null; } }
-  function noteChart() { var C = statChart(); if (C && C !== chartSeen) { chartSeen = C; chartSnap = snap(); } }
-  function chartOld() { var C = statChart(); return !!(C && C === chartSeen && chartSnap != null && chartSnap !== snap()); }
+  // a change since the curve was drawn marks it as old (round 383: app.js knows what each chart was drawn with)
+  function chartOld() { return A.chartOld(statChart()); }
   // the builds "every build on the sheet" draws: app.js runChart's order (the DPS each build is listed with), best first
   function chartOrder() {
     var by = A.runByRace(), my = A.myRace;
@@ -370,7 +367,7 @@
     el.innerHTML = '<button type="button" class="xs' + (cv ? '' : ' primary') + '" data-dx="draw"' + (busy || !key ? ' disabled' : '') +
       ' title="Simulates ' + (alone ? 'this build' : 'every build on the sheet (the best ' + chMax() + ')') + ' at each point of the ' + esc(cs.axis) + ' range (Charts › DPS by a stat), with your current settings">' + (cv ? 'Draw it again' : 'Draw the curve') + '</button>' +
       '<span class="meta" data-dx="status">' + esc(busy && msg ? msg : cv ? 'From Charts › DPS by a stat: ' + fmt(cv.xs.length) + ' points × ' + fmt(cv.n) + ' fights, the same fights at every point.' +
-        (chartOld() ? ' Your settings changed since it was drawn: draw it again for new numbers.' : '') :
+        (chartOld() ? ' Your ' + (chartOld() === 'builds' ? 'builds' : 'settings') + ' changed since it was drawn: draw it again for new numbers.' : '') :
         (lacks ? 'The last DPS by a stat chart for ' + cs.name + ' does not hold ' + shortOf(key) + '. ' : '') +
         fmt(pts) + ' points × ' + fmt(n) + ' fights ' + (alone ? 'for this build alone (it is not among the best ' + chMax() + ' builds the chart draws together)' : 'for each build') + ' (Charts › DPS by a stat).') + '</span>';
     var ck = W.cmp && key ? wCmpKey(key) : null, cmpMiss = ck && cv && !curveOf(ck, cs.k);
@@ -754,7 +751,7 @@
         if (visible(BOX.weights)) later('weights');
         if (visible(BOX.upgrades)) later('upgrades');
       });
-      N.on('after:renderChart', function () { noteChart(); if (visible(BOX.weights)) later('weights'); });   // a new curve (or the hit cap in "Next best")
+      N.on('after:renderChart', function () { if (visible(BOX.weights)) later('weights'); });   // a new curve (or the hit cap in "Next best")
       N.on('after:showStale', function () { if (visible(BOX.weights)) later('weights'); });   // a setting changed: the drawn curve is marked as old
       N.on('after:renderGear', function () { if (visible(BOX.upgrades)) later('upgrades'); });  // "Value for" changed
       N.on('after:renderNext', foldBySlot);

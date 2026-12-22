@@ -348,6 +348,19 @@ WL.ACTIONS = {
       return WL.minDotLeft(S) > sec ? 'wrack' : null;
     },
   },
+  // Round 383 (Xn: "rank 2 benefits from full spellpower"): the highest rank of Shadow Bolt above a low-rank Shadow Bolt filler
+  // (Spell ranks): while mana is at or above _% of the maximum, and in the last _ s of the fight, where left-over mana is worth
+  // nothing. Only when that bolt still lands before the end (else the shorter low rank gets its turn).
+  shadowBoltMax: {
+    label: 'Shadow Bolt (highest rank) when mana is at least _% or less than _ s remain',
+    preFiller: true,                                                    // a filler with a condition: sits above the real filler
+    params: [{ key: 'pct', def: 50, min: 0, max: 100, name: 'mana %' }, { key: 'sec', def: 12, min: 0, max: 3600, name: 'seconds left' }],
+    pick: function (S) {
+      var p = S.build.params && S.build.params.shadowBoltMax, pct = p && p.pct != null ? p.pct : 50, sec = p && p.sec != null ? p.sec : 12;
+      if (!(S.mana >= S.maxMana * pct / 100 || S.remaining <= sec)) return null;
+      return S.remaining > S.castTime('shadowBoltMax') ? 'shadowBoltMax' : null;
+    },
+  },
   // Fillers (always available).
   // Round 288 (user: "yes do it as one package."): the Wrack filler can cast Wrack again on itself after its tick N
   // (build.params.wrack.tick; 0 = never, the default): at that tick, with the global cooldown ready and nothing above it due,
@@ -402,6 +415,9 @@ WL.RULE_AURAS = [['shadowTrance', 'Shadow Trance (Nightfall)'], ['decimation', '
   ['bloodFury', 'Blood Fury'], ['berserking', 'Berserking'], ['eureka', 'Eureka!'], ['powerInfusion', 'Power Infusion'], ['spPotion', 'Spellblasting potion']];
 WL.RULE_OPS = ['<', '<=', '>', '>=', '='];
 // Round 172: exact, like the built-in actions (a tolerance made a rule and its action disagree at an exact 60.000 s); '=' keeps one.
+// Seconds left on a cooldown; 0 as soon as the spell is ready (round 383: the tolerance of S.ready — rounding could leave 1e-14 s,
+// and "cooldown at most 0" missed the moment).
+function ruleCd(S, k) { var x = (S.cds[k] || 0) - S.t; return x > 1e-9 ? x : 0; }
 function ruleCmp(a, op, b) { return op === '<' ? a < b : op === '<=' ? a <= b : op === '>' ? a > b : op === '>=' ? a >= b : Math.abs(a - b) < 1e-6; }
 WL.ruleNum = function (v, build, S) {
   if (v && typeof v === 'object' && v.var != null) { var x = ((build && build.vars) || {})[v.var]; return x && typeof x.num === 'number' ? x.num : NaN; }
@@ -420,7 +436,7 @@ WL.ruleCond = function (n, S, build, depth) {
     case 'not': return !WL.ruleCond(n.c, S, b, depth + 1);
     case 'dot': return ruleCmp(Math.max(0, S.dotLeft(n.spell)), n.op, val());
     case 'aura': return ruleCmp(S.buff(n.aura) ? S.buffs[n.aura] - S.t : 0, n.op, val());
-    case 'cd': return ruleCmp(Math.max(0, (S.cds[n.spell] || 0) - S.t), n.op, val());
+    case 'cd': return ruleCmp(ruleCd(S, n.spell), n.op, val());
     case 'fight': return ruleCmp(n.what === 'elapsed' ? S.t : n.what === 'bossHp' ? S.targetHpPct : S.remaining, n.op, val());
     case 'mana': return ruleCmp(S.mana, n.op, S.maxMana * val() / 100);   // round 172: the same sum as the Life Tap actions
     case 'shards': return ruleCmp(S.shards, n.op, val());
@@ -468,7 +484,7 @@ function condOf(n, b, depth) {
     }
     case 'dot': return function (S) { return ruleCmp(Math.max(0, S.dotLeft(k)), op, f ? f(S) : v); };
     case 'aura': { var a = n.aura; return function (S) { return ruleCmp(S.buff(a) ? S.buffs[a] - S.t : 0, op, f ? f(S) : v); }; }
-    case 'cd': return function (S) { return ruleCmp(Math.max(0, (S.cds[k] || 0) - S.t), op, f ? f(S) : v); };
+    case 'cd': return function (S) { return ruleCmp(ruleCd(S, k), op, f ? f(S) : v); };
     case 'fight':
       if (n.what === 'elapsed') return function (S) { return ruleCmp(S.t, op, f ? f(S) : v); };
       if (n.what === 'bossHp') return function (S) { return ruleCmp(S.targetHpPct, op, f ? f(S) : v); };
@@ -635,6 +651,7 @@ WL.APL_TEMPLATES = {
   searingPainBrand: function (b) { return WL.APL_FORMS.searingPainBrand[WL.actionParams && WL.actionParams(b, 'searingPainBrand').sec > 0 ? 1 : 0].lines; },
   soulFireShards: [{ spell: 'soulFire', when: { t: 'any', c: [aplAura('decimation', '>', 0), { t: 'shards', op: '>', v: 0 }] } }],
   wrackDots: [{ spell: 'wrack', when: { t: 'minDot', op: '>', v: { param: 'sec' } } }],
+  shadowBoltMax: [{ spell: 'shadowBoltMax', when: aplAll({ t: 'fight', what: 'remaining', op: '>', v: { cast: 'shadowBoltMax' } }, { t: 'any', c: [{ t: 'mana', op: '>=', v: { param: 'pct' } }, { t: 'fight', what: 'remaining', op: '<=', v: { param: 'sec' } }] }) }],   // round 383
   // round 288: with "cast again on itself after its tick _" above 0 the line carries that tick (recastTick); at 0 it stays as it was
   wrack: function (b) { return WL.APL_FORMS.wrack[WL.actionParams && WL.actionParams(b, 'wrack').tick > 0 ? 1 : 0].lines; },
   shadowBolt: [{ spell: 'shadowBolt' }], incinerate: [{ spell: 'incinerate' }], drainLife: [{ spell: 'drainLife' }],
@@ -766,14 +783,16 @@ WL.effectiveRotation = function (build, cfg) {
 
 // Precast (round 127, user; A87): "a spell that finishes before the fight timer starts". Only a spell with a cast bar
 // can do that — an instant or a channel would start the fight. In the order of WL.SPELLS.
-WL.PRECAST_SPELLS = Object.keys(WL.SPELLS).filter(function (k) { var s = WL.SPELLS[k]; return s.cast > 0 && s.kind !== 'channel' && s.kind !== 'utility'; });
+WL.PRECAST_SPELLS = Object.keys(WL.SPELLS).filter(function (k) { var s = WL.SPELLS[k]; return k !== 'shadowBoltMax' && s.cast > 0 && s.kind !== 'channel' && s.kind !== 'utility'; });
 // The spell this build precasts under these settings, or null: nothing chosen (fight.precast ''), the build cannot cast
 // it (talent spell without the talent), or its talents make it an instant (Corruption with Improved Corruption 5/5), or (round
 // 331) it does not reach the boss at your distance (fight.distance) [A146].
 // `table` = the build's spell table (WL.buildSpellTable).
 WL.precastOf = function (build, cfg, table) {
   var k = cfg && cfg.fight && cfg.fight.precast;
-  if (!k || WL.PRECAST_SPELLS.indexOf(k) < 0 || !table || !table[k] || !(table[k].cast > 0)) return null;
+  // round 383: a build that also casts the highest-rank Shadow Bolt (next to a low-rank filler) precasts that one
+  if (k === 'shadowBolt' && WL.expandGroups(build).some(function (a) { var A = WL.actionOf(a, build); return a === 'shadowBoltMax' || !!(A && A.rule && A.rule.spell === 'shadowBoltMax'); })) k = 'shadowBoltMax';
+  if (!k || (k !== 'shadowBoltMax' && WL.PRECAST_SPELLS.indexOf(k) < 0) || !table || !table[k] || !(table[k].cast > 0)) return null;
   if (WL.inReach && !WL.inReach(cfg, table[k].reach != null ? table[k].reach : WL.reachOf(table[k].range, table[k].radius))) return null;   // round 331
   return k;
 };

@@ -69,8 +69,10 @@
     var chh = det(function (c) { c.fight.healAmount = 5000; c.fight.healEvery = 5; c.fight.targets = 3; }), rhh = run(bh, chh, 60);
     T.eq(casts(rhh, 'hellfire').length, 4, 'with plenty of healing: back to back, 4 channels in 60 s');
     var bt = tb(['hellfire']); bt.timeline = [{ t: 20, k: 'hellfire' }];
-    var rt = run(bt, ch, 60), clip = rt.log.filter(function (e) { return e.type === 'clip' && e.for === 'health'; })[0];
-    T.ok(clip && rt.health.min > 0 && rt.health.min <= tickSelf, 'a Hellfire forced by the fight timeline with too little health stops before the tick that would kill you (at ' + (clip ? clip.t.toFixed(0) : '?') + ' s, ' + rt.health.min + ' health left)');
+    var rt = run(bt, ch, 60), hct = casts(rt, 'hellfire');
+    // round 383: it waits for the health like one from the priority (rounds 119–382: started, and stopped before the tick that would kill you)
+    T.ok(hct.length === 1 && hct[0].t < 20 && rt.health.min > sth.maxHealth - 16 * tickSelf && rt.health.min > 0, 'a Hellfire placed on the fight timeline waits when there is too little health for the whole channel (' + rt.health.min + ' health left)');
+    var rt2 = run(bt, chh, 60); T.ok(casts(rt2, 'hellfire').some(function (e) { return Math.abs(e.t - 20) < 0.5; }), '… and is cast on time when there is enough');
     var rs = WL.simulate(WL.BUILDS[0], 'human', JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG)), { iterations: 50, log: false });
     T.ok(rs.health && rs.health.max > 3000 && rs.health.min > 0 && rs.health.tapAvg > 1000 && rs.health.blockedSecAvg === 0, 'a run reports health: max ' + rs.health.max.toFixed(0) + ', lowest ' + rs.health.min.toFixed(0) + ', ' + rs.health.tapAvg.toFixed(0) + ' spent on Life Tap per fight');
 

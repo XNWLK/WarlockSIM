@@ -89,7 +89,7 @@
     T.group('round 330b: the page');
     function get(u) { try { var x = new XMLHttpRequest(); x.open('GET', u, false); x.send(); return x.status === 200 || x.status === 0 ? x.responseText : null; } catch (e) { return null; } }
     var idx = get('../classic.html'), nw = get('../index.html'), app = get('../app/app.js'), col = get('../app/new/column.js');
-    if (!idx || !app) { T.ok(true, 'the page files cannot be read here: skipped'); return; }
+    if (!idx || !app) { T.warn('the page files cannot be read here: not checked'); return; }
     T.ok(/id="soulHarvestEvery"/.test(idx) && /id="soulHarvestEvery"/.test(nw || ''), 'the setting is on both layouts (classic.html, index.html)');
     T.ok(app.indexOf("['soulHarvestEvery', 'fight', 'soulHarvestEvery']") >= 0, 'app.js saves and loads it');
     T.ok(/soulHarvestEvery: 'soulHarvestEvery'/.test(col || ''), 'the new layout lists it among the fight settings');

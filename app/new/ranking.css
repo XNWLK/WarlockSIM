@@ -49,12 +49,12 @@
 #results.rk td.bn .l2 > * { flex: none; }
 #results.rk td.bn .l2 .ico { width: 14px; height: 14px; border-radius: 2px; }
 /* "Edit a copy" ("Edit this build" for your own builds): a small button at the first line's end, in a place of its own (the
-   column grows for it); faint as the pin is, clear on the row's hover or focus */
+   column grows for it); quiet (round 383: readable, it was 1.8:1), clear on the row's hover or focus */
 #results.rk td.bn .act { flex: none; margin-left: auto; font-size: var(--fs-xs); font-weight: 600; line-height: 15px; padding: 0 5px; white-space: nowrap;
-                         color: var(--muted); background: none; opacity: .45; }
+                         color: var(--muted); background: none; border-color: var(--line); }
 #results.rk td.bn > .l1 > b { margin-right: 6px; }
-#results.rk tr:hover td.bn .act, #results.rk tr:focus-within td.bn .act { opacity: .85; }
-#results.rk td.bn .act:hover, #results.rk td.bn .act:focus-visible { opacity: 1; color: var(--accent); border-color: var(--accent); }
+#results.rk tr:hover td.bn .act, #results.rk tr:focus-within td.bn .act { border-color: var(--line2); }
+#results.rk td.bn .act:hover, #results.rk td.bn .act:focus-visible { color: var(--accent); border-color: var(--accent); }
 /* round 372: the ✕ of a row of yours (after "Edit this build") and its "Remove? Yes / No" */
 #results.rk td.bn .act.rm { margin-left: 4px; padding: 0 4px; }
 #results.rk td.bn .act.rm:hover, #results.rk td.bn .act.rm:focus-visible { color: var(--bad); border-color: var(--bad); }
@@ -62,15 +62,16 @@
 #results.rk td.bn .rmask button { font-size: var(--fs-xs); line-height: 15px; padding: 0 6px; }
 #results.rk td.bn .rmask .danger { color: #fff; background: var(--bad); border-color: var(--bad); }
 #results.rk .tsplit { font: 600 var(--fs-m) var(--f-num); letter-spacing: -.02em; margin-right: 6px; }
-#results.rk .tsplit .ta { color: rgb(var(--tr-affliction)); }
-#results.rk .tsplit .td { color: rgb(var(--tr-demonology)); }
-#results.rk .tsplit .tx { color: rgb(var(--tr-destruction)); }
+/* round 383: the tree colours as text, mixed with the ink (on their own 2.7:1 on white) */
+#results.rk .tsplit .ta { color: color-mix(in srgb, rgb(var(--tr-affliction)) 65%, var(--ink)); }
+#results.rk .tsplit .td { color: color-mix(in srgb, rgb(var(--tr-demonology)) 65%, var(--ink)); }
+#results.rk .tsplit .tx { color: color-mix(in srgb, rgb(var(--tr-destruction)) 65%, var(--ink)); }
 #results.rk .tsplit .sl { color: var(--muted); font-weight: 400; }
 #results.rk .ctag { display: inline-block; font: 600 var(--fs-xs)/12px var(--f-text); text-transform: uppercase; letter-spacing: .05em; border: 1px solid;
                     border-radius: 2px; padding: 0 3px; margin-left: 2px; vertical-align: 1px; color: var(--c-crit); }
-#results.rk .ctag.t-affliction { color: rgb(var(--tr-affliction)); border-color: rgba(var(--tr-affliction), .7); background: rgba(var(--tr-affliction), .08); }
-#results.rk .ctag.t-demonology { color: rgb(var(--tr-demonology)); border-color: rgba(var(--tr-demonology), .7); background: rgba(var(--tr-demonology), .08); }
-#results.rk .ctag.t-destruction { color: rgb(var(--tr-destruction)); border-color: rgba(var(--tr-destruction), .7); background: rgba(var(--tr-destruction), .08); }
+#results.rk .ctag.t-affliction { color: color-mix(in srgb, rgb(var(--tr-affliction)) 65%, var(--ink)); border-color: rgba(var(--tr-affliction), .7); background: rgba(var(--tr-affliction), .08); }
+#results.rk .ctag.t-demonology { color: color-mix(in srgb, rgb(var(--tr-demonology)) 65%, var(--ink)); border-color: rgba(var(--tr-demonology), .7); background: rgba(var(--tr-demonology), .08); }
+#results.rk .ctag.t-destruction { color: color-mix(in srgb, rgb(var(--tr-destruction)) 65%, var(--ink)); border-color: rgba(var(--tr-destruction), .7); background: rgba(var(--tr-destruction), .08); }
 #results.rk .ctag.ref { color: var(--c-hit); border-color: var(--c-hit); }
 .rank .ytag { display: inline-block; font: 600 var(--fs-xs)/12px var(--f-text); text-transform: uppercase; letter-spacing: .06em; color: var(--accent);
               border: 1px solid var(--accent); border-radius: 2px; padding: 0 4px; margin-right: 5px; vertical-align: 1px; }
@@ -93,7 +94,7 @@
 #results.rk th.race[data-race] { cursor: pointer; }
 #results.rk th.race[data-race]:hover { color: var(--ink); }
 #results.rk th.race.on { color: var(--accent); box-shadow: inset 0 -2px 0 var(--accent); }
-#results.rk th.race .fac { display: block; font-size: var(--fs-xs); letter-spacing: 0; text-transform: none; font-weight: 400; opacity: .8; }
+#results.rk th.race .fac { display: block; font-size: var(--fs-xs); letter-spacing: 0; text-transform: none; font-weight: 400; opacity: .9; }
 #results.rk th.race .ico { width: 14px; height: 14px; border-radius: 2px; margin-right: 2px; vertical-align: -3px; }
 #results.rk tr > td.c { text-align: right; font-family: var(--f-num); font-size: var(--fs-m); color: var(--muted); line-height: 1.15; padding-left: 2px; padding-right: 2px; }
 #results.rk td.c .u2 { display: block; font-size: var(--fs-xs); line-height: 12px; font-weight: 400; color: var(--muted); min-height: 12px; }

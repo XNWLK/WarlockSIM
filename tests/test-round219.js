@@ -41,7 +41,7 @@
 
     T.group('the default builds (user chose "best per build")');
     var B = {}; WL.BUILDS.forEach(function (x) { B[x.key] = x; });
-    var fi = function (x) { return x.rotation.indexOf('activateTrinket') === x.rotation.length - 2; };
+    var fi = function (x) { var r = x.rotation.filter(function (a) { return a !== 'shadowBoltMax'; }); return r.indexOf('activateTrinket') === r.length - 2 && !(x.rotation.indexOf('shadowBoltMax') >= 0 && x.rotation.indexOf('shadowBoltMax') < x.rotation.indexOf('activateTrinket')); };
     T.ok(fi(B.demo_pact_succ_sb) && fi(B.destro_incin_ds) && fi(B.wrack_ds), 'Shadow Demo, Incinerate DS, Wrack DS: right above the filler, no condition');
     // round 344 (Xn: "yes do it"): Fire Demo no longer has it (its trinkets follow their "Use" setting, which waits for the Doom explosion)
     T.ok(B.demo_pact_fire.rotation.indexOf('activateTrinket') < 0 && !(B.demo_pact_fire.actWhen || {}).activateTrinket, 'Fire Demo: not in its priority (round 344: the Use setting waits for Doom, and uses it in short fights)');

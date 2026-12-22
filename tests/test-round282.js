@@ -59,11 +59,12 @@
 
   T.run('round 282: Shadow Demo', function () {
     T.group('its priority');
-    var b = sheet('demo_pact_succ_sb');
+    var b = WL.oldShadowDemo();   // round 383: the Life Tap gate went with the Life Tap action (tests/retired-builds.js keeps that priority)
+    T.eq(JSON.stringify(WL.BUILDS.filter(function (x) { return x.key === 'demo_pact_succ_sb'; })[0].params.searingPainBrand), '{"sec":3}', 'the shipped Shadow Demo still renews Demonic Brand below 3 s');
     T.eq(JSON.stringify(b.rotation), '["curseOfElements","deathCoilFinisher","bane","searingPainBrand","corruption","lifeTapNeed","activateTrinket","shadowBolt"]', 'the priority is unchanged (round 316: the curse first)');
     T.eq(JSON.stringify(b.params), '{"searingPainBrand":{"sec":3},"lifeTapNeed":{"pct":80,"sec":45}}', 'Demonic Brand renewed below 3 s; Life Tap numbers as before');
     T.eq(JSON.stringify(b.actWhen), '{"lifeTapNeed":{"t":"any","c":[{"t":"dot","spell":"baneOfDoom","op":"<=","v":0},{"t":"dot","spell":"baneOfDoom","op":">=","v":15}]}}', '"Life Tap when needed" only when Bane of Doom is not up or has 15 s or more left');
-    T.ok(/less than 3 s left/.test(b.notes) && /last 15 s of Bane of Doom/.test(b.notes), 'the notes say both');
+    T.ok(/less than 3 s left/.test(b.notes), 'the notes say so');
     T.ok(/Bane of Doom time left <= 0 s or Bane of Doom time left >= 15 s/.test(WL.actionLabel(b, 'lifeTapNeed')), 'the Life Tap action reads: ' + WL.actionLabel(b, 'lifeTapNeed'));
 
     T.group('a logged fight: no "Life Tap when needed" in the last 15 s of Bane of Doom');
@@ -81,7 +82,7 @@
 
   T.run('round 282: the APL lines of the action', function () {
     T.group('round trip');
-    var sd = sheet('demo_pact_succ_sb'), fd = sheet('demo_pact_fire');
+    var sd = WL.oldShadowDemo(), fd = sheet('demo_pact_fire');
     T.eq(JSON.stringify(WL.aplLines('searingPainBrand', fd)), JSON.stringify([{ spell: 'searingPain', when: OLD_FORM }]), 'at 0 s: the line as before (Fire Demo)');
     var L = WL.aplLines('searingPainBrand', sd);
     T.eq(JSON.stringify(L), JSON.stringify([{ spell: 'searingPain', when: { t: 'all', c: [OLD_FORM.c[0], OLD_FORM.c[1], { t: 'any', c: [{ t: 'brand', op: '<=', v: 0 }, { t: 'aura', aura: 'brand', op: '<', v: 3 }] }] } }]), 'at 3 s: "… and (charges <= 0 or Demonic Brand time left < 3 s)"');

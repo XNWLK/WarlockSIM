@@ -15,7 +15,7 @@
     return c;
   }
   function build(k) { return JSON.parse(JSON.stringify(WL.BUILDS.filter(function (b) { return b.key === k; })[0])); }
-  function withPet(k, pet) { var b = build(k); b.pet = pet; return b; }
+  function withPet(k, pet) { var b = k === 'demo_pact_succ_sb' ? WL.oldShadowDemo() : build(k);   /* round 383: with Life Taps, so the demon's mana lasts */ b.pet = pet; return b; }
   function once(b, c, seed, dur) { return WL.simulateOnce(b, 'orc', c, { seed: seed || 7, duration: dur || 180, log: true }); }
   function petDmg(r) { return Object.keys(r.bySpell).filter(function (k) { return /^pet:(melee|lashOfPain|firebolt|brand)$/.test(k); }).reduce(function (a, k) { return a + r.bySpell[k].dmg; }, 0); }
   function funnelTop(b, pct) { b.rotation = ['healthFunnel'].concat(b.rotation); b.params = Object.assign({}, b.params, { healthFunnel: { pct: pct } }); return b; }

@@ -90,12 +90,12 @@
     });
 
     T.group('unchanged: health and timeline clips, the recast after tick N');
-    // round 119's fixture: a Hellfire forced by the timeline with too little health stops before the tick that would kill you
+    // round 119's fixture: a Hellfire on the timeline with too little health (round 383: it waits; before, it stopped before the tick that would kill you)
     var bh = { key: 't291h', short: 't', name: 't', notes: '', talents: {}, pet: null, sacrifice: null, oil: 'none', rotation: ['hellfire'], timeline: [{ t: 20, k: 'hellfire' }] };
     var hc = function (c) { c.fight.healAmount = 0; c.fight.targets = 3; };
     var h1 = WL.simulateOnce(bh, 'human', det(hc), { seed: 3, duration: 60, log: true }), h0 = WL.simulateOnce(bh, 'human', det(function (c) { hc(c); off(c); }), { seed: 3, duration: 60, log: true });
-    var hClip = function (r) { return r.log.filter(function (e) { return e.type === 'clip' && e.for === 'health'; }).map(function (e) { return e.t; }).join(); };
-    T.ok(hClip(h1) !== '' && hClip(h1) === hClip(h0) && h1.dps === h0.dps, 'Hellfire stopped before a tick would kill you: on the tick, the same with the setting on and off (at ' + hClip(h1) + ' s)');
+    var hHell = function (r) { return r.log.filter(function (e) { return e.spell === 'hellfire' && (e.type === 'cast' || e.type === 'clip'); }).map(function (e) { return e.type + ' ' + e.t; }).join(); };
+    T.ok(/^cast [\d.]+$/.test(hHell(h1)) && hHell(h1) === hHell(h0) && h1.dps === h0.dps && h1.health.min > 0, 'Hellfire with too little health: the same with the setting on and off (' + hHell(h1) + ')');
     var w5 = sheet('wrack_ds'); w5.key = 't291r'; w5.rotation = ['wrack']; delete w5.actWhen; w5.params = Object.assign({}, w5.params, { wrack: { tick: 5 } });
     T.eq(once(w5, det(), 30).dps, once(w5, det(off), 30).dps, 'Wrack cast again on itself after its tick 5: the same with the setting on and off');
   });

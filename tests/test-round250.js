@@ -7,7 +7,7 @@
 //    ('used' Revelation for: the channel's spell, right before that tick): that one tick crits — an area tick on every
 //    target it hits (an assumption: one tick event) — and the rest of the channel does not, unless a new trigger comes.
 //  * A Hellfire / Rain of Fire tick rolls the trigger once (not once per target), after all its targets, when its first
-//    landed hit did not crit (round 253; rounds 250-252: when any landed hit did not crit — MECHANICS.md, "Old rule");
+//    landed hit did not crit (round 253; rounds 250-252: when any landed hit did not crit — docs/07_MECHANICS_HISTORY.md);
 //    the 'buff' Revelation line then follows that tick's lines.
 //  * Direct hits, DoTs and curses: unchanged (round 243).
 (function () {

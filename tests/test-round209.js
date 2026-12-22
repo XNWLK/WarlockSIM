@@ -103,7 +103,7 @@
     if (imp) {
       var p0 = WL.simulateOnce(JSON.parse(JSON.stringify(imp)), 'human', det(), { seed: 3, duration: 180 }), p1 = WL.simulateOnce(JSON.parse(JSON.stringify(imp)), 'human', wear(det(), 18354), { seed: 3, duration: 180 });
       T.ok((p1.bySpell['pet:firebolt'] || {}).casts >= (p0.bySpell['pet:firebolt'] || {}).casts, 'the Imp casts at least as many Firebolts (' + ((p0.bySpell['pet:firebolt'] || {}).casts || 0) + ' → ' + ((p1.bySpell['pet:firebolt'] || {}).casts || 0) + ')');
-    } else T.ok(true, 'no built-in Imp build');
+    } else T.warn('no built-in Imp build: Pimgib\'s Collar not checked');
 
     T.group('zones on older trinkets');
     var fz0 = run(249469), fz1 = run(249469, { zone: 'snowy' });

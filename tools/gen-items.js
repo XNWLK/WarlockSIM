@@ -76,7 +76,20 @@ const STATS_FIX = { 254013: { s: { splpwr: 18, spldmg: 6, spi: 7 }, why: 'Earthe
   10251: { s: { shasplpwr: 30 }, name: "Master's Gloves of Shadow Wrath", why: 'random suffix: the Shadow Wrath roll, +30 (round 309, user: "yes add +30 shadow wrath gloves to the list")' },
   // Round 314 (a public evidence note of in-game tooltips: Searing Dagger shows 18 spell power in game, an implicit caster weapon
   // value without the flag, so Wowhead's list has only its +4 Spirit).
-  273003: { s: { splpwr: 18, spi: 4 }, why: 'Searing Dagger: 18 implicit spell power in its in-game tooltip; the list has only +4 Spirit' } };
+  273003: { s: { splpwr: 18, spi: 4 }, why: 'Searing Dagger: 18 implicit spell power in its in-game tooltip; the list has only +4 Spirit' },
+  // Round 383 (the stats check at the end of this file): the list leaves out an item's negative stats. set: only these keys change.
+  2621: { set: { sta: -5 }, why: 'Cowl of Necromancy: −5 Stamina' },
+  2944: { set: { sta: -3 }, why: 'Cursed Eye of Paleth: −3 Stamina' },
+  4462: { set: { sta: -6 }, why: 'Cloak of Rot: −6 Stamina' },
+  4746: { set: { sta: -11 }, why: "Doomsayer's Robe: −11 Stamina" },
+  5611: { set: { spi: -3 }, why: 'Tear of Grief: −3 Spirit' },
+  6199: { set: { sta: -5 }, why: 'Black Widow Band: −5 Stamina' },
+  6440: { set: { sta: -10 }, why: 'Brainlash: −10 Stamina' },
+  18425: { set: { int: -20 }, why: "Kreeg's Mug: −20 Intellect" },
+  284228: { set: { sta: -10 }, why: 'Vial of Vile Liquid: −10 Stamina' },
+  284668: { set: { sta: -5 }, why: "Apothecary's Concoction: −5 Stamina" },
+  287034: { set: { spi: -10 }, why: "Grove Subjugator's Blade: −10 Spirit" },
+  279892: { set: { manargn: 0 }, why: 'Wisdom of Ursol: its 4 MP5 only in Forest and Grassland areas is an item effect (data/trinkets.js WL.ITEM_FX)' } };
 // Round 217 (user: "swap wrack main to leggings of torment"): items missing from our Wowhead list (stats hidden when it was
 // collected), as raw records from their Wowhead Forever page (read 2026-11-15).
 const EXTRA = [
@@ -111,7 +124,7 @@ const patched = raw.items.filter(x => ITEM_PATCH.applyItem(x, s => patchWarn.pus
 console.log('item patches (' + ITEM_PATCH.PATCHES.map(p => p.file).join(', ') + '): ' + Object.keys(ITEM_PATCH.BY_ID).length + ' items, ' +
   raw.items.filter(x => ITEM_PATCH.BY_ID[x.id]).length + ' of them in the scan, ' + patched + ' changed');
 patchWarn.forEach(s => console.log('  patch warning: ' + s));
-Object.keys(STATS_FIX).forEach(id => { if (ITEM_PATCH.BY_ID[id]) console.log('  patch warning: ' + id + ' has a STATS_FIX entry, which replaces the patched stats'); });
+Object.keys(STATS_FIX).forEach(id => { if (ITEM_PATCH.BY_ID[id] && STATS_FIX[id].s) console.log('  patch warning: ' + id + ' has a STATS_FIX entry, which replaces the patched stats'); });
 // Round 217: where an item comes from, where Wowhead's list names a vendor's NPC as a drop (Rugged Mantle of the Timbermaw: sold
 // by Meilosh, the Timbermaw Hold quartermaster; Wowhead lists only a vendor source).
 // Round 218: Master's Boots are a world drop (109 creatures on its Wowhead Forever page, 2026-11-15); the list names only
@@ -369,7 +382,8 @@ raw.items.slice().sort((a, b) => a.id - b.id).forEach(x => {
   if (TEST_NAME.test(x.n)) { dropped.test++; return; }
   const slot = SLOT[x.sl];
   if (!slot || !WL.GEAR_SLOTS.some(s => s.fits.indexOf(slot) >= 0)) { dropped.slot++; return; }
-  let st = stats((STATS_FIX[x.id] && STATS_FIX[x.id].s) || x.s || {});
+  const sfx = STATS_FIX[x.id] || {};
+  let st = stats(Object.assign({}, sfx.s || x.s, sfx.set));   // set: round 383
   const tfx = WL.TRINKET_FX && WL.TRINKET_FX[x.id];
   if (st.pierce && TIP[x.id] && PEN_TIP.test(TIP[x.id]) && !/Your spells pierce/.test(TIP[x.id])) { st.spellPen = st.pierce; delete st.pierce; }   // round 210
   if (tfx && tfx.stats) st = Object.assign({}, tfx.stats);   // round 209: a trinket's own stats where Wowhead's list counts a zone bonus always
@@ -549,6 +563,17 @@ console.log('one side only (round 382): ' + ['Alliance', 'Horde'].map(s => s + '
   '; factions without a known side (left for both): ' + (Object.keys(unplaced).map(f => f + ' (' + unplaced[f].join(' ') + ')').join(', ') || 'none'));
 const ucats = {}; Object.keys(items).forEach(id => { const c = items[id].uniqueCat; if (c) (ucats[c + ' (' + items[id].uniqueMax + ')'] = ucats[c + ' (' + items[id].uniqueMax + ')'] || []).push(id); });
 if (Object.keys(ucats).length) console.log('unique-equipped categories: ' + Object.keys(ucats).map(c => c + ': ' + ucats[c].join(' ')).join('; '));
+
+// Round 383: every item's stats against its tooltip as the page shows it (tools/tip-stats.js). A line here = Wowhead's list is
+// wrong or leaves something out: add a STATS_FIX entry above (and an effect in data/trinkets.js for a part that counts only
+// somewhere), or tools/tip-stats.js KNOWN if it is meant to differ.
+const TIPSTATS = require('./tip-stats.js'), SHOWN = require('./gen-tooltips.js').shown, noTip = [], offTip = [];
+Object.keys(items).forEach(id => {
+  const h = SHOWN(id, TIPH[id]); if (!h) { noTip.push(id); return; }
+  const d = TIPSTATS.tipDiff(id, items[id].stats, h); if (d.length) offTip.push(id + ' ' + items[id].name + ': ' + d.join(', '));
+});
+console.log('stats against the tooltips (round 383): ' + (Object.keys(items).length - noTip.length) + ' items compared, ' + offTip.length + ' differ' + (noTip.length ? '; without a tooltip: ' + noTip.join(' ') : ''));
+offTip.forEach(s => console.log('  differs: ' + s));
 
 const ids = Object.keys(items), eids = Object.keys(enchants);
 const head = '// GENERATED by tools/gen-items.js from the Wowhead Forever data (collected ' + String(raw.collected || '').slice(0, 10) + ') — do not edit by hand.\n' +

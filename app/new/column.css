@@ -109,6 +109,7 @@ body.cdrag iframe { pointer-events: none; }
 /* Stats: race and the two options, then the table */
 #settings .totbar { display: flex; flex-wrap: wrap; gap: 3px 12px; align-items: center; font-size: var(--fs-m); }
 #settings .totbar label.c { gap: 5px; font-size: var(--fs-m); }
+#settings .totbar .racenote { font-size: var(--fs-xs); }   /* round 383: what the Race menu here is for */
 #settings .totbar label[for="o_eng"] { order: 1; }                 /* M: Race and Engineering on the first line, the crit option after */
 #settings .totbar label[for="o_critAll"] { order: 2; }
 #totalTable .talsrc { color: var(--accent); }   /* round 327: the build's talent in the Hit % / Crit % rows (app.js talentSrc) */

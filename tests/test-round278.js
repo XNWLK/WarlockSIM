@@ -18,7 +18,7 @@
   function apl(b) { return [b.rotation, WL.cleanParams(b.params, b.rotation) || null, b.actWhen || null]; }
   function dps(b, c, seed, dur) { return WL.simulateOnce(b, 'undead', c, { seed: seed, duration: dur || 120 }).dps; }
   function strip(text) { return text.split('\n').map(function (l) { if (!/^ {2}`/.test(l)) return l; var o = JSON.parse(l.trim().slice(1, -1)); delete o.notes; return '  `' + JSON.stringify(o) + '`'; }).join('\n'); }
-  var KNOWN_IDS = [11661, 25307, 17923, 11668, 25309, 11672, 25311, 1311680, 11713, 603, 1225228, 18881, 11700, 11675, 11689, 17926, 18871, 18932, 1293813, 17924, 1316697, 11684, 11678, 18288];   // round 281: + Amplify Curse
+  var KNOWN_IDS = [11661, 695, 25307, 17923, 11668, 25309, 11672, 25311, 1311680, 11713, 603, 1225228, 18881, 11700, 11675, 11689, 17926, 18871, 18932, 1293813, 17924, 1316697, 11684, 11678, 18288];   // round 281: + Amplify Curse
   var KINDS = ['and', 'or', 'not', 'cmp', 'math', 'const', 'dotIsActive', 'dotRemainingTime', 'auraIsActive', 'auraRemainingTime', 'auraNumStacks', 'spellIsReady', 'spellTimeToReady',
     'spellCastTime', 'spellIsKnown', 'remainingTime', 'currentTime', 'currentHealthPercent', 'currentManaPercent', 'isExecutePhase', 'talentRank', 'warlockActivePet', 'warlockIsAssignedCurse', 'variableRef',
     'currentMana', 'maxMana', 'gcdIsReady', 'dotTimeToNextTick', 'spellIsChanneling'];   // round 281: mana (Life Tap when needed, for the pet), a channel's interrupt condition; round 301: "free" (Wrack DS)
@@ -62,7 +62,7 @@
     T.eq(bad.slice(0, 6).join(' | '), '', 'every row: one action (cast or channel a known spell id / autocast other cooldowns / a hidden row), conditions of known kinds, ops and constants; the JSON form = the text; Life Tap under the filler');
     var sd = WL.aplExport(sheet('demo_pact_succ_sb')), r0 = rows(sd.text);
     T.ok(r0.some(function (it) { return it.action && it.action.autocastOtherCooldowns; }) && r0[r0.length - 1].action.castSpell.spellId.spellId === 11689, 'Shadow Demo: its "Activate trinket" → autocast other cooldowns; Life Tap last');
-    T.eq(r0.filter(function (it) { return it.action && it.action.castSpell; }).map(function (it) { return it.action.castSpell.spellId.spellId; }).join(','), '1311680,17926,603,11713,17923,11672,11689,11661,11689', 'Shadow Demo: CoE, Death Coil, Doom, Agony, Searing Pain (Brand), Corruption, Life Tap, Shadow Bolt, Life Tap (round 316: Curse of the Elements first)');
+    T.eq(r0.filter(function (it) { return it.action && it.action.castSpell; }).map(function (it) { return it.action.castSpell.spellId.spellId; }).join(','), '1311680,17926,603,11713,17923,11672,11661,695,11689', 'Shadow Demo: CoE, Death Coil, Doom, Agony, Searing Pain (Brand), Corruption, Shadow Bolt Rank 9, Rank 2, Life Tap (round 383; round 316: Curse of the Elements first)');
     T.ok(rows(WL.aplExport(sheet('destro_incin_succ')).text)[0].action.autocastOtherCooldowns, 'a build without "Activate trinket": autocast other cooldowns is the first row');
     var bk = WL.aplExport(sheet('demo_pact_succ_sb'), cfgOf(function (c) { c.options.bookRanks = true; }));
     T.ok(/"spellId":25307/.test(bk.text) && !/"spellId":11661/.test(bk.text), 'book ranks on: Shadow Bolt rank 10 (25307)');
@@ -84,7 +84,7 @@
       });
     });
     T.eq(bad.slice(0, 5).join(' | '), '', builds.length + ' builds (sheet + retired), text and JSON: the same priority, numbers and extra conditions, no warnings, the same DPS (seed 1)');
-    var sdb = sheet('demo_pact_succ_sb');
+    var sdb = WL.oldShadowDemo();
     delete sdb.actWhen; if (sdb.params) delete sdb.params.searingPainBrand;   // round 281: the fixture is Shadow Demo as it was before round 282 (no brand renewal, no Life Tap gate)
     // round 316: Curse of the Elements first — the fixture has it in its old place, behind the Bane (the only difference)
     sdb.rotation = sdb.rotation.filter(function (a) { return a !== 'curseOfElements'; }); sdb.rotation.splice(sdb.rotation.indexOf('bane') + 1, 0, 'curseOfElements');
@@ -155,7 +155,7 @@
 
   T.run('round 278: every lossy case is warned', function () {
     var w = function (k, f) { var b = sheet(k); if (f) f(b); return WL.aplExport(b); }, has = function (e, re) { return e.warnings.some(function (x) { return re.test(x); }); };
-    var sd = w('demo_pact_succ_sb');
+    var sd = WL.aplExport(WL.oldShadowDemo());
     T.ok(has(sd, /the rest of the fight needs more mana than you have" is exported as "the first 6 s, or mana < [\d.]+ × seconds left"/) && has(sd, /"free mana is ready".*has no equivalent/), 'Life Tap when needed: "needs more mana" as a measured mana rate (round 281), "free mana" left out, warned');
     T.ok(has(sd, /exported as "fight time left < Shadow Bolt cast time"/), 'Death Coil finisher: approximated, warned');
     T.ok(has(sd, /Corruption needs a recast": the end-of-fight check .* exported as "the cast and 2 ticks still fit"/) && has(sd, /Bane of Agony still pays off.*"at least 12 s left"/), 'DoT recast / pays off: approximated, warned');

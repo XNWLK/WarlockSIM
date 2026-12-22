@@ -323,7 +323,7 @@ WL.cleanRanks = function (r) {
 // which every build casts), in the order of WL.SPELLS; each with more than one rank (WL.ranksOf). Plus 'nightfall' when the
 // build has the Nightfall talent and can cast Shadow Bolt.
 WL.ACTION_CASTS = { bane: ['baneOfDoom', 'baneOfAgony'], shadowTrance: ['shadowBolt'], lifeTapPet: ['lifeTap'], lifeTapBelow: ['lifeTap'], lifeTapNeed: ['lifeTap'],
-  wrackDots: ['wrack'], multiDot: ['curseOfElements', 'corruption', 'baneOfAgony', 'immolate', 'siphonLife'], shadowburnSnF: ['shadowburn'], conflagrateSnF: ['conflagrate'],
+  wrackDots: ['wrack'], shadowBoltMax: [], multiDot: ['curseOfElements', 'corruption', 'baneOfAgony', 'immolate', 'siphonLife'], shadowburnSnF: ['shadowburn'], conflagrateSnF: ['conflagrate'],
   conflagrateExpire: ['conflagrate'], shadowBoltSpread: ['shadowBolt'], isbUpkeep: ['shadowBolt'], deathCoilFinisher: ['deathCoil'], searingPainBrand: ['searingPain'],
   soulFireShards: ['soulFire'], searingPainExecute: ['searingPain'], searingPainDecimation: ['searingPain'], activateTrinket: [], swapToImp: [], swapToSuccubus: [] };
 WL.rankableSpells = function (b) {

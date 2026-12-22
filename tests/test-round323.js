@@ -7,7 +7,7 @@
 (function () {
   T.run('round 323: the filler in the DoT chart', function () {
     var src = (function () { try { var x = new XMLHttpRequest(); x.open('GET', '../app/app.js', false); x.send(); return x.status === 200 || x.status === 0 ? x.responseText : ''; } catch (e) { return ''; } })();
-    if (!src) { T.ok(true, 'app.js cannot be read here (no XMLHttpRequest): skipped'); return; }
+    if (!src) { T.warn('app.js cannot be read here (no XMLHttpRequest): not checked'); return; }
 
     T.group('round 323: the page code');
     T.ok(src.indexOf('function fillerLanes(r, log, D)') >= 0 && src.indexOf('var fills = fillerLanes(r, log, D);') >= 0, 'dotChartBlock reads the filler lanes');
@@ -25,7 +25,7 @@
 
     T.group('round 323: the filler rows of the shipped builds (180 s, seed 5)');
     var c = WL.pageDefaultConfig();
-    var want = { wrack_ds: 'wrack', demo_pact_fire: 'searingPain', destro_incin_ds: 'incinerate', destro_incin_succ: 'incinerate', demo_pact_succ_sb: 'shadowBolt' };
+    var want = { wrack_ds: 'wrack', demo_pact_fire: 'searingPain', destro_incin_ds: 'incinerate', destro_incin_succ: 'incinerate', demo_pact_succ_sb: 'shadowBoltMax,shadowBolt' };
     WL.BUILDS.filter(function (b) { return !b.custom; }).forEach(function (b) {
       var res = WL.simulateOnce(b, 'orc', c, { seed: 5, duration: 180, log: true }), D = res.duration, L = fl({ build: b }, res.log, D);
       if (want[b.key]) T.eq(L.map(function (F) { return F.k; }).join(), want[b.key], b.short + ': the filler row');

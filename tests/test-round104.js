@@ -76,7 +76,7 @@
     // Rounds 110 / 122: six of them were taken off the sheet (tests/retired-builds.js); their settings are still checked.
     var own = WL.BUILDS.filter(function (b) { return !b.custom; }).concat(WL.RETIRED_BUILDS);
     T.eq(own.length, Object.keys(WANT).length, own.length + ' builds: ' + (own.length - WL.RETIRED_BUILDS.length) + ' on the sheet + ' + WL.RETIRED_BUILDS.length + ' taken off it since');
-    own.forEach(function (b) {
+    own.filter(function (b) { return b.key !== 'demo_pact_succ_sb'; }).concat([WL.oldShadowDemo()]).forEach(function (b) {   // round 383: Shadow Demo has no Life Tap action any more; its old priority is still checked
       // Round 168 (user): the builds on the sheet use lifeTapNeed with the same numbers (the hidden ones keep lifeTapBelow).
       var k = b.rotation.indexOf('lifeTapNeed') >= 0 ? 'lifeTapNeed' : 'lifeTapBelow', p = WL.actionParams(b, k);   // round 186: SM Ruin / Wrack Succubus went off the sheet with lifeTapNeed
       // Round 185: right above the LAST filler (Wrack Succubus: Wrack is a filler with a condition high up, Shadow Bolt the last one).

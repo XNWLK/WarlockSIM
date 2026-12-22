@@ -84,8 +84,10 @@
   function narrow() { return !!(window.matchMedia && window.matchMedia('(max-width: 1100px)').matches); }
   function setFold(on) {
     on = !!on; if (on === S.fold) return S.fold;
+    var ae = document.activeElement, from = on ? $('char') : $('crail'), had = !!(ae && from && from.contains(ae));
     S.fold = on; N.store('colFold', on ? true : null);
     applyWork(); emitCol();
+    if (had) { var to = on ? document.querySelector('#crail .copen') : $('cFoldBtn'); if (to) to.focus({ preventScroll: true }); }   // round 383: the focus goes to the button that undoes it
     if (N.pop() === 'layout') renderLayoutPop();
     return S.fold;
   }
@@ -147,17 +149,20 @@
   function renderRail() {
     var r = $('crail'); if (!r) return;
     if (!S.fold || !ready) { if (r.firstChild) r.innerHTML = ''; return; }
+    var ae = document.activeElement, had = ae && r.contains(ae) ? ae.getAttribute('data-crail') : null;
     r.innerHTML = '<button type="button" class="copen" data-crail="open" title="Open the column (F)" aria-label="Open the column">«</button>' +
       RAIL.map(function (x) {
         var n = S.byTab[x[0]] || 0;
         return '<button type="button" data-crail="' + x[0] + '" title="' + esc(x[1] + (n ? ' · ' + n + ' changed, not simmed yet' : '')) + '" aria-label="' + esc(x[1]) + '">' + railIcon(x[0], x[1]) +
           (n ? '<span class="chd" aria-hidden="true"></span>' : '') + '</button>';
       }).join('') + '<span class="rl" aria-hidden="true">Your character and the fight</span><span class="new">new</span>';
+    if (had) r.querySelector('[data-crail="' + had + '"]').focus({ preventScroll: true });   // round 383
   }
   function showTab(tabId) {           // a settings tab: the column open, Character & fight, the tab chosen, its card in view
     setFold(false); N.view('char');
     var t = $(tabId); if (!t) return;
     if (t.getAttribute('aria-selected') !== 'true') t.click();
+    if (document.activeElement === $('cFoldBtn')) t.focus({ preventScroll: true });   // round 383: from the rail: on to the tab it opened
     var card = N.boxOf(t.closest('.card') || t);   // round 382: the Gear tab's card has no box, its tab row has
     N.unstuck(card, function () { bringIn(card); });
     N.flash(card);

@@ -109,7 +109,7 @@
     var C = api.chart;
     if (!(C && C.kind === shown) && cache[shown]) useChart(cache[shown]);
     C = api.chart;
-    if (C && C.kind === shown) api.renderChart(); else empty();
+    if (C && C.kind === shown) api.renderChart(); else { empty(); markOld(); }
   }
   function empty() {
     drawn = false; hover = null;
@@ -122,6 +122,19 @@
     var line = mode !== 'buffs' && mode !== 'empty';
     $('chGrid').classList.toggle('wide', !line);
     $('chSide').hidden = !line;
+  }
+  // Round 383: a chart drawn with other settings or builds than now is dimmed, with a line that says so and its draw button.
+  // Racials by fight length: only your own table (the shipped one says "Default settings").
+  var OLDT = { set: 'Drawn with earlier settings.', 'default': 'Drawn with the default settings, not yours.', builds: 'Your builds changed since this was drawn.' };
+  var lenWas = false;
+  function markOld() {
+    if (!api) return;
+    var C = api.chart, w = drawn && C && C.kind === shown ? api.chartOld(C) : '', n = $('chOld'), len = api.lenOld;
+    $('charts').classList.toggle('old', !!w);
+    if (w) $('chOldTxt').textContent = OLDT[w];
+    if (!w && n.contains(document.activeElement)) $('chRun').focus({ preventScroll: true });
+    n.hidden = !w;
+    if (len !== lenWas) { lenWas = len; $('lenSheet').classList.toggle('old', len); api.renderLen(); }   // its line of text says it
   }
   function buildSig() { return (WL.BUILDS || []).map(function (b) { return b.key + ':' + b.short; }).join('|'); }
   function refreshBuilds() {                   // app.js's chOptions (the Builds list), keeping the gear levels' boxes as typed
@@ -341,8 +354,10 @@
       N.on('after:renderChart', function () {
         if (!drew) return;                     // only a call that drew into #chOut (not one kept for another tab)
         drew = false;
-        decorate(); keep(api.chart);
+        decorate(); keep(api.chart); markOld();
       });
+      N.on('after:showStale', markOld);        // a setting or a build changed, or a run ended
+      N.on('after:renderLen', markOld);
       N.on('after:chOptions', function () {
         var k = $('chKind').value, o = $('chBuild').options[0];
         if (o && o.value === '' && k === 'buffs') o.textContent = 'the best build on the sheet';

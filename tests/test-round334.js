@@ -75,8 +75,9 @@
   // 2026-12-18 (round 368: new Fire Demo / Shadow Demo points, the item-level raises (Demonheart Robes / Skullcap, Warden's signets …),
   // the game-data spell fixes; Fire Demo Decayer's Drape): the BiS page 1120.1 / 1094.7 / 1066.4 / 1052.2 Gnome / 1102 (were 1118.4 /
   // 1093.3 / 1063.3 / 1048.7 / 1101.1), the shipped results the same
-  var PAGE = { demo_pact_succ_sb: ['orc', 1120.1], demo_pact_fire: ['orc', 1094.7], destro_incin_succ: ['orc', 1066.4], destro_incin_ds: ['gnome', 1052.2], wrack_ds: ['orc', 1102] };
-  var PAGE_BIS = { demo_pact_succ_sb: ['orc', 1120.1], demo_pact_fire: ['orc', 1094.7], destro_incin_succ: ['orc', 1066.4], destro_incin_ds: ['gnome', 1052.2], wrack_ds: ['orc', 1102] };
+  // 2026-12-22 (round 383: Shadow Demo's two ranks of Shadow Bolt): the BiS page 1187.2 (was 1120.1), the shipped results the same
+  var PAGE = { demo_pact_succ_sb: ['orc', 1187.2], demo_pact_fire: ['orc', 1094.7], destro_incin_succ: ['orc', 1066.4], destro_incin_ds: ['gnome', 1052.2], wrack_ds: ['orc', 1102] };
+  var PAGE_BIS = { demo_pact_succ_sb: ['orc', 1187.2], demo_pact_fire: ['orc', 1094.7], destro_incin_succ: ['orc', 1066.4], destro_incin_ds: ['gnome', 1052.2], wrack_ds: ['orc', 1102] };
 
   T.run('round 334: Phase 1 BiS lists and gear', function () {
     var P = WL.P1_BIS, PE = WL.P1_BIS_ENCHANTS, G = WL.P1_BIS_GEAR;

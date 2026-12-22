@@ -73,7 +73,8 @@
       var pin = (N.UP_BUILD[b.key] || {})[s] || N.UP[b.slots[s]], sw = function (id) { return / of Shadow Wrath$/.test(WL.ITEMS[id].name); };
       (a.alts || []).forEach(function (x) { if (x.dps > 0 && !x.tie && ((a.up && x.id === a.up.id) || (!pin && x.dps > 0.5 && x.dps > 2 * x.se && (!a.up || x.dps > a.up.dps) && !(sw(b.slots[s]) && sw(x.id))))) bad.push(b.key + ' ' + s + ' ▼ ' + WL.ITEMS[x.id].name + ' +' + x.dps + ' should be the ▲'); });
       // round 262's legs ▲ pin for Wrack DS is out (round 294, user: "move it to alternatives"): the Shadow Wrath legs are no ▲ anywhere
-      if (a.up && (a.up.id === MASTERS || a.up.id === INFERNO)) bad.push(b.key + ' ' + s + ' ▲ ' + WL.ITEMS[a.up.id].name);
+      // (round 383: Shadow Demo's again, +0.59 with its new rotation; the user, round 262: "if shadow wrath is better than torment, use them as upgrade")
+      if (a.up && ((a.up.id === MASTERS && b.key !== 'demo_pact_succ_sb') || a.up.id === INFERNO)) bad.push(b.key + ' ' + s + ' ▲ ' + WL.ITEMS[a.up.id].name);
       // round 289: a crafted item (Inferno Gloves) may be a ▼ now ("the alternatives should just be the items in order"), with its cost shown
       (a.alts || []).forEach(function (x) { if (x.id === INFERNO && !(x.minus || []).length) bad.push(b.key + ' ' + s + ' ▼ Inferno Gloves without its cost'); });
     }); });

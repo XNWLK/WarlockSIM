@@ -27,10 +27,10 @@ function table(head, rows) {
 
 // ---------- notes: what the sim does with each talent ----------
 const TALENT_NOTES = {
-  improvedLifeTap: 'Life Tap gives (424 + Spirit) × 1.10 / 1.20 mana. Its health cost stays 424.',
+  improvedLifeTap: 'Life Tap gives (424 + Spirit) × 1.10 / 1.20 mana. Its health cost stays 424 + Spirit.',
   suppression: 'Adds to your hit chance. Your pet\'s spells use your hit chance too, and its melee misses less (see Pets). Also lowers all the threat you cause.',
   improvedCorruption: 'Shortens Corruption\'s 2 s cast (instant at 5 points) and adds to Corruption\'s periodic talent group.',
-  grimReach: 'Only matters when "Your distance to the boss" is set (Fight & pets; round 331): your Affliction spells reach 10 / 20% farther (30 yd becomes 33 / 36 yd, Drain Life 20 yd becomes 22 / 24 yd). A spell that does not reach the boss is not cast. At the default distance (0) it changes nothing.',
+  grimReach: 'Only matters when "Your distance to the boss" is set (Fight & pets): your Affliction spells reach 10 / 20% farther (30 yd becomes 33 / 36 yd, Drain Life 20 yd becomes 22 / 24 yd). A spell that does not reach the boss is not cast. At the default distance (0) it changes nothing.',
   soulHarvesting: 'Only matters when "Add dies under Drain Soul every (s)" is set (Fight & pets): every that many seconds an add is about to die, and at your next free moment (not while moving) you put Drain Soul on it - one global cooldown and the mana of Drain Soul, no damage. It dies as that global cooldown ends: Soul Harvest for 10 s (a new kill restarts it). While it is up this share of your Spirit regeneration also runs inside the 5-second rule (added to Violet Meditation, at most 100%), and all of your Spirit regeneration is this much higher. MP5, Life Tap, Innervate and potions are not raised; nothing regenerates while you channel.',   // round 330 [A140]
   improvedDrains: 'Adds to the periodic talent group of Drain Life and Drain Soul (not Wrack).',
   improvedBaneOfAgony: 'Adds to Bane of Agony\'s periodic talent group.',
@@ -44,26 +44,26 @@ const TALENT_NOTES = {
   soulSiphon: 'Multiplies the ticks of Drain Life, Drain Soul and Wrack by 1 + this much for each of these on the target: Corruption, Bane of Agony, Siphon Life - up to the maximum. A multiplier of its own.',
   shadowMastery: 'Adds to the direct and the periodic talent group of every Shadow spell of yours. Not applied to Touch of the Grave or to pets.',
   wrack: 'Gives the spell Wrack.',
-  improvedHealthFunnel: 'Health Funnel (when it is in the priority) heals 20 / 40% more, costs 15 / 30% less health (the start and every second) and causes 50 / 100% less threat; it can then be cast on a demon at full health (round 330e).',
+  improvedHealthFunnel: 'Health Funnel (when it is in the priority) heals 20 / 40% more, costs 15 / 30% less health (the start and every second) and causes 50 / 100% less threat; it can then be cast on a demon at full health.',
   improvedImp: 'Multiplies the Imp\'s whole Firebolt hit by 1.10 / 1.20 / 1.30, and its Fire Shield\'s damage the same way. The Fire Shield part only counts with "Imp\'s Fire Shield on the tank" on (Fight & pets, off by default; see Pets).',   // round 330 [A139]
   demonicEmbrace: 'Multiplies your Stamina. That only matters for your health and for Touch of the Grave.',
   unholyPower: 'Multiplies everything your demon deals: melee, Firebolt, Lash of Pain, the Demonic Brand hit and the Imp\'s Fire Shield.',
   demonicAegis: 'Multiplies your Demon Armor (Fight & pets, on by default) by 1.15 / 1.30: its 15 health per 5 s become 17.25 / 19.5 (section 10). Its armor and Shadow resistance are only listed (the boss does not hit you); no damage of its own.',   // round 330 [A141]
-  improvedVoidwalker: 'The Voidwalker\'s Torment and Suffering threat and its Sacrifice shield are 10 / 20 / 30% larger (with those settings on, Your demon; round 330e). Consume Shadows is out of combat only and never cast.',
-  felVitality: 'Multiplies your maximum mana (times the Gnome\'s Expansive Mind), your demon\'s maximum mana and your demon\'s maximum health (round 330e, see Pets: demon health).',
-  demonicEnergies: 'When you Life Tap, your demon gains 50 / 100% of the mana you actually gained (after the cap at your maximum mana). Your demon is healed for 8 / 15% of all damage you deal (not the demon\'s own, not Bane of Havoc\'s copy; round 330e).',
-  improvedSayaad: 'Raises Lash of Pain\'s base value by 10 / 20 / 30%; its spell-power part is not raised. Soothing Kiss lowers 10 / 20 / 30% more threat (with its setting on, Your demon; round 330e). The longer Seduction and Lesser Invisibility count for nothing: neither is cast in a boss fight.',
+  improvedVoidwalker: 'The Voidwalker\'s Torment and Suffering threat and its Sacrifice shield are 10 / 20 / 30% larger (with those settings on, Your demon). Consume Shadows is out of combat only and never cast.',
+  felVitality: 'Multiplies your maximum mana (times the Gnome\'s Expansive Mind), your demon\'s maximum mana and your demon\'s maximum health (see Pets: demon health).',
+  demonicEnergies: 'When you Life Tap, your demon gains 50 / 100% of the mana you actually gained (after the cap at your maximum mana). Your demon is healed for 8 / 15% of all damage you deal (not the demon\'s own, not Bane of Havoc\'s copy).',
+  improvedSayaad: 'Raises Lash of Pain\'s base value by 10 / 20 / 30%; its spell-power part is not raised. Soothing Kiss lowers 10 / 20 / 30% more threat (with its setting on, Your demon). The longer Seduction and Lesser Invisibility count for nothing: neither is cast in a boss fight.',
   demonicSacrifice: 'The demon is sacrificed before the pull. Imp: +15% Shadow damage. Succubus: +15% Fire damage (auras: they multiply). Voidwalker: 2% of your maximum mana every 4 s. Felhunter: 3% of your maximum health every 4 s. Without Demonic Pact it only counts with no demon out.',
-  masterSummoner: 'Only used when a demon is summoned in the fight (the mid-fight pet swap, or a dead demon summoned again; round 368): summon 2 / 4 s faster and 20 / 40% cheaper.',
-  decimation: 'Soul Fire\'s cooldown is 45 / 90% shorter (60 s becomes 33 s / 6 s). Shadow Bolt and Searing Pain deal 3 / 6% more at any boss health (added to the direct talent group; round 275, from public evidence notes of live-realm combat logs). One that lands while the boss is below 35% health also gives a 10 s buff: the next Soul Fire casts 20 / 40% faster and needs no soul shard.',
-  felDomination: 'Only used when a demon is summoned in the fight (the mid-fight pet swap, or a dead demon summoned again; round 368): summon 6 s faster and 50% cheaper, 5 min cooldown.',
+  masterSummoner: 'Only used when a demon is summoned in the fight (the mid-fight pet swap, or a dead demon summoned again): summon 2 / 4 s faster and 20 / 40% cheaper.',
+  decimation: 'Soul Fire\'s cooldown is 45 / 90% shorter (60 s becomes 33 s / 6 s). Shadow Bolt and Searing Pain deal 3 / 6% more at any boss health (added to the direct talent group; from public evidence notes of live-realm combat logs). One that lands while the boss is below 35% health also gives a 10 s buff: the next Soul Fire casts 20 / 40% faster and needs no soul shard.',
+  felDomination: 'Only used when a demon is summoned in the fight (the mid-fight pet swap, or a dead demon summoned again): summon ' + cfg.petSwap.felDom.castRed + ' s faster and 50% cheaper, 5 min cooldown.',
   demonicBrand: 'With a demon out, a landed Searing Pain brands the boss for 10 s with 2 / 4 / 6 charges. Each landed attack of your demon spends a charge and adds a bonus hit (see Pets). Searing Pain causes 17 / 33 / 50% less threat.',
-  improvedFelhunter: 'Tainted Blood (attack power taken from a melee attacker) and the Devour Magic heal are 10 / 20 / 30% larger, Spell Lock\'s cooldown is 2 / 4 / 6 s shorter (with those settings on, Your demon; round 330e). Paranoia is passive stealth detection: no effect on a boss.',
+  improvedFelhunter: 'Tainted Blood (attack power taken from a melee attacker) and the Devour Magic heal are 10 / 20 / 30% larger, Spell Lock\'s cooldown is 2 / 4 / 6 s shorter (with those settings on, Your demon). Paranoia is passive stealth detection: no effect on a boss.',
   soulLink: 'While a demon is out: you and the demon deal 3% more (an aura: it multiplies), and the damage you do to yourself (Hellfire, Demonic Rune, Goblin Sapper) is 30% lower. Nothing of it after the demon is sacrificed.',
   demonicKnowledge: 'While a demon is out: +20 / 40 / 60 spell power for you, and the same amount on top of the demon\'s own spell power.',
   masterDemonologist: 'Succubus out: more Shadow damage for you and for her. Imp out: more Fire damage for you and for the Imp. An aura: it multiplies. Voidwalker and Felhunter: no damage effect.',
   demonicPact: 'Keeps the Demonic Sacrifice bonus while a different demon is out.',
-  destructiveReach: 'Only matters when "Your distance to the boss" is set (Fight & pets; round 331): your Destruction spells (Shadow Bolt is one) reach 10 / 20% farther (30 yd becomes 33 / 36 yd; for Rain of Fire how far you can aim it, not its radius; Hellfire keeps its 10 yd around you). A spell that does not reach the boss is not cast. At the default distance (0) it changes nothing.',
+  destructiveReach: 'Only matters when "Your distance to the boss" is set (Fight & pets): your Destruction spells (Shadow Bolt is one) reach 10 / 20% farther (30 yd becomes 33 / 36 yd; for Rain of Fire how far you can aim it, not its radius; Hellfire keeps its 10 yd around you). A spell that does not reach the boss is not cast. At the default distance (0) it changes nothing.',
   improvedShadowBolt: 'Every Shadow Bolt crit puts the debuff on that target for 12 s: your Shadow damage on it is this much higher - hits and ticks. No charges; a new crit restarts the 12 s. Another Warlock\'s debuff does not count for you, and demons do not benefit.',
   bane: 'Shorter cast of Shadow Bolt, Immolate and Incinerate (first values) and of Soul Fire (second values), before haste.',
   moltenSkin: 'Lowers the damage you do to yourself (Hellfire, Demonic Rune, Goblin Sapper). Multiplies with Soul Link. Life Tap is not reduced.',
@@ -112,6 +112,7 @@ const VALUE_LABELS = {
 
 // ---------- notes: how each spell behaves in the sim ----------
 const SPELL_NOTES = {
+  shadowBoltMax: 'The same Shadow Bolt, always at its highest rank (Rank 9; Rank 10 with the AQ20 book ranks), for a build whose Shadow Bolt is picked at a lower rank (Spell ranks). Everything that counts for Shadow Bolt counts for it.',
   shadowBolt: 'A crit applies Improved Shadow Bolt (with the talent). No cast time under Shadow Trance. Decimation adds to its damage at any boss health; a hit while the boss is below 35% health gives the Decimation buff (with the talent). Projectile.',
   immolate: 'A direct hit plus a 15 s burn. Aftermath only raises the hit. Conflagrate needs it on the target, and Incinerate deals 25% more while it is there.',
   incinerate: '25% more damage if your Immolate is on the target when it lands. Projectile.',
@@ -119,12 +120,12 @@ const SPELL_NOTES = {
   conflagrate: 'Can only be cast with your Immolate on the target and consumes it - unless Shadow and Flame keeps it.',
   shadowburn: 'Uses a soul shard; shards never run out in the sim.',
   soulFire: 'Its cooldown starts when the cast is complete. Uses a soul shard (unlimited). With the Decimation buff: faster cast, no shard. Projectile.',
-  hellfire: 'Channel. Every tick hits every target of the fight (each with its own hit, crit and resist roll) and hits you for the tick\'s value before talents (206 + 0.022 × SP), without a crit, reduced by Molten Skin and Soul Link. Only started when your health covers the whole channel, counting the heals due during it; it stops early if the next tick would kill you. Agonizing Flames does not apply.',
+  hellfire: 'Channel. Every tick hits every target of the fight (each with its own hit, crit and resist roll) and hits you for the tick\'s value before talents (206 + 0.022 × SP), without a crit, reduced by Molten Skin and Soul Link. Only started when your health covers the whole channel, counting the heals due during it (a Hellfire placed on a fight timeline too: it waits for the health, and is skipped when the next entry is due first); it stops early if the next tick would kill you. Agonizing Flames does not apply.',
   rainOfFire: 'Channel. Every tick hits every target of the fight (each with its own hit, crit and resist roll). Agonizing Flames applies.',
   corruption: 'A DoT with a cast time, unless Improved Corruption makes it instant.',
   baneOfAgony: 'The ticks ramp up: ticks 1-4 deal 50%, ticks 5-8 100% and ticks 9-12 150% of the tick value in the table. One Bane per target.',
   baneOfDoom: 'One hit after 60 s. It counts as a periodic tick (periodic talent group, it can crit). Only cast when at least 60 s of the fight are left. One Bane per target.',
-  baneOfHavoc: 'Takes a global cooldown (patch of November 10); only cast with 2 or 3 targets, on target 2. While it is up, 15% of what you deal to the other targets is also dealt to target 2.',
+  baneOfHavoc: 'Takes a global cooldown (patch of November 10); only cast with 2 or 3 targets, on target 2; without the mana for it you Life Tap first. While it is up, 15% of what you deal to the other targets is also dealt to target 2.',
   siphonLife: 'A DoT that heals you for the damage it deals × the leech factor.',
   drainLife: 'Channel; heals you for the damage it deals × the leech factor.',
   drainSoul: 'No priority action casts it. With Soul Harvesting and "Add dies under Drain Soul every (s)" set it is cast on the dying adds (see Soul Harvesting): those casts deal no damage here.',   // round 330 [A140]
@@ -132,8 +133,8 @@ const SPELL_NOTES = {
   deathCoil: 'Heals you for the damage it deals × the leech factor. Projectile.',
   curseOfElements: 'Has to hit. On the target for 5 minutes: it takes 10% more damage from your spells, your demon\'s spells and your explosives, and its resistance drops by 75 (which removes the level resistance).',
   curseOfExhaustion: 'Talent spell. Has to hit. On the target for 12 s: 30% slower (50% with Amplify Curse, which a landed Curse of Exhaustion takes when a missed Bane of Agony left it up). One curse of yours per target: it replaces your Curse of the Elements and is replaced by it. No damage effect.',
-  healthFunnel: 'Round 330e: a 10 s channel that heals your demon 238.75 a second (191 × 1.25 since the December 2026 hotfixes: healthstones, Health Funnel, food, absorbs and item heals +25%; 2026-12-13) for 79 health at the start and 61 a second (Improved Health Funnel: more heal, less cost and threat). Only from the priority (Health Funnel below a demon health %); needs a demon below its maximum health (any health with Improved Health Funnel) and your health for the whole channel. Hits push it back; it stops when the demon is full or dead. No spell power, no crit, no damage.',
-  lifeTap: 'Instant, one global cooldown: 424 health become (424 + Spirit) mana, more with Improved Life Tap and Demonheart Raiment (5). It does not restart the 5-second rule.',
+  healthFunnel: 'A 10 s channel that heals your demon ' + WL.SPELLS.healthFunnel.healTick + ' a second (153 × 1.25: the December 2026 hotfixes made healthstones, Health Funnel, food, absorbs and item heals 25% stronger) for ' + WL.SPELLS.healthFunnel.healthCost + ' health at the start and ' + WL.SPELLS.healthFunnel.healthPerTick + ' a second (Improved Health Funnel: more heal, less cost and threat). Only from the priority (Health Funnel below a demon health %); needs a demon below its maximum health (any health with Improved Health Funnel) and your health for the whole channel. Hits push it back; it stops when the demon is full or dead. No spell power, no crit, no damage.',
+  lifeTap: 'Instant, one global cooldown: 424 + Spirit health become (424 + Spirit) mana, more with Improved Life Tap and Demonheart Raiment (5). It does not restart the 5-second rule.',
 };
 
 // ---------- notes: when each priority action casts ----------
@@ -152,7 +153,7 @@ const ACTION_NOTES = {
   shadowburn: 'Shadowburn is off cooldown.',
   shadowburnSnF: 'Shadow and Flame is talented, Shadowburn is off cooldown, and its Fire buff is missing or has at most 3 s left.',
   conflagrateSnF: 'Shadow and Flame is talented, Conflagrate is off cooldown, Immolate is on the boss, and the Shadow buff is missing or has at most 3 s left.',
-  multiDot: 'With 2 or 3 targets: on each extra target, first your Curse of the Elements (if the option is on), then Corruption, Siphon Life, Bane of Agony and Immolate when missing or about to run out. No Bane of Agony on the Bane of Havoc target. Added by itself when "Multi-DoT the extra targets" is ticked and the list does not place it: right above Life Tap when needed (round 242), or right above the filler if the list has no such Life Tap (never below Shadow Bolt an extra target).',
+  multiDot: 'With 2 or 3 targets: on each extra target, first your Curse of the Elements (if the option is on), then Corruption, Siphon Life, Bane of Agony and Immolate when missing or about to run out. No Bane of Agony on the Bane of Havoc target. Added by itself when "Multi-DoT the extra targets" is ticked and the list does not place it: right above Life Tap when needed, or right above the filler if the list has no such Life Tap (never below Shadow Bolt an extra target).',
   shadowBoltSpread: 'With 2 or 3 targets and Improved Shadow Bolt: a Shadow Bolt at an extra target that carries one of your DoTs and whose own Improved Shadow Bolt is missing or runs out before the bolt lands.',
   isbUpkeep: 'Improved Shadow Bolt is talented and the debuff on the boss is missing or runs out within one Shadow Bolt cast.',
   deathCoil: 'Death Coil is off cooldown.',
@@ -162,14 +163,15 @@ const ACTION_NOTES = {
   searingPainExecute: 'The boss is below 35% health.',
   searingPainDecimation: 'Below 35% health, with Decimation and a Soul Fire action in the list: one Searing Pain when Soul Fire comes off cooldown within one Searing Pain cast, the Decimation buff would not be up by then, and the Soul Fire still fits before the end.',
   soulFire: 'The Decimation buff is up and Soul Fire is off cooldown.',
-  healthFunnel: 'Round 330e: Health Funnel when your demon is below the % you set (default 50), it is not full (or Improved Health Funnel), and your health pays the whole channel.',
+  healthFunnel: 'Health Funnel when your demon is below the % you set (default 50), it is not full (or Improved Health Funnel), and your health pays the whole channel.',
   lifeTapPet: 'With Demonic Energies and a demon out: the demon has less mana than two of its spells cost, and you are missing at least one full Life Tap of mana.',
   lifeTapNeed: 'At the rate your mana has gone down so far in the fight (what you spent minus all you got back except Life Tap), the rest of the fight needs more mana than you have; and your mana is below the first number (% of maximum) and more than the second number of seconds are left. With plenty of mana coming in it taps less often.',
   lifeTapBelow: 'Your mana is below the first number (% of maximum) and more than the second number of seconds are left. Each build sets its own two numbers.',
   searingPainBrand: 'With Demonic Brand and a demon out: the brand is not on the boss, has no charges left, or has less than the build\'s number of seconds left (0 = only when it is down; Shadow Demo: 3 s).',
   soulFireShards: 'Soul Fire is off cooldown, with or without the Decimation buff.',
   wrackDots: 'The shortest of the DoTs this list keeps up (Corruption, Immolate, Siphon Life, Bane of Agony; not Bane of Doom) has more than the build\'s number of seconds left. Otherwise the list goes on to the filler below.',
-  wrack: 'Always (filler). Its number (round 288): above 0, Wrack is cast again on itself after that tick, when the global cooldown is ready and nothing above it is due: the channel is cut the channel-end delay (+ latency) after the tick and the new Wrack starts at once; the ticks after it are lost. 0 = never (every build).',
+  wrack: 'Always (filler). Its number: above 0, Wrack is cast again on itself after that tick, when the global cooldown is ready and nothing above it is due: the channel is cut the channel-end delay (+ latency) after the tick and the new Wrack starts at once; the ticks after it are lost. 0 = never (every build).',
+  shadowBoltMax: 'Your mana is at least the build\'s share of the maximum, or the fight has at most the build\'s number of seconds left — and the bolt still lands before the end. Otherwise the list goes on to the filler below, a Shadow Bolt at a lower rank.',
   shadowBolt: 'Always (filler).',
   incinerate: 'Always (filler).',
   drainLife: 'Always (filler).',
@@ -197,13 +199,13 @@ B.spells = (function () {
     if (!SPELL_NOTES[k]) throw new Error('no note for the spell ' + k);
     return [spellName(s), cap(s.school), cap(s.tree), spellDamage(s),
       s.kind === 'channel' ? 'channel, ' + s.duration + ' s' : s.cast ? s.cast + ' s' : 'instant',
-      s.healthCost ? s.healthCost + ' health' + (s.healthPerTick ? ' + ' + s.healthPerTick + ' a second' : '') : String(s.cost), s.cd ? s.cd + ' s' : '—', s.range ? s.range + ' yd' + (s.radius ? ' (' + s.radius + ' yd radius)' : '') : s.radius ? s.radius + ' yd around you' : 'self'];
+      s.healthCost ? s.healthCost + (k === 'lifeTap' ? ' + Spirit' : '') + ' health' + (s.healthPerTick ? ' + ' + s.healthPerTick + ' a second' : '') : String(s.cost), s.cd ? s.cd + ' s' : '—', s.range ? s.range + ' yd' + (s.radius ? ' (' + s.radius + ' yd radius)' : '') : s.radius ? s.radius + ' yd around you' : 'self'];
   });
   const fam = t => Object.keys(SP).filter(k => SP[k].tree === t && SP[k].kind !== 'utility' && !SP[k].heal).map(k => SP[k].name).join(', ');
   return table(['Spell', 'School', 'Family', 'Damage', 'Cast', 'Mana', 'Cooldown', 'Range'], rows) +
     '\n\n**Destruction spells** (Ruin, Agonizing Flames, Cataclysm, Intensity): ' + fam('destruction') + '.\n' +
     '**Affliction spells:** ' + fam('affliction') + '.\n\n' +
-    '**Range** (round 331): with "Your distance to the boss" set (Fight & pets), a spell is only cast when it reaches that far: ' +
+    '**Range:** with "Your distance to the boss" set (Fight & pets), a spell is only cast when it reaches that far: ' +
     'its range (Grim Reach adds 10 / 20% to Affliction spells, Destructive Reach to Destruction spells; no spell gets both), ' +
     'Hellfire only within its radius around you, Rain of Fire within its range to the centre + its radius. The priority skips a spell ' +
     'that does not reach and goes on to the next action; with nothing to cast you wait. Every enemy stands at that distance; your demon ' +
@@ -248,7 +250,7 @@ B.gear = (function () {
     table(['Build', 'Spell power', 'Hit', 'Crit', 'Intellect', 'Spirit', 'Stamina', 'Spell Pierce'], rows) + '\n\n' +
     '- **Fight:** ' + f.duration + ' s ' + (WL.durVarText(f) || '(fixed length)') + ', ' + n(f.iterations, 0) + ' fights per build and race, ' + f.targets + ' target, execute phase below ' + f.executePct +
     '% boss health, healing on you ' + n(f.healAmount, 0) + ' every ' + f.healEvery + ' s.\n' +
-    '- **Realistic Pre-BiS** and **Max Pre-BiS** (the other list buttons, round 334: no longer the default): every build in its own pre-raid list, no raid items.\n' +
+    '- **Realistic Pre-BiS** and **Max Pre-BiS** (the other list buttons): every build in its own pre-raid list, no raid items.\n' +
     '- **Custom** (the last gear button): your own gear, starting naked — every gear value 0; the level-60 base Intellect, Spirit, Stamina and crit stay.';
 })();
 
@@ -284,6 +286,7 @@ B.builds = WL.BUILDS.map(b => {
   return '### ' + b.short + ' (' + pts.affliction + '/' + pts.demonology + '/' + pts.destruction + ')\n' +
     '- ' + pet + ', ' + sac + ', ' + WL.OILS[b.oil].name + '.\n' +
     Object.keys(names).filter(t => names[t].length).map(t => '- ' + cap(t) + ': ' + names[t].join(', ') + '.').join('\n') + '\n' +
+    (b.ranks ? '- Spell ranks: ' + Object.keys(b.ranks).map(k => (k === 'nightfall' ? 'Nightfall Shadow Bolt' : WL.SPELLS[k].name) + ' Rank ' + b.ranks[k]).join(', ') + ' (every other spell at its highest rank).\n' : '') +
     '- Priority: ' + b.rotation.map((a, i) => (i + 1) + '. ' + actionLabel(b, a)).join(' · ') + '.';
 }).join('\n\n');
 
@@ -340,11 +343,11 @@ B.examples = (function () {
   P('');
 
   // Shadow Bolt
-  const sb = tb.shadowBolt, sbS = SP.shadowBolt, sbBase = sbS.base + sbS.coef * sb.sp;
+  const sb = tb.shadowBoltMax, sbS = SP.shadowBoltMax, sbBase = sbS.base + sbS.coef * sb.sp;
   const grp = [['Shadow Mastery', tv(build, 'shadowMastery', 'shadowPct')], ['Agonizing Flames', tv(build, 'agonizingFlames', 'dmgPct')]].filter(x => x[1]);
   near(sbBase * (1 + sb.op0) * auraMult, sb.directDmg, 'Shadow Bolt');
   near(grp.reduce((a, x) => a + x[1], 0) / 100, sb.op0, 'Shadow Bolt talent group');
-  P('#### 2. Shadow Bolt');
+  P('#### 2. Shadow Bolt (highest rank, Rank ' + sbS.rank + ')');
   P('1. Base hit: ' + sbS.base + ' + ' + sbS.coef + ' × ' + n(sb.sp) + ' = ' + n(sbBase));
   P('2. Direct talent group (these add up): ' + grp.map(x => x[0] + ' +' + x[1] + '%').join(', ') + ' → × ' + (1 + sb.op0).toFixed(2));
   P('3. Auras (each multiplies): ' + auraText + ' = × ' + n(auraMult, 4));
@@ -409,7 +412,7 @@ B.examples = (function () {
   const tapBase = SP.lifeTap.manaBase + st.spi, tap = tapBase * (1 + (ilt + stp) / 100);
   P('#### 7. Life Tap');
   P((ilt || stp ? '(' : '') + SP.lifeTap.manaBase + ' + ' + n(st.spi) + ' Spirit' + (ilt || stp ? ') × ' + (1 + (ilt + stp) / 100).toFixed(2) + ' ' + [ilt ? 'Improved Life Tap' : '', stp ? 'Demonheart Raiment (5)' : ''].filter(Boolean).join(' + ') : '') +
-    ' = **' + n(tap) + ' mana** for ' + SP.lifeTap.healthCost + ' + ' + n(st.spi) + ' Spirit = ' + n(SP.lifeTap.healthCost + st.spi) + ' health (Improved Life Tap raises only the mana; round 368) and one global cooldown' +
+    ' = **' + n(tap) + ' mana** for ' + SP.lifeTap.healthCost + ' + ' + n(st.spi) + ' Spirit = ' + n(SP.lifeTap.healthCost + st.spi) + ' health (Improved Life Tap raises only the mana) and one global cooldown' +
     (ilt ? '.' : ' (this build has no Improved Life Tap; with 2/2 it would be ' + n(tapBase * (1 + (20 + stp) / 100)) + ').'));
   P('');
 
@@ -436,8 +439,8 @@ B.examples = (function () {
   const lr = WL.levelResist(lcfg), pr = WL.spellResist(lcfg, 0, 'shadow', false, 0, 'shadowBolt', false), pt = WL.spellResist(lcfg, 0, 'shadow', false, 0, 'corruption', true),
     pb = WL.spellResist(lcfg, 0, 'fire', false, 0, 'immolate', false), pv = WL.spellResist(cfg, 15, 'shadow', true, 0, 'shadowBolt', false);
   P('#### 9. Resistance before the curse, and Spell Pierce');
-  P('- Level resistance is off by default (round 336): the boss resists nothing, with or without the curse. With it on (Fight & pets → Advanced), before Curse of the Elements is up the boss has ' + lr + ' level resistance: on average ' + n(-pr.mean * 100, 2) + '% of each direct hit is resisted - ' +
-    pr.dist.map(d => n(d.p * 100) + '% of them lose ' + (-d.pct) + '%').join(', ') + '. A DoT or channel tick rolls a tenth of that (' + n(-pt.mean * 100, 2) + '%); so does a Rain of Fire tick (round 241), while Hellfire\'s ticks roll like hits.');
+  P('- Level resistance is off by default: the boss resists nothing, with or without the curse. With it on (Fight & pets → Advanced), before Curse of the Elements is up the boss has ' + lr + ' level resistance: on average ' + n(-pr.mean * 100, 2) + '% of each direct hit is resisted - ' +
+    pr.dist.map(d => n(d.p * 100) + '% of them lose ' + (-d.pct) + '%').join(', ') + '. A DoT or channel tick rolls a tenth of that (' + n(-pt.mean * 100, 2) + '%); so does a Rain of Fire tick, while Hellfire\'s ticks roll like hits.');
   P('- Binary spells (Immolate, Incinerate, Shadowburn, Death Coil, Bane of Agony, Drain Soul) land fully or are fully resisted: ' + n((1 - pb.landP) * 100, 2) + '% of their casts are resisted, and their hits and ticks roll no partial resists. Your demon is resisted the same way (Imp Firebolt binary, Lash of Pain and Demonic Brand partial) and gets none of your Spell Pierce.');
   P('- With the curse (or with level resistance off) the resistance is 0 and nothing is resisted. With 15 Spell Pierce on top it is −15: direct hits gain on average +' + n(pv.mean * 100, 2) + '% - ' +
     pv.dist.map(d => n(d.p * 100) + '% of hits gain ' + n(d.pct, 0) + '%').join(', ') + '. Ticks and Rain of Fire gain nothing (Spell Piercing hotfix of 2026-11-19).');

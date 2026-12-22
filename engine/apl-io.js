@@ -75,7 +75,7 @@ window.WL = window.WL || {};
   function idKey() {
     if (ID_KEY) return ID_KEY;
     ID_KEY = {};
-    Object.keys(WL.SPELLS).forEach(function (k) { ID_KEY[WL.SPELLS[k].id] = k; });
+    Object.keys(WL.SPELLS).forEach(function (k) { if (k !== 'shadowBoltMax') ID_KEY[WL.SPELLS[k].id] = k; });   // round 383: the same spell as shadowBolt (splitBolts decides which rows are it)
     Object.keys(WL.BOOK_RANKS || {}).forEach(function (k) { if (WL.BOOK_RANKS[k].id) ID_KEY[WL.BOOK_RANKS[k].id] = k; });
     Object.keys(WL.SPELL_RANKS || {}).forEach(function (k) { WL.SPELL_RANKS[k].forEach(function (r) { if (r.id && !ID_KEY[r.id]) ID_KEY[r.id] = k; }); });   // round 317: every rank (Shadow Bolt Rank 2, 695, too: a regular rank again)
     return ID_KEY;
@@ -171,11 +171,11 @@ window.WL = window.WL || {};
     var n = WL.APL_IO.precastFights || PRECAST_FIGHTS, best = null, bestD = -Infinity, info = [];
     (WL.PRECAST_SPELLS || []).forEach(function (k) {
       var c = clone(c0); c.fight.precast = k;
-      var st, tb; try { st = WL.computeStats(self.b, self.race, c); tb = WL.buildSpellTable(self.b, st, c); if (!WL.precastOf(self.b, c, tb)) return; } catch (e) { return; }
+      var st, tb, pv; try { st = WL.computeStats(self.b, self.race, c); tb = WL.buildSpellTable(self.b, st, c); pv = WL.precastOf(self.b, c, tb); if (!pv) return; } catch (e) { return; }
       var d = 0;
       for (var i = 0; i < n; i++) { var fp = WL.fightParams(c, i); d += WL.simulateOnce(self.b, self.race, c, { stats: st, table: tb, seed: fp.seed, duration: fp.duration, log: false }).dps; }
       d /= n; info.push(WL.SPELLS[k].name + ' ' + d.toFixed(1));
-      if (d > bestD) { bestD = d; best = k; }
+      if (d > bestD) { bestD = d; best = pv; }   // pv: the highest-rank Shadow Bolt of a build with two ranks (round 383)
     });
     if (!best) {
       var f = fillerSpell(this.b);
@@ -376,9 +376,11 @@ window.WL = window.WL || {};
     return { vals: vals, lost: lost };
   };
   // The spell the priority casts as its filler (the first entry that is one).
+  // Not the highest-rank Shadow Bolt (round 383): it gives way to the filler below it when it would not land before the end.
   function fillerSpell(b) {
     var rot = WL.expandGroups(b);
     for (var i = 0; i < rot.length; i++) {
+      if (rot[i] === 'shadowBoltMax') continue;
       var A = WL.actionOf(rot[i], b); if (!A || !(A.filler || A.preFiller)) continue;
       if (A.rule) return A.rule.spell;
       var L = WL.aplLines(rot[i], b); if (L && L[0] && L[0].spell) return L[0].spell;
@@ -1319,7 +1321,7 @@ window.WL = window.WL || {};
       var last = out[out.length - 1], mr = this.rowRank(a, a.condition ? (a.condition.and ? a.condition.and.vals : [a.condition]) : [], env.ph);
       if (last && last.act === mk.key && last.mk) { if (mr) (last.ranks = last.ranks || []).push(mr); return; }   // the action's next line (Bane of Doom, else Bane of Agony)
       var o = { act: mk.key, mk: true }, P = WL.ACTIONS[mk.key].params;
-      if (mr) o.ranks = [mr];
+      if (mr && mk.key !== 'shadowBoltMax') o.ranks = [mr];     // round 383: always the highest rank, no rank of the build
       if (P && mk.params) { o.params = {}; P.forEach(function (p, j) { if (isFinite(mk.params[j])) o.params[p.key] = mk.params[j]; }); }
       var nw = next && next.hide ? /: (\{.*\}) \[when #/.test(next.notes || '') : false;   // round 301: the hidden row after it has the whole condition
       if (mk.k && !nw) {
@@ -1492,6 +1494,7 @@ window.WL = window.WL || {};
       var go = base.gearOf || (base.custom ? null : base.key); if (go) b.gearOf = go;   // round 281: it wears the base build's Pre-BiS gear list (no key of its own)
       return b;
     };
+    lines = splitBolts(lines);                                  // round 383
     var used = [];                                              // round 317: the lines the build keeps (their ranks count)
     var pass = function (ctxRot) {
       var b = fresh(), keys = []; used = [];
@@ -1536,6 +1539,22 @@ window.WL = window.WL || {};
     var rk = importRanks(used, warn); if (rk) b.ranks = rk;    // round 317
     return { build: b, warnings: warnings, errors: WL.validateBuild(b) };
   };
+  // Round 383: Shadow Bolt rows at the highest rank next to rows at a lower one: the highest-rank rows become "Shadow Bolt
+  // (highest rank)" (shadowBoltMax), so both are cast as there; the lower rank is the build's Shadow Bolt rank. Rows under
+  // Shadow Trance (the Nightfall rank) and rows that are an action of this sim by their marker stay as they are.
+  function splitBolts(lines) {
+    var bolt = function (l) { return (l.ranks || []).filter(function (r) { return r.spell === 'shadowBolt' && !r.trance; })[0]; };
+    if (!lines.some(function (l) { var r = bolt(l); return r && !r.top; })) return lines;
+    var toMax = function (x) {                                 // the cast time in its condition is the one of that rank
+      if (Array.isArray(x)) return x.map(toMax);
+      if (!x || typeof x !== 'object') return x;
+      var o = {}; Object.keys(x).forEach(function (k) { o[k] = k === 'cast' && x[k] === 'shadowBolt' ? 'shadowBoltMax' : toMax(x[k]); }); return o;
+    };
+    return lines.map(function (l) {
+      var r = !l.act && l.spell === 'shadowBolt' && l.when && bolt(l); if (!r || !r.top) return l;
+      var o = Object.assign({}, l, { spell: 'shadowBoltMax', when: toMax(l.when) }); delete o.ranks; return o;
+    });
+  }
   // Round 317: the ranks the imported rows cast → build.ranks, or null. A spell at "Highest" (its top trainer rank) is left
   // out; a book rank is set by its number. Shadow Bolt rows that need Shadow Trance give the Nightfall rank. A spell cast at
   // several ranks there: the first row's rank, with a warning.

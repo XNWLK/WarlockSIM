@@ -70,12 +70,13 @@
         var x = r.log.filter(function (q) { return q.type === 'cast' && Math.abs(q.t - e.t) < 1e-9; })[0]; return { t: e.t, spell: x && x.spell };
       });
     }
+    // Round 383: Shadow Demo's Shadow Bolt at its highest rank (shadowBoltMax) is its filler too.
     var FILL = { demo_pact_succ_sb: 'shadowBolt', demo_pact_fire: 'searingPain', destro_incin_succ: 'incinerate', destro_incin_ds: 'incinerate', wrack_ds: 'wrack' };
 
     T.group('round 302: Eureka! under the default setting');
     KEYS.forEach(function (k) {
       var b = bk(k), r = fight(b, 'gnome', cfgOf(b, 'doom')), p = pops(r), boom = r.log.filter(function (e) { return e.type === 'tick' && e.spell === 'baneOfDoom'; })[0];
-      T.ok(p.length === 3 && p.every(function (x) { return x.spell === FILL[k]; }), b.short + ': every use right before its filler (' + p.map(function (x) { return x.t + ' s ' + x.spell; }).join(', ') + ')');
+      T.ok(p.length === 3 && p.every(function (x) { return x.spell === FILL[k] || (FILL[k] === 'shadowBolt' && x.spell === 'shadowBoltMax'); }), b.short + ': every use right before its filler (' + p.map(function (x) { return x.t + ' s ' + x.spell; }).join(', ') + ')');
       T.ok(p[0].t > 3 && p[0].t < 12 && (!boom || p[0].t < boom.t - 30), b.short + ': the first one once the opening DoTs and the curse are up, long before the Doom explosion (' + (boom ? boom.t + ' s' : 'no Doom') + ')');
       // 2026-12-14 raid item buff, Phase 1 search rerun: "whenever ready" = at the first filler cast once its 120 s cooldown is up
       // (no filler cast in between). The 130 s bound before it was this seed's timing: with the new Phase 1 lists Wrack DS's 2nd use

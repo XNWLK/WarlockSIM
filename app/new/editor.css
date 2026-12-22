@@ -281,7 +281,6 @@
 /* the quick sim (app.js #edQuickOut) and the value of each point (#edPtsOut), M's quiet look */
 #editor #edQuickOut .qempty { margin: 0; font-size: var(--fs-m); max-width: none; }
 #editor .quick, #editor .ptbox { display: grid; gap: 6px; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 6px 0 0; background: none; font-size: var(--fs-m); }
-#editor .quick.old > :not(.qold), #editor .ptbox.old > :not(.qold) { opacity: .5; }
 #editor .qold { margin: 0; color: var(--c-crit); font-size: var(--fs-m); font-weight: 600; }
 /* the head as M's two quiet lines: name · DPS · race / ± vs the sheet's best (app.js: .qdps, then .qsub with .qname, the race, the vs) */
 #editor .qhead { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: baseline; gap: 1px 6px; padding: 0; border: 0; border-radius: 0;

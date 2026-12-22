@@ -39,7 +39,8 @@
     T.ok(r.dps > 0 && r.avgDuration > 170 && r.avgDuration < 190, 'a run in seconds mode: ' + r.dps.toFixed(1) + ' DPS, fights ' + r.avgDuration.toFixed(1) + ' s on average');
 
     T.group('round 315: share codes');
-    if (WL.settingsCode && WL.applySettingsCode) T.ok(true, 'share code helpers present');
+    var back = WL.pageDefaultConfig(), un = WL.applySettings(back, WL.decodeSettings(WL.encodeSettings(cs)));   // round 383: a real check (these names never existed: it checked nothing)
+    T.ok(!un.length && back.fight.durationVarMode === 'sec' && back.fight.durationVarSec === cs.fight.durationVarSec && back.fight.durationVarPct === cs.fight.durationVarPct, 'a settings code keeps the mode, the seconds and the %');
     var html = (function () { try { var x = new XMLHttpRequest(); x.open('GET', '../classic.html', false); x.send(); return x.responseText; } catch (e) { return ''; } })();
     if (html) T.ok(/id="durVarMode"/.test(html) && /id="durVarSec"/.test(html) && /id="durVar"/.test(html), 'the page has the select and both inputs');
   });

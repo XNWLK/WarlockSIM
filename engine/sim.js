@@ -321,7 +321,8 @@ window.WL = window.WL || {};
     function L(type, spell, extra) {
       if (!logOn) return;
       var e = { t: +S.t.toFixed(3), type: type, spell: spell, mana: Math.round(S.mana) };
-      if (P && P.c.spell) { petRegen(); e.petMana = Math.round(P.mana); }       // mana graph (W3)
+      // Round 383: the demon's mana is only read here (petRegen() stored it in extra small steps: with the log on, rounding could shift a Firebolt).
+      if (P && P.c.spell) e.petMana = Math.round(Math.min(P.maxMana, P.mana + P.regen * (S.t - P.lastRegen)));   // mana graph (W3)
       if (P && P.hurt) e.petHp = Math.round(P.hp);                              // round 330e: the demon's health once it was hurt [A142]
       if (extra) for (var k in extra) e[k] = extra[k];
       log.push(e);
@@ -1114,7 +1115,7 @@ window.WL = window.WL || {};
     //      No channel holds it any more (rounds 243–249: every tick crit until the channel ended). ASSUMED: an area tick
     //      that takes it crits on every target it hits — it is one tick event.
     //    - An area tick rolls the trigger chance once (not once per target), after all its targets, when its first landed
-    //      hit did not crit (round 253; rounds 250–252: when any landed hit did not crit — see MECHANICS.md, "Old rule"). A
+    //      hit did not crit (round 253; rounds 250–252: when any landed hit did not crit — the old rule is kept in docs/07_MECHANICS_HISTORY.md). A
     //      tick that took it crits on every target, so it never rolls; a charge rolled by a tick is not used by that same
     //      tick (aoeTick).
     var rv = REV ? eps[REV.id] : null;
@@ -1280,7 +1281,7 @@ window.WL = window.WL || {};
     // the next entry is due) and takes over after the timeline ends; a timeline cast that misses gives the priority one
     // turn (e.g. to recast a missed Immolate). Short on mana → Life Tap first, the rest of the timeline runs later.
     var TL = build.timeline && build.timeline.length
-      ? { list: build.timeline.slice().sort(function (a, b) { return a.t - b.t; }), i: 0, turn: false, wake: null } : null;
+      ? { list: build.timeline.slice().sort(function (a, b) { return a.t - b.t; }), i: 0, turn: false, wake: null, hold: 0 } : null;
     S.xdots = {}; S.xdeb = {}; for (var ti0 = 2; ti0 <= NT; ti0++) { S.xdots[ti0] = {}; S.xdeb[ti0] = {}; XD[ti0] = { dots: [], debs: [] }; }
     S.multiTargets = NT; S.havocTarget = HAV_T; S.nextTarget = 0;
     S.xDotLeft = function (ti, key) { var d = S.xdots[ti] && S.xdots[ti][key]; return d && d.expires > S.t + EPS ? d.expires - S.t : 0; };
@@ -1609,7 +1610,7 @@ window.WL = window.WL || {};
     // 2026-11-25 01:13 UTC: "a hit event rolls once however many targets it strikes" and its first result decides): the
     // one roll happens only when the tick's FIRST LANDED hit (the first target that did not miss) did not crit; a missed
     // target is no landing, and a tick with no landed hit rolls nothing. Rounds 250–252 rolled when ANY landed hit of the
-    // tick did not crit — that old rule, and how to restore it, is written down in MECHANICS.md (Revelation, "Old rule").
+    // tick did not crit — that old rule, and how to restore it, is written down in docs/07_MECHANICS_HISTORY.md (Revelation).
     function aoeTick(key, i) {
       var s = SPELLS[key], e = table[key];
       var rvc = REV ? revTick(key) : 0, first = null;                  // first: the crit result of the tick's first landed hit
@@ -1994,7 +1995,7 @@ window.WL = window.WL || {};
       var sp = P.c.spell;
       if (FS && P.key === 'imp' && P.fsUntil <= S.t + EPS && fireShieldCast()) return;   // round 330 [A139]
       if (sp.cd && P.lashReady > S.t + EPS) { H.push(evGen(P.lashReady, 2, 'petAct', P.gen)); return; }
-      if (P.mana < sp.cost) {                             // out of mana: wait for regen
+      if (P.mana + 1e-6 < sp.cost) {                      // out of mana: wait for regen (round 383: a small tolerance for rounding)
         var wait = P.regen > 0 ? Math.max(0.1, (sp.cost - P.mana) / P.regen) : dur;   // round 244: its own regen (with Pimgib's Collar)
         res.petOomTime += Math.min(wait, dur - S.t);
         H.push(evGen(S.t + wait, 2, 'petAct', P.gen)); return;
@@ -2480,7 +2481,9 @@ window.WL = window.WL || {};
 
     function decide() {
       if (S.t >= dur - EPS) return;
-      if (HAV && !S.buff('havoc') && inRange('baneOfHavoc')) {             // 2 targets: Bane of Havoc on the second one (round 331: in range)
+      // Round 383: only with the mana for it: Life Tap first; without the health for that the priority goes on (before: mana could go below 0).
+      if (HAV && !S.buff('havoc') && inRange('baneOfHavoc') && (S.mana >= table.baneOfHavoc.cost || canTap())) {   // 2 targets: Bane of Havoc on the second one (round 331: in range)
+        if (S.mana < table.baneOfHavoc.cost) { popForBoom('lifeTap'); lifeTap(); return; }
         // Patch of 2026-11-10 (round 199): it takes a global cooldown (rounds 27-198: off the GCD, the in-game bug the patch fixed).
         var hg = S.gcd();
         S.mana -= table.baneOfHavoc.cost; BU.havoc = S.t + SPELLS.baneOfHavoc.duration; bset(B_HAV);
@@ -2509,7 +2512,7 @@ window.WL = window.WL || {};
         if (dn === CTL.at) { ctlReseed(); if (CTL.key !== baseK) { if (!ctlLegal(CTL.key)) { res.ctlIllegal = true; } else { ctlAct(CTL.key); return; } } }
       }
       if (TL && TL.turn) TL.turn = false;                                  // the priority's one turn after a timeline miss
-      if (!p && TL && TL.wake != null && TL.wake > S.t + EPS) { res.idle += TL.wake - S.t; scheduleDecide(TL.wake); return; }
+      if (!p && TL && !TL.hold && TL.wake != null && TL.wake > S.t + EPS) { res.idle += TL.wake - S.t; scheduleDecide(TL.wake); return; }
       // Life Tap while moving (round 62, user; A71): when movement leaves nothing castable (moving: only instants; just before
       // a movement phase: no cast would finish in time) and the priority has no instant to cast, Life Tap (instant) instead of
       // waiting — whenever it restores any mana.
@@ -2544,11 +2547,17 @@ window.WL = window.WL || {};
     }
     // Casts the next due timeline entry (true = handled). Sets TL.wake = when the timeline needs the caster next.
     function timelineStep() {
-      TL.wake = null;
+      TL.wake = null; TL.hold = 0;                                         // hold = 1: the due entry waits for health (round 383)
       while (TL.i < TL.list.length) {
         var e = TL.list[TL.i], k = e.k;
         if (e.t > dur - EPS) { TL.i = TL.list.length; break; }
         if (S.t + EPS < e.t) { TL.wake = e.t; return false; }                              // not due yet: the priority may fill the gap
+        // Round 383: a Life Tap or Hellfire you do not have the health for waits (the priority goes on) until the next entry is due, then it is skipped.
+        if (k === 'lifeTap' ? !canTap() : table[k] && inRange(k) && S.ready(k) && !healthOk(k)) {
+          var nx = TL.list[TL.i + 1];
+          if (nx && nx.t <= S.t + EPS) { TL.i++; L('skip', k, { timeline: true, health: true }); continue; }
+          TL.hold = 1; TL.wake = nx ? nx.t : null; return false;
+        }
         if (k === 'lifeTap') { TL.i++; lifeTap(); return true; }
         if (!table[k] || !S.has(k) || (SPELLS[k].talent && !tv(SPELLS[k].talent)) || !tlUsable(k)) {
           TL.i++; L('skip', k, { timeline: true }); continue;                               // cannot be cast (talent, Immolate, shard): skipped
@@ -2639,7 +2648,7 @@ window.WL = window.WL || {};
           S.busyUntil = S.t; L('clip', ev.key, { for: 'health' }); scheduleDecide(Math.max(S.t, S.gcdReady)); continue;
         }
         // A priority channel in a timeline gap ends when the next timeline entry is due (round 70).
-        if (TL && TL.i < TL.list.length && TL.list[TL.i].t <= S.t + EPS && !c.tl) {
+        if (TL && !c.tl && TL.i + TL.hold < TL.list.length && TL.list[TL.i + TL.hold].t <= S.t + EPS) {   // round 383: + hold
           S.channel = null; res.clipped++; row(ev.key).castTime -= (c.end - S.t);
           S.busyUntil = S.t; L('clip', ev.key, { for: 'timeline' }); scheduleDecide(S.t); continue;
         }
@@ -2933,7 +2942,7 @@ window.WL = window.WL || {};
   };
   // One stat-weight run: the baseline DPS (k = null) or the DPS with +weightDeltas[k] of stat k (round 76: split out so
   // the Web Workers can run the 7 runs of a build in parallel; WL.statWeights combines them exactly as before).
-  // Round 382: how much of stat k the run adds. Hit only counts up to the cap (99%): with less room than the step the run adds
+  // Round 382: how much of stat k the run adds. Hit only counts up to the cap (combat.maxHitPct, 100%): with less room than the step the run adds
   // exactly the room, so that the weight is per 1% you can still use (rounds 5–381 divided the gain by the full 2%); with under
   // 0.5% of room, too small a step to measure, it takes 2% away instead. At or over the cap the step stays (more hit: no gain).
   WL.weightStep = function (build, raceKey, cfg, k) {

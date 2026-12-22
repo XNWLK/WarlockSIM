@@ -105,6 +105,11 @@ WL.SPELLS = {
                   cast: 0, cost: 0, range: 20, tickEvery: 1, duration: 10, healTick: 191.25, healthCost: 79, healthPerTick: 61.2, threatPct: 50 },   // round 368 (game data 1.60.1.71542, Xn: fix): healTick 238.75 → 191.25, healthPerTick 61 → 61.2
 };
 
+// Round 383 (Xn: Rank 2 Shadow Bolt gets its full spell power): a Shadow Bolt that always casts the highest rank, next to the
+// Shadow Bolt at the build's own rank (build.ranks.shadowBolt): a low-rank filler with the big bolt while there is mana for
+// it (action shadowBoltMax, or a rule). The same spell in every other way (WL.isShadowBolt). It has no rank to pick.
+WL.SPELLS.shadowBoltMax = Object.assign({}, WL.SPELLS.shadowBolt, { name: 'Shadow Bolt (highest rank)' });
+
 // AQ20 book ranks (round 42, user): taught only by Grimoire items that drop in Ruins of Ahn'Qiraj (Wowhead Forever:
 // "Used by Item"; Grimoire of Shadow Bolt X = item 21281). Off by default; options.bookRanks swaps these fields in.
 WL.BOOK_RANKS = {
@@ -300,6 +305,7 @@ WL.spellsFor = function (cfg, b) {
         Object.keys(bk).forEach(function (f) { o[f] = bk[f]; });
         s[k] = o;
       });
+      s.shadowBoltMax = Object.assign({}, s.shadowBolt, { name: WL.SPELLS.shadowBoltMax.name });   // round 383
       WL._bookSpells = s;
     }
     base = WL._bookSpells;
@@ -324,7 +330,7 @@ WL.spellsFor = function (cfg, b) {
 WL.rankTag = function (s) { return s && s.rankPicked && s.rank != null ? ' (Rank ' + s.rank + ')' : ''; };
 
 // Any rank of Shadow Bolt (round 57): talents and effects that name Shadow Bolt apply to every rank.
-WL.isShadowBolt = function (k) { return k === 'shadowBolt'; };   // one key for every rank: since round 317 the rank is a build setting (build.ranks); Rank 2 is a normal rank again (user, 2026-12-03)
+WL.isShadowBolt = function (k) { return k === 'shadowBolt' || k === 'shadowBoltMax'; };   // shadowBoltMax: round 383. Else one key for every rank: since round 317 the rank is a build setting (build.ranks); Rank 2 is a normal rank again (user, 2026-12-03)
 
 // Spells whose crit bonus is raised by Pandemic (talent text).
 WL.PANDEMIC_SPELLS = ['corruption', 'baneOfAgony', 'baneOfDoom', 'drainSoul', 'drainLife', 'siphonLife', 'wrack'];

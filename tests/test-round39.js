@@ -54,7 +54,7 @@
     T.ok(on.uptime['deb2:coe'] > 100, 'CoE uptime on target 2 tracked (' + on.uptime['deb2:coe'].toFixed(1) + ' s)');
 
     T.group('Improved Shadow Bolt per target');
-    var sb = JSON.parse(JSON.stringify(top)); sb.rotation = top.rotation.slice(0, -1).concat(['shadowBoltSpread', 'shadowBolt']);
+    var sb = JSON.parse(JSON.stringify(top)); sb.rotation = WL.oldShadowDemo().rotation.slice(0, -1).concat(['shadowBoltSpread', 'shadowBolt']);
     var crit = det(function (c) { c.fight.targets = 2; c.fight.multiDot = true; c.gear.critPct = 100; c.gear.critIncludesAll = true; });
     var r = WL.simulateOnce(sb, 'human', crit, { seed: 6, duration: 120, log: true });
     var spread = r.log.filter(function (e) { return e.type === 'cast' && e.spell === 'x2:shadowBolt'; });

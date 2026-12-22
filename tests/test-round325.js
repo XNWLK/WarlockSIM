@@ -43,7 +43,7 @@
     T.ok(allEmb.indexOf('demonicSacrifice') >= 0 && allEmb.length >= WL.pointNeededFor(src, 'demonicEmbrace').length, 'Needed for, the whole talent: at least what its last point is needed for', allEmb.join(','));
 
     var app = (function () { try { var x = new XMLHttpRequest(); x.open('GET', '../app/app.js', false); x.send(); return x.status === 200 || x.status === 0 ? x.responseText : ''; } catch (e) { return ''; } })();
-    if (!app) { T.ok(true, 'app.js cannot be read here (no XMLHttpRequest): skipped'); return; }
+    if (!app) { T.warn('app.js cannot be read here (no XMLHttpRequest): not checked'); return; }
     T.group('round 325: the table');
     T.ok(app.indexOf('var w = WL.buildWithoutTalent(ed.b, k);') >= 0, 'round 325b: every row is the build without the whole talent');
     T.ok(app.indexOf('need: WL.pointNeededFor(ed.b, k, true)') >= 0, 'every row is measured with its "Needed for" list (whole talent)');

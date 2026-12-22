@@ -77,7 +77,9 @@
       keys.forEach(function (k) {
         var x = J.combos[c].builds[k]; if (!x) return;
         var bad = x.rows.filter(function (r) { return r.ideal.dps < r.gen.dps - 1e-9; }), conds = [], odd = [];
-        x.rows.forEach(function (r) { (r.conds || []).forEach(function (q) { conds.push(q); if (q.dps < r.gen.dps - Math.max(0.5, 4 * Math.hypot(q.se, r.gen.se))) odd.push(r.id + ' ' + q.dps + ' < ' + r.gen.dps); }); });
+        // Round 383: the error of a value from 2 chunks is itself a guess; it counts as at least the generic one's spread at that many chunks.
+        var seOf = function (q, g) { return Math.max(q.se, g.se * Math.sqrt((g.n || 1) / (q.n || 1))); };
+        x.rows.forEach(function (r) { (r.conds || []).forEach(function (q) { conds.push(q); if (q.dps < r.gen.dps - Math.max(0.5, 4 * Math.hypot(seOf(q, r.gen), r.gen.se))) odd.push(r.id + ' ' + q.dps + ' < ' + r.gen.dps); }); });
         T.ok(!bad.length && !odd.length, c + ' ' + k + ': ideal is never below generic beyond the noise (' + x.rows.length + ' rows) ' + odd.join('; '));
         var s = L.order(x.rows, 'gen').map(function (r) { return r.id; }).join();
         T.ok(s === x.rows.map(function (r) { return r.id; }).join(), c + ' ' + k + ': best to worst');

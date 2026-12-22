@@ -411,6 +411,32 @@
     if (ev.key === 'Escape' && popName) { NEWUI.pop(null); ev.preventDefault(); }
   });
 
+  // ---------- focus after a redraw (round 383) ----------
+  // Many buttons redraw the list they sit in (pins, +4 races, the item lists, Put it on); the browser then drops the focus to
+  // <body>. If a click lost it this way, the same button of the new list gets it back, else its heir (HEIR), else the row it
+  // was in, else the selected row. The page never scrolls for it; a focus that something else set stays.
+  var FKEYS = ['data-pin', 'data-races', 'data-race', 'data-gpick', 'data-gepick', 'data-gfav', 'data-ngwear', 'data-vswear', 'data-gowear', 'data-gslot', 'data-gact', 'data-rk', 'data-id'];
+  var HEIR = { 'data-ngwear': function (v) { return ['data-gitem', v.split(':')[1]]; },          // "on" now: the item itself
+    'data-gact': function (v) { return v === 'off' ? ['data-gact', 'equip'] : v === 'unenchant' ? ['data-gact', 'enchant'] : null; } };
+  function shown(n) { return !!(n && n.isConnected && n.getClientRects().length && getComputedStyle(n).visibility !== 'hidden'); }
+  function near(box, key, val, y) {             // the shown element with that mark, the one closest to where the button was
+    return slice(box.querySelectorAll('[' + key + '="' + CSS.escape(val) + '"]')).filter(shown).map(function (n) { return { n: n, d: Math.abs(n.getBoundingClientRect().top - y) }; })
+      .sort(function (a, z) { return a.d - z.d; }).map(function (x) { return x.n; })[0] || null;
+  }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target && ev.target.closest && ev.target.closest('button, [tabindex]'); if (!b || document.activeElement !== b) return;
+    var key = FKEYS.filter(function (k) { return b.hasAttribute(k); })[0]; if (!key) return;
+    var val = b.getAttribute(key), y = b.getBoundingClientRect().top, row = b.closest('tr[data-id]'), rid = row && row.getAttribute('data-id'), ids = [];
+    for (var n = b.parentElement; n; n = n.parentElement) if (n.id) ids.push(n.id);
+    setTimeout(function () {
+      if (shown(b) || (document.activeElement && document.activeElement !== document.body)) return;
+      var h = HEIR[key] && HEIR[key](val), to = null;
+      ids.forEach(function (id) { var box = !to && $(id); if (box) to = near(box, key, val, y) || (h && near(box, h[0], h[1], y)); });
+      if (!to && ids.indexOf('buildPanel') >= 0) to = (rid && near($('buildPanel'), 'data-id', rid, y)) || document.querySelector('#results tr.row.sel');
+      if (to) to.focus({ preventScroll: true });
+    }, 0);
+  }, true);
+
   // ---------- the two init phases ----------
   NEWUI._init = function (api) {                // the bridge at the top of app/app.js, once
     if (NEWUI.phase !== 'load') { note('init', 'the bridge ran twice'); return; }

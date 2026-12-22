@@ -19,7 +19,7 @@
   function pot(r) { return times(r, 'consumable', /Spellblasting/); }
   function pi(r) { return times(r, 'buff', /Power Infusion/); }
   function atBoom(t, r) { var b = boomOf(r); return t != null && b != null && t <= b + 1e-6 && b - t <= 3 + 1e-6; }
-  var DOOMERS = [['demo_pact_succ_sb', 'shadowBolt'], ['demo_pact_fire', 'searingPain'], ['destro_incin_succ', 'incinerate'], ['destro_incin_ds', 'incinerate']];
+  var DOOMERS = [['demo_pact_succ_sb', 'shadowBoltMax'], ['demo_pact_fire', 'searingPain'], ['destro_incin_succ', 'incinerate'], ['destro_incin_ds', 'incinerate']];
 
   T.run('round 305: the cooldown waits for Doom unless that costs it a use', function () {
     T.group('180 s: potion and Blood Fury right before the first filler cast, and again');

@@ -259,7 +259,7 @@
     var topD = keys.length ? r.bySpell[keys[0]].dmg : 0;
     return { n: all.length, html: keys.slice(0, n || keys.length).map(function (k) {
       var x = r.bySpell[k];
-      return '<tr data-spell="' + esc(k) + '"' + (hlMatch(k) ? ' class="hl"' : '') + '><td class="nm" title="' + esc(api.spellName(k)) + '">' + api.icon(api.iconKeyOf(k), api.spellName(k), '', api.spellTipByKey(k)) + ' ' + esc(api.spellName(k)) + '</td>' +
+      return '<tr data-spell="' + esc(k) + '"' + (hlMatch(k) ? ' class="hl"' : '') + '><td class="nm" title="' + esc(api.spellName(k)) + '">' + api.icon(api.iconKeyOf(k), api.spellName(k), '', api.spellTipByKey(k)) + ' ' + esc(api.rankedName ? api.rankedName(k, b) : api.spellName(k)) + '</td>' +
         '<td class="bar"><span class="dkbar"><i style="width:' + (topD ? 100 * x.dmg / topD : 0).toFixed(1) + '%;background:' + api.schoolColor(k, b) + '"></i></span></td>' +
         '<td class="n">' + fmt(total ? 100 * x.dmg / total : 0, 1) + '%</td><td class="n">' + fmt(x.dmg / dur, 1) + '</td></tr>';
     }).join('') };

@@ -147,35 +147,21 @@ WL.applySettings = function (c, o) {
   ['fight', 'gear', 'options'].forEach(function (sec) {
     Object.keys(o[sec] || {}).forEach(function (k) { if (k in c[sec]) c[sec][k] = o[sec][k]; else if (WL.RETIRED_SETTINGS.indexOf(sec + '.' + k) < 0) unknown.push(sec + '.' + k); });
   });
-  // Round 288 (user: "yes do it as one package."): a code made before the channel-end delay existed has no
-  // fight.channelEndDelayMs; it gets the new default (150 ms), not 0 and not whatever the page had.
-  if (o.fight && !('channelEndDelayMs' in o.fight) && c.fight && WL.DEFAULT_CONFIG) c.fight.channelEndDelayMs = WL.DEFAULT_CONFIG.fight.channelEndDelayMs;
-  // Round 291 (user: "yes add the clip reaction with a setting to turn it off?"): a code made before the clip reaction existed
-  // has no fight.clipReaction; it gets the new default (on), not whatever the page had. (Such a code's results change: before
-  // round 291 a clip came exactly on the tick.)
-  if (o.fight && !('clipReaction' in o.fight) && c.fight && WL.DEFAULT_CONFIG) c.fight.clipReaction = WL.DEFAULT_CONFIG.fight.clipReaction;
-  // Round 315: a code from before the seconds variation was made with the % one; it keeps that, whatever the page had.
-  if (o.fight && !('durationVarMode' in o.fight) && c.fight) c.fight.durationVarMode = 'pct';
-  // Round 377: a code from before the Time of day setting was made by day.
-  if (o.fight && !('timeOfDay' in o.fight) && c.fight) c.fight.timeOfDay = 'day';
-  // Round 318: a code from before the leech factor gets its default (1: the full heal, as before round 318), not whatever
-  // the page had.
-  if (o.fight && !('leechFactor' in o.fight) && c.fight && WL.DEFAULT_CONFIG) c.fight.leechFactor = WL.DEFAULT_CONFIG.fight.leechFactor;
-  // Round 330 [A141]: a code from before Demon Armor gets its default (on: Warlocks keep it up), not whatever the page had.
-  if (o.fight && !('demonArmor' in o.fight) && c.fight && WL.DEFAULT_CONFIG) c.fight.demonArmor = WL.DEFAULT_CONFIG.fight.demonArmor;
-  // Round 330 [A139]: a code from before the Imp's Fire Shield gets its defaults (off, a hit every 3 s), not whatever the
-  // page had — such a code was made without the shield.
-  if (o.fight && c.fight && WL.DEFAULT_CONFIG) ['fireShield', 'tankHitEvery'].forEach(function (k) { if (!(k in o.fight)) c.fight[k] = WL.DEFAULT_CONFIG.fight[k]; });
+  // Round 383: one rule for every code from before a setting existed: a fight or options key that is missing from the code gets
+  // its default (data/config.js), not whatever the page had — so a code opens the same on every page. (Rounds 288–377 had this
+  // rule key by key, for some keys only.) The defaults such a code gets are the settings' ones of today, e.g. a channel-end
+  // delay of 150 ms (round 288) and the clip reaction on (round 291). A code without the whole section leaves it as it is.
+  // Not by this rule:
+  //   fight.durationVarMode: 'pct' — a code from before the seconds variation was made with the % one (round 315);
+  //   itemSummons: on (below); resModel: the page's (below).
+  ['fight', 'options'].forEach(function (sec) {
+    var D = WL.DEFAULT_CONFIG && WL.DEFAULT_CONFIG[sec];
+    if (!D || !o[sec] || !c[sec]) return;
+    Object.keys(D).forEach(function (k) { if (!(k in o[sec])) c[sec][k] = sec + '.' + k === 'fight.durationVarMode' ? 'pct' : JSON.parse(JSON.stringify(D[k])); });
+  });
   // Round 342 (user: "calculate the dps without the pet"; picked "Off by default, can turn on"): a code from before Count item
   // summons counted the items' summoned creatures (Book of the Dead, Zarla's Snack Pouch, Cannonball Runner): it opens with it on.
   c.itemSummons = typeof o.itemSummons === 'boolean' ? o.itemSummons : true;
-  if (o.fight && !('soulHarvestEvery' in o.fight) && c.fight && WL.DEFAULT_CONFIG) c.fight.soulHarvestEvery = WL.DEFAULT_CONFIG.fight.soulHarvestEvery;
-  // Round 331 [A146]: a code from before Your distance to the boss gets its default (0: right at the boss, every spell reaches),
-  // not whatever the page had — such a code was made with the boss always in range.
-  if (o.fight && !('distance' in o.fight) && c.fight && WL.DEFAULT_CONFIG) c.fight.distance = WL.DEFAULT_CONFIG.fight.distance;
-  // Round 330e [A142]: a code from before the demon's health gets the demon settings' defaults (no damage to it, no autocasts).
-  if (o.fight && !('petDmgTaken' in o.fight) && c.fight && WL.DEFAULT_CONFIG)
-    ['petDmgTaken', 'petResummon', 'petTaunt', 'petSacrificeBelow', 'petTaintedBlood', 'petSpellLock', 'petDevourPerMin', 'petSoothingKiss'].forEach(function (k) { c.fight[k] = WL.DEFAULT_CONFIG.fight[k]; });
   [['buffs', 'buffs'], ['debuffs', 'debuffs'], ['cons', 'consumables']].forEach(function (p) {
     var list = (o[p[0]] || []).map(function (k) { return WL.RENAMED_SETTINGS[p[0] + '.' + k] || k; }), tgt = c[p[1]] || {};   // round 237
     Object.keys(tgt).forEach(function (k) { tgt[k].on = list.indexOf(k) >= 0; });

@@ -17,10 +17,11 @@
     T.group('every built-in build, 2 and 3 targets');
     WL.BUILDS.forEach(function (b) {
       var own = WL.expandGroups(b);
-      T.ok(own.indexOf('lifeTapNeed') >= 0 && own.indexOf('multiDot') < 0, b.short + ': has Life Tap when needed and does not place multi-DoT itself');
+      var at = b.key === 'demo_pact_succ_sb' ? 'shadowBoltMax' : 'lifeTapNeed';   // round 383: Shadow Demo has no Life Tap action: above its first filler
+      T.ok(own.indexOf(at) >= 0 && own.indexOf('multiDot') < 0, b.short + ': has Life Tap when needed and does not place multi-DoT itself');
       [2, 3].forEach(function (t) {
         var r = eff(b, t, true);
-        T.eq(r.indexOf('multiDot') + 1, r.indexOf('lifeTapNeed'), b.short + ', ' + t + ' targets: multi-DoT right above Life Tap when needed', r.join(' > '));
+        T.eq(r.indexOf('multiDot') + 1, r.indexOf(at), b.short + ', ' + t + ' targets: multi-DoT right above ' + at, r.join(' > '));
         T.eq(without(r).join(','), own.join(','), b.short + ', ' + t + ' targets: the rest of the order unchanged');
         var fi = r.map(function (a) { var A = WL.actionOf(a, b); return !!(A && (A.filler || A.preFiller)); }).indexOf(true);
         T.ok(r.indexOf('multiDot') < fi, b.short + ', ' + t + ' targets: still above the filler');

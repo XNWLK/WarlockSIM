@@ -149,6 +149,16 @@ WL.RETIRED_BUILDS = [
   },
 ];
 
+// Round 383: Shadow Demo as it was until v288 — Shadow Bolt at the highest rank only, "Life Tap when needed" (not in Bane of Doom's
+// last 15 s) — for the tests that need a build which taps, or a filler of one rank. A fresh copy each time.
+WL.oldShadowDemo = function () {
+  var b = JSON.parse(JSON.stringify(WL.BUILDS.filter(function (x) { return x.key === 'demo_pact_succ_sb'; })[0]));
+  delete b.ranks;
+  b.rotation = ['curseOfElements', 'deathCoilFinisher', 'bane', 'searingPainBrand', 'corruption', 'lifeTapNeed', 'activateTrinket', 'shadowBolt'];
+  b.actWhen = { lifeTapNeed: { t: 'any', c: [{ t: 'dot', spell: 'baneOfDoom', op: '<=', v: 0 }, { t: 'dot', spell: 'baneOfDoom', op: '>=', v: 15 }] } };
+  b.params = { searingPainBrand: { sec: 3 }, lifeTapNeed: { pct: 80, sec: 45 } };
+  return b;
+};
 WL.findBuild = function (key) {
   return WL.BUILDS.concat(WL.RETIRED_BUILDS).filter(function (b) { return b.key === key; })[0];
 };

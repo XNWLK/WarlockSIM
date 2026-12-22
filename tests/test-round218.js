@@ -5,7 +5,7 @@
     var SD = WL.BUILDS.filter(function (b) { return b.key === 'demo_pact_succ_sb'; })[0];
     T.group('Shadow Demo');
     T.ok(SD && SD.rotation.indexOf('immolate') < 0, 'Shadow Demo: no Immolate in the priority');
-    T.eq(SD.rotation.filter(function (a) { return a !== 'activateTrinket'; }).join(), 'curseOfElements,deathCoilFinisher,bane,searingPainBrand,corruption,lifeTapNeed,shadowBolt', 'Shadow Demo: the rest of the priority unchanged (round 219: Activate trinket left out of the check; round 316: Curse of the Elements first)');
+    T.eq(SD.rotation.filter(function (a) { return a !== 'activateTrinket'; }).join(), 'curseOfElements,deathCoilFinisher,bane,searingPainBrand,corruption,shadowBoltMax,shadowBolt', 'Shadow Demo: the rest of the priority (round 219: Activate trinket left out of the check; round 316: Curse of the Elements first; round 383: two ranks of Shadow Bolt, no Life Tap action)');
     T.ok(WL.BUILDS.filter(function (b) { return b.key !== 'demo_pact_succ_sb'; }).every(function (b) { return b.rotation.indexOf('immolate') >= 0 || b.key === 'wrack_ds'; }),
       'the other Immolate builds keep it');
     T.group('Wrack DS boots');
@@ -19,7 +19,7 @@
     T.ok(M && M.name === "Master's Belt of Shadow Wrath" && M.slot === 'waist' && M.stats.shadowSp === 30 && Object.keys(M.stats).length === 1 && M.from === 'World drop',
       "Master's Belt: the +30 Shadow Wrath roll, a world drop");
     T.eq(W.waist, 10255, "Wrack DS waist: Master's Belt of Shadow Wrath (user)");
-    if (!WL.ITEM_TIPS) { T.ok(true, 'item tooltips not loaded on this page'); return; }
+    if (!WL.ITEM_TIPS) { T.warn('item tooltips not loaded on this page: not checked'); return; }
     var t = WL.ITEM_TIPS[10247];
     T.ok(t && /\+30 Shadow Spell Damage/.test(t) && /56 Armor/.test(t) && /Requires Level 58/.test(t), "Master's Boots tooltip shows the Shadow Wrath roll");
     T.ok(/\+30 Shadow Spell Damage/.test(WL.ITEM_TIPS[10255] || '') && /45 Armor/.test(WL.ITEM_TIPS[10255]), "Master's Belt tooltip shows the Shadow Wrath roll");

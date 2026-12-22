@@ -5,7 +5,7 @@
 // we can go back to it if we need to"; then "dont need it as a setting, just somewhere in the md".
 //  * engine/sim.js aoeTick: the one roll needs the tick's FIRST LANDED hit (the first target that did not miss) not to
 //    crit, and the tick not to have taken the charge. A tick that misses every target rolls nothing.
-//  * Rounds 250–252 rolled when ANY landed hit of the tick did not crit; MECHANICS.md (Revelation, "Old rule") keeps it.
+//  * Rounds 250–252 rolled when ANY landed hit of the tick did not crit; docs/07_MECHANICS_HISTORY.md (local notes) keeps it.
 // The hit, crit and proc random streams are replaced by scripted ones (WL.makeRng spied for the three stream seeds), so
 // every tick's targets miss / land / crit in a set pattern, and each call of the proc stream is one trigger roll (with
 // only Hellfire / Rain of Fire cast and Revelation the only effect that rolls it).
@@ -65,7 +65,7 @@
       T.ok(ta.length >= 10 && allAre(ta, 'cpp'), 'every tick: target 1 crits, targets 2 and 3 land without a crit (' + ta.length + ' ticks)');
       T.eq(a.rolls, 0, 'no trigger roll at all (the first result crit)');
       T.ok(ta.every(function (tk) { return tk.lines.some(function (e) { return e.type === 'tick' && !e.crit; }); }),
-        '… though every tick had a landed hit that did not crit: the old rule (rounds 250–252, MECHANICS.md "Old rule") would have rolled ' + ta.length + ' times');
+        '… though every tick had a landed hit that did not crit: the old rule (rounds 250–252) would have rolled ' + ta.length + ' times');
 
       T.group(key + ': first target misses, the second lands without a crit');
       var b = run(rot, [MISS, LAND, LAND], [PLAIN, CRIT], 0.9999), tbk = aoeTicks(b.log, key);

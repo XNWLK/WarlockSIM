@@ -59,6 +59,12 @@
 .chleg .chrel button { font: 600 var(--fs-s)/18px var(--f-text); padding: 0 8px; }
 .chleg .chrel button[aria-pressed=true] { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
 
+/* round 383: drawn with other settings than now: a line that says so, the chart paler (as the other analytics: dock.css) */
+.chold { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0 0 7px; font-size: var(--fs-m); font-weight: 600; color: color-mix(in srgb, var(--c-crit) 75%, var(--ink)); }
+.chold[hidden] { display: none; }
+#charts.old .chgrid, #charts.old .chtables, #charts.old .chbuilds, #lenSheet.old .scroll { filter: saturate(.3); }
+#charts.old #chOut svg.chart :is(.ln, .pt, .you), #charts.old .bvbar, #charts.old .chgrid .ico { opacity: .5; }
+
 /* the chart box and the side box */
 /* on new.html app.js draws a chart at most 1500 px wide (+ the box's 20 px): on a wide screen the chart box ends there and
    the side box takes the rest (no blank band inside the chart box) */

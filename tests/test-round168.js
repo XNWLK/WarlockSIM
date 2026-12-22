@@ -8,11 +8,11 @@
     var A = WL.ACTIONS.lifeTapNeed;
     T.ok(A && JSON.stringify(A.params.map(function (p) { return p.key + p.def; })) === '["pct90","sec10"]', 'an action with a mana % and seconds left (defaults 90 / 10)');
     T.ok(WL.editorActions().indexOf('lifeTapNeed') >= 0, 'offered in the build editor');
-    WL.BUILDS.filter(function (b) { return !b.custom; }).forEach(function (b) { T.ok(b.rotation.indexOf('lifeTapNeed') >= 0 && b.rotation.indexOf('lifeTapBelow') < 0 && b.params.lifeTapNeed, b.short + ': uses it, with its own numbers'); });
+    WL.BUILDS.filter(function (b) { return !b.custom && b.key !== 'demo_pact_succ_sb'; }).forEach(function (b) { T.ok(b.rotation.indexOf('lifeTapNeed') >= 0 && b.rotation.indexOf('lifeTapBelow') < 0 && b.params.lifeTapNeed, b.short + ': uses it, with its own numbers'); });
 
     T.group('with little mana it taps; with plenty it waits');
-    var b = sheet('demo_pact_succ_sb'), plain = b;
-    var old = sheet('demo_pact_succ_sb'); old.rotation = old.rotation.map(function (a) { return a === 'lifeTapNeed' ? 'lifeTapBelow' : a; }); old.params = { lifeTapBelow: b.params.lifeTapNeed };
+    var b = WL.oldShadowDemo(), plain = b;   // round 383: the shipped one hardly ever taps
+    var old = WL.oldShadowDemo(); old.rotation = old.rotation.map(function (a) { return a === 'lifeTapNeed' ? 'lifeTapBelow' : a; }); old.params = { lifeTapBelow: b.params.lifeTapNeed };
     var r1 = WL.simulateOnce(plain, 'human', det(), { seed: 3, duration: 180, log: true }), r0 = WL.simulateOnce(old, 'human', det(), { seed: 3, duration: 180, log: true });
     T.ok(Math.abs(taps(r1) - taps(r0)) <= 2, 'default settings: about as many taps as "below 80%" (' + taps(r1) + ' vs ' + taps(r0) + ')');
     var rich = function (c) { c.buffs.innervate.on = true; c.buffs.innervate.count = 3; c.buffs.manaTide.on = true; c.consumables.demonicRune.on = true; };

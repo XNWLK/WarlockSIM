@@ -179,9 +179,9 @@
       sub = nm + ' · quick estimate (' + (w.n ? fmt(w.n) + ' fights, ' : '') + esc(raceName(w.race)) + ')' +
         (sr ? ' · <b>' + sg(w.dps - sr.dps) + '</b> vs ' + esc(s.short) : '') + (w.pos ? ' · would rank <b>#' + w.pos + '</b> of ' + w.of : '');
     } else if (A.quickRunning) {
-      sub = nm + ' · quick sim running…';
+      sub = nm + ' · quick estimate running…';
     } else {
-      sub = nm + ' · ' + (w.q && w.q.old ? 'changed since the quick sim · ' : 'no quick estimate yet · ') +
+      sub = nm + ' · ' + (w.q && w.q.old ? 'changed since the quick estimate · ' : 'no quick estimate yet · ') +
         '<button type="button" class="link" data-proxy="edQuick" title="A preview: simulates only this build (300 fights per race) with the current settings, next to the ranking\'s best build. It does not add the build">Quick estimate</button>';
     }
     return '<div class="v">' + (v == null ? '–' : f1(v)) + '<small> DPS</small></div><div class="s">' + sub + '</div>';
@@ -364,7 +364,7 @@
   }
   function simMine(asNew) {
     if (A.running) { N.toast('A sim is running: wait for it to finish, or press Stop.', 2600); return; }
-    if (A.quickRunning) { N.toast('Wait for the quick sim to finish.', 2200); return; }
+    if (A.quickRunning) { N.toast('Wait for the quick estimate to finish.', 2200); return; }
     var sv = $(asNew ? 'edSaveNew' : 'edSave'), run = $('runBtn'), ed = edState();
     if (!sv || sv.disabled) { N.toast('Fix the checks first.', 2200); revealIn('edErrs'); return; }
     if (!asNew && !ed.editing && !ed.held && draft() === null) {         // a build of the ranking, unchanged: no copy of it is added

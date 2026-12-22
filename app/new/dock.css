@@ -49,7 +49,7 @@ body.dkdrag iframe { pointer-events: none; }
    of the overflow unshrunk). */
 .dockbar .who .bname { font-family: var(--f-title); font-size: var(--fs-title); font-weight: var(--tw); letter-spacing: var(--tls); line-height: 1.15;
         color: var(--ink); min-width: 0; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; }
-.dockbar .who .dkold { flex: 0 100000 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 600 var(--fs-xs)/14px var(--f-text); color: var(--c-crit);
+.dockbar .who .dkold { flex: 0 100000 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 600 var(--fs-xs)/14px var(--f-text); color: color-mix(in srgb, var(--c-crit) 75%, var(--ink));
         border: 1px solid color-mix(in srgb, var(--c-crit) 60%, transparent); border-radius: 2px; padding: 0 4px; cursor: help; }
 .dockbar .who .dkyours { flex: none; font: 600 var(--fs-xs)/14px var(--f-text); text-transform: uppercase; letter-spacing: .05em; color: var(--accent);
         border: 1px solid var(--accent); border-radius: 2px; padding: 0 3px; }
@@ -96,7 +96,10 @@ body.dkdrag iframe { pointer-events: none; }
   .dockbody { border: 1px solid var(--line2); border-radius: 6px; margin: 4px 6px 6px; box-shadow: inset 0 1px 3px color-mix(in srgb, #000 18%, transparent); }
 }
 .dkhost { min-width: 0; }
-.dock.old .dkhost { opacity: .6; transition: opacity .2s; }       /* results from before a settings change (index.html: #results.old) */
+/* results from before a settings change (as #results.old): the colours go, the pictures and bars fade, the text stays readable (round 383) */
+.dock.old .dkhost > * { filter: saturate(.3); }
+.dock.old .dkhost :is(.ico, .ico2, .gbico, svg, .pbar, td.bar > *) { opacity: .5; }
+.dock.old .dkhost svg svg, .dock.old .dkhost svg .ico { opacity: 1; }
 .dkempty { color: var(--muted); font-size: var(--fs-m); padding: 14px 4px; }
 .dock .stack { display: grid; gap: 7px; min-width: 0; align-content: start; }
 .dockbody .box { padding-top: 7px; min-width: 0; }

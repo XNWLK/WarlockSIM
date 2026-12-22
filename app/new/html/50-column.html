@@ -40,7 +40,7 @@
         <button type="button" id="resetStats" class="resetbtn" title="Reset gear values, race, the crit option and Engineering to the defaults. Buffs, consumables and fight settings (the tabs below) are not touched.">Reset to defaults</button>
       </div>
       <div class="totbar">
-        <label class="c" for="t_race">Race <select id="t_race"></select></label>
+        <label class="c" for="t_race" title="Only changes the stats shown here. The ranking has its own choice: Rank for, above the list.">Race <select id="t_race" aria-describedby="raceNote"></select></label><span class="meta racenote" id="raceNote">only for the stats shown here, not the ranking</span>
         <label class="c" for="o_critAll"><input id="o_critAll" type="checkbox"> Sheet crit % already includes talents, racials &amp; oil</label>
         <label class="c" for="o_eng" title="Engineering unlocks the explosives and the Arcanite Dragonling in the Consumables tab. No other profession has a DPS effect for a Warlock in Forever."><input id="o_eng" type="checkbox"> Engineering (explosives, Dragonling)</label>
       </div>

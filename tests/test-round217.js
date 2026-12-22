@@ -22,7 +22,7 @@
     T.ok(Object.keys(WL.PRE_RAID_BIS).every(function (k) { return WL.PRE_RAID_BIS[k].shoulder !== 227808; }), 'no main list wears it (an upgrade only)');
     T.group('tooltips');
     var tl = WL.ITEM_TIPS && WL.ITEM_TIPS[22342], tf = WL.ITEM_TIPS && WL.ITEM_TIPS[11766];
-    if (!WL.ITEM_TIPS) { T.ok(true, 'item tooltips not loaded on this page'); return; }
+    if (!WL.ITEM_TIPS) { T.warn('item tooltips not loaded on this page: not checked'); return; }
     T.ok(tl && /Shadow spells and effects by up to <span>34/.test(tl) && /78 Armor/.test(tl), 'Leggings of Torment tooltip');
     T.ok(tf && /\+21 Shadow Spell Damage/.test(tf) && /of Shadow Wrath/.test(tf), 'Flameweave Cuffs tooltip shows the Shadow Wrath roll');
   });

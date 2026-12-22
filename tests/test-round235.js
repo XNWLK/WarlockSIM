@@ -50,7 +50,7 @@
     T.group('the chance follows the cast time');
     var cs = wear(det()), obs = 0, exp = 0, flat = 0;
     for (var i = 0; i < 60; i++) {
-      var f = WL.simulateOnce(sheet('demo_pact_succ_sb'), 'human', cs, { seed: 100 + i, duration: 180 });
+      var f = WL.simulateOnce(WL.oldShadowDemo(), 'human', cs, { seed: 100 + i, duration: 180 });
       Object.keys(f.bySpell).forEach(function (k) {
         var b = f.bySpell[k];
         if (k === 'trinket:17780') { obs += b.casts; return; }

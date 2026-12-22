@@ -9,7 +9,7 @@
 //    build's ranks (the Nightfall rank on a row that needs Shadow Trance), and the import reads them back into build.ranks.
 (function () {
   var ENGINE = ['id', 'rank', 'base', 'coef', 'tickBase', 'tickCoef', 'tickEvery', 'duration', 'cast', 'cost', 'cd', 'manaBase', 'healthCost', 'effectSpell'];
-  function withRanks(key, ranks, edit) { var b = JSON.parse(JSON.stringify(WL.findBuild(key))); if (ranks) b.ranks = ranks; if (edit) edit(b); return b; }
+  function withRanks(key, ranks, edit) { var b = key === 'demo_pact_succ_sb' ? WL.oldShadowDemo() : JSON.parse(JSON.stringify(WL.findBuild(key))); if (ranks) b.ranks = ranks; if (edit) edit(b); return b; }
   function run(b, seed, c) { return WL.simulateOnce(b, 'human', c || WL.DEFAULT_CONFIG, { seed: seed || 11, duration: 600, log: true }); }
   function sig(r) { return r.dps + '|' + JSON.stringify(r.bySpell) + '|' + JSON.stringify(r.log); }
   var bookCfg = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG)); bookCfg.options.bookRanks = true;
