@@ -103,12 +103,14 @@ Click a build for:
 
 ## Notice
 
-### Copyright
-Copyright © 2026 XNWLK. All rights reserved.
+### License
+Copyright © 2026 XNWLK. This project is free software under the GNU General Public License, version 3 (GPL-3.0): you may
+use, change and share it, and a version you share must come under the same license, with its source code. The full text
+is in [LICENSE](LICENSE). It comes without any warranty.
 
-This repository has no open-source license. You may view it and fork it on GitHub as GitHub's Terms of Service
-allow. Copying, modifying, redistributing or reusing the code or documentation elsewhere requires the author's
-permission — ask by opening an issue.
+The license covers Xn's own work only: the code and the documentation. Blizzard's icons, names, tooltip text and game
+data, and the data gathered from Wowhead (in `art/items/`, `data/`, `research/` and `tools/item-patch-*.json`), are not
+covered by it. Parts that come from another project are listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ### Fan project
 This is an unofficial fan-made tool. It is not affiliated with, endorsed by or sponsored by Blizzard Entertainment or
