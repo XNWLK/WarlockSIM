@@ -503,23 +503,17 @@ window.WL = window.WL || {};
     // cast-time spell when its cast completes (pushback can push it out), an instant when it is cast — a projectile then
     // lands with the bonus even after the buff is gone. A channel: its cost when it starts inside the buff, each tick that
     // comes while the buff is up (assumption). DoT ticks never (round 80: "Eureka! no longer benefits periodic effects").
-    // [A31][A93] Its +10% is a talent-style spell modifier (spell 1259821: "Modifies Damage/Healing Done" + "Modifies
-    // Periodic Damage/Healing Done"), so it ADDS to the spell's own modifier group (op0 for hits, op22 for ticks) instead
-    // of multiplying on top (round 43, A68): factor = (1 + group + 10%) / (1 + group).
+    // [A31][A93] Its +10% MULTIPLIES with everything (round 392, combat logs: 274 of 274 Wrack ticks, 11 of 11 Immolate hits;
+    // rounds 43–391 added it to the spell's talent group).
     function eurekaAt(key, t) { if (EUREKA === null) return false; var k = SPELLS[key].kind; return k !== 'utility' && k !== 'dot' && BU.eureka > t + EPS; }   // not curses, not DoTs ("non-periodic damaging abilities", live tooltip)
-    function eurekaMult(key, periodic) {
-      var e = table[key], g = e ? (periodic ? e.op22 : e.op0) || 0 : 0;
-      return (1 + g + EUREKA.dmgPct / 100) / (1 + g);
-    }
-    function eurekaTick(key, periodic) { return EUREKA !== null && periodic && SPELLS[key].kind === 'channel' && eurekaAt(key, S.t) ? eurekaMult(key, true) : 1; }
+    function eurekaTick(key, periodic) { return EUREKA !== null && periodic && SPELLS[key].kind === 'channel' && eurekaAt(key, S.t) ? 1 + EUREKA.dmgPct / 100 : 1; }
     // When a cast of `key` started now would finish: a channel counts from its start (its cost is paid then).
     function finishesAt(key) { return S.t + (SPELLS[key].kind === 'channel' ? 0 : S.castTime(key)); }
     // Additive spell-modifier bonus applied live (Decimation, round 43): (1 + group + pct) / (1 + group).
     function addOp0(key, pct) { var g = (table[key] && table[key].op0) || 0; return (1 + g + pct / 100) / (1 + g); }
-    // Decimation (Shadow Bolt, Searing Pain) and Eureka! on a direct hit, in ONE factor (round 390): both belong to the direct group, so
-    // they add to each other too. Rounds 43–389 used the two factors above one after the other: 1.16 / 1.10 × 1.20 / 1.10 instead of 1.26 / 1.10.
+    // Decimation (Shadow Bolt, Searing Pain) and Eureka! on a direct hit: Decimation adds to the talent group, Eureka! multiplies (round 392).
     function decApplies(key) { return K.dec && (isSB(key) || key === 'searingPain'); }
-    function op0Now(key, eureka) { var p = (decApplies(key) ? K.decDmg : 0) + (eureka ? EUREKA.dmgPct : 0); return p ? addOp0(key, p) : 1; }
+    function op0Now(key, eureka) { return (decApplies(key) ? addOp0(key, K.decDmg) : 1) * (eureka ? 1 + EUREKA.dmgPct / 100 : 1); }
     function liveMult(key, periodic) {
       var s = SPELLS[key], m = eurekaTick(key, periodic);
       var now = S.t + EPS, sch = s.school;

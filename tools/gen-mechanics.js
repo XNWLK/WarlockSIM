@@ -29,11 +29,11 @@ function table(head, rows) {
 const TALENT_NOTES = {
   improvedLifeTap: 'Life Tap gives (424 + Spirit) × 1.10 / 1.20 mana. Its health cost stays 424 + Spirit.',
   suppression: 'Adds to your hit chance. Your pet\'s spells use your hit chance too, and its melee misses less (see Pets). Also lowers all the threat you cause.',
-  improvedCorruption: 'Shortens Corruption\'s 2 s cast (instant at 5 points) and adds to Corruption\'s periodic talent group.',
+  improvedCorruption: 'Shortens Corruption\'s 2 s cast (instant at 5 points) and multiplies Corruption\'s damage, on top of Shadow Mastery.',
   grimReach: 'Only matters when "Your distance to the boss" is set (Fight & pets): your Affliction spells reach 10 / 20% farther (30 yd becomes 33 / 36 yd, Drain Life 20 yd becomes 22 / 24 yd). A spell that does not reach the boss is not cast. At the default distance (0) it changes nothing.',
   soulHarvesting: 'Only matters when "Add dies under Drain Soul every (s)" is set (Fight & pets): every that many seconds an add is about to die, and at your next free moment (not while moving) you put Drain Soul on it - one global cooldown and the mana of Drain Soul, no damage. It dies as that global cooldown ends: Soul Harvest for 10 s (a new kill restarts it). While it is up this share of your Spirit regeneration also runs inside the 5-second rule (added to Violet Meditation, at most 100%), and all of your Spirit regeneration is this much higher. MP5, Life Tap, Innervate and potions are not raised; nothing regenerates while you channel.',   // round 330 [A140]
   improvedDrains: 'Adds to the periodic talent group of Drain Life and Drain Soul (not Wrack).',
-  improvedBaneOfAgony: 'Adds to Bane of Agony\'s periodic talent group.',
+  improvedBaneOfAgony: 'Multiplies Bane of Agony\'s damage, on top of Shadow Mastery.',
   felConcentration: 'Only matters when "Take a hit every (s)" is set: chance to ignore the pushback on Drain Life, Drain Soul and Wrack.',
   amplifyCurse: 'Used with every Bane of Agony cast while its 3-minute cooldown is ready (off the global cooldown); the cooldown starts then. If that Bane of Agony misses, Amplify Curse stays up for the next one that lands. Every tick of that Bane of Agony is multiplied by 1.5 after everything else (talents, auras, curse, crit). Never used on Bane of Doom.',
   pandemic: 'Crits of Corruption, Bane of Agony, Bane of Doom, Drain Soul, Drain Life, Siphon Life and Wrack deal ×1.665 / ×1.835 / ×2.0 instead of ×1.5.',
@@ -68,7 +68,7 @@ const TALENT_NOTES = {
   bane: 'Shorter cast of Shadow Bolt, Immolate and Incinerate (first values) and of Soul Fire (second values), before haste.',
   moltenSkin: 'Lowers the damage you do to yourself (Hellfire, Demonic Rune, Goblin Sapper). Multiplies with Soul Link. Life Tap is not reduced.',
   cataclysm: 'Lowers the mana cost of every Destruction spell.',
-  aftermath: 'Adds to the direct talent group of Immolate\'s initial hit (not its burn). A landed Conflagrate dazes the target with its chance (shown and counted; nothing in the sim depends on a dazed target).',
+  aftermath: 'Multiplies Immolate\'s initial hit (not its burn), on top of Agonizing Flames. A landed Conflagrate dazes the target with its chance (shown and counted; nothing in the sim depends on a dazed target).',
   ruin: 'Crits of Destruction spells deal ×1.6 / 1.7 / 1.8 / 1.9 / 2.0 instead of ×1.5.',
   shadowburn: 'Gives the spell Shadowburn.',
   intensity: 'Only matters when "Take a hit every (s)" is set: chance to ignore the pushback on Destruction spells.',
@@ -423,12 +423,12 @@ B.examples = (function () {
   if (Math.abs(st2.mult.fire * st2.mult.all - 1) > 1e-9) throw new Error('worked example: the Destruction build has Fire auras this text does not cover');
   const im = t2.immolate, imS = SP.immolate, inc = t2.incinerate, inS = SP.incinerate;
   const agf = tv(b2, 'agonizingFlames', 'dmgPct'), aft = tv(b2, 'aftermath', 'immoInitPct'), snf = 1 + tv(b2, 'shadowAndFlame', 'schoolPct') / 100;
-  near((imS.base + imS.coef * im.sp) * (1 + (agf + aft) / 100), im.directDmg, 'Immolate hit');
+  near((imS.base + imS.coef * im.sp) * (1 + agf / 100) * (1 + aft / 100), im.directDmg, 'Immolate hit');
   near((imS.tickBase + imS.tickCoef * im.sp) * (1 + agf / 100), im.tickDmg, 'Immolate tick');
   near((inS.base + inS.coef * inc.sp) * (1 + agf / 100), inc.directDmg, 'Incinerate');
-  P('#### 8. Talents of one group add up: Immolate and Incinerate');
+  P('#### 8. Immolate and Incinerate');
   P('Build **' + b2.short + '**, Undead, default settings; Fire spell power ' + n(st2.sp) + ' + ' + st2.schoolSp.fire + ' ' + st2.oilName + ' = ' + n(im.sp) + '. No auras: this build has no Demonology points.');
-  P('- Immolate\'s hit: (' + imS.base + ' + ' + imS.coef + ' × ' + n(im.sp) + ') × (1 + ' + agf + '% Agonizing Flames + ' + aft + '% Aftermath) = ' + n(imS.base + imS.coef * im.sp) + ' × ' + (1 + (agf + aft) / 100).toFixed(2) + ' = **' + n(im.directDmg) + '**. The two talents add to 60%; they do not multiply to 65%.');
+  P('- Immolate\'s hit: (' + imS.base + ' + ' + imS.coef + ' × ' + n(im.sp) + ') × (1 + ' + agf + '% Agonizing Flames) × (1 + ' + aft + '% Aftermath) = ' + n(imS.base + imS.coef * im.sp) + ' × ' + ((1 + agf / 100) * (1 + aft / 100)).toFixed(2) + ' = **' + n(im.directDmg) + '**. The two talents multiply (measured in combat logs).');
   P('- Immolate\'s burn, per tick: (' + imS.tickBase + ' + ' + imS.tickCoef + ' × ' + n(im.sp) + ') × (1 + ' + agf + '% Agonizing Flames) = **' + n(im.tickDmg) + '**; ' + im.ticks + ' ticks.');
   P('- Incinerate: (' + inS.base + ' + ' + inS.coef + ' × ' + n(inc.sp) + ') × ' + (1 + agf / 100).toFixed(2) + ' Agonizing Flames = ' + n(inc.directDmg) + '; × ' + (1 + inS.immolateBonusPct / 100).toFixed(2) + ' with Immolate on the boss × ' + coe.toFixed(2) + ' curse × ' + snf.toFixed(2) + ' Shadow and Flame (after a Shadowburn) = **' +
     n(inc.directDmg * (1 + inS.immolateBonusPct / 100) * coe * snf) + '**; a crit (' + n(inc.critPct, 2) + '%) deals × ' + n(inc.critMult, 3) + '.');

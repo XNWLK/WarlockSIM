@@ -7,16 +7,16 @@
   function src(u) { try { var x = new XMLHttpRequest(); x.open('GET', u, false); x.send(); return x.status === 200 || x.status === 0 ? x.responseText : ''; } catch (e) { return ''; } }
   var dotsOnly = function (b) { b.rotation = ['corruption', 'baneOfAgony']; b.rules = []; b.groups = {}; delete b.timeline; return b; };
 
-  T.run('round 390: Eureka! and Decimation add', function () {
-    // The same fights (seed) with Eureka!'s damage on and off: its hits differ by (1 + group + Decimation + Eureka!) / (1 + group + Decimation).
+  T.run('round 390, changed by round 392: Eureka! multiplies, Decimation does not get in its way', function () {
+    // The same fights (seed) with Eureka!'s damage on and off: its hits differ by × (1 + Eureka!) (round 390: it added).
     var b = sheet('demo_pact_succ_sb'), R = WL.RACES.gnome, cd = R.racials.filter(function (x) { return x.dmgPct && x.effect === 'cooldown'; })[0], c = conf(b, function (x) { x.fight.duration = 60; }); if (!cd || !cd.dmgPct) { T.warn('Eureka! not found', ''); return; }
-    var st = WL.computeStats(b, 'gnome', c), tab = WL.buildSpellTable(b, st, c), g = tab.shadowBoltMax.op0, dec = WL.talentValue(b, 'decimation', 'dmgPct') / 100, e = cd.dmgPct / 100;
+    var st = WL.computeStats(b, 'gnome', c), tab = WL.buildSpellTable(b, st, c), e = cd.dmgPct / 100;
     var hits = function () { return WL.simulateOnce(b, 'gnome', c, { seed: 7, duration: 60, log: true }).log.filter(function (x) { return x.type === 'hit' && /^shadowBolt/.test(x.spell); }); };
     var on = hits(), was = cd.dmgPct; cd.dmgPct = 1e-9; var off; try { off = hits(); } finally { cd.dmgPct = was; }
-    var want = (1 + g + dec + e) / (1 + g + dec), n = 0, bad = 0;
+    var want = 1 + e, n = 0, bad = 0;
     T.eq(on.length, off.length, 'the same casts');
     on.forEach(function (h, i) { var q = h.dmg / off[i].dmg; if (Math.abs(q - 1) < 1e-6) return; n++; if (Math.abs(q - want) > 0.003) bad++; });
-    T.ok(n > 0 && !bad, n + ' Shadow Bolts under Eureka!: each × ' + want.toFixed(4) + ' (× ' + ((1 + g + e) / (1 + g)).toFixed(4) + ' before)');
+    T.ok(n > 0 && !bad, n + ' Shadow Bolts under Eureka!: each × ' + want.toFixed(4));
   });
 
   T.run('round 390: eight items with an effect of their own', function () {

@@ -5,10 +5,12 @@ What each version added or changed, newest first. Version = the version of the
 
 ## v295
 
-**Two Affliction corrections, measured in raid combat logs. Wrack DS gains a few DPS; the other builds stay within 1 DPS.**
+**Four damage corrections, measured in raid combat logs. Wrack DS gains about 2 DPS in a 3 minute fight (up to 10 in short ones), both Incinerate builds about 1.5; the order of the builds stays.**
 
 - **Improved Corruption and Improved Bane of Agony multiply with Shadow Mastery** (they were added up): with all of them maxed, Corruption and Bane of Agony ticks deal 0.8% more.
 - **Bane of Agony: only the base damage grows from tick to tick.** The part from spell power is the same in every tick. A full Bane deals the same damage as before; one that ends early deals more.
+- **Aftermath multiplies with Agonizing Flames** on Immolate's first hit (they were added up): × 1.65 instead of × 1.60 with both maxed.
+- **Gnome: Eureka!'s 10% multiplies with your talents** instead of adding to them: up to +1 DPS.
 - "Show the maths" and MECHANICS follow the new rules.
 
 ## v294

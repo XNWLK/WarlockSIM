@@ -226,10 +226,11 @@ together inside their group, and the group is applied once.
 
 | Group | Talents in it |
 |---|---|
-| Direct (hits) | Shadow Mastery (Shadow spells) · Agonizing Flames (Destruction spells except Hellfire) · Aftermath (Immolate's hit) · Decimation (Shadow Bolt and Searing Pain, at any boss health) · Eureka! (+10% for a cast that finishes while it is up) |
-| Periodic (DoT and channel ticks) | Shadow Mastery (Shadow spells) · Agonizing Flames (Destruction spells except Hellfire) · Improved Drains (Drain Life and Drain Soul) · Eureka! (+10%, channel ticks while it is up) |
+| Direct (hits) | Shadow Mastery (Shadow spells) · Agonizing Flames (Destruction spells except Hellfire) · Decimation (Shadow Bolt and Searing Pain, at any boss health) |
+| Periodic (DoT and channel ticks) | Shadow Mastery (Shadow spells) · Agonizing Flames (Destruction spells except Hellfire) · Improved Drains (Drain Life and Drain Soul) |
 
-**Improved Corruption and Improved Bane of Agony multiply** with their group (measured in combat logs). Example: Corruption
+**Improved Corruption, Improved Bane of Agony, Aftermath (Immolate's hit) and the Gnome's Eureka! multiply** with their group
+(measured in combat logs). Example: Corruption
 with 5/5 Improved Corruption and 5/5 Shadow Mastery gets 1.10 × 1.10 = × 1.21, not × (1 + 10% + 10%) = × 1.20.
 
 **Auras: each one multiplies.** Effects that say "increases your Shadow damage" or "damage taken":
@@ -325,9 +326,9 @@ The examples use the build **Shadow Demo** as an Undead in its Phase 1 BiS gear 
 #### 7. Life Tap
 424 + 206.8 Spirit = **630.8 mana** for 424 + 206.8 Spirit = 630.8 health (Improved Life Tap raises only the mana) and one global cooldown (this build has no Improved Life Tap; with 2/2 it would be 757).
 
-#### 8. Talents of one group add up: Immolate and Incinerate
+#### 8. Immolate and Incinerate
 Build **Incinerate Pandemic**, Undead, default settings; Fire spell power 728 + 64 Major Firestone + Wizard Oil = 792. No auras: this build has no Demonology points.
-- Immolate's hit: (146 + 0.2 × 792) × (1 + 10% Agonizing Flames + 50% Aftermath) = 304.4 × 1.60 = **487**. The two talents add to 60%; they do not multiply to 65%.
+- Immolate's hit: (146 + 0.2 × 792) × (1 + 10% Agonizing Flames) × (1 + 50% Aftermath) = 304.4 × 1.65 = **502.3**. The two talents multiply (measured in combat logs).
 - Immolate's burn, per tick: (52 + 0.13 × 792) × (1 + 10% Agonizing Flames) = **170.5**; 5 ticks.
 - Incinerate: (217 + 0.714 × 792) × 1.10 Agonizing Flames = 860.7; × 1.25 with Immolate on the boss × 1.10 curse × 1.20 Shadow and Flame (after a Shadowburn) = **1,420.2**; a crit (20.97%) deals × 2.
 
@@ -435,11 +436,11 @@ Every talent of the three trees. "Talent group" and "aura" are explained in sect
 |---|---|---|---|
 | Improved Life Tap | 2 | Life Tap mana +10 / 20% | Life Tap gives (424 + Spirit) × 1.10 / 1.20 mana. Its health cost stays 424 + Spirit. |
 | Suppression | 5 | hit +1 / 2 / 3 / 4 / 5%; threat −4 / 8 / 12 / 16 / 20% | Adds to your hit chance. Your pet's spells use your hit chance too, and its melee misses less (see Pets). Also lowers all the threat you cause. |
-| Improved Corruption | 5 | Corruption cast −0.4 / 0.8 / 1.2 / 1.6 / 2 s; Corruption damage +2 / 4 / 6 / 8 / 10% | Shortens Corruption's 2 s cast (instant at 5 points) and adds to Corruption's periodic talent group. |
+| Improved Corruption | 5 | Corruption cast −0.4 / 0.8 / 1.2 / 1.6 / 2 s; Corruption damage +2 / 4 / 6 / 8 / 10% | Shortens Corruption's 2 s cast (instant at 5 points) and multiplies Corruption's damage, on top of Shadow Mastery. |
 | Grim Reach | 2 | range +10 / 20% | Only matters when "Your distance to the boss" is set (Fight & pets): your Affliction spells reach 10 / 20% farther (30 yd becomes 33 / 36 yd, Drain Life 20 yd becomes 22 / 24 yd). A spell that does not reach the boss is not cast. At the default distance (0) it changes nothing. |
 | Soul Harvesting | 2 | Spirit regeneration while casting 50 / 100%; Spirit regeneration +50 / 100%; Soul Harvest 10 / 10 s | Only matters when "Add dies under Drain Soul every (s)" is set (Fight & pets): every that many seconds an add is about to die, and at your next free moment (not while moving) you put Drain Soul on it - one global cooldown and the mana of Drain Soul, no damage. It dies as that global cooldown ends: Soul Harvest for 10 s (a new kill restarts it). While it is up this share of your Spirit regeneration also runs inside the 5-second rule (added to Violet Meditation, at most 100%), and all of your Spirit regeneration is this much higher. MP5, Life Tap, Innervate and potions are not raised; nothing regenerates while you channel. |
 | Improved Drains | 3 | drain damage +7 / 13 / 20% | Adds to the periodic talent group of Drain Life and Drain Soul (not Wrack). |
-| Improved Bane of Agony | 2 | Bane of Agony damage +5 / 10% | Adds to Bane of Agony's periodic talent group. |
+| Improved Bane of Agony | 2 | Bane of Agony damage +5 / 10% | Multiplies Bane of Agony's damage, on top of Shadow Mastery. |
 | Fel Concentration | 3 | pushback ignored 23 / 47 / 70% | Only matters when "Take a hit every (s)" is set: chance to ignore the pushback on Drain Life, Drain Soul and Wrack. |
 | Amplify Curse | 1 | Bane of Agony +50% | Used with every Bane of Agony cast while its 3-minute cooldown is ready (off the global cooldown); the cooldown starts then. If that Bane of Agony misses, Amplify Curse stays up for the next one that lands. Every tick of that Bane of Agony is multiplied by 1.5 after everything else (talents, auras, curse, crit). Never used on Bane of Doom. |
 | Pandemic | 3 | crit bonus +33 / 67 / 100% | Crits of Corruption, Bane of Agony, Bane of Doom, Drain Soul, Drain Life, Siphon Life and Wrack deal ×1.665 / ×1.835 / ×2.0 instead of ×1.5. |
@@ -488,7 +489,7 @@ Every talent of the three trees. "Talent group" and "aura" are explained in sect
 | Bane | 5 | cast −0.1 / 0.2 / 0.3 / 0.4 / 0.5 s; Soul Fire cast −0.4 / 0.8 / 1.2 / 1.6 / 2 s | Shorter cast of Shadow Bolt, Immolate and Incinerate (first values) and of Soul Fire (second values), before haste. |
 | Molten Skin | 5 | damage to yourself −2 / 4 / 6 / 8 / 10% | Lowers the damage you do to yourself (Hellfire, Demonic Rune, Goblin Sapper). Multiplies with Soul Link. Life Tap is not reduced. |
 | Cataclysm | 3 | mana cost −3 / 6 / 10% | Lowers the mana cost of every Destruction spell. |
-| Aftermath | 5 | Immolate hit +10 / 20 / 30 / 40 / 50%; daze chance 20 / 40 / 60 / 80 / 100%; daze slow 50 / 50 / 50 / 50 / 50%; daze 5 / 5 / 5 / 5 / 5 s | Adds to the direct talent group of Immolate's initial hit (not its burn). A landed Conflagrate dazes the target with its chance (shown and counted; nothing in the sim depends on a dazed target). |
+| Aftermath | 5 | Immolate hit +10 / 20 / 30 / 40 / 50%; daze chance 20 / 40 / 60 / 80 / 100%; daze slow 50 / 50 / 50 / 50 / 50%; daze 5 / 5 / 5 / 5 / 5 s | Multiplies Immolate's initial hit (not its burn), on top of Agonizing Flames. A landed Conflagrate dazes the target with its chance (shown and counted; nothing in the sim depends on a dazed target). |
 | Ruin | 5 | crit bonus +20 / 40 / 60 / 80 / 100% | Crits of Destruction spells deal ×1.6 / 1.7 / 1.8 / 1.9 / 2.0 instead of ×1.5. |
 | Shadowburn | 1 | — | Gives the spell Shadowburn. |
 | Intensity | 3 | pushback ignored 23 / 47 / 70% | Only matters when "Take a hit every (s)" is set: chance to ignore the pushback on Destruction spells. |
@@ -667,7 +668,7 @@ racials, so you can read off what each race adds.
 | The Human Spirit (Human) | Spirit × 1.10. |
 | Ruthless (Human) | +1% spell crit. |
 | Expansive Mind (Gnome) | Maximum mana +5%, times Fel Vitality (an official armory sheet: 4,318 × 1.15 × 1.05 = 5,214). |
-| Eureka! (Gnome) | 2 min cooldown, 8 s. Every damaging spell that finishes while it is up costs 10% less mana and deals +10%, added to its talent group (section 3): a spell with a cast time when the cast is complete, an instant when it is cast. A cast that is still going when the 8 s end gets nothing. A channel costs 10% less when it starts inside the 8 s, and each of its ticks that comes while Eureka! is up gets +10%. DoT ticks get nothing. The sim starts Eureka! right before a direct spell or channel of at least 1.4 s, under the default cooldown setting only when that cast is a filler of the priority (section 15, When cooldowns are used). |
+| Eureka! (Gnome) | 2 min cooldown, 8 s. Every damaging spell that finishes while it is up costs 10% less mana and deals 10% more, on top of its talents (section 3): a spell with a cast time when the cast is complete, an instant when it is cast. A cast that is still going when the 8 s end gets nothing. A channel costs 10% less when it starts inside the 8 s, and each of its ticks that comes while Eureka! is up gets +10%. DoT ticks get nothing. The sim starts Eureka! right before a direct spell or channel of at least 1.4 s, under the default cooldown setting only when that cast is a filler of the priority (section 15, When cooldowns are used). |
 | Command (Orc) | Your demon deals 5% more damage: its spells, its melee and the Demonic Brand bonus. |
 | Blood Fury (Orc) | 2 min cooldown, 15 s: your spell power × 1.10, the Shadow-only and Fire-only part too (a public combat-log study). That also raises what your demon gets from you, the Demonic Brand hit (its Shadow spell power as a whole), and a Bane of Doom that explodes while it is up. |
 | Berserking (Troll) | 3 min cooldown, 15 s: 10% haste. Shortens casts and the global cooldown, and (since 2026-12-15) your demon's Firebolt casts and swing intervals (section 7). |
