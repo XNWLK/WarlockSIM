@@ -3,6 +3,34 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v294
+
+**A full check of the whole sim: fights, item data, gear tools, charts and codes. Everything it found is fixed. The builds' DPS and order stay as they were (0.3 DPS at most, Gnome).**
+
+Gear tools (numbers shown on the page; the fights were right):
+- **Shadow and Fire spell power were undervalued for the demon builds** in the item list, "Weights say", "What should I get next?" and the Pawn scale. For Shadow Demo, 1 Shadow spell power counts as 0.92 spell power now, 0.75 before; its estimates miss the real fights by 0.7 DPS on average instead of 3.2.
+- **"Weights say" knows the hit cap, Spell Pierce's 1% cut, and the Life Tap bonus of 5 Demonheart pieces.** Procs and on-use effects it leaves out are marked in Compare too.
+- **Weapon enchants are valued per build:** Revelation is worth almost nothing to Wrack DS, but was listed with 24 spell power.
+- **Area bonuses count in the item list:** Rune of Perfection's extra Spell Pierce, the seals' and Wisdom of Ursol's mana.
+- **95 unique items were missing their "Unique" mark**, so the tools could put on two. The Alliance / Horde filter now knows the Premier pieces.
+
+Page:
+- **Loading a preset, code or undo over your own gear now really brings the gear list back.** Before, "Default" could keep the old items.
+- **"DPS by Intellect" now includes the crit Intellect gives**; its line was far too flat. "At your value" uses each build's own list.
+- **Your own copy of a build** opens the gear tools in the right list, and a built-in build's code keeps its list.
+- **Gear codes keep random suffixes:** "of Fiery Wrath" no longer turns into "of Shadow Wrath".
+- **Casts per minute** no longer count weapon procs, and count your casts on extra targets.
+- **Buff tiles:** Stamina counts for Undead.
+- **Mana tab:** the labels under "Mana and health" are readable again; one long value had squeezed them to a word per line.
+
+Fights:
+- **Gnome:** Eureka! and Decimation add up instead of multiplying (−0.3 DPS for Shadow Demo, −0.2 for Fire Demo).
+- **Your demon gets your temporary hit and crit** (Eye of the Beast, Weakness Analyzer).
+- **Gnome: Eureka!'s and Cataclysm's mana savings add up** (20% together, 19% before).
+- **Several enemies:** bombs and area trinkets hit all of them, and Rain of Fire's cast can trigger Prism of Duality on each.
+- **Eight more items do what their tooltip says:** Spire of Hakkar, Farraki Kris, Searing Dagger, Gigaflux Reactivator, Cloak of Fire, Energy Cloak, Robes of Insight and Eluvi'tor.
+- **Small ones:** item procs use your temporary crit, Demonic Brand gets Shadow-only trinket spell power, a demon out of mana wakes up as soon as Life Tap refills it, and custom timelines no longer cut a channel inside its global cooldown.
+
 ## v293
 
 - **Gear builder, Compare: "Weights say" no longer counts Intellect's crit twice.** The change on your sheet already has the crit that Intellect gives, and so does the Intellect weight, so items with Intellect looked too good: +30 Intellect was valued at 13.4 DPS for Shadow Demo instead of 7.4 (the fights: 8.5). The fights beside it, the stat weights, the item list and all DPS results were right all along.

@@ -221,7 +221,8 @@ WL.encodeBuild = function (b) {
   if (b.groups && Object.keys(b.groups).length) o.groups = b.groups;
   if (b.vars && Object.keys(b.vars).length) o.vars = b.vars;
   if (b.actWhen && Object.keys(b.actWhen).length) o.aw = b.actWhen;                                                   // round 166
-  if (b.gearOf) o.g = b.gearOf;                                                                                        // round 281: whose Pre-BiS gear list
+  var G = !b.gearOf && !b.custom && b.key && WL.gearListsFor && WL.gearListsFor('p1Bis');
+  if (b.gearOf || (G && G[b.key])) o.g = b.gearOf || b.key;                                                                                        // round 281: whose Pre-BiS gear list; round 390: a built-in build's own code names its own list
   var rk = WL.cleanRanks(b.ranks); if (rk) o.rk = rk;                                                                  // round 317: spell ranks
   return WL.BUILD_CODE_PREFIX + btoa(unescape(encodeURIComponent(JSON.stringify(o))));
 };

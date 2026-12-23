@@ -768,6 +768,8 @@
   function preBisKey() {
     var ctx = gbValCtx(), k = ctx ? ctx.b.key : gbValKey, G = listGear(cfg.gearMode);   // round 248: the lists of the gear mode
     if (G[k]) return k;
+    var own = WL.BUILDS.filter(function (b) { return b.key === k; })[0];   // round 390: a copy wears the list of the build it came from (as WL.cfgFor)
+    if (own && own.gearOf && G[own.gearOf]) return own.gearOf;
     var first = WL.BUILDS.filter(function (b) { return G[b.key]; })[0];
     return first ? first.key : '_common';
   }
@@ -779,19 +781,24 @@
   function preBisShow(force) {
     if (!listMode(cfg)) return;                            // round 248: Realistic or Max Pre-BiS
     var k = preBisKey();
-    if (!force && k === preBisShown && preBisShownMode === cfg.gearMode && gb().on) return;
+    // Round 390: … and it really holds that list: a preset, code or undo with a list gear mode can come in over your own gear, which the
+    // builder then kept (and the next Sim! took for a change of yours: Custom).
+    if (!force && k === preBisShown && preBisShownMode === cfg.gearMode && preBisHeld()) return;
     preBisShown = k; preBisShownMode = cfg.gearMode;
     cfg.gearBuilder = { on: true, slots: preBisSlots(k, cfg.gearMode), enchants: preBisEnchants(k, cfg.gearMode), manual: {} };   // round 213: with its enchants
     gbSel = null; gbCmp = null; gbSync();
+  }
+  // Does the gear builder hold the list shown, unchanged?
+  function preBisHeld() {
+    var g = gb(), ids = function (sl) { var o = {}; Object.keys(sl || {}).sort().forEach(function (k) { var e = sl[k]; if (e) o[k] = e.custom ? 'c:' + JSON.stringify(e.custom) : e.id; }); return JSON.stringify(o); };
+    return g.on && ids(g.slots) === ids(preBisSlots(preBisShown)) && ids(g.enchants) === ids(preBisEnchants(preBisShown)) &&   // round 213: its enchants too
+      !Object.keys(g.manual || {}).some(function (k) { return +g.manual[k]; });
   }
   // A change in the gear builder or the Stats panel while Pre-BiS is on: from now on it is your own gear (Custom), for
   // every build, starting from what you see.
   function preBisCheck() {
     if (!listMode(cfg) || !preBisShown) return;            // round 248: Realistic or Max Pre-BiS
-    var g = gb(), ids = function (sl) { var o = {}; Object.keys(sl || {}).sort().forEach(function (k) { var e = sl[k]; if (e) o[k] = e.custom ? 'c:' + JSON.stringify(e.custom) : e.id; }); return JSON.stringify(o); };
-    var same = g.on && ids(g.slots) === ids(preBisSlots(preBisShown)) && ids(g.enchants) === ids(preBisEnchants(preBisShown)) &&   // round 213: its enchants too
-      !Object.keys(g.manual || {}).some(function (k) { return +g.manual[k]; });
-    if (same) return;
+    if (preBisHeld()) return;
     var b = WL.BUILDS.filter(function (x) { return x.key === preBisShown; })[0];
     var nm = listName(cfg.gearMode);
     cfg.gearMode = null; preBisShown = null; preBisShownMode = null; gbFromList = true;
@@ -891,7 +898,7 @@
   }
   function readSettings() {
     gbTakeTyped();                                        // gear builder on: a sheet value you changed = your addition
-    numFields.forEach(function (f) { var v = parseFloat($(f[0]).value); if (isFinite(v)) cfg[f[1]][f[2]] = v; });
+    numFields.forEach(function (f) { var v = parseFloat($(f[0]).value); if (isFinite(v)) cfg[f[1]][f[2]] = f[0] === 'duration' ? Math.min(3600, v) : v; });   // 3600: the limit of codes and links too (round 390)
     boxFields.forEach(function (f) { cfg[f[1]][f[2]] = $(f[0]).checked; });
     var chx = { hit: {}, crit: {} };                                      // cheat mode (round 166)
     Array.prototype.forEach.call(document.querySelectorAll('#cheatList input[data-cheat]'), function (i) { if (i.checked) chx[i.getAttribute('data-cheat')][i.getAttribute('data-ck')] = true; });
@@ -1529,7 +1536,7 @@
   var TR_NAMES = {};
   function auraInfo(k) {
     if (AURAS[k]) return AURAS[k];
-    var tr = /^tr:(trinket\d|offHand)$/.exec(k); if (tr) return [(TR_NAMES[tr[1]] || 'Trinket') + (tr[1] === 'offHand' ? ' (on-use off hand)' : ' (on-use trinket)'), '', 'you'];   // round 265: Book of the Dead
+    var tr = /^tr:(trinket\d|offHand|mainHand|chest|back|head)$/.exec(k); if (tr) return [(TR_NAMES[tr[1]] || 'Trinket') + (/^trinket/.test(tr[1]) ? ' (on-use trinket)' : ' (on-use ' + WL.gearSlot(tr[1]).name.toLowerCase() + ')'), '', 'you'];   // round 265: Book of the Dead
     var xt = /^dot(\d):(\w+)$/.exec(k);
     if (xt) { var base = AURAS['dot:' + xt[2]]; return [(base ? base[0] : spellName(xt[2])) + ' (target ' + xt[1] + ')', base ? base[1] : xt[2], 'extra']; }
     var xd = /^deb(\d):(\w+)$/.exec(k);                              // CoE / ISB on an extra target (round 39)
@@ -1952,8 +1959,7 @@
       }).join('') + '</tbody></table></div></div>';
     // the headline numbers (round 177): DPS, threat, casts per minute, time spent Life Tapping (a Warlock is never out of mana
     // in the sim: it taps — so that is the mana number that tells)
-    var casts = Object.keys(r.bySpell).filter(function (k) { return !/^(pet:|item:|x\d:)/.test(k) && k !== 'touchOfTheGrave' && k !== 'pet:brand'; })
-      .reduce(function (n, k) { return n + (r.bySpell[k].casts || 0); }, 0), apm = dur > 0 ? casts / dur * 60 : 0;
+    var casts = WL.ownCasts(r), apm = dur > 0 ? casts / dur * 60 : 0;
     // Round 183 (user): the damage split — your pet's share of the total (its attacks, spells and Demonic Brand's bonus hits)
     var petDmg = Object.keys(r.bySpell).filter(function (k) { return baseKey(k).indexOf('pet:') === 0; }).reduce(function (n, k) { return n + (r.bySpell[k].dmg || 0); }, 0);
     var petPct = total > 0 ? 100 * petDmg / total : 0;
@@ -2284,7 +2290,7 @@
         (eq != null ? ' <span class="meta">= ' + eq.toFixed(2) + ' SP</span>' : '') + (pm ? ' <span class="meta">' + pm + '</span>' : '') + '</span>';
     }).join('') + '</div>' +
       '<div class="btnrow"><button type="button" class="resetbtn" data-pawn="' + esc(r.build.key) + '" title="Copies these weights as a Pawn scale (spell power = 1; hit, crit and haste per rating point), to paste into the Pawn addon">Copy as Pawn scale</button></div>' +
-      '<p class="meta">Computed on ' + (bestRow(r.build.key) && bestRow(r.build.key).race === w.race ? 'the build\'s best race' : esc(WL.RACES[w.race].name) + ' (the race you rank for)') + ' with ' + fmt(runCfg.fight.weightIterations) + ' fights per stat' + (w.batches > 1 ? ', ' + w.batches + ' runs of them with new fights (± = 95%)' : '') + ' (common random numbers). ' +
+      '<p class="meta">Computed on ' + (bestRow(r.build.key) && bestRow(r.build.key).race === w.race ? 'the build\'s best race' : esc(WL.RACES[w.race].name) + (w.race === myRace ? ' (the race you rank for)' : ' (its race in that run)')) + ' with ' + fmt(runCfg.fight.weightIterations) + ' fights per stat' + (w.batches > 1 ? ', ' + w.batches + ' runs of them with new fights (± = 95%)' : '') + ' (common random numbers). ' +
       'The table shows hit / crit / haste / Int as spell power: "1% hit = 12 SP" means 1% hit adds as much DPS as 12 spell power. ' +
       'Hit counts only up to the cap: close to it, the weight is measured over the hit that still fits. ' +   // round 382
       'Spell Pierce is measured the same way (+' + fmt((runCfg.weightDeltas || {}).pierce || 20) + ' in real fights): it only adds bonus damage to direct hits once the resistance is below 0, and none while its share is under 1% (5 Spell Pierce or fewer past 0), so its worth per point is not even.</p></div>';   // round 336 (was: "not confirmed yet", from before rounds 210–249)
@@ -2600,7 +2606,8 @@
       (wA && wB ? STATS.filter(function (s) { return wA.w[s.k] != null && wB.w[s.k] != null; }).map(function (s) {   // round 211: a weight not chosen is left out
         var ea = s.k === 'sp' ? wA.w.sp.toFixed(2) + ' DPS' : (wA.w[s.k] / wA.w.sp).toFixed(1) + ' SP', eb = s.k === 'sp' ? wB.w.sp.toFixed(2) + ' DPS' : (wB.w[s.k] / wB.w.sp).toFixed(1) + ' SP';
         return row('Weight of ' + s.unit, ea, eb);
-      }).join('') : '') + '</tbody></table></div><p class="meta">Same gear, buffs and consumables for both: the differences come from talents, race, pet and weapon stone.' +
+      }).join('') : '') + '</tbody></table></div><p class="meta">' + (listMode(runCfg || cfg) ? 'Same buffs and consumables for both; each build wears its own gear list, so the gear can differ too. The other differences come from talents, race, pet and weapon stone.'   // round 390
+        : 'Same gear, buffs and consumables for both: the differences come from talents, race, pet and weapon stone.') +
       (wA && wB ? ' Stat weights are measured on each build\'s best race.' : '') + '</p></div>';
 
     // ---- damage per source ----
@@ -4215,6 +4222,12 @@
   }
   // Round 383: what a chart was drawn with — the settings and its builds (one picked, or all) — to say when it is out of date.
   // '' = up to date, 'set' = the settings changed, 'default' = drawn with the default settings, not yours, 'builds' = its builds changed.
+  // One stat of the sheet set to x. Round 390: the sheet's crit holds Intellect / 60, so it moves with Intellect (as the stat weight and an
+  // item with Intellect do); before, the Intellect chart left the crit out and drew too flat a line.
+  function chStatSet(c, k, x) {
+    if (k === 'int') c.gear.critPct = (+c.gear.critPct || 0) + (x - (+c.gear.int || 0)) * c.combat.critPerInt;
+    c.gear[k] = x;
+  }
   function chSig(pick) { return { set: JSON.stringify(snapNoCut(cfg)), pick: pick || '', builds: chSigBuilds(pick) }; }
   function chSigBuilds(pick) { return WL.BUILDS.filter(function (b) { return !pick || b.key === pick; }).map(function (b) { return JSON.stringify(b); }).sort().join(); }
   function chartOld(C) {
@@ -4246,10 +4259,10 @@
     var n = scale ? cfg.fight.iterations : Math.min(cfg.fight.iterations, CH_FIGHTS), jobs = [], done = 0, t0 = performance.now();   // Build Scaling: lines lie close together, so the full number of fights
     xs.forEach(function (x, xi) {
       var c = JSON.parse(JSON.stringify(cfg));
-      if (kind === 'len') c.fight.duration = x; else if (scale) { Object.assign(c.gear, scaleGear(x, SC)); c.gearMode = null; } else c.gear[st.k] = x;   // round 211: Build Scaling = its own gear levels, not the Pre-BiS lists
+      if (kind === 'len') c.fight.duration = x; else if (scale) { Object.assign(c.gear, scaleGear(x, SC)); c.gearMode = null; } else chStatSet(c, st.k, x);   // round 211: Build Scaling = its own gear levels, not the Pre-BiS lists
       series.forEach(function (s, si) {
         var cs = c;                                         // round 211: Pre-BiS — the stat set in this build's own list
-        if (!scale && kind !== 'len' && listMode(c)) { cs = JSON.parse(JSON.stringify(WL.cfgFor(s.b, c))); cs.gear[st.k] = x; }   // round 248: + Max Pre-BiS
+        if (!scale && kind !== 'len' && listMode(c)) { cs = JSON.parse(JSON.stringify(WL.cfgFor(s.b, cfg))); s.cur = +cs.gear[st.k] || 0; chStatSet(cs, st.k, x); }   // round 248: + Max Pre-BiS
         if (races) races.forEach(function (rk) { jobs.push({ kind: 'weight', build: s.b, race: rk, cfg: cs, n: n, stat: null, si: si, xi: xi }); });   // round 188: every race
         else jobs.push({ kind: 'weight', build: s.b, race: s.race, cfg: cs, n: n, stat: null, si: si, xi: xi });
       });
@@ -4344,20 +4357,21 @@
       (sc && C.sc.race === 'best' ? 'Every build is drawn with its best race at each level (all five simulated): ' + raceSeg.join('; ') + '. ' : 'Every build is drawn with the race it is listed with. ') +
       (sc && C.you != null ? 'The dashed line is your gear: about level ' + fmt(C.you, 1) + ' (' + scaleYouText(C.sc) + '). ' : '') +
       (rel ? 'Each line is a build\'s DPS as a % of the best build at that level. ' : '') +
-      (C.noCur ? scaleStepText(C.sc) + ' ' + (cross.length ? cross.join('; ') + '. ' : S.length > 1 ? 'No line clearly crosses another. ' : '') + (S.length > 1 ? 'Lines closer than about 0.4% can swap places by chance. ' : '') : 'The dashed line is your current ' + (len ? 'fight length' : 'value') + '. ') + (rel ? '' : 'The DPS axis ' + (lo > 0 ? 'does not start at 0.' : 'starts at 0.')) +
+      (C.noCur ? scaleStepText(C.sc) + ' ' + (cross.length ? cross.join('; ') + '. ' : S.length > 1 ? 'No line clearly crosses another. ' : '') + (S.length > 1 ? 'Lines closer than about 0.4% can swap places by chance. ' : '') : 'The dashed line is your current ' + (len ? 'fight length' : 'value') + (!len && S.some(function (s) { return s.cur != null; }) ? ' (the list shown; each build\'s own can differ, "at your value" uses its own)' : '') + '. ') + (rel ? '' : 'The DPS axis ' + (lo > 0 ? 'does not start at 0.' : 'starts at 0.')) +
       (!$('chBuild').value && WL.BUILDS.length > CH_MAX ? ' Only the best ' + CH_MAX + ' builds are drawn.' : '');
     var legend = S.length > 1 ? '<div class="chlegend">' + S.slice().sort(function (a, z) { return z.y[ci] - a.y[ci]; }).map(function (s) {
       return '<span class="it"><i style="background:var(--s' + s.slot + ')"></i>' + esc(s.b.short) + ' <span class="meta">' + esc(raceName(s)) + '</span></span>'; }).join('') + '</div>' : '';
     if (sc && C.series.length > 1) legend = '<div class="chrel" role="group" aria-label="Show">Show <button type="button" data-chrel="0" aria-pressed="' + !rel + '">DPS</button><button type="button" data-chrel="1" aria-pressed="' + rel + '">% of the best build</button></div>' + legend;
     var table = '<details class="chtable"' + (S.length <= 2 ? ' open' : '') + '><summary>Table of values</summary><div class="scroll"><table><thead><tr><th>Build</th>' +
       C.xs.map(function (x) { return '<th class="n' + (x === C.cur && !C.noCur ? ' curcol' : '') + '"' + (sc ? ' title="' + esc(scaleText(x, false, C.sc)) + '"' : '') + '>' + (sc ? 'Level ' : '') + fmt(x, x % 1 ? 1 : 0) + unit + '</th>'; }).join('') +
-      (len ? '' : sc ? '<th class="n" title="DPS at the top level compared with level 1">Level 1 → ' + C.xs[C.xs.length - 1] + '</th>' : '<th class="n" title="The DPS gained per point between your value and the next point of the chart">DPS per 1' + (unit || '') + ' at your value</th>') + '</tr></thead><tbody>' +
+      (len ? '' : sc ? '<th class="n" title="DPS at the top level compared with level 1">Level 1 → ' + C.xs[C.xs.length - 1] + '</th>' : '<th class="n" title="The DPS gained per point between your value (each build\'s own when it wears its own list) and the next point of the chart">DPS per 1' + (unit || '') + ' at your value</th>') + '</tr></thead><tbody>' +
       S.slice().sort(function (a, z) { return z.y[ci] - a.y[ci]; }).map(function (s) {
-        var slope = near >= 0 && C.xs.length > 1 ? (s.y[near + 1] - s.y[near]) / (C.xs[near + 1] - C.xs[near]) : null;
+        var nb = near; if (s.cur != null && !C.noCur) for (nb = 0; nb < C.xs.length - 2 && C.xs[nb + 1] <= s.cur + 1e-9;) nb++;   // round 390: at this build's own value (its list's), not the shown list's
+        var slope = nb >= 0 && C.xs.length > 1 ? (s.y[nb + 1] - s.y[nb]) / (C.xs[nb + 1] - C.xs[nb]) : null;
         var ab = s.abs || s.y;
         return '<tr><td class="bname"><span class="sw" style="background:var(--s' + s.slot + ')"></span>' + esc(s.b.short) + ' <span class="meta">' + esc(raceName(s)) + '</span></td>' +
           C.xs.map(function (x, i) { return '<td class="n' + (x === C.cur && !C.noCur ? ' curcol' : '') + '"' + (s.raceAt ? ' title="' + esc(raceName(s, i)) + '"' : '') + '>' + fmt(s.y[i], 1) + pc + '</td>'; }).join('') +
-          (len ? '' : sc ? '<td class="n">×' + fmt(ab[ab.length - 1] / (ab[1] || 1), 2) + '</td>' : '<td class="n">' + (slope == null ? '–' : fmt(slope, slope < 1 ? 3 : 2)) + '</td>') + '</tr>';
+          (len ? '' : sc ? '<td class="n">×' + fmt(ab[ab.length - 1] / (ab[1] || 1), 2) + '</td>' : '<td class="n"' + (s.cur != null && !C.noCur ? ' title="At its own list\'s ' + fmt(s.cur, s.cur % 1 ? 1 : 0) + unit + '"' : '') + '>' + (slope == null ? '–' : fmt(slope, slope < 1 ? 3 : 2)) + '</td>') + '</tr>';
       }).join('') + '</tbody></table></div></details>';
     $('chOut').innerHTML = '<h2>' + esc(title) + (S.length === 1 ? ' · ' + esc(S[0].b.short) + ' (' + esc(raceName(S[0])) + ')' : '') + '</h2>' + legend +
       '<div class="chwrap"><svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(title) + ': line chart, values in the table below">' + g + '</svg><div class="chtip" id="chTip" hidden></div></div>' +
@@ -4412,7 +4426,7 @@
     var f = gbFilt, lv = it.ilvl || 0;
     if (f.min !== '' && lv < +f.min) return false;
     if (f.max !== '' && lv > +f.max) return false;
-    if (f.side && it.side && it.side !== f.side) return false;
+    if (f.side && (WL.nextGearSide(it) || f.side) !== f.side) return false;   // round 390: WL.nextGearSide knows the honor gear whose item data names no side
     if (f.src && (f.src.indexOf('raid:') === 0 ? it.raid !== f.src.slice(5) : it.src !== f.src)) return false;
     if (f.fav && !gbFav[id]) return false;
     if (+f.phase && (it.phase || 1) > +f.phase) return false;   // round 210: only what is in the game in that phase
@@ -4433,7 +4447,8 @@
   function gbWarn(id, it) {                              // what to know before putting it on (round 157)
     var g = gb(), w = WL.gearUniqueWarnings(g, gbSel, id, it);   // "Unique" and (round 241) a unique-equipped category, not both
     var race = myRace || ($('t_race') ? $('t_race').value : '');
-    if (it.side && race && WL.RACES[race] && WL.RACES[race].faction && WL.RACES[race].faction !== it.side) w.push(it.side + ' only: not for a ' + WL.RACES[race].name);
+    var side = WL.nextGearSide(it);   // round 390 (it.side before)
+    if (side && race && WL.RACES[race] && WL.RACES[race].faction && WL.RACES[race].faction !== side) w.push(side + ' only: not for a ' + WL.RACES[race].name);
     if (it.req > 60) w.push('Requires level ' + it.req);
     if (it.slot === 'twoHand' && WL.gearItem(g.slots.offHand)) w.push('Two-handed: your off-hand item comes off');   // round 252: it comes off (was: stops counting)
     return w;
@@ -4651,14 +4666,7 @@
     return WL.BUILDS.filter(function (b) { return weights[b.key] && mainRow(b.key); })
       .sort(function (a, z) { return (listedDps(by[z.key] || {}) || 0) - (listedDps(by[a.key] || {}) || 0); });
   }
-  function gbShareOf(key) {                               // share of the build's damage done by your own Shadow / Fire spells
-    var r = mainRow(key), by = { shadow: 0, fire: 0 }, total = 0;
-    if (r) Object.keys(r.bySpell).forEach(function (k) {
-      var dm = r.bySpell[k].dmg; if (!(dm > 0)) return; total += dm;
-      var s = WL.SPELLS[baseKey(k)]; if (s && by[s.school] != null) by[s.school] += dm;
-    });
-    return { shadow: total ? by.shadow / total : 0, fire: total ? by.fire / total : 0 };
-  }
+  function gbShareOf(key) { return WL.schoolShares(mainRow(key)) || { shadow: 0, fire: 0 }; }   // round 390: of its own Shadow and Fire damage (of ALL its damage before: too little for demon builds)
   function gbValCtx() {
     var list = gbValBuilds(); if (!list.length) return null;
     var b = list.filter(function (x) { return x.key === gbValKey; })[0] || list[0];
@@ -4677,6 +4685,11 @@
   // Round 385 (a user: why is Prism of Duality in the list when its number is lower?): '+ proc' / '+ use' beside the ≈ SP
   // of an item whose effect that number leaves out, and the line under its tooltip.
   function gbUncHtml(unc) { return unc ? '<span class="gbunc">+ ' + unc + '</span>' : ''; }
+  // Round 390: the same marks in Compare: + the new item's effect, − the worn one's (e: its slot entry), when "Weights say" leaves it out.
+  function gbCmpUnc(id, e) {
+    var wid = e && (e.id != null ? e.id : e.custom && e.custom.id), a = id != null ? WL.itemFxUncounted(id, cfg) : '', b = wid != null ? WL.itemFxUncounted(wid, cfg) : '';
+    return (a ? ' ' + gbUncHtml(a) : '') + (b ? ' <span class="gbunc">− ' + b + '</span>' : '');
+  }
   function gbUncText(unc) {
     return unc ? '+ ' + unc + ': its ' + (unc === 'proc' ? 'proc' : 'on-use effect') + ' is not counted in the ≈ SP number. The fights do count it, so it can beat an item with a higher number.' : '';
   }
@@ -4710,9 +4723,10 @@
         '<td class="n">' + gbNum(ench, k) + '</td><td class="n">' + gbNum(sets, k) + '</td><td class="n">' + gbNum(mine, k) + '</td><td class="n gbsum">' + gbNum(r.sheet[k], k) + '</td></tr>';
     }).join('');
     var all = {}; WL.GEAR_STAT_KEYS.forEach(function (k) { all[k] = r.items[k] + r.enchants[k] + r.sets[k]; });
+    var pl = WL.gearPlaceStats(g, cfg); Object.keys(pl).forEach(function (k) { all[k] += pl[k]; });   // round 390: an area's Spell Pierce / MP5
     var pp = WL.gearPrepull(g, cfg); Object.keys(pp).forEach(function (k) { all[k] += pp[k]; });   // round 300: Headmaster's Charge's Use (round 350: cfg's buffs)
     var ppT = WL.prepullFx({ gearBuilder: Object.assign({}, g, { on: true }), buffs: cfg.buffs }).map(function (p) { return 'the Use of ' + p.name; }).join(', ');
-    var tot = r.used.length && ctx ? gbValText(all, ctx, true) : '';
+    var tot = r.used.length && ctx ? gbValText(all, ctx, true, WL.gearFxWorth(g, cfg, ctx.b)) : '';   // round 390: + the effects' rough worth, as the slots show it
     return '<table class="gbtab"><thead><tr><th>Stat</th><th class="n">Naked</th><th class="n">Items</th><th class="n">Enchants</th><th class="n" title="Set bonuses of the sets you wear (round 210)">Sets</th><th class="n" title="What you typed in the Stats panel on top of your items">Yours</th>' +
       '<th class="n">' + (g.on ? 'Sheet' : 'Would be') + '</th></tr></thead><tbody>' + rows + '</tbody></table>' +
       (tot ? '<p class="meta gbtot">Your items, enchants and set bonuses together' + (ppT ? ' (with ' + esc(ppT) + ')' : '') + ': <b>' + esc(tot) + '</b>.</p>' : '') + gbSetsHtml(r.setList) +
@@ -4742,7 +4756,7 @@
       var v = ctx ? WL.gearValue(isItem ? WL.itemValueStats(x.id, x.it.stats, cfg) : x.it.stats, ctx.w, ctx.share) : null;   // round 300: with its pre-pull Use
       // Round 166: a trinket's effect, roughly; round 235: a weapon's proc; round 349: one function (WL.itemFxWorth), shared with the slots' values
       if (v && isItem && ctx.w.sp > 0) { var tw = WL.itemFxWorth(x.id, cfg); if (tw) { v.dps += tw * ctx.w.sp; v.sp = (v.sp || 0) + tw; } }
-      if (v && !isItem && WL.ENCHANT_FX && WL.ENCHANT_FX[x.id] && ctx.w.sp > 0) { var ew = WL.ENCHANT_FX[x.id].about || 0; v.dps += ew * ctx.w.sp; v.sp = (v.sp || 0) + ew; }   // round 167: a weapon enchant's effect, roughly
+      if (v && !isItem && WL.ENCHANT_FX && WL.ENCHANT_FX[x.id] && ctx.w.sp > 0) { var ew = WL.enchantAbout(x.id, ctx.b); v.dps += ew * ctx.w.sp; v.sp = (v.sp || 0) + ew; }   // round 167: a weapon enchant's effect, roughly
       return { x: x, v: v };
     }).sort(function (a, b) {
       return ((b.v ? b.v.dps : 0) - (a.v ? a.v.dps : 0)) || ((b.x.it.ilvl || 0) - (a.x.it.ilvl || 0)) || (a.x.it.name < b.x.it.name ? -1 : a.x.it.name > b.x.it.name ? 1 : 0);
@@ -4754,8 +4768,8 @@
       var it = h.x.it, st = gbStatText(it.stats), fxT = isItem && WL.TRINKET_FX && WL.TRINKET_FX[h.x.id] ? trkText(WL.TRINKET_FX[h.x.id]) : isItem && WL.ITEM_FX && WL.ITEM_FX[h.x.id] ? WL.itemFxText(WL.ITEM_FX[h.x.id], cfg) : '';   // round 209: a trinket's effect; round 235: a weapon's
       var vst = isItem ? WL.itemValueStats(h.x.id, it.stats, cfg) : it.stats;   // round 300 (round 350: cfg's buffs)
       var meta = [it.ilvl ? 'iLvl ' + it.ilvl : '', it.req ? 'Req ' + it.req : '', st || it.text || '', fxT].filter(Boolean).join(' · ');
-      var tip = it.name + (st ? '\n' + st : '') + (it.text ? '\n' + it.text : '') + (fxT ? '\n' + fxT : '') + (it.twoHand ? '\nTwo-handed weapons only' : '') + (it.from ? '\n' + it.from : '') + (it.side ? '\n' + it.side + ' only' : '') + (it.uniqueCat ? '\nUnique-Equipped: ' + it.uniqueCat + ' (' + (it.uniqueMax || 1) + ')' : it.unique ? '\nUnique' : '') +   // round 241: a unique-equipped category
-        (h.v && h.v.sp != null ? '\n' + gbValText(vst, ctx, true, isItem ? WL.itemFxWorth(h.x.id, cfg) : 0) : '');
+      var tip = it.name + (st ? '\n' + st : '') + (it.text ? '\n' + it.text : '') + (fxT ? '\n' + fxT : '') + (it.twoHand ? '\nTwo-handed weapons only' : '') + (it.from ? '\n' + it.from : '') + (WL.nextGearSide(it) ? '\n' + WL.nextGearSide(it) + ' only' : '') + (it.uniqueCat ? '\nUnique-Equipped: ' + it.uniqueCat + ' (' + (it.uniqueMax || 1) + ')' : it.unique ? '\nUnique' : '') +   // round 241: a unique-equipped category
+        (h.v && h.v.sp != null ? '\n' + gbValText(vst, ctx, true, isItem ? WL.itemFxWorth(h.x.id, cfg) : WL.enchantAbout(h.x.id, ctx.b)) : '');
       var warn = isItem ? gbWarn(h.x.id, it) : [], unc = isItem && h.v ? WL.itemFxUncounted(h.x.id, cfg) : '';   // round 385
       var side = isItem ? '<button type="button" class="gbstar' + (gbFav[h.x.id] ? ' on' : '') + '" data-gfav="' + esc(h.x.id) + '" aria-pressed="' + !!gbFav[h.x.id] + '" title="' + (gbFav[h.x.id] ? 'Remove from your favourites' : 'Add to your favourites') + '" aria-label="Favourite ' + esc(it.name) + '">★</button>' +
         '<button type="button" class="gbcmpb" data-gcmp="' + esc(h.x.id) + '" title="Compare it with what you wear in this slot (real fights for the best builds)" aria-label="Compare ' + esc(it.name) + '">⇄</button>' : '';
@@ -5297,12 +5311,12 @@
     // item's effects never counted (Jewel of the Guard Captain's +16 spell power in Forest areas) and the worn one's still did.
     var cfgs = function (b) { var c0 = JSON.parse(JSON.stringify(WL.cfgFor(b, cfg))); var g0 = c0.gearBuilder || g, x = WL.gearSwapCfg(c0, g0, s.key, entry);
       // round 389: this build's own change for "Weights say" (in a list mode its own list wears something else in the slot than the one shown)
-      return [c0, x.cfg, { delta: x.delta, prepull: x.prepull, fxSp: g0.on ? WL.gearFxWorth(x.after, c0) - WL.gearFxWorth(g0, c0) : 0 }]; };
+      return [c0, x.cfg, { delta: x.delta, prepull: x.prepull, place: x.place, fxSp: g0.on ? WL.gearFxWorth(x.after, c0, b) - WL.gearFxWorth(g0, c0, b) : 0 }]; };
     var rows = order.map(function (b) { var mr = mainRow(b.key); return { b: b, race: mr ? mr.race : (myRace || 'undead'), now: null, with: null, c: cfgs(b) }; });
     var jobs = [], done = 0, t0 = performance.now();
     rows.forEach(function (r, i) { jobs.push({ kind: 'weight', build: r.b, race: r.race, cfg: r.c[0], n: n, stat: null, i: i, side: 'now' }); jobs.push({ kind: 'weight', build: r.b, race: r.race, cfg: r.c[1], n: n, stat: null, i: i, side: 'with' }); });
     var cur = WL.gearItem(g.slots[s.key]);
-    gbCmp = { slot: s.key, item: item.name, cur: cur ? cur.name : null, delta: d, prepull: pp, fxOn: !!g.on, rows: rows, n: n, busy: 'Simulating 0 / ' + jobs.length + '…' };
+    gbCmp = { slot: s.key, item: item.name, cur: cur ? cur.name : null, unc: g.on ? gbCmpUnc(listId, g.slots[s.key]) : '', delta: d, prepull: pp, fxOn: !!g.on, rows: rows, n: n, busy: 'Simulating 0 / ' + jobs.length + '…' };
     gbCmpRunning = chartRunning = true; renderGbCmp();
     WL.SimPool.run(jobs, function (j, res) { rows[j.i][j.side] = res.dps; gbCmp.busy = 'Simulating ' + (++done) + ' / ' + jobs.length + '…'; renderGbCmp(); },
       function () { gbCmpRunning = chartRunning = false; gbCmp.busy = null; gbCmp.secs = ((performance.now() - t0) / 1000).toFixed(1); renderGbCmp(); });
@@ -5313,20 +5327,21 @@
     if (C.same) { box.innerHTML = '<p class="meta">' + esc(C.item) + ' changes none of your stats here: nothing to compare.</p>'; return; }
     var dtext = WL.GEAR_STAT_KEYS.filter(function (k) { return C.delta[k]; }).map(function (k) { return (C.delta[k] > 0 ? '+' : '') + gbNum(C.delta[k], k) + (isPctStat(k) ? '% ' : ' ') + statLabel(k).replace(/ %$/, ''); }).join(', ');
     var pp = C.prepull || {}, ppText = Object.keys(pp).filter(function (k) { return pp[k]; }).map(function (k) { return (pp[k] > 0 ? '+' : '') + pp[k] + ' ' + statLabel(k); }).join(', ');   // round 300
-    var h = '<h4>' + esc(C.item) + ' instead of ' + (C.cur ? esc(C.cur) : 'nothing') + '</h4><p class="meta">Your sheet changes by: ' + esc(dtext || 'nothing') + '.' + (ppText ? ' Use before the pull: ' + esc(ppText) + '.' : '') + '</p>';
+    var h = '<h4>' + esc(C.item) + ' instead of ' + (C.cur ? esc(C.cur) : 'nothing') + '</h4><p class="meta">' + (listMode(cfg) ? 'The sheet of the list shown changes by: ' : 'Your sheet changes by: ') + esc(dtext || 'nothing') + '.' + (listMode(cfg) ? ' Each build below swaps it into its own list.' : '') + (ppText ? ' Use before the pull: ' + esc(ppText) + '.' : '') + '</p>';
     if (C.busy) { box.innerHTML = h + '<p class="meta">' + esc(C.busy) + '</p>'; return; }
     var rows = C.rows.slice().sort(function (a, z) { return (z.with - z.now) - (a.with - a.now); });
     h += '<div class="scroll"><table class="gbcmpt"><thead><tr><th>Build</th><th>Race</th><th class="n">Now</th><th class="n">With it</th><th class="n">Change</th>' +
       '<th class="n" title="What the stat weights of the last run predict for this change (no new fights)">Weights say</th></tr></thead><tbody>' + rows.map(function (r) {
         var ch = r.with - r.now, pct = r.now ? 100 * ch / r.now : 0, w = weights[r.b.key];
-        var est = w ? WL.gearValue(WL.gearSwapValueStats(r.c[2], w.w, cfg), w.w, gbShareOf(r.b.key)).dps + (r.c[2].fxSp && w.w.sp > 0 ? r.c[2].fxSp * w.w.sp : 0) : null;   // round 349: + the effects' rough worth
+        var vs = w ? WL.gearSwapValueStats(r.c[2], w.w, r.c[0], { build: r.b, race: r.race }) : null;   // round 390: + the hit cap, Spell Pierce's curve
+        var est = w && !vs.hitUnknown ? WL.gearValue(vs, w.w, gbShareOf(r.b.key)).dps + (r.c[2].fxSp && w.w.sp > 0 ? r.c[2].fxSp * w.w.sp : 0) : null;   // round 349: + the effects' rough worth
         return '<tr><td>' + esc(r.b.short) + '</td><td>' + esc(WL.RACES[r.race].name) + '</td><td class="n">' + fmt(r.now, 1) + '</td><td class="n">' + fmt(r.with, 1) + '</td>' +
           '<td class="n" style="color:var(' + (ch >= 0 ? '--good' : '--bad') + ')">' + (ch >= 0 ? '+' : '') + fmt(ch, 1) + ' (' + (pct >= 0 ? '+' : '') + pct.toFixed(2) + '%)</td>' +
-          '<td class="n meta">' + (est == null ? '–' : (est >= 0 ? '+' : '') + fmt(est, 1)) + '</td></tr>';
+          '<td class="n meta">' + (est == null ? '–' : (est >= 0 ? '+' : '') + fmt(est, 1) + (C.unc || '')) + '</td></tr>';
       }).join('') + '</tbody></table></div>' +
       '<p class="meta">' + fmt(C.n) + ' fights per build and side, the same fights on both sides, with your current settings (' + C.secs + ' s). Each build with the race it is listed with. ' +
       (C.fxOn ? 'Both sides wear their items, so trinket, weapon and set effects count in the fights. ' : 'The gear builder is off: neither side has item effects, only the stat change. ') +   // round 349
-      'The weights column is a quick estimate from the last run\'s stat weights (item effects at a rough spell-power worth); Spirit, Stamina and MP5 are not in it.</p>';
+      'The weights column is a quick estimate from the last run\'s stat weights (item effects at a rough spell-power worth): stats without a weight are not in it, and a – means it cannot tell (hit lost from over the cap). Close to the hit cap, losing hit costs more than the weight says.' + (C.unc ? ' + / − proc or use: an effect of the new / the worn item that it leaves out; the fights count it.' : '') + '</p>';
     box.innerHTML = h;
   }
 

@@ -54,7 +54,7 @@ WL.buildSpellTable =function (build, stats, cfg) {
 
     // Mana cost. Cataclysm: Destruction spells. [talent text]
     e.cost = s.cost || 0;
-    if (s.tree === 'destruction' && tv('cataclysm')) e.cost *= 1 - tv('cataclysm', 'costRedPct') / 100;
+    if (s.tree === 'destruction' && tv('cataclysm')) { e.costRed = tv('cataclysm', 'costRedPct') / 100; e.cost *= 1 - e.costRed; }   // costRed: Eureka!'s 10% adds to it (round 390)
 
     // Spell power for this spell's school.
     e.sp = stats.sp + (stats.schoolSp[s.school] || 0);

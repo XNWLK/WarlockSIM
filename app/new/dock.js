@@ -194,8 +194,7 @@
     var b0 = base ? null : api.baseRow(b.key), add = b0 ? r.dps - b0.dps : null;
     var ic = base ? '<span class="norace" title="No race: Human base stats, no racials (baseline)">–</span>' : api.icon('race_' + r.race, raceName(r));
     var dur = durOf(r), sp = schools(r), petPct = sp.tot > 0 ? 100 * sp.pet / sp.tot : 0;
-    var casts = Object.keys(r.bySpell).filter(function (k) { return !/^(pet:|item:|x\d:)/.test(k) && k !== 'touchOfTheGrave' && k !== 'pet:brand'; })
-      .reduce(function (n, k) { return n + (r.bySpell[k].casts || 0); }, 0), apm = dur > 0 ? casts / dur * 60 : 0;
+    var casts = WL.ownCasts(r), apm = dur > 0 ? casts / dur * 60 : 0;
     var lo = r.dpsMin, hi = r.dpsMax, pos = function (v) { return hi > lo ? Math.max(0, Math.min(100, 100 * (v - lo) / (hi - lo))) : 50; };
     var sd = r.dpsSd || 0, exP = r.execPct != null ? r.execPct : (F.executePct != null ? F.executePct : 35);
     var cell = function (label, body, tip) { return '<div' + (tip ? ' title="' + esc(tip) + '"' : '') + '><span class="kl">' + label + '</span>' + body + '</div>'; };

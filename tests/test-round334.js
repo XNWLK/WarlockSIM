@@ -76,9 +76,9 @@
   // the game-data spell fixes; Fire Demo Decayer's Drape): the BiS page 1120.1 / 1094.7 / 1066.4 / 1052.2 Gnome / 1102 (were 1118.4 /
   // 1093.3 / 1063.3 / 1048.7 / 1101.1), the shipped results the same
   // 2026-12-22 (round 383: Shadow Demo's two ranks of Shadow Bolt): the BiS page 1187.2 (was 1120.1), the shipped results the same
-  // 2026-12-22 (round 388: Arcanum of Rapidity on both Incinerate heads, Prism of Duality 2.6 a minute): 1190.5 / 1095.7 / 1068.5 / 1054.6 Undead / 1102
-  var PAGE = { demo_pact_succ_sb: ['orc', 1190.5], demo_pact_fire: ['orc', 1095.7], destro_incin_succ: ['orc', 1068.5], destro_incin_ds: ['undead', 1054.6], wrack_ds: ['orc', 1102] };
-  var PAGE_BIS = { demo_pact_succ_sb: ['orc', 1190.5], demo_pact_fire: ['orc', 1095.7], destro_incin_succ: ['orc', 1068.5], destro_incin_ds: ['undead', 1054.6], wrack_ds: ['orc', 1102] };
+  // 2026-12-22 (round 388: Arcanum of Rapidity on both Incinerate heads, Prism of Duality 2.6 a minute): 1190.5 / 1095.7 / 1068.5 / 1054.6 Undead / 1102; 2026-12-23 (round 390, the audit): 1190.7 / 1095.8 / 1068.6 / 1054.6 / 1102
+  var PAGE = { demo_pact_succ_sb: ['orc', 1190.7], demo_pact_fire: ['orc', 1095.8], destro_incin_succ: ['orc', 1068.6], destro_incin_ds: ['undead', 1054.6], wrack_ds: ['orc', 1102] };
+  var PAGE_BIS = { demo_pact_succ_sb: ['orc', 1190.7], demo_pact_fire: ['orc', 1095.8], destro_incin_succ: ['orc', 1068.6], destro_incin_ds: ['undead', 1054.6], wrack_ds: ['orc', 1102] };
 
   T.run('round 334: Phase 1 BiS lists and gear', function () {
     var P = WL.P1_BIS, PE = WL.P1_BIS_ENCHANTS, G = WL.P1_BIS_GEAR;

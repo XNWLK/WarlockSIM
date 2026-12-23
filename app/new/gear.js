@@ -42,6 +42,7 @@
     var vs = $('gbValFor'), c = A.cfg, G = (WL.gearListsFor && WL.gearListsFor(c.gearMode)) || WL.PRE_BIS_GEAR || {};
     if (!vs || vs.disabled || !vs.value) return '';
     var b = (WL.BUILDS || []).filter(function (x) { return x.key === vs.value; })[0];
+    if (!G[vs.value] && b && b.gearOf && G[b.gearOf]) return ((WL.BUILDS || []).filter(function (x) { return x.key === b.gearOf; })[0] || b).short;   // round 390: a copy's list (app.js preBisKey)
     if (!G[vs.value]) b = (WL.BUILDS || []).filter(function (x) { return G[x.key]; })[0];
     return b ? b.short : '';
   }

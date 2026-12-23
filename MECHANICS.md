@@ -200,7 +200,7 @@ crit chance = sheet crit
 - Option "Sheet crit % already includes talents, racials & oil": then Malevolence, the Firestone or oil crit, Ruthless and
   your race's Intellect are not added again. Raid buffs, consumables and the two spell-specific talents still are.
 
-**Agility** does nothing: your demon crits with its own crit and your gear's crit (section 7), so the sim has no Agility.
+**Agility** does nothing: your demon crits with your spell crit (section 7), so the sim has no Agility.
 
 **Haste** = gear + consumables + Spellstone 2%. Berserking and the world buff (15%, since 2026-12-15) are applied on top,
 each as a factor of its own (section 1); they are not part of the haste % on the sheet.
@@ -289,7 +289,7 @@ The examples use the build **Shadow Demo** as an Undead in its Phase 1 BiS gear 
 - Spell power: 451 gear + 150 Flask of Supreme Power + 35 Greater Arcane Elixir + 28 Baked Salmon / Lobster Stew + 24 Wizard Oil + 60 Demonic Knowledge = **748**; Shadow spells: + 90 gear + 21 Major Spellstone + 40 Elixir of Shadow Power = **899**
 - Hit: 83 base against a level-63 boss + 1 Suppression + 14.9 gear = **98.9%**
 - Crit: 11.62 sheet + 1.3 from 78 Intellect above the sheet ÷ 60 + 3 Moonkin / Feral aura + 2 Elixir of the Mongoose − 0.03 from the Undead's −2 Intellect ÷ 60 = **17.89%**
-- Haste: **3%** (Major Spellstone + Wizard Oil).
+- Haste: 1 gear + 2 Major Spellstone = **3%**.
 
 #### 2. Shadow Bolt (highest rank, Rank 9)
 1. Base hit: 251 + 0.857 × 899 = 1,021.4
@@ -386,7 +386,7 @@ tooltip says 246 to 274). A spell's "family" decides which talents count it as a
 - **Conflagrate.** Can only be cast with your Immolate on the target and consumes it - unless Shadow and Flame keeps it.
 - **Shadowburn.** Uses a soul shard; shards never run out in the sim.
 - **Soul Fire.** Its cooldown starts when the cast is complete. Uses a soul shard (unlimited). With the Decimation buff: faster cast, no shard. Projectile.
-- **Hellfire.** Channel. Every tick hits every target of the fight (each with its own hit, crit and resist roll) and hits you for the tick's value before talents (206 + 0.022 × SP), without a crit, reduced by Molten Skin and Soul Link. Only started when your health covers the whole channel, counting the heals due during it (a Hellfire placed on a fight timeline too: it waits for the health, and is skipped when the next entry is due first); it stops early if the next tick would kill you. Agonizing Flames does not apply.
+- **Hellfire.** Channel. Every tick hits every target of the fight (each with its own hit, crit and resist roll) and hits you for the tick's value before talents (210.2 + 0.022 × SP), without a crit, reduced by Molten Skin and Soul Link. Only started when your health covers the whole channel, counting the heals due during it (a Hellfire placed on a fight timeline too: it waits for the health, and is skipped when the next entry is due first); it stops early if the next tick would kill you. Agonizing Flames does not apply.
 - **Rain of Fire.** Channel. Every tick hits every target of the fight (each with its own hit, crit and resist roll). Agonizing Flames applies.
 - **Corruption.** A DoT with a cast time, unless Improved Corruption makes it instant.
 - **Bane of Agony.** The ticks ramp up: ticks 1-4 deal 50%, ticks 5-8 100% and ticks 9-12 150% of the tick value in the table. One Bane per target.
@@ -523,7 +523,9 @@ Demons are simulated as their own actors: they cast, swing, miss, crit and run o
   spell damage value for every school).
 - Attack power: that same spell power ÷ 6. 14 attack power = 1 damage per second.
 - Both follow your spell power as it is at that moment, including the Spellblasting potion and Blood Fury.
-- Spell hit = your hit chance. Melee hit = 8/17 of your spell hit (see the table below).
+- Spell hit = your hit chance. Melee hit = 8/17 of your spell hit (see the table below). Temporary hit and crit of yours
+  reach the demon too while they last (Eye of the Beast, Weakness Analyzer), but not a debuff that raises the crit of your
+  own spells (Blackhand's Breadth).
 - Speed (since 2026-12-15, a public combat-log study): your Berserking (÷ 1.10 while up) and the world buff (÷ 1.15)
   shorten the Imp's Firebolt cast and the time between a demon's swings, as they do your casts. The logs: Firebolt
   1.98 → 1.82 s under Berserking and 2.00 → 1.74 s with the world buff; swings the same. A cast, or the time to the next
@@ -729,7 +731,7 @@ Classic Warlock formula, 8 + Spirit ÷ 4 every 2 seconds, would give 2.25 mana a
 | Soul Harvest (Soul Harvesting, with "Add dies under Drain Soul every (s)") | For 10 s after an add dies under your Drain Soul: 50 / 100% of your Spirit regeneration also runs inside the 5-second rule (added to Violet Meditation's share, at most 100%), and all of your Spirit regeneration is 50 / 100% higher, inside and outside the rule. Only Spirit regeneration counts as the talent's "Mana regeneration": MP5, Life Tap, Innervate, potions and procs are not raised. Nothing while you channel. |
 
 **Costs.** Cataclysm lowers the cost of Destruction spells by 3 / 6 / 10%. Eureka! lowers the spells that finish while it
-is up by 10%. A Soul
+is up by 10%; the two add (a Destruction spell with both costs 80%). A Soul
 Fire under Decimation costs its normal mana (only the shard is free). Soul shards never run out.
 
 ---
@@ -846,8 +848,8 @@ live 2026-11-19):
 - **The 1% cut** (public evidence notes, Forever, 2026-11-23: about 150,000 hits of casters with gear
   piercing): Spell Pierce past 0 gives no bonus at all while its share is under 1%; from 1% the bonus follows the share
   as above (the share is not rounded). At level 60, 5 Spell Pierce make 0.99% (no bonus) and 6 make 1.19% (a bonus).
-  In the default Phase 1 BiS gear (the 2026-12-14 lists) Wrack DS has no Spell Pierce, so it gets no bonus; Shadow Demo's 6,
-  Fire Demo's 9 and the Incinerate builds' 11 do count.
+  In the default Phase 1 BiS gear (the 2026-12-22 lists) Shadow Demo's 7 and the 12 of Fire Demo and the Incinerate builds do
+  count; Wrack DS's 3 are under the cut (they still give its binary spells +0.5% hit, below).
 - **Binary spells hit more** (since 2026-12-15, a public combat-log study of Forever raids and dungeons, 2026-11-20 to
   12-14: millions of binary rolls of mages, warlocks and priests): each point of Spell Pierce beyond the target's
   resistance takes 1/6% (0.167%) off a binary spell's miss chance, at every target level. The points under the 1% cut
@@ -996,7 +998,7 @@ exclude each other in Forever is assumed.*
   (4% of your maximum health).
 - **Major Spellblasting Potion** is used with your other cooldowns and then whenever it is ready.
 - **Explosives** (Engineering) are thrown whenever their cooldown is ready: instant, with a 1 s global cooldown of their
-  own (the Goblin Sapper Charge has none: your next spell goes out at the same moment). Their damage is a roll between the two numbers. No spell power and no talents. They can miss (your hit chance) and
+  own (the Goblin Sapper Charge has none: your next spell goes out at the same moment). They hit every enemy of the fight, each with its own rolls. Their damage is a roll between the two numbers. No spell power and no talents. They can miss (your hit chance) and
   crit (your *sheet* crit, × 1.5); Curse of the Elements raises them by 10%.
 - **Arcanite Dragonling** (Engineering, off by default). In game a trinket (Requires Engineering (300), 1 hour cooldown);
   here a toggle like the explosives: swapped in before the pull and used at the pull, so your worn trinkets do not change
@@ -1178,7 +1180,7 @@ Moonwoven Leggings; nothing else in the sim depends on it.
 | Serenity Field | +72 Spirit for 15 s (more mana from Life Tap), 6 min cooldown. |
 | Darkmoon Card: Blue Dragon | 3% chance per damaging cast: +150 Spirit for 15 s. |
 | Warmth of Forgiveness / Earthen Sigil | 500 / 400 mana (the Sigil's "over 10 sec" counted at once), 3 min cooldown. |
-| Shard of the Fallen Star, Smokey's Lighter, Thunderbrew's Boot Flask, Goblin Bomb Dispenser, Infernal Lasso, Goblin Mortar, EZ-Thro Bronze Mortar | Their Fire damage as one hit: no spell power, your spell hit and crit (× 1.5), Curse of the Elements. Smokey's Lighter and the Boot Flask: twice against Plants. |
+| Shard of the Fallen Star, Smokey's Lighter, Thunderbrew's Boot Flask, Goblin Bomb Dispenser, Infernal Lasso, Goblin Mortar, EZ-Thro Bronze Mortar | Their Fire damage as one hit: no spell power, your spell hit and crit (× 1.5), Curse of the Elements. Smokey's Lighter and the Boot Flask: twice against Plants. All but the Dispenser and the Lasso hit every enemy of the fight, each with its own rolls. |
 | Everlook Delivery Bot | 467 Fire damage after 7 of your damaging casts (the tooltip says 6 to 8); 3 or 4 in Snowy areas. |
 | Eye of the Beast | +7% spell hit for 20 s (up to the hit cap), 5 min cooldown. |
 | Heart of the Primeval | +19 spell power for 30 s, 6 min cooldown. |
@@ -1242,6 +1244,11 @@ from before this setting existed open with it on (the summons counted then). The
 | Legwraps of Gathering Flame | Their +15 spell power doubles while you have not moved for 5 s: always, unless you set movement in Fight & pets; then for the part of the time you have stood still that long. |
 | Moonwoven Leggings | +7 spell power, and 7 more at night, only with Time of day Night in Fight & pets. |
 | Fang of the Forlorn / Black Horn Necklace (neck) / Wisdom of Ursol (back) | +6 spell power in Snowy areas / +4 in Strongholds and Cities / 4 mana per 5 s in Forest and Grassland areas, only with that Zone in Fight & pets. |
+| Spire of Hakkar, Farraki Kris | Low-level weapons with a leech, rolled like the staves above: 1.85 and 1.75 a minute on cast time, at least 1.5 s (a public combat-log study). Spire: 112 Shadow damage over 8 s (4 ticks of 28, assumed); Kris: 19 every 2 s for 6 s. Your spell hit, Curse of the Elements, no crits (assumed); a new one on the same enemy restarts it. The healing is not counted. |
+| Searing Dagger | 7 Fire damage on every landed harmful spell, like a trinket hit. |
+| Gigaflux Reactivator, Cloak of Fire | On use: 189–209 Nature damage (5 min cooldown); 25 Fire damage every 5 s for 15 s, only within 10 yd (assumed; 2 min). Both hit every enemy. |
+| Energy Cloak, Robes of Insight, Eluvi'tor | On use: 320 mana when that much is missing (10 min); your spells cost 200 less for 12 s (10 min); +25 Spirit for 20 s (3 min). |
+| Zum'rah's Vexing Cane | Its stats only: how often its troll comes and how hard it hits is not known. |
 | Headmaster's Charge (two-handed, +90 spell power, +30 Stamina, +20 Spirit) | Use (15 min, 10 min cooldown): +20 Intellect to your party. Used before the pull and up the whole fight: +20 Intellect for you, counted once, added with your raid buffs like Arcane Intellect (Blessing of Kings multiplies it; crit, mana and your demon's mana regeneration follow). It stacks with Arcane Intellect, elixirs and everything else (as in the game today), but not with another Headmaster's Charge: with Buffs → Headmaster's Charge (party member) on, your own Use adds nothing (section 13). No global cooldown, no cast in the fight, no setting, no cooldown shared with trinkets. It is a buff, so it is not in the sheet (gear) values. Source: the in-game tooltip. |
 
 **Set bonuses with an effect** (the gear builder's items; their plain stat bonuses count like item stats):
@@ -1253,7 +1260,7 @@ from before this setting existed open with it on (the summons counted then). The
 | Magister's Regalia (5), Vestments of the Devout (5) | 5% per cast that costs mana: 200 mana. It rolls when you cast, whether the spell deals damage, lands or misses (curses, Hellfire, summons, Bane of Havoc), never on Life Tap or another cast that costs nothing. A public combat-log study. |
 | Rotmender's Raiment (4) | Below 15% mana: 200 mana, once every 5 min. |
 | Demonheart Raiment (4), (5) | (4) +21 spell power against Demons, only with Boss type Demon (or Satyr). (5) Life Tap gives 20% more mana for the same health, added to Improved Life Tap's 10 / 20% (so × 1.40 with both; whether the game adds or multiplies them is not known). Its (2) hit and (4) +14 spell power are plain stats; (3) Banish does nothing here. The crafted Demonheart Leggings, Gloves, Spaulders and Boots count toward the set like the raid piece of their slot (checked in game). |
-| Scale of the Gods (2) | Bark of the Scale and Shard of the Scale together: +53 spell power against Dragonkin, only with Boss type Dragonkin. Bark of the Scale's 15 health per 5 s counts like other gear's. |
+| Scale of the Gods (2) | Bark of the Scale and Shard of the Scale together: +53 spell power against Dragonkin, only with Boss type Dragonkin. |
 | Champion's / Lieutenant Commander's Threads (4), Warlord's / Field Marshal's Threads (3) | The PvP sets, the Premier ones included: Immolate casts 0.2 s faster, before haste and on top of Bane. With Bane 5/5 that is no real gain: Immolate's 1.5 s cast is as short as the global cooldown already. Their Stamina and +23 spell power are plain stats. |
 | Deathmist Raiment | The pieces available in the game (set 1681) and its bonuses: (3) 8 MP5, (6) +23 spell power (the others: resistances, a heal, a fear). |
 

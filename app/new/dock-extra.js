@@ -473,12 +473,12 @@
       '<button type="button" class="link" data-dx="abpins">Use the pinned A and B</button>';
   }
   function partOf(r) {                       // DPS from the pet and the casts per minute of your own spells
-    var d = r.avgDuration || (r.firstFight && r.firstFight.duration) || 1, pet = 0, tot = 0, casts = 0;
+    var d = r.avgDuration || (r.firstFight && r.firstFight.duration) || 1, pet = 0, tot = 0;
     Object.keys(r.bySpell || {}).forEach(function (k) {
       var x = r.bySpell[k], bk = (/^x\d:(\w+)$/.exec(k) || [0, k])[1]; tot += x.dmg;
-      if (bk.indexOf('pet:') === 0) pet += x.dmg; else if (bk !== 'touchOfTheGrave' && bk.indexOf('item:') !== 0) casts += x.casts || 0;
+      if (bk.indexOf('pet:') === 0) pet += x.dmg;
     });
-    return { petPct: tot ? 100 * pet / tot : 0, cpm: casts / d * 60, d: d, tot: tot };
+    return { petPct: tot ? 100 * pet / tot : 0, cpm: WL.ownCasts(r) / d * 60, d: d, tot: tot };
   }
   var PETN = { imp: 'Imp', succubus: 'Succubus', felhunter: 'Felhunter', voidwalker: 'Voidwalker' };
   // ---- per pinned row, from app.js's own parts (kept per row object: a new run makes new rows) ----

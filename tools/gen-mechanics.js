@@ -120,7 +120,7 @@ const SPELL_NOTES = {
   conflagrate: 'Can only be cast with your Immolate on the target and consumes it - unless Shadow and Flame keeps it.',
   shadowburn: 'Uses a soul shard; shards never run out in the sim.',
   soulFire: 'Its cooldown starts when the cast is complete. Uses a soul shard (unlimited). With the Decimation buff: faster cast, no shard. Projectile.',
-  hellfire: 'Channel. Every tick hits every target of the fight (each with its own hit, crit and resist roll) and hits you for the tick\'s value before talents (206 + 0.022 × SP), without a crit, reduced by Molten Skin and Soul Link. Only started when your health covers the whole channel, counting the heals due during it (a Hellfire placed on a fight timeline too: it waits for the health, and is skipped when the next entry is due first); it stops early if the next tick would kill you. Agonizing Flames does not apply.',
+  hellfire: 'Channel. Every tick hits every target of the fight (each with its own hit, crit and resist roll) and hits you for the tick\'s value before talents (210.2 + 0.022 × SP), without a crit, reduced by Molten Skin and Soul Link. Only started when your health covers the whole channel, counting the heals due during it (a Hellfire placed on a fight timeline too: it waits for the health, and is skipped when the next entry is due first); it stops early if the next tick would kill you. Agonizing Flames does not apply.',
   rainOfFire: 'Channel. Every tick hits every target of the fight (each with its own hit, crit and resist roll). Agonizing Flames applies.',
   corruption: 'A DoT with a cast time, unless Improved Corruption makes it instant.',
   baneOfAgony: 'The ticks ramp up: ticks 1-4 deal 50%, ticks 5-8 100% and ticks 9-12 150% of the tick value in the table. One Bane per target.',
@@ -339,7 +339,8 @@ B.examples = (function () {
   const critE = bd('critPct');
   near(critE.reduce((a, e) => a + e.value, 0), st.critPct, 'crit');
   P('- Crit: ' + critE.map(e => n(e.value, 2) + ' ' + src(e).replace(/^Character sheet \(base \+ Int \+ gear\)$/, 'sheet').replace(/^Extra Int (.*) \/ 60$/, 'from $1 Intellect above the sheet ÷ 60').replace(/^(\w+) Intellect (.*) \/ 60$/, 'from the $1\'s $2 Intellect ÷ 60')).join(' + ').replace(/\+ [-−]/g, '− ') + ' = **' + n(st.critPct, 2) + '%**');
-  P('- Haste: **' + n(st.hastePct) + '%** (' + st.oilName + ').');
+  const haE = bd('hastePct');                                            // round 390: its real sources (Wizard Oil gives none)
+  P('- Haste: ' + haE.map(e => n(e.value, 2) + ' ' + src(e)).join(' + ') + ' = **' + n(st.hastePct) + '%**.');
   P('');
 
   // Shadow Bolt

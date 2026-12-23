@@ -115,7 +115,7 @@
     T.ok(Math.abs(d0 - d1) < 1e-9, 'the same fight as Shadow Demo itself (seed 3): ' + d1.toFixed(2));
     var code = WL.encodeBuild(tb), back = WL.decodeBuild(code);
     T.ok(back.gearOf === 'demo_pact_succ_sb' && slots(back) === slots(sd), 'its build code keeps gearOf (saved and shared builds): the same list after decoding');
-    T.ok(WL.decodeBuild(WL.encodeBuild(bare)).gearOf === undefined && WL.encodeBuild(sd).indexOf(WL.BUILD_CODE_PREFIX) === 0 && WL.decodeBuild(WL.encodeBuild(sd)).gearOf === undefined, 'a code without it (old codes, the built-in builds) has none: today\'s behaviour');
+    T.ok(WL.decodeBuild(WL.encodeBuild(bare)).gearOf === undefined && WL.encodeBuild(sd).indexOf(WL.BUILD_CODE_PREFIX) === 0 && WL.decodeBuild(WL.encodeBuild(sd)).gearOf === 'demo_pact_succ_sb' && slots(WL.decodeBuild(WL.encodeBuild(sd))) === slots(sd), 'a code without it (old codes) has none; a built-in build\'s own code names its own list (round 390)');
     var cu = { key: 'custom_x', custom: true, short: 'Mine', talents: sd.talents, pet: sd.pet, rotation: sd.rotation.slice(), gearOf: 'wrack_ds' };
     T.ok(WL.aplToBuild([{ spell: 'shadowBolt' }], cu).build.gearOf === 'wrack_ds' && WL.aplToBuild([{ spell: 'shadowBolt' }], Object.assign({}, cu, { gearOf: undefined })).build.gearOf === undefined,
       'a custom base passes its own gearOf on (none: none)');

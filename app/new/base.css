@@ -195,9 +195,9 @@ table.t tr.on td { background: var(--accent-soft); }
 /* ---------- boxes and key / value lists ---------- */
 .box { background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 6px 9px 7px; min-width: 0; }
 .stack { display: grid; gap: 7px; }
-.kv { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 12px; font-size: var(--fs-m); }
+.kv { display: grid; grid-template-columns: minmax(0, 1fr) fit-content(55%); gap: 1px 12px; font-size: var(--fs-m); }
 .kv > span:nth-child(odd) { color: var(--muted); }
-.kv > span:nth-child(even) { text-align: right; min-width: 0; }
+.kv > span:nth-child(even) { text-align: right; min-width: 0; white-space: normal; }   /* round 390: a long value wraps; with an auto column it took the whole width and left the labels one word wide */
 .kv .m { font-family: var(--f-num); }
 
 /* ---------- generated parts: M rules above that would hurt what app.js generates, put back the classic way ---------- */

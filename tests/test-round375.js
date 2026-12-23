@@ -55,6 +55,6 @@
     T.ok(/mine = myRace \? raceRowOf\(b\.key, myRace\) : null, row = mine \|\| best/.test(a) && /r: row\.race, row: row/.test(a), 'weights on the Rank for race, else the best race');
     T.ok(/base: reuse \? x\.row\.dps : null/.test(a), 'the reused base run is that race\'s row');
     T.ok(/if \(weights\[x\.b\.key\] && weights\[x\.b\.key\]\.race !== x\.r\) delete weights\[x\.b\.key\]/.test(a), 'Sim! with the same settings measures again the weights of another race');
-    T.ok(/\(the race you rank for\)' : 'the build\\'s best race'|the race you rank for\)'\) \+ ' with '/.test(a) || /the race you rank for\)'\) \+ ' with '/.test(a), 'the weights card says which race');
+    T.ok(/\(the race you rank for\)' : 'the build\\'s best race'|the race you rank for\)'\) \+ ' with '/.test(a) || /w\.race === myRace \? ' \(the race you rank for\)' : ' \(its race in that run\)'/.test(a), 'the weights card says which race');
   });
 })();

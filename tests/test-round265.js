@@ -153,6 +153,6 @@
     var sim = src('../engine/sim.js'), ts = (sim.match(/function trSwing\(x, u\) \{[\s\S]*?\n    \}/) || [''])[0];
     if (sim) T.ok(ts && !/brandProc|petMult|jowProc|stats\.critPct|hitNow/.test(ts), 'engine: a swing spends no Demonic Brand charge, takes no demon bonus, no Judgement of Wisdom, not your hit or crit');
     var app = src('../app/app.js');
-    if (app) T.ok(/u\.kind === 'melee' \? 'a fighter for '/.test(app) && /tr:\(trinket\\d\|offHand\)/.test(app), 'app.js: the cooldown row and the timeline describe it');
+    if (app) T.ok(/u\.kind === 'melee' \? 'a fighter for '/.test(app) && /tr:\(trinket\\d\|offHand[^)]*\)/.test(app), 'app.js: the cooldown row and the timeline describe it');
   });
 })();

@@ -198,7 +198,10 @@ WL.gearSwapDiff = function (gb, after, cfg) {
   WL.GEAR_STAT_KEYS.forEach(function (k) { d[k] = WL.gearRound(b.sheet[k] - a.sheet[k]); });
   var pa = WL.gearPrepull(gb, cfg), pb = WL.gearPrepull(after, cfg), pp = {};   // cfg: round 350 (a party member's Headmaster's Charge)
   Object.keys(pa).forEach(function (k) { pp[k] = pb[k] - pa[k]; });
-  return { delta: d, prepull: pp };
+  // Round 390: place = what their Spell Pierce / MP5 of an area changes by in this fight (only while the gear builder is on: effects).
+  var qa = WL.gearPlaceStats(gb, cfg), qb = WL.gearPlaceStats(after, cfg), pl = {};
+  Object.keys(qa).forEach(function (k) { pl[k] = gb && gb.on ? qb[k] - qa[k] : 0; });
+  return { delta: d, prepull: pp, place: pl };
 };
 // Round 349 (user: "couldn't get the sim to value Jewel of the Guard Captain over Royal Seal of Eldre'Thalas with the zone set
 // to Forest / Grassland"): the settings `cfg` with a gear swap made, for a fight. The engine takes the plain stats from cfg.gear
@@ -221,20 +224,21 @@ WL.gearSwapCfg = function (cfg, gb, picks, entry) {
     ['int', 'spi'].forEach(function (k) { if (sw.prepull[k]) c.extra[k] = (c.extra[k] || 0) + sw.prepull[k]; });
   }
   if (WL.isGearListMode && WL.isGearListMode(c.gearMode)) c.gearMode = null;
-  return { cfg: c, after: after, delta: sw.delta, prepull: sw.prepull };
+  return { cfg: c, after: after, delta: sw.delta, prepull: sw.prepull, place: sw.place };
 };
 // Round 349: a rough spell-power worth of the effects of gear `gb` (as worn, on or off) — trinkets' equip / proc / use, other
 // items' effects (WL.ITEM_FX), weapon enchant effects, set spell power against a kind of enemy — in this fight (cfg: boss type,
 // zone, item summons). For the stat-weight estimates; the fights count the effects themselves.
-WL.gearFxWorth = function (gb, cfg) {
+WL.gearFxWorth = function (gb, cfg, build) {   // build (round 390): the weapon enchant's worth to it
   var on = { gearBuilder: Object.assign({}, gb || {}, { on: true }) }, slots = (gb || {}).slots || {}, v = 0;
   ['trinket1', 'trinket2'].forEach(function (k) {
     var e = slots[k], id = e && (e.id != null && !e.custom ? e.id : e.custom && e.custom.id), fx = id != null && WL.TRINKET_FX && WL.TRINKET_FX[id];
     if (fx) v += WL.trinketSpWorth(fx, cfg);
   });
   if (WL.equippedItemFx) WL.equippedItemFx(on).forEach(function (x) { v += x.fx.equip ? WL.trinketSpWorth(x.fx, cfg) : WL.itemFxAbout(x.fx, cfg); });
-  if (WL.equippedEnchantFx) WL.equippedEnchantFx(on).forEach(function (x) { v += x.fx.about || 0; });
+  if (WL.equippedEnchantFx) WL.equippedEnchantFx(on).forEach(function (x) { v += WL.enchantAbout(x.id, build); });
   if (WL.setEquipFx) WL.setEquipFx(on).forEach(function (x) { v += WL.trinketSpWorth({ equip: x.equip }, cfg); });
+  if (WL.gearTapWorth) v += WL.gearTapWorth(on, build);                  // round 390: a set's Life Tap bonus
   return v;
 };
 // Round 349: what an item's own effect is roughly worth in spell power (as WL.gearFxWorth counts it), for the item lists.
@@ -280,11 +284,42 @@ WL.gearValue = function (stats, w, share) {
 // crit from int"): the stats of a gear swap (WL.gearSwapDiff: { delta, prepull }) as WL.gearValue wants them. `delta` is what the
 // SHEET changes by, whose crit holds Intellect / 60; the Intellect weight holds that crit too, so it comes off here (once is
 // enough). Without an Intellect weight it stays: nothing else counts it. The pre-pull stats are plain ones: added as they are.
-WL.gearSwapValueStats = function (sw, w, cfg) {
+// Round 390: with who = { build, race } (cfg: the settings of the "now" side) also what a weight per point cannot tell: hit counts only up to
+// the cap, and Spell Pierce along its own curve (WL.pierceEquiv). Hit lost from over the cap, where its weight is 0: hitUnknown.
+WL.gearSwapValueStats = function (sw, w, cfg, who) {
   var all = Object.assign({}, sw.delta), pp = sw.prepull || {};
   if (w && w.int != null && isFinite(w.int) && all.int) all.critPct = WL.gearRound((all.critPct || 0) - all.int * cfg.combat.critPerInt);
   Object.keys(pp).forEach(function (k) { if (pp[k]) all[k] = (all[k] || 0) + pp[k]; });
+  Object.keys(sw.place || {}).forEach(function (k) { if (sw.place[k]) all[k] = (all[k] || 0) + sw.place[k]; });   // round 390
+  var st = who && who.build && (all.hitPct || all.pierce) ? WL.computeStats(who.build, who.race, cfg) : null;
+  if (st && all.hitPct) {
+    var cap = cfg.combat.maxHitPct, u = st.hitPctUncapped; all.hitPct = WL.gearRound(Math.min(cap, u + all.hitPct) - Math.min(cap, u));
+    if (all.hitPct < 0 && w && !(Math.abs(w.hitPct) > 1e-9)) all.hitUnknown = true;
+  }
+  if (st && all.pierce) all.pierce = WL.pierceEquiv(cfg, st.pierce, all.pierce, st.spellPen);
   return all;
+};
+// Round 390: d more (or less) Spell Pierce at p points, as points of its stat weight. The weight is the average over the +20 points it is measured
+// with, but the bonus damage is not a straight line: nothing under the 1% cut (5 points), then less and less a point (engine/resist.js).
+WL.pierceEquiv = function (cfg, p, d, pen) {
+  var step = (cfg.weightDeltas || {}).pierce || 20, E = function (x) { return WL.spellResist(cfg, Math.max(0, x), 'shadow', true, pen || 0, 'shadowBoltMax', false).mean; };
+  var e0 = E(p), per = E(p + step) - e0;
+  return per > 1e-9 ? step * (E(p + d) - e0) / per : d;
+};
+// Round 390: the shares of a row's own Shadow and Fire spell damage (together 1): what school spell power is worth beside spell power for every
+// school. Not of ALL its damage (the gear builder until round 389): your demon's part of the spell power weight comes with either.
+WL.schoolShares = function (r) {
+  var by = { shadow: 0, fire: 0 };
+  Object.keys((r && r.bySpell) || {}).forEach(function (k) {
+    var s = WL.SPELLS[String(k).replace(/^x\d:/, '')], d = r.bySpell[k].dmg; if (s && d > 0 && by[s.school] != null) by[s.school] += d;
+  });
+  var t = by.shadow + by.fire; return t > 0 ? { shadow: by.shadow / t, fire: by.fire / t } : null;
+};
+// Round 390: casts of your own in a row's bySpell: casts on extra targets too, never your demon's, an item's or a proc's.
+WL.ownCasts = function (r) {
+  return Object.keys((r && r.bySpell) || {}).reduce(function (n, k) {
+    var b = k.replace(/^x\d:/, ''); return /^(pet:|item:|trinket:)/.test(b) || b === 'touchOfTheGrave' ? n : n + (r.bySpell[k].casts || 0);
+  }, 0);
 };
 
 // ---------- gear code (round 148): your gear as a line of text, made by the in-game addon or by this page ----------
@@ -297,6 +332,15 @@ WL.gearSwapValueStats = function (sw, w, cfg) {
 // needed per entry; missing stats = 0, a missing item slot type = the slot's first type. An id this page knows (WL.ITEMS /
 // WL.ENCHANTS) is used as listed; any other entry comes in with the name and stats it carries.
 WL.GEAR_CODE_PREFIX = 'WFG1:';
+// Round 390: items listed as ONE roll of a random suffix ("… of Shadow Wrath", tools/gen-items.js STATS_FIX): a code or an armory character
+// can hold the same id with another suffix, so there the stats it carries decide: other stats than the listed roll = an item of its own.
+WL.SUFFIX_ITEMS = [10247, 10251, 10252, 10255, 11766, 11934, 13409];
+WL.gearOtherRoll = function (id, stats) {
+  var it = WL.SUFFIX_ITEMS.indexOf(+id) >= 0 && WL.ITEMS[id]; if (!it) return false;
+  var s = stats || {}, has = false, diff = false;
+  WL.GEAR_STAT_KEYS.forEach(function (k) { var v = +s[k] || 0; if (v) has = true; if (Math.abs(v - (+it.stats[k] || 0)) >= 0.011) diff = true; });
+  return has && diff;
+};
 (function () {
   function cleanStats(s) {
     var o = {}; WL.GEAR_STAT_KEYS.forEach(function (k) { var v = +((s || {})[k]); if (v && isFinite(v)) o[k] = v; });
@@ -330,7 +374,7 @@ WL.GEAR_CODE_PREFIX = 'WFG1:';
     Object.keys(o.items || {}).forEach(function (k) {
       var x = o.items[k] || {}, sl = WL.gearSlot(k);
       if (!sl) { ignored.push('slot "' + k + '"'); return; }
-      if (x.id != null && Object.prototype.hasOwnProperty.call(WL.ITEMS, x.id)) { slots[k] = { id: x.id }; return; }
+      if (x.id != null && Object.prototype.hasOwnProperty.call(WL.ITEMS, x.id) && !(x.name && WL.gearOtherRoll(x.id, cleanStats(x.stats)))) { slots[k] = { id: x.id }; return; }
       if (!x.name) { ignored.push(sl.name + ' (no name)'); return; }
       var it = { name: String(x.name).slice(0, 80), slot: sl.fits.indexOf(x.slot) >= 0 ? x.slot : sl.fits[0], stats: cleanStats(x.stats) };
       if (WL.plainNumber(x.id) !== undefined) it.id = +x.id; if (/^\w{1,30}$/.test(x.quality || '')) it.quality = x.quality; if (/^\w{1,30}$/.test(x.weapon || '')) it.weapon = x.weapon;
@@ -351,7 +395,7 @@ WL.GEAR_CODE_PREFIX = 'WFG1:';
     (Array.isArray(o.bag) ? o.bag : []).forEach(function (x) {
       if (!x) return;
       var key = x.id != null ? 'i' + x.id : 'n' + x.name; if (seen[key]) return;
-      if (x.id != null && Object.prototype.hasOwnProperty.call(WL.ITEMS, x.id)) { seen[key] = 1; bag.push({ id: +x.id }); return; }
+      if (x.id != null && Object.prototype.hasOwnProperty.call(WL.ITEMS, x.id) && !(x.name && WL.gearOtherRoll(x.id, cleanStats(x.stats)))) { seen[key] = 1; bag.push({ id: +x.id }); return; }
       var st = cleanStats(x.stats), types = WL.GEAR_SLOTS.reduce(function (a, s) { return a.concat(s.fits); }, []);
       if (!x.name || types.indexOf(x.slot) < 0 || !Object.keys(st).some(function (k) { return k !== 'sta'; })) return;
       var it = { name: String(x.name).slice(0, 80), slot: x.slot, stats: st, unlisted: true };

@@ -435,7 +435,7 @@
   }
 
   // ---------- DPS worth on the tiles ----------
-  var WSTAT = ['sp', 'hitPct', 'critPct', 'hastePct', 'int', 'pierce', 'spellPen', 'spi', 'mp5'];
+  var WSTAT = ['sp', 'hitPct', 'critPct', 'hastePct', 'int', 'pierce', 'spellPen', 'spi', 'mp5', 'sta'];   // sta: round 390 (Undead: a weight since round 374)
   function worthRow() {
     var res = (api && api.results) || []; if (!res.length) return null;
     var r = null, id = N.sel;
@@ -448,11 +448,7 @@
     return { sp: s.sp, shadow: (s.schoolSp || {}).shadow || 0, fire: (s.schoolSp || {}).fire || 0, hitPct: s.hitPct, critPct: s.critPct, hastePct: s.hastePct, int: s.int,
       pierce: s.pierce, spellPen: s.spellPen || 0, spi: s.spi, mp5: s.mp5, sta: s.sta, m: JSON.stringify(s.mult || null) + '|' + (s.speedMult || 1) };   // round 359 (2026-12-15, EV-0302): the world buff's speed has no weight → no estimate [A153]
   }
-  function shares(r) {           // the row's damage by school: school spell power counts as spell power for that share
-    var sh = 0, fi = 0, by = r.bySpell || {};
-    Object.keys(by).forEach(function (k) { var sp = WL.SPELLS && WL.SPELLS[k], d = (by[k] && by[k].dmg) || 0; if (!sp) return; if (sp.school === 'shadow') sh += d; else if (sp.school === 'fire') fi += d; });
-    var t = sh + fi; return t > 0 ? { shadow: sh / t, fire: fi / t } : { shadow: .5, fire: .5 };
-  }
+  function shares(r) { return WL.schoolShares(r) || { shadow: .5, fire: .5 }; }   // the row's damage by school: school spell power counts as spell power for that share
   // the item's own fields that give plain stats (data/config.js buffs, data/consumables.js)
   var PLAIN = ['sp', 'schoolSp', 'oil', 'int', 'spi', 'sta', 'critPct', 'hitPct', 'hastePct', 'mp5', 'pierce', 'spellPen', 'statPct', 'spiPct'];
   function plainItem(o) { return !!o && PLAIN.some(function (k) { return o[k] != null && o[k] !== 0; }); }
@@ -475,7 +471,6 @@
       if (w[k] == null) { miss.push((NM[k] || k) + (k === 'int' && w.critPct != null ? ' (its crit is counted)' : '')); return; }
       sum += d[k] * w[k]; used = true;
     });
-    if (Math.abs(d.sta) > 1e-9) miss.push('Stamina');
     if (!used) return { v: null, k: 'nw', miss: miss };
     return Math.abs(sum) < 1e-9 ? { v: 0, k: 'zero', miss: miss } : { v: sum, k: 'ok', miss: miss };
   }

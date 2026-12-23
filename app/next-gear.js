@@ -115,16 +115,19 @@ WL.nextGearCfg = function (cfg, gb) {
 WL.nextGearValuer = function (a) {                        // a = { build, race, cfg, gb, w, share }
   var c = WL.nextGearCfg(a.cfg, a.gb), st = WL.computeStats(a.build, a.race, c), sp = a.w.sp > 0 ? a.w.sp : 0, room = Infinity;
   if (st && isFinite(st.hitPctUncapped) && isFinite(c.combat.maxHitPct)) room = c.combat.maxHitPct - (st.hitPctUncapped - c.gear.hitPct);
+  var pq = {}, peq = function (d) { d = WL.gearRound(d); return !d || !st ? d : pq[d] != null ? pq[d] : (pq[d] = WL.pierceEquiv(c, st.pierce, d, st.spellPen)); };
   return function (gb) {
     var r = WL.gearSheet(gb, a.cfg), s = {}, v;
     WL.GEAR_STAT_KEYS.forEach(function (k) { s[k] = r.items[k] + r.enchants[k] + r.sets[k]; });
     s.hitPct = Math.min(s.hitPct, Math.max(0, room - r.manual.hitPct));
     var pp = WL.gearPrepull(gb, a.cfg); Object.keys(pp).forEach(function (k) { s[k] += pp[k]; });   // round 300: Headmaster's Charge's Use (round 350: none with a party member's on)
+    var pl = WL.gearPlaceStats(gb, a.cfg); Object.keys(pl).forEach(function (k) { s[k] += pl[k]; });   // round 390: an area's Spell Pierce / MP5
+    s.pierce = c.gear.pierce + peq(r.manual.pierce + s.pierce - c.gear.pierce) - r.manual.pierce;   // round 390: along its curve, from what you have now
     v = WL.gearValue(s, a.w, a.share).dps;
     // Trinkets, other items (round 333: an equip effect against a kind of enemy), weapon enchants, and (round 335) a set bonus's
     // spell power against a kind of enemy (Demonheart Raiment 4, Scale of the Gods 2) when it holds in this fight. Round 349: one
     // function (WL.gearFxWorth, app/gear-builder.js), shared with the gear builder's "compare" estimate.
-    return v + WL.gearFxWorth(gb, a.cfg) * sp;
+    return v + WL.gearFxWorth(gb, a.cfg, a.build) * sp;
   };
 };
 // The set effects the weights cannot see, worn with gb: the procs (WL.equippedSetFx) and, round 335, Life Tap's extra mana

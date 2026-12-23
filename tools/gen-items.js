@@ -142,7 +142,7 @@ const SLOT = { 1: 'head', 2: 'neck', 3: 'shoulder', 4: 'shirt', 5: 'chest', 20: 
   11: 'finger', 12: 'trinket', 16: 'back', 13: 'oneHand', 21: 'mainHand', 17: 'twoHand', 23: 'offHand', 15: 'ranged', 26: 'ranged', 19: 'tabard' };
 const QUALITY = ['poor', 'common', 'uncommon', 'rare', 'epic', 'legendary', 'artifact', 'heirloom'];
 const WEAPON = { 'weapons/daggers': 'dagger', 'weapons/staves': 'staff', 'weapons/one-handed-swords': 'sword', 'weapons/wands': 'wand' };
-const TEST_NAME = { test: n => /\(TEST\)|^Test\b|\bTEST\b|Deprecated|\bDEP\b|\(old\)|^QA /i.test(n) || /\bOLD\b|zzOLD/.test(n) };   // round 333: OLD only in capitals (Old Gloomlurker Eye, Grasp of the Old God were left out as test items)
+const TEST_NAME = { test: n => /\(TEST\)|^Test\b|\bTEST\b|Deprecated|\bDEP\b|\(old\)|^QA /i.test(n) || /\bOLD\b|zzOLD|^\[TMP\]/.test(n) };   // round 333: OLD only in capitals (Old Gloomlurker Eye, Grasp of the Old God were left out as test items)
 const r2 = x => Math.round(x * 100) / 100;
 const decode = t => String(t || '').replace(/ (?:Always up to date|A spell(?: from [^.]+)?)\.$/, '').replace(/&apos;|&#039;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 
@@ -391,7 +391,8 @@ raw.items.slice().sort((a, b) => a.id - b.id).forEach(x => {
   const it = { name: (STATS_FIX[x.id] && STATS_FIX[x.id].name) || x.n, slot, quality: QUALITY[x.q] || 'common', ilvl: x.l || 0, req: x.r || 0, stats: st, icon: iconOf(x.ic) };
   if (WEAPON[x.cat]) it.weapon = WEAPON[x.cat];
   if (x.set && setHas(x.set, x.id)) it.set = x.set; else if (x.set) unlinked.push(x.id + ' ' + x.n + ' (set ' + x.set + ')');   // round 241, item sync
-  if (x.mx === 1) it.unique = true;
+  // Round 390: the item list's own flag (mx) is 0 for many "Unique-Equipped" items (Rune Band of Wizardry, Prism of Duality …): their tooltip says it.
+  if (x.mx === 1 || /Unique-Equipped(?!:)/.test(TIP[x.id] || x.tt || '')) it.unique = true;
   const uc = uniqueCat(x); if (uc) { it.uniqueCat = uc.cat; it.uniqueMax = uc.max; }   // round 241, item sync
   if (UNIQUE_FIX[x.id] && !uc) { it.uniqueCat = UNIQUE_FIX[x.id]; it.uniqueMax = 1; }   // round 313
   const side = sideOf(x); if (side) it.side = side;            // round 382
@@ -533,7 +534,7 @@ Object.keys(items).forEach(id => {
   const h = TIPH[id] || '', re = /\((\d)\) Set ?:\s*(?:<a[^>]*spell=(\d+)[^>]*>)?([\s\S]*?)(?:<\/a>)?<\/span>/g, b = []; let m;
   while ((m = re.exec(h))) b.push({ n: +m[1], spell: +m[2] || 0, text: decode(m[3].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()) });
   if (b.length > s.bonuses.length) s.bonuses = b;
-  const sz = h.match(/\(\d+\/(\d+)\)<\/span>/); if (sz) s.size = +sz[1];
+  const sz = h.match(/\(\d+\/(\d+)\)<\/span>/); if (sz) s.size = Math.max(+sz[1], b.reduce((a, x) => Math.max(a, x.n), 0));   // round 390: Champion's Threads says (0/4) above a 6-piece bonus
 });
 // Round 211 (user, with an in-game tooltip of Dreadmist Belt: "these are the dreadmist set bonuses. and deathmist is the
 // other way around, so the 2 piece deathmist is the 6 piece dreadmist etc"): the game's bonuses win over Wowhead's. Dreadmist

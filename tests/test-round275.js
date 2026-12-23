@@ -63,7 +63,7 @@
     T.group('the source');
     var s = src('../engine/sim.js');
     if (s) {
-      T.eq((s.match(/if \(execute\) S\.buffs\.decimation = S\.t \+ 10;/g) || []).length, 2, 'engine/sim.js: the buff is gated on execute (main and extra targets)');
+      T.eq((s.match(/if \((?:decApplies\(key\) && )?execute\) \{? ?S\.buffs\.decimation = S\.t \+ 10;/g) || []).length, 2, 'engine/sim.js: the buff is gated on execute (main and extra targets)');
       T.ok(!/execute && tv\('decimation'\)/.test(s) && !/S\.targetHpPct < cfg\.fight\.executePct && tv\('decimation'\)/.test(s), 'no execute gate left on the damage (the land paths and the damage estimate)');
     }
   });
