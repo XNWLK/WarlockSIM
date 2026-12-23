@@ -12,6 +12,7 @@ What each version added or changed, newest first. Version = the version of the
 - **Aftermath multiplies with Agonizing Flames** on Immolate's first hit (they were added up): × 1.65 instead of × 1.60 with both maxed.
 - **Gnome: Eureka!'s 10% multiplies with your talents** instead of adding to them: up to +1 DPS.
 - "Show the maths" and MECHANICS follow the new rules.
+- **Random “of …” items in the gear builder** (Celestial Cape of Shadow Wrath, Solstice Staff of Magic …): pick one of 232 items and its random part next to "Type in your own item", and its stats are filled in.
 
 ## v294
 

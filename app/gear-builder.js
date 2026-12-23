@@ -341,6 +341,36 @@ WL.gearOtherRoll = function (id, stats) {
   WL.GEAR_STAT_KEYS.forEach(function (k) { var v = +s[k] || 0; if (v) has = true; if (Math.abs(v - (+it.stats[k] || 0)) >= 0.011) diff = true; });
   return has && diff;
 };
+// Round 393 (user: fill the sim's item gaps): an item with a random part, by its bonus numbers (a raid log's gear line, an item link) →
+// a slot entry with what that very roll gives (data/item-rolls.js), or null: not such an item, so the list decides. A roll that is not
+// known leaves the item with its own stats only. Also names the worn items on which the sim counts nothing (a carrot on a stick).
+WL.rolledItem = function (id, bonuses) {
+  var R = WL.ITEM_ROLLS || {}, own = function (o, k) { return !!o && Object.prototype.hasOwnProperty.call(o, k); }, b = (bonuses || []).filter(function (x) { return own(R.names, x); })[0];
+  var plain = own(R.nothing, id) ? R.nothing[id] : null, r = own(R.items, id) ? R.items[id] : null, listed = own(WL.ITEMS, id) ? WL.ITEMS[id] : null;
+  if (!r && !plain) return null;
+  if (r && listed && !(bonuses || []).length) return null;    // the numbers are not known at all: the listed version
+  var x = plain || r, kind = { head: 1, chest: 1, legs: 1, shoulder: 2, hands: 2, waist: 2, feet: 2, neck: 3, back: 3, wrist: 3, finger: 3 }[x.slot];
+  var roll = r && b ? (r.rolls || (R.levels || {})[r.ilvl + '/' + kind] || {})[b] : null, oneRoll = WL.SUFFIX_ITEMS.indexOf(+id) >= 0, st = Object.assign({}, listed && !oneRoll ? listed.stats : x.stats);
+  Object.keys(roll || {}).forEach(function (k) { st[k] = (st[k] || 0) + roll[k]; });
+  if (listed && oneRoll && !WL.gearOtherRoll(id, st) && roll) return { id: +id };
+  var it = { id: +id, name: x.name + (b ? ' ' + R.names[b] : ''), slot: x.slot, quality: x.quality, ilvl: x.ilvl, stats: st }; if (x.weapon) it.weapon = x.weapon;
+  if (r && !roll) it.rollUnknown = true;
+  return { custom: it };
+};
+// The items with a random part that fit a slot, highest item level first, and the rolls of one of them that a Warlock could want.
+WL.rollItems = function (slotKey) {
+  var I = (WL.ITEM_ROLLS || {}).items || {};
+  return Object.keys(I).filter(function (id) { return WL.gearFits(slotKey, I[id]); }).map(function (id) { return { id: +id, name: I[id].name, ilvl: I[id].ilvl }; })
+    .sort(function (a, b) { return b.ilvl - a.ilvl || (a.name < b.name ? -1 : 1); });
+};
+WL.rollChoices = function (id) {
+  var R = WL.ITEM_ROLLS || {}, seen = {}, val = function (s) { return (s.sp || 0) * 1.3 + Math.max(s.shadowSp || 0, s.fireSp || 0) + (s.int || 0) * 0.3 + (s.spi || 0) * 0.1; };
+  return Object.keys(R.names || {}).map(function (b) {
+    var e = WL.rolledItem(id, [+b]), it = e && WL.gearItem(e); if (!it || it.rollUnknown) return null;
+    var k = R.names[b] + JSON.stringify(it.stats); if (seen[k]) return null; seen[k] = 1;
+    return { bonus: +b, name: R.names[b], item: it, v: val(it.stats) };
+  }).filter(function (x) { return x && x.v > 0; }).sort(function (a, b) { return b.v - a.v; });
+};
 (function () {
   function cleanStats(s) {
     var o = {}; WL.GEAR_STAT_KEYS.forEach(function (k) { var v = +((s || {})[k]); if (v && isFinite(v)) o[k] = v; });

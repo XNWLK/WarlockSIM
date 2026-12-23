@@ -4819,6 +4819,25 @@
     var s = WL.gearSlot(gbSel); if (!s || !$('gbEName')) return null;
     return { name: $('gbEName').value.trim() || s.name + ' enchant', stats: gbReadFields('gbe_') };
   }
+  // Round 393: an item with a random part ("… of Shadow Wrath"): pick the item and its roll, and the fields below are filled in.
+  var gbRollId = 0;
+  function gbRollHtml(s) {
+    var l = WL.rollItems ? WL.rollItems(s.key) : []; if (!l.length) return '';
+    if (!l.some(function (x) { return x.id === gbRollId; })) gbRollId = 0;
+    return '<div class="btnrow"><label class="c" for="gbRoll">Random “of …” item <select id="gbRoll"><option value="0">choose</option>' + l.map(function (x) {
+      return '<option value="' + x.id + '"' + (x.id === gbRollId ? ' selected' : '') + '>' + esc(x.name) + ' (' + x.ilvl + ')</option>'; }).join('') + '</select></label>' +
+      '<select id="gbRollOf" aria-label="Its random part"' + (gbRollId ? '' : ' hidden') + '>' + gbRollOpts() + '</select></div>';
+  }
+  function gbRollOpts() {
+    return '<option value="0">of …</option>' + (gbRollId ? WL.rollChoices(gbRollId) : []).map(function (c) { return '<option value="' + c.bonus + '">' + esc(c.name) + ': ' + esc(gbStatText(c.item.stats)) + '</option>'; }).join('');
+  }
+  function gbRollPick(el) {
+    if (el.id === 'gbRoll') { gbRollId = +el.value; $('gbRollOf').innerHTML = gbRollOpts(); $('gbRollOf').hidden = !gbRollId; return; }
+    var it = +el.value ? WL.gearItem(WL.rolledItem(gbRollId, [+el.value])) : null; if (!it) return;
+    $('gbName').value = it.name; WL.GEAR_STAT_KEYS.forEach(function (k) { $('gbs_' + k).value = it.stats[k] || ''; });
+    if (it.weapon && $('gbWeapon')) $('gbWeapon').value = it.weapon;
+    gbFormValues();
+  }
   function gbFormValues() {                               // live worth of what is typed in the form
     var ctx = gbValCtx(), it = gbFormItem(), en = gbFormEnchant();
     if ($('gbItemVal')) $('gbItemVal').textContent = !ctx ? 'Its worth in spell power shows after a Sim! with stat weights.' : it && gbStatText(it.stats) ? 'This item: ' + gbValText(it.stats, ctx, true) + '.' : '';
@@ -4855,6 +4874,7 @@
       gbFiltHtml() + '<div id="gbHits">' + gbHitsHtml(gbItemList(), gbFind, 'item', 'data-gpick') + '</div></div>' +
       '<div class="gbown"><h4>' + (own ? 'Your item' : 'Type in your own item') + '</h4>' +
       '<div class="btnrow"><input id="gbName" type="text" maxlength="60" placeholder="Item name" aria-label="Item name" value="' + esc(own ? own.name : '') + '">' + weap + '</div>' +
+      gbRollHtml(s) +
       '<div class="gbfields">' + gbFields('gbs_', own && own.stats) + '</div>' +
       '<p class="meta">Hit, crit and haste in %, as the item\'s tooltip shows them. Only the stats count: "Use:" and "Chance on hit:" effects (trinkets, some weapons) are not simulated yet.</p>' +
       '<p class="meta gbvalline" id="gbItemVal"></p>' +
@@ -5420,6 +5440,7 @@
       gbKeep('wfs.gbFilter', gbFilt); $('gbHits').innerHTML = gbHitsHtml(gbItemList(), gbFind, 'item', 'data-gpick');
     }
     if (id === 'gbSetSel') renderGbSets();
+    if (id === 'gbRoll' || id === 'gbRollOf') gbRollPick(e.target);   // round 393
   });
   $('gear').addEventListener('keydown', function (e) {    // Enter in a form puts the item / the enchant on
     if (e.key !== 'Enter' || e.target.tagName !== 'INPUT' || !e.target.closest('.gbown')) return;
