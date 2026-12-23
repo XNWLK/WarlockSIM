@@ -5,7 +5,7 @@ What each version added or changed, newest first. Version = the version of the
 
 ## v294
 
-**A full check of the whole sim: fights, item data, gear tools, charts and codes. Everything it found is fixed. The builds' DPS and order stay as they were (0.3 DPS at most, Gnome).**
+**A full check of the whole sim: fights, item data, gear tools, charts and codes. Everything it found is fixed. The builds' DPS and order stay as they were (less than 1 DPS either way).**
 
 Gear tools (numbers shown on the page; the fights were right):
 - **Shadow and Fire spell power were undervalued for the demon builds** in the item list, "Weights say", "What should I get next?" and the Pawn scale. For Shadow Demo, 1 Shadow spell power counts as 0.92 spell power now, 0.75 before; its estimates miss the real fights by 0.7 DPS on average instead of 3.2.
