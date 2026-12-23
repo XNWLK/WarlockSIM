@@ -123,7 +123,7 @@ const SPELL_NOTES = {
   hellfire: 'Channel. Every tick hits every target of the fight (each with its own hit, crit and resist roll) and hits you for the tick\'s value before talents (210.2 + 0.022 × SP), without a crit, reduced by Molten Skin and Soul Link. Only started when your health covers the whole channel, counting the heals due during it (a Hellfire placed on a fight timeline too: it waits for the health, and is skipped when the next entry is due first); it stops early if the next tick would kill you. Agonizing Flames does not apply.',
   rainOfFire: 'Channel. Every tick hits every target of the fight (each with its own hit, crit and resist roll). Agonizing Flames applies.',
   corruption: 'A DoT with a cast time, unless Improved Corruption makes it instant.',
-  baneOfAgony: 'The ticks ramp up: ticks 1-4 deal 50%, ticks 5-8 100% and ticks 9-12 150% of the tick value in the table. One Bane per target.',
+  baneOfAgony: 'The ticks ramp up: its base damage counts 50% in ticks 1-4, 100% in ticks 5-8 and 150% in ticks 9-12; the part from spell power is the same in every tick. One Bane per target.',
   baneOfDoom: 'One hit after 60 s. It counts as a periodic tick (periodic talent group, it can crit). Only cast when at least 60 s of the fight are left. One Bane per target.',
   baneOfHavoc: 'Takes a global cooldown (patch of November 10); only cast with 2 or 3 targets, on target 2; without the mana for it you Life Tap first. While it is up, 15% of what you deal to the other targets is also dealt to target 2.',
   siphonLife: 'A DoT that heals you for the damage it deals × the leech factor.',
@@ -360,12 +360,13 @@ B.examples = (function () {
 
   // Corruption
   const co = tb.corruption, coS = SP.corruption, coBase = coS.tickBase + coS.tickCoef * co.sp;
-  const cgrp = [['Shadow Mastery', tv(build, 'shadowMastery', 'shadowPct')], ['Improved Corruption', tv(build, 'improvedCorruption', 'dmgPct')]].filter(x => x[1]);
-  near(coBase * (1 + co.op22) * auraMult, co.tickDmg, 'Corruption');
+  const cgrp = [['Shadow Mastery', tv(build, 'shadowMastery', 'shadowPct')]].filter(x => x[1]), cown = tv(build, 'improvedCorruption', 'dmgPct');
+  near(cown / 100, co.ownDot, 'Improved Corruption');
+  near(coBase * (1 + co.op22) * (1 + co.ownDot) * auraMult, co.tickDmg, 'Corruption');
   near(cgrp.reduce((a, x) => a + x[1], 0) / 100, co.op22, 'Corruption talent group');
   P('#### 3. Corruption');
   P('1. Base tick: ' + coS.tickBase + ' + ' + coS.tickCoef + ' × ' + n(co.sp) + ' = ' + n(coBase));
-  P('2. Periodic talent group: ' + cgrp.map(x => x[0] + ' +' + x[1] + '%').join(', ') + ' → × ' + (1 + co.op22).toFixed(2));
+  P('2. ' + (cgrp.length ? 'Periodic talent group: ' + cgrp.map(x => x[0] + ' +' + x[1] + '%').join(', ') + ' → × ' + (1 + co.op22).toFixed(2) + '; ' : '') + 'Improved Corruption multiplies: × ' + (1 + co.ownDot).toFixed(2));
   P('3. Auras: × ' + n(auraMult, 4) + ' as above → **' + n(co.tickDmg) + '** per tick');
   P('4. With the curse and Improved Shadow Bolt on the boss: **' + n(co.tickDmg * coe * isb) + '** per tick, ' + co.ticks + ' ticks = ' + n(co.tickDmg * coe * isb * co.ticks) + ' before crits');
   P('5. Every tick rolls its own crit (' + n(co.critPct, 2) + '%, × ' + n(co.critMult, 3) + '). The spell power is read at each tick, so a potion or Blood Fury that starts later still counts for the ticks after it.');

@@ -165,8 +165,9 @@
     var ra = run(tb(['baneOfAgony', 'wrack'])), at = ticks(ra, 'baneOfAgony'), a0 = applies(ra, 'baneOfAgony')[0].t, ramp = WL.SPELLS.baneOfAgony.ramp;
     var first = at.filter(function (e) { return e.t <= a0 + 24 + 1e-6 && e.part == null; });
     T.ok(first.length > 12, 'one Bane of Agony under Wrack ticks ' + first.length + ' times (12 without Wrack)');
-    var unit = first.map(function (e) { return e.dmg / ramp[Math.min(11, Math.ceil((e.t - a0) / 2 - 1e-6) - 1)]; });
-    T.ok(unit.every(function (u) { return Math.abs(u - unit[0]) <= 1.5; }), 'every tick = the same amount × the ramp of its 2-second slot (' + unit.map(Math.round).join(' ') + ')');
+    var bs = WL.SPELLS.baneOfAgony, bt = tb(['baneOfAgony', 'wrack']), bc0 = det(), fromSp = bs.tickCoef * WL.buildSpellTable(bt, WL.computeStats(bt, 'human', bc0), bc0).baneOfAgony.sp;
+    var unit = first.map(function (e) { return 100 * e.dmg / (bs.tickBase * ramp[Math.min(11, Math.ceil((e.t - a0) / 2 - 1e-6) - 1)] + fromSp); });   // round 391: the ramp is on the base only
+    T.ok(unit.every(function (u) { return Math.abs(u - unit[0]) <= 1.5; }), 'every tick = base × the ramp of its 2-second slot + the same spell power part (' + unit.map(Math.round).join(' ') + ')');
 
     // Corruption cast 2 s before Wrack: its ticks run on to exactly its normal end; what is left is lost (default since
     // round 201, user's call) or dealt as a part of a tick (option wrackLastTick 'partial', rounds 195-200).

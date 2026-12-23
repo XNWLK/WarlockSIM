@@ -28,9 +28,9 @@
     var cIn = ticks('corruption').filter(function (e) { return during(e.t); }), cOut = ticks('corruption').filter(function (e) { return !during(e.t); });
     T.ok(cIn.length > 2 && cIn.every(function (e) { return e.dmg === corr; }), 'Corruption ticks during Wrack = ' + corr + ' (no bonus; ' + cIn.length + ' ticks)');
     T.ok(cOut.length > 0 && cOut.every(function (e) { return e.dmg === corr; }), 'Corruption ticks outside Wrack = ' + corr + ' (' + cOut.length + ' ticks)');
-    var avg = 46 + 0.133 * sp, ramp = [0.5, 0.5, 0.5, 0.5, 1, 1, 1, 1, 1.5, 1.5, 1.5, 1.5];
+    var ramp = [0.5, 0.5, 0.5, 0.5, 1, 1, 1, 1, 1.5, 1.5, 1.5, 1.5];
     var boaIn = ticks('baneOfAgony').filter(function (e) { return during(e.t); });
-    T.ok(boaIn.length > 2 && boaIn.every(function (e) { return ramp.some(function (f) { return e.dmg === Math.round(avg * f); }); }), 'Bane of Agony ticks during Wrack = ramp × avg');
+    T.ok(boaIn.length > 2 && boaIn.every(function (e) { return ramp.some(function (f) { return e.dmg === Math.round(46 * f + 0.133 * sp); }); }), 'Bane of Agony ticks during Wrack = ramp × 46 + 0.133 × SP');
     var sl = ticks('siphonLife'), slIn = sl.filter(function (e) { return during(e.t); }), slOut = sl.filter(function (e) { return !during(e.t); });
     T.ok(slIn.length > 0 && slIn.every(function (e) { return e.dmg === Math.round(41 + 0.05 * sp); }), 'Siphon Life ticks during Wrack = ' + Math.round(41 + 0.05 * sp) + ' (' + slIn.length + ' ticks)');
     T.ok(slOut.length > 0 && slOut.every(function (e) { return e.dmg === Math.round(41 + 0.05 * sp); }), 'Siphon Life ticks outside Wrack = ' + Math.round(41 + 0.05 * sp) + ' (' + slOut.length + ' ticks)');

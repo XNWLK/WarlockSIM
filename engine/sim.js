@@ -661,7 +661,7 @@ window.WL = window.WL || {};
     //    once the DoTs and the curse above it are up (popFill; a priority without a filler: the pull, as before);
     //  * Blood Fury and Power Infusion (15 s of spell power / damage) also wait while an Amplify Curse Bane of Agony is
     //    coming (Amplify ready, or taken by a Bane that has not landed yet) or is up with more than
-    //    options.activesAmpLeft s left (17): they cover its strongest ticks (the last 8 s: ramp 1.5 × Amplify 1.5).
+    //    options.activesAmpLeft s left (17): they cover its strongest ticks (the last 8 s).
     //    Without such a Bane they follow the first rule. Berserking (haste) and Eureka! (its own rule: before a filler, round 302) are not held.
     // Wrack DS, Pre-BiS page defaults, Orc, 4000 fights each, same fights: +12.2 / +4.3 / +5.1 DPS at 60 / 120 / 180 s
     // (potion alone +3.1 / +0.9 / +0.6); with Power Infusion on +39 / +18 / +11. Berserking at the first Wrack: −4 / −3 / −2.
@@ -1552,8 +1552,7 @@ window.WL = window.WL || {};
     }
     function periodicTickX(ti, key, snap, i) {
       var s = SPELLS[key], e = table[key], rk = xkey(ti, key);
-      var amt = (s.tickBase + s.tickCoef * spNow(e)) * e.periodicMult * liveMultX(key, ti, true) * (snap.castMult || 1);
-      if (s.ramp) amt *= s.ramp[i];
+      var amt = ((s.ramp ? s.tickBase * s.ramp[i] : s.tickBase) + s.tickCoef * spNow(e)) * e.periodicMult * liveMultX(key, ti, true) * (snap.castMult || 1);   // the ramp: base damage only [A15]
       amt *= vulnMult(s.school, ti, true, key);
       var crit = critRoll(key, e.critPct, ti);
       if (crit) amt *= e.critMult;
@@ -1607,9 +1606,8 @@ window.WL = window.WL || {};
 
     function periodicTick(key, snap, i, isChannel, frac, n, share) {   // frac: part of a tick, n: tick number (sped-up DoTs), share: check version
       var s = SPELLS[key], e = table[key];
-      var amt = (s.tickBase + s.tickCoef * spNow(e)) * e.periodicMult * liveMult(key, true) * (snap.castMult || 1);
+      var amt = ((s.ramp ? s.tickBase * s.ramp[i] : s.tickBase) + s.tickCoef * spNow(e)) * e.periodicMult * liveMult(key, true) * (snap.castMult || 1);   // the ramp: base damage only (round 391) [A15]
       if (DRG && s.school === 'fire') amt += fbAdd(s.tickCoef);             // round 332: Flame Buffet's stacks, read at each tick [A147]
-      if (s.ramp) amt *= s.ramp[i];                                                                     // [A15]
       if (frac != null) amt *= frac;
       if (share) amt *= share;
       amt *= vulnMult(s.school, 0, true, key);
@@ -2390,7 +2388,7 @@ window.WL = window.WL || {};
       }
       if (s.kind === 'channel') {
         amt = 0;
-        for (var i = 0; i < e.ticks; i++) amt += (s.tickBase + s.tickCoef * spNow(e)) * e.periodicMult * lmult(key, ti, true) * (s.ramp ? s.ramp[i] : 1);
+        for (var i = 0; i < e.ticks; i++) amt += (s.tickBase + s.tickCoef * spNow(e)) * e.periodicMult * lmult(key, ti, true);
       } else {
         amt = (s.base + s.coef * spNow(e)) * e.directMult * lmult(key, ti, false);
         if (key === 'incinerate' && !noImmolate && S.dotLeft('immolate') > 0) amt *= 1 + s.immolateBonusPct / 100;
@@ -2424,7 +2422,7 @@ window.WL = window.WL || {};
       var cost = (occupies(key) + LAT) * fRate;
       var end = Math.min(dur, tL + s.duration), gcd = S.gcd(), value = 0;
       var castMult = key === 'baneOfAgony' && tv('amplifyCurse') && (S.ampUp || (S.ready('amplifyCurse') && slotGate('amplifyCurse') !== 0)) ? 1 + tv('amplifyCurse', 'boaPct') / 100 : 1;
-      var tickAmt = (s.tickBase + s.tickCoef * spNow(e)) * castMult * e.periodicMult * lmult(key, ti, true) * expVuln(s.school, ti, true, key) * expCrit(e.critPct, e.critMult);
+      var tickSp = s.tickCoef * spNow(e), tickAmt = (s.tickBase + tickSp) * castMult * e.periodicMult * lmult(key, ti, true) * expVuln(s.school, ti, true, key) * expCrit(e.critPct, e.critMult);
       // Wrack as the filler (patch of 2026-11-10): this DoT ticks WRACK_GAIN times as often (the check version: deals that much more).
       var wf = f === 'wrack' && ti <= 1 && tv('wrack') && SPELLS.wrack.dotSpeedSpells.indexOf(key) >= 0;
       if (wf && WRACK_DMG) tickAmt *= WRACK_GAIN;
@@ -2456,14 +2454,15 @@ window.WL = window.WL || {};
         } else tConf = Infinity;
       }
       var nTicks = 0, ticks = 0;
+      function rampAt(n) { return s.ramp ? (s.tickBase * s.ramp[n] + tickSp) / (s.tickBase + tickSp) : 1; }   // tick n as a share of the average one [A15]
       for (var i = 1; i <= times.length; i++) {
         var tt = times[i - 1];
         if (tt > dur + EPS) break;
         nTicks++;
         var ri = Math.min(e.ticks - 1, Math.max(0, Math.ceil((tt - tL) / s.tickEvery - 1e-6) - 1));   // the ramp by time since the cast
-        ticks += tickAmt * (s.ramp ? s.ramp[ri] : 1) * (tt > tConf + EPS ? keep : 1);
+        ticks += tickAmt * rampAt(ri) * (tt > tConf + EPS ? keep : 1);
       }
-      if (lastPart > 1e-6 && nTicks === times.length && tL + s.duration <= dur + EPS) ticks += tickAmt * (s.ramp ? s.ramp[e.ticks - 1] : 1) * lastPart;
+      if (lastPart > 1e-6 && nTicks === times.length && tL + s.duration <= dur + EPS) ticks += tickAmt * rampAt(e.ticks - 1) * lastPart;
       value += hit * ticks;                                                // ticks need the DoT to land
       if (s.kind === 'hybrid') value += expCast(key, ti);                  // Immolate's direct hit (hit chance inside)
       var up = Math.max(0, end - (S.t + occupies(key)));                   // time the new DoT is up after this cast

@@ -98,7 +98,7 @@
     var amp = (46 + 0.133 * 700) * 1.5, plain = 46 + 0.133 * 700;
     var r = WL.simulateOnce(tb(['bane', 'shadowBolt'], { amplifyCurse: 1 }), 'human', c, { log: true });
     var ticks = hits(r, 'baneOfAgony', 'tick');
-    T.eq(ticks[0], Math.round(amp * 0.5), 'first BoA tick = (46 + 0.133 × 700) × 1.5 × 0.5 (ramp)');
+    T.eq(ticks[0], Math.round((46 * 0.5 + 0.133 * 700) * 1.5), 'first BoA tick = (46 × 0.5 (ramp, round 391) + 0.133 × 700) × 1.5');
     T.eq(r.log.filter(function (e) { return e.spell === 'amplifyCurse'; }).length, 1, 'used once, then on its 3 min cooldown');
     var r0 = WL.simulateOnce(tb(['bane', 'shadowBolt'], {}), 'human', c, { log: true });
     T.near(r.bySpell.baneOfAgony.dmg / r0.bySpell.baneOfAgony.dmg, amp / plain, 1e-9, 'Bane of Agony × ' + (amp / plain).toFixed(3) + ' (the whole spell)');

@@ -3,6 +3,14 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v295
+
+**Two Affliction corrections, measured in raid combat logs. Wrack DS gains a few DPS; the other builds stay within 1 DPS.**
+
+- **Improved Corruption and Improved Bane of Agony multiply with Shadow Mastery** (they were added up): with all of them maxed, Corruption and Bane of Agony ticks deal 0.8% more.
+- **Bane of Agony: only the base damage grows from tick to tick.** The part from spell power is the same in every tick. A full Bane deals the same damage as before; one that ends early deals more.
+- "Show the maths" and MECHANICS follow the new rules.
+
 ## v294
 
 **A full check of the whole sim: fights, item data, gear tools, charts and codes. Everything it found is fixed. The builds' DPS and order stay as they were (less than 1 DPS either way).**

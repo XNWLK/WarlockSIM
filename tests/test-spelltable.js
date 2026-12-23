@@ -22,12 +22,12 @@
     T.near(co.critMult, 2.0, 1e-12, 'Corruption crit mult 2.0 (Pandemic 3/3)');
     // Round 43 (A68): spell modifiers of one group add up — periodic: Shadow Mastery 10 (patch 2026-10-16) + Improved
     // Corruption 10 = +20%; the Demonic Sacrifice aura (×1.15) multiplies.
-    T.near(co.tickDmg, (57 + 0.2 * 721) * 1.15 * (1 + 0.10 + 0.10), 1e-9, 'Corruption tick = 201.2 × DS 1.15 × (1 + SM 10% + ImpCorr 10%)');
+    T.near(co.tickDmg, (57 + 0.2 * 721) * 1.15 * 1.10 * 1.10, 1e-9, 'Corruption tick = 201.2 × DS 1.15 × SM 1.10 × ImpCorr 1.10 (round 391)');
     var wr = t.wrack;
     T.near(wr.tickDmg, (60.2 + 0.2002 * 721) * 1.15 * (1 + 0.10), 1e-9, 'Wrack tick = (60.2 + 0.2002 × SP) × DS × (1 + SM 10%) — Improved Drains does not count (patch of 2026-11-10: 70% of 86 + 0.286)');
     T.near(t.drainLife.tickDmg, (51 + 0.10 * 721) * 1.15 * (1 + 0.10 + 0.20), 1e-9, '… but still raises Drain Life: × (1 + SM 10% + Improved Drains 20%)');
     T.near(wr.critMult, 2.0, 1e-12, 'Wrack crit mult 2.0 (Pandemic)');
-    T.near(t.baneOfAgony.tickDmg, (46 + 0.133 * 721) * 1.15 * (1 + 0.10 + 0.10), 1e-9, 'BoA avg tick = DS × (1 + SM 10% + Improved BoA 10%)');
+    T.near(t.baneOfAgony.tickDmg, (46 + 0.133 * 721) * 1.15 * 1.10 * 1.10, 1e-9, 'BoA avg tick = DS × SM 1.10 × Improved BoA 1.10 (round 391)');
     T.near(t.immolate.critMult, 1.5, 1e-12, 'Immolate crit mult 1.5');
     T.ok(!t.incinerate && !t.conflagrate && !t.shadowburn, 'Destruction talent spells unavailable', Object.keys(t).join(','));
   });

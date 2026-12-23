@@ -62,7 +62,7 @@ WL.SPELLS = {
                   tickBase: 57, tickCoef: 0.20, tickEvery: 3, duration: 18, cast: 2.0, cost: 290, range: 30 },
   baneOfAgony:  { id: 11713,   name: 'Bane of Agony',  school: 'shadow', tree: 'affliction',  kind: 'dot', bane: true,
                   tickBase: 46, tickCoef: 0.133, tickEvery: 2, duration: 24, cast: 0, cost: 215, range: 30,
-                  ramp: [0.5, 0.5, 0.5, 0.5, 1, 1, 1, 1, 1.5, 1.5, 1.5, 1.5] },   // [A15]
+                  ramp: [0.5, 0.5, 0.5, 0.5, 1, 1, 1, 1, 1.5, 1.5, 1.5, 1.5] },   // of tickBase only, not of the spell power part (round 391) [A15]
   baneOfDoom:   { id: 603,     name: 'Bane of Doom',   school: 'shadow', tree: 'affliction',  kind: 'dot', bane: true,
                   tickBase: 1742, tickCoef: 4.0, tickEvery: 60, duration: 60, cast: 0, cost: 300, range: 30, cd: 60 },
   // Bane of Havoc (talent 105876, spell 1225228): instant, on the 1.5 s GCD (engine/sim.js, since round 199), 5% of base mana, 5 min. 15% of the Warlock's

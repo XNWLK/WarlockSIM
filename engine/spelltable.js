@@ -77,27 +77,27 @@ WL.buildSpellTable =function (build, stats, cfg) {
     //  * talent spell modifiers ADD UP within their modifier group and the groups multiply with the auras:
     //    op0  "Modifies Damage/Healing Done" (direct hits):  Shadow Mastery (Shadow spells), Agonizing Flames
     //         (Destruction spells), Aftermath (Immolate); live in the sim: Decimation, Eureka!
-    //    op22 "Modifies Periodic Damage/Healing Done" (ticks): Shadow Mastery, Agonizing Flames (Immolate), Improved
-    //         Corruption, Improved Bane of Agony, Improved Drains; live: Eureka! (channel ticks). Malediction was here until
-    //         the patch of 2026-10-16.
+    //    op22 "Modifies Periodic Damage/Healing Done" (ticks): Shadow Mastery, Agonizing Flames (Immolate), Improved Drains;
+    //         live: Eureka! (channel ticks). Malediction was here until the patch of 2026-10-16.
+    //    Round 391: Improved Corruption and Improved Bane of Agony MULTIPLY with that group (they added until round 390):
+    //    combat logs, 47,161 ticks: 87% match the multiplied formula to the point, 1% the added one.
     //  Until round 42 every one of them multiplied.
     var aura = (stats.mult[s.school] || 1) * stats.mult.all;
     var sm = s.school === 'shadow' ? tv('shadowMastery', 'shadowPct') : 0;
     var agf = s.tree === 'destruction' && !s.noAgonizingFlames ? tv('agonizingFlames', 'dmgPct') : 0;   // not Hellfire [A79]
     var op0 = sm + agf + (key === 'immolate' ? tv('aftermath', 'immoInitPct') : 0);
     var op22 = sm + agf
-      + (key === 'corruption' ? tv('improvedCorruption', 'dmgPct') : 0)
-      + (key === 'baneOfAgony' ? tv('improvedBaneOfAgony', 'dmgPct') : 0)
       + (s.drain && !s.noImprovedDrains ? tv('improvedDrains', 'dmgPct') : 0);   // not Wrack (2026-11-03 patch)
     e.op0 = op0 / 100; e.op22 = op22 / 100;                   // kept for the live additive effects (Decimation, Eureka!)
+    e.ownDot = (key === 'corruption' ? tv('improvedCorruption', 'dmgPct') : key === 'baneOfAgony' ? tv('improvedBaneOfAgony', 'dmgPct') : 0) / 100;
     e.directMult = aura * (1 + e.op0);
-    e.periodicMult = aura * (1 + e.op22);
+    e.periodicMult = aura * (1 + e.op22) * (1 + e.ownDot);
 
     // Pre-computed un-crit, un-buffed damage (for display and tests).
     if (s.base != null) e.directDmg = (s.base + s.coef * e.sp) * e.directMult;
     if (s.tickBase != null) {
       e.ticks = Math.round(s.duration / s.tickEvery);
-      e.tickDmg = (s.tickBase + s.tickCoef * e.sp) * e.periodicMult;   // average tick (BoA ramp applied per tick in sim)
+      e.tickDmg = (s.tickBase + s.tickCoef * e.sp) * e.periodicMult;   // average tick (Bane of Agony: its ramp is applied to tickBase per tick in the sim)
     }
     return e;
   }

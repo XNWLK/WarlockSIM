@@ -327,19 +327,19 @@ window.WL = window.WL || {};
     if (s.tickBase != null) {                  // ticks: a DoT, a channel, Immolate's burn
       var tbase = s.tickBase + s.tickCoef * e.sp, what = s.kind === 'hybrid' ? 'burn tick' : 'tick', once = e.ticks === 1;
       var g1 = group([['Shadow Mastery', sm], ['Agonizing Flames', agf],
-        ['Improved Corruption', bk === 'corruption' ? tv('improvedCorruption', 'dmgPct') : 0], ['Improved Bane of Agony', bk === 'baneOfAgony' ? tv('improvedBaneOfAgony', 'dmgPct') : 0],
         ['Improved Drains', s.drain && !s.noImprovedDrains ? tv('improvedDrains', 'dmgPct') : 0]], e.op22);
       step(once ? 'Base' : 'Base of one ' + what, s.tickBase + ' + ' + s.tickCoef + ' × ' + f(e.sp), f(tbase));
       if (e.op22) step('Talents' + (g1.n > 1 ? ' (they add up)' : ''), g1.text, x2(g1.mult));
+      if (e.ownDot) step((bk === 'corruption' ? 'Improved Corruption' : 'Improved Bane of Agony') + (e.op22 ? ' (multiplies)' : ''), '+' + Math.round(100 * e.ownDot) + '%', x2(1 + e.ownDot));   // round 391
       if (auras.length && s.base == null) step('Auras' + (auras.length > 1 ? ' (each multiplies)' : ''), auraText(auras), '× ' + f(am, 4));
-      if (e.op22 || auras.length) step((once ? 'The hit' : 'One ' + what) + ' before the boss\'s debuffs', f(tbase) + (e.op22 ? ' × ' + g1.mult.toFixed(2) : '') + (auras.length ? ' × ' + f(am, 4) : ''), f(e.tickDmg));
-      values.tick = e.tickDmg; values.tickCalc = tbase * g1.mult * am;
+      if (e.op22 || e.ownDot || auras.length) step((once ? 'The hit' : 'One ' + what) + ' before the boss\'s debuffs', f(tbase) + (e.op22 ? ' × ' + g1.mult.toFixed(2) : '') + (e.ownDot ? ' × ' + (1 + e.ownDot).toFixed(2) : '') + (auras.length ? ' × ' + f(am, 4) : ''), f(e.tickDmg));
+      values.tick = e.tickDmg; values.tickCalc = tbase * g1.mult * (1 + e.ownDot) * am;
       var obp = onBoss(true), tvv = e.tickDmg * partsMult(obp);
       if (obp.length) step('With these on the ' + (extra ? 'target' : 'boss'), partsText(obp), f(tvv));
       values.tickOnBoss = tvv;
       if (!once) step('All ' + e.ticks + ' ' + what + 's', f(tvv) + ' × ' + e.ticks + ', one every ' + s.tickEvery + ' s', f(tvv * e.ticks) + ' before crits');
       step('A crit', critCalc + (once ? '' : '; every tick rolls its own'), f(tvv * e.critMult));
-      if (s.ramp) notes.push('The ticks ramp up: ticks 1–4 deal 50%, ticks 5–8 100% and ticks 9–12 150% of the tick above (' + f(tvv * 0.5) + ' / ' + f(tvv) + ' / ' + f(tvv * 1.5) + ').');
+      if (s.ramp) notes.push('The ticks ramp up: the base damage counts 50% in ticks 1–4, 100% in ticks 5–8 and 150% in ticks 9–12, the part from spell power stays the same (' + [0.5, 1, 1.5].map(function (r) { return f(tvv * (s.tickBase * r + s.tickCoef * e.sp) / tbase); }).join(' / ') + ').');
       if (bk === 'baneOfAgony' && tv('amplifyCurse')) notes.push('Amplify Curse (every 3 minutes): every tick of that Bane of Agony × ' + f(1 + tv('amplifyCurse', 'boaPct') / 100, 2) + ', after everything else (' + f(tvv) + ' → ' + f(tvv * (1 + tv('amplifyCurse', 'boaPct') / 100)) + ' for the tick above).' +
         (function () {                                                 // round 248: engine/sim.js ampHold
           var o = cfg.options || {}, pol = o.activesPolicy || 'doom', amp = o.activesAmpLeft != null ? +o.activesAmpLeft : 17;

@@ -22,7 +22,7 @@
     var st = WL.computeStats(b, 'human', c), t = WL.buildSpellTable(b, st, c);
     T.near(st.mult.shadow, 1, 1e-12, 'stats.mult.shadow holds only auras (no Shadow Mastery) → 1 without Demonic Sacrifice / Master Demonologist');
     T.near(t.shadowBolt.directMult, 1 + 0.10 + 0.10, 1e-12, 'Shadow Bolt: 1 + Shadow Mastery 10% + Agonizing Flames 10% = 1.20 (not 1.10 × 1.10 = 1.21)');
-    T.near(t.corruption.periodicMult, 1 + 0.10 + 0.10, 1e-12, 'Corruption ticks: 1 + SM 10% + Improved Corruption 10% = 1.20 (not 1.21)');
+    T.near(t.corruption.periodicMult, 1.10 * 1.10, 1e-12, 'Corruption ticks: SM 10% × Improved Corruption 10% = 1.21 (round 391, combat logs; added until then: 1.20)');
     T.near(t.immolate.directMult, 1 + 0.10 + 0.50, 1e-12, 'Immolate hit: 1 + Agonizing Flames 10% + Aftermath 50% = 1.60 (was 1.65)');
     T.near(t.immolate.periodicMult, 1 + 0.10, 1e-12, 'Immolate ticks: 1 + Agonizing Flames 10% (no Aftermath on ticks)');
     T.near(t.searingPain.directMult, 1.10, 1e-12, 'Searing Pain: Agonizing Flames only (no Shadow Mastery on Fire)');

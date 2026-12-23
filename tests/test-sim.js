@@ -68,9 +68,8 @@
     var c = baseCfg(); c.fight.duration = 30;
     var r = WL.simulateOnce(testBuild(['bane', 'shadowBolt']), 'human', c, { log: true });
     var ticks = r.log.filter(function (e) { return e.type === 'tick' && e.spell === 'baneOfAgony'; }).map(function (e) { return e.dmg; });
-    var avg = 46 + 0.133 * 500;                                         // Effect Value 47 − 1 (round 42)
     T.eq(ticks.length, 12, '12 ticks');
-    T.eq(ticks.join(','), [0.5, 0.5, 0.5, 0.5, 1, 1, 1, 1, 1.5, 1.5, 1.5, 1.5].map(function (m) { return Math.round(avg * m); }).join(','), 'tick pattern 50/100/150%');
+    T.eq(ticks.join(','), [0.5, 0.5, 0.5, 0.5, 1, 1, 1, 1, 1.5, 1.5, 1.5, 1.5].map(function (m) { return Math.round(46 * m + 0.133 * 500); }).join(','), 'tick pattern: 50/100/150% of the base 46 (Effect Value 47 − 1, round 42), the same 0.133 × SP in each (round 391)');
     T.ok(!r.bySpell.baneOfDoom, 'Bane of Doom skipped when < 60 s remain', '');
   });
 

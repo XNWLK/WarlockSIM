@@ -61,7 +61,8 @@
     T.eq(rw.bySpell.wrack.ticks, nLog, 'and they are dealt: the Wrack ticks counted = the Wrack ticks in the log (' + nLog + ')');
 
     T.group('off: bit for bit as before round 291');
-    T.eq(roff.dps, 737.0297441868174, 'Wrack DS, deterministic 120 s fight, seed 3: the DPS of the engine before round 291');
+    // round 391 changed the damage of Corruption and Bane of Agony (not a clip or a cast): 737.0297441868174 and 18880.849072 until then, checked on v294
+    T.near(roff.dps, 742.2180719009834, 1e-9, 'Wrack DS, deterministic 120 s fight, seed 3: the pinned DPS');
     T.eq(roff.clipped + ' / ' + roff.log.length, '13 / 397', '… the same 13 clips and 397 log lines');
     var hm = WL.ITEM_FX[13937], d20; delete WL.ITEM_FX[13937];   // round 300: without Headmaster's Charge's Use (+20 Intellect), as it was then
     var c20 = off(WL.pageDefaultConfig()); c20.extra = { critPct: 3 / 60 };   // round 303: the Orc's −3 Intellect takes 0.05% crit since then; given back here
@@ -83,7 +84,7 @@
     [WL.ITEMS[13937].stats, WL.ENCHANTS[7662].stats].forEach(function (st) { Object.keys(st).forEach(function (k) { x.sums[k] = (x.sums[k] || 0) + st[k]; }); });
     WL.PRE_BIS_GEAR.wrack_ds = x;
     try { d20 = dpsList(b316, c20, 20); } finally { if (hm) WL.ITEM_FX[13937] = hm; WL.PRE_BIS_GEAR.wrack_ds = keep; }
-    T.eq(d20.reduce(function (a, x) { return a + x; }, 0).toFixed(6), '18880.849072', 'Wrack DS, page defaults, 20 fights: the same sum of DPS as before round 291');
+    T.eq(d20.reduce(function (a, x) { return a + x; }, 0).toFixed(6), '18946.769868', 'Wrack DS, page defaults, 20 fights: the pinned sum of DPS');
     ['demo_pact_succ_sb', 'demo_pact_fire', 'destro_incin_succ', 'destro_incin_ds'].forEach(function (k) {
       var bk = sheet(k), a = dpsList(bk, WL.pageDefaultConfig(), 30), z = dpsList(bk, off(WL.pageDefaultConfig()), 30);
       T.ok(a.every(function (x, j) { return x === z[j]; }), k + ': on and off fight the same (it cuts no channel)');

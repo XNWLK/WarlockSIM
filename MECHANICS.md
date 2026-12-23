@@ -227,10 +227,10 @@ together inside their group, and the group is applied once.
 | Group | Talents in it |
 |---|---|
 | Direct (hits) | Shadow Mastery (Shadow spells) · Agonizing Flames (Destruction spells except Hellfire) · Aftermath (Immolate's hit) · Decimation (Shadow Bolt and Searing Pain, at any boss health) · Eureka! (+10% for a cast that finishes while it is up) |
-| Periodic (DoT and channel ticks) | Shadow Mastery (Shadow spells) · Agonizing Flames (Destruction spells except Hellfire) · Improved Corruption · Improved Bane of Agony · Improved Drains (Drain Life and Drain Soul) · Eureka! (+10%, channel ticks while it is up) |
+| Periodic (DoT and channel ticks) | Shadow Mastery (Shadow spells) · Agonizing Flames (Destruction spells except Hellfire) · Improved Drains (Drain Life and Drain Soul) · Eureka! (+10%, channel ticks while it is up) |
 
-Example: Corruption with 5/5 Improved Corruption and 5/5 Shadow Mastery gets × (1 + 10% + 10%) = × 1.20, not
-1.10 × 1.10 = 1.21.
+**Improved Corruption and Improved Bane of Agony multiply** with their group (measured in combat logs). Example: Corruption
+with 5/5 Improved Corruption and 5/5 Shadow Mastery gets 1.10 × 1.10 = × 1.21, not × (1 + 10% + 10%) = × 1.20.
 
 **Auras: each one multiplies.** Effects that say "increases your Shadow damage" or "damage taken":
 
@@ -302,7 +302,7 @@ The examples use the build **Shadow Demo** as an Undead in its Phase 1 BiS gear 
 
 #### 3. Corruption
 1. Base tick: 57 + 0.2 × 899 = 236.8
-2. Periodic talent group: Improved Corruption +2% → × 1.02
+2. Improved Corruption multiplies: × 1.02
 3. Auras: × 1.3029 as above → **314.7** per tick
 4. With the curse and Improved Shadow Bolt on the boss: **415.4** per tick, 6 ticks = 2,492.5 before crits
 5. Every tick rolls its own crit (17.89%, × 1.5). The spell power is read at each tick, so a potion or Blood Fury that starts later still counts for the ticks after it.
@@ -389,7 +389,7 @@ tooltip says 246 to 274). A spell's "family" decides which talents count it as a
 - **Hellfire.** Channel. Every tick hits every target of the fight (each with its own hit, crit and resist roll) and hits you for the tick's value before talents (210.2 + 0.022 × SP), without a crit, reduced by Molten Skin and Soul Link. Only started when your health covers the whole channel, counting the heals due during it (a Hellfire placed on a fight timeline too: it waits for the health, and is skipped when the next entry is due first); it stops early if the next tick would kill you. Agonizing Flames does not apply.
 - **Rain of Fire.** Channel. Every tick hits every target of the fight (each with its own hit, crit and resist roll). Agonizing Flames applies.
 - **Corruption.** A DoT with a cast time, unless Improved Corruption makes it instant.
-- **Bane of Agony.** The ticks ramp up: ticks 1-4 deal 50%, ticks 5-8 100% and ticks 9-12 150% of the tick value in the table. One Bane per target.
+- **Bane of Agony.** The ticks ramp up: its base damage counts 50% in ticks 1-4, 100% in ticks 5-8 and 150% in ticks 9-12; the part from spell power is the same in every tick. One Bane per target.
 - **Bane of Doom.** One hit after 60 s. It counts as a periodic tick (periodic talent group, it can crit). Only cast when at least 60 s of the fight are left. One Bane per target.
 - **Bane of Havoc.** Takes a global cooldown (patch of November 10); only cast with 2 or 3 targets, on target 2; without the mana for it you Life Tap first. While it is up, 15% of what you deal to the other targets is also dealt to target 2.
 - **Siphon Life.** A DoT that heals you for the damage it deals × the leech factor.

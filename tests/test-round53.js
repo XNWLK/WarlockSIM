@@ -41,7 +41,7 @@
         'every Corruption cast with the check on either runs fully or has ≥ ' + need + ' ticks left');
     }
 
-    T.group('Bane of Agony: the ramp counts (first 4 ticks at 50%)');
+    T.group('Bane of Agony: the ramp counts (first 4 ticks at 50% of the base damage)');
     var ba = tb(['bane', 'shadowBolt']), tA = table(ba, c), agTick = tA.baneOfAgony.tickDmg;   // < 60 s: no Bane of Doom
     // 30 s: Agony at 0 s runs out at 24 s → the recast would have 6 s = 3 ticks at 50%.
     var ra = WL.simulateOnce(ba, 'human', c, { duration: 30, log: true, seed: 5 });
@@ -49,7 +49,8 @@
     T.ok(!!ska, 'Bane of Agony skipped near the end of a 30 s fight (' + (ska ? ska.left + ' s left' : 'none') + ')', ska);
     if (ska) {
       var nA = Math.floor(ska.left / 2 + 1e-9), ramp = WL.SPELLS.baneOfAgony.ramp.slice(0, nA).reduce(function (a, x) { return a + x; }, 0);
-      T.near(ska.value, ramp * agTick, 1, nA + ' ticks with ramp sum ' + ramp + ' × ' + agTick.toFixed(1));
+      var bs = WL.SPELLS.baneOfAgony, fromSp = bs.tickCoef * tA.baneOfAgony.sp, want = agTick * (bs.tickBase * ramp + fromSp * nA) / (bs.tickBase + fromSp);   // round 391: the ramp is on the base only
+      T.near(ska.value, want, 1, nA + ' ticks: base damage with ramp sum ' + ramp + ', spell power part ' + nA + ' times = ' + want.toFixed(1));
       T.near(ska.cost, 1.5 * tA.shadowBolt.directDmg / 3.0, 1, 'instant: cost = one GCD (1.5 s) of Shadow Bolt');
     }
 
