@@ -241,6 +241,17 @@ const RAID_LINKED = {
   280882: ['Hyjal Summit', 'Token: Corrupted Pauldrons of the Harbinger (Kathris)'], 280889: ['Hyjal Summit', 'Token: Corrupted Boots of the Harbinger (Tracker Stillwind)'],
   // item scan 2026-12-12: the helm and chest tokens' tooltips now name their boss (Wowhead tooltips of 279033 / 279026)
   280887: ["Onyxia's Lair", 'Token: Corrupted Helm of the Harbinger (Onyxia)'], 280883: ['Hyjal Summit', 'Token: Corrupted Chestguard of the Harbinger (The Wild King)'] };
+// Item scan 2026-12-23 (round 394, Xn: "check for confirmed loot locations for things we dont have"): Wowhead's tier token
+// overview (its news of 2026-12-22) names the last two Warlock tokens' bosses, both in the Barrow Deeps (rounds 338–393 took
+// these two for Hyjal Summit, from the icon's name), and Umbrinoth's drops, Pending until now.
+RAID_LINKED[280888] = ['Barrow Deeps', 'Token: Corrupted Gloves of the Harbinger (Ravus and Darlissa)'];
+RAID_LINKED[280886] = ['Barrow Deeps', 'Token: Corrupted Leggings of the Harbinger (Sonya Darkhallow)'];
+for (const id of [278922, 278923, 278985]) RAID_LINKED[id] = ['Barrow Deeps', 'Drop: Umbrinoth'];   // Legion Commander Mantle, Grips of Tortured Worlds, Felbrand
+RAID_LINKED[278917] = ['Barrow Deeps', 'Drop: Umbrinoth'];   // Drape of the Black March (its icon has Hyjal Summit's art, which rounds 367–393 went by)
+// … and the last raid items without a boss, from the published loot tables of both raids (three of them agree on Hyjal Summit's)
+Object.assign(FROM_FIX, { 278405: 'Drop: Nythus the Dreambound', 278475: 'Drop: Nythus the Dreambound', 278520: 'Drop: Time-Lost Battalion',
+  279513: 'Drop: Hyjal Summit (trash)', 279511: 'Drop: Barrow Deeps (trash)', 279512: 'Drop: Barrow Deeps (trash)',
+  280031: "Drop: Bolt (The Shaper's Terrace)", 279912: "Quest: Mapping the Way Forward / The Dark Crystal (The Shaper's Terrace)" });
 // The Watchers' rings (275968–275984): the reputation of the Barrow Deeps (its trash drops the Unsullied Owl Statuette that raises it);
 // round 226 (user): they come from the raid, so they carry its raid tag (out of the pre-raid lists, in the gear builder's raid filter).
 for (let w = 275968; w <= 275984; w++) if (w !== 275978) RAID_LINKED[w] = ['Barrow Deeps', ''];
@@ -293,6 +304,22 @@ Object.assign(FROM_FIX, {
   19595: 'Vendor: Silverwing / Warsong Supply Officer (Warsong Gulch)', 21565: 'Vendor: Silverwing / Warsong Supply Officer (Warsong Gulch)',
   22678: 'Quest: Epic Armaments of Battle (Argent Dawn)', 226909: 'Vendor: Deliana (Ironforge) / Mokvar (Orgrimmar)',
   226911: 'Vendor: Deliana (Ironforge) / Mokvar (Orgrimmar)', 19957: 'Made from a Punctured Voodoo Doll' });
+// Item scan 2026-12-23 (round 394): the item pages' "Dropped by" / "Sold by" / "Quest" lists, for items that showed a bare
+// "Drop", "Vendor", "Quest" or nothing. Many trash mobs at tiny rates in one or two dungeons = that dungeon's trash.
+const SCHOLO = 'Drop: Scholomance bosses (the Barovs, Instructor Malicia, The Ravenian …)', TRIBUTE = 'Gordok Tribute (Dire Maul)';
+Object.assign(FROM_FIX, {
+  1443: 'World drop', 3475: 'World drop, also General Drakkisath (Upper Blackrock Spire)', 13958: "Quest: Warlord's Command / Maxwell's Mission (Blackrock Spire)",
+  14626: SCHOLO, 14629: SCHOLO, 14631: SCHOLO, 14632: SCHOLO, 14633: SCHOLO,
+  16684: 'Drop: Doctor Theolen Krastinov (Scholomance)', 16705: 'Drop: Lorekeeper Polkelt (Scholomance)',
+  15801: 'Quest: Mission Accomplished!', 15824: 'Quest: Put Her Down / The Pack Mistress (Blackrock Spire)', 18369: 'Quest: Unfinished Gordok Business (Dire Maul)',
+  16685: 'Drop: casters in Stratholme, Scholomance and Lower Blackrock Spire', 16696: 'Drop: casters in Blackrock Spire', 16702: 'Drop: casters in Stratholme and Scholomance',
+  18450: "Drop: Guard Fengus / Slip'kik / Mol'dar (Dire Maul)", 18496: "Drop: Guard Slip'kik / Guard Mol'dar (Dire Maul)",
+  18475: TRIBUTE, 18500: TRIBUTE, 18532: TRIBUTE, 18743: 'Drop: Stratholme (trash)', 22301: "Sothos and Jarien's Heirlooms (Stratholme)",
+  12554: 'Drop: Princess Moira Bronzebeard (Blackrock Depths)', 12556: 'Drop: Princess Moira Bronzebeard (Blackrock Depths)', 13360: 'Drop: Grand Crusader Dathrohan (Stratholme)',
+  10843: "Drop: Shade of Hakkar (Sunken Temple)", 10844: "Drop: Shade of Hakkar (Sunken Temple)",
+  19085: 'Vendor: Jekyll Flandring (Alterac Valley)', 19096: 'Vendor: Jekyll Flandring (Alterac Valley)', 19101: 'Vendor: Jekyll Flandring (Alterac Valley)',
+  19086: 'Vendor: Thanthaldis Snowgleam (Alterac Valley)', 19094: 'Vendor: Thanthaldis Snowgleam (Alterac Valley)', 19098: 'Vendor: Thanthaldis Snowgleam (Alterac Valley)', 19102: 'Vendor: Thanthaldis Snowgleam (Alterac Valley)',
+  19312: 'Vendor: Thanthaldis Snowgleam / Jekyll Flandring (Alterac Valley)', 226906: 'Vendor: Mokvar (Orgrimmar)' });
 const droppedBy = x => { const m = String(TIP[x.id] || '').match(/Dropped by:\s*([^<]+?)\s*(?:Drop Chance|$)/); return m ? m[1].trim() : ''; };
 function raidOf(x) {
   const m = (x.sm || []).map(y => RAIDS[y.z] || RAIDS[y.c] || (y.t === 1 && RAID_BOSS[y.n]) || (y.t === 2 && RAID_CHEST[y.n]) || '').filter(Boolean)[0]; if (m) return m;   // round 360: + a raid chest   // a drop from a raid boss (Onyxia drops carry no zone)

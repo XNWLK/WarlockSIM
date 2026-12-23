@@ -37,7 +37,8 @@
   --dockH: 440px; --cw: 480px; --cwe: 620px;
 }
 @media (min-width: 1600px) { :root { --cw: 540px; --cwe: 680px; } }
-@media (min-width: 1880px) { :root { --cw: 580px; --cwe: 720px; } }
+/* round 394 (user: "maybe make the right side a little wider?", on an ultrawide): it grows with the window (580 px at every width before) */
+@media (min-width: 1880px) { :root { --cw: clamp(620px, 29vw, 900px); --cwe: calc(clamp(620px, 29vw, 900px) + 140px); } }
 
 /* ---------- tokens: colours, dark. Two ways in, as on the classic page (same attribute and values as its theme button,
    app/new/theme.js): data-theme="dark" on <html> (Dark picked), or Auto (no data-theme, or one the viewer stamps)

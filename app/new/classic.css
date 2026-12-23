@@ -815,6 +815,19 @@
   .cslots { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); gap: 6px; }
   .cslot { min-width: 0; }
   .cslot.off { opacity: .45; }
+  /* Boss type and Zone (round 394): a button that names what is ticked, and a list of tick boxes under it */
+  .f.msel { display: grid; grid-template-columns: 130px minmax(80px, 1fr); align-items: center; gap: 4px 8px; font-size: calc(12px * var(--fz)); max-width: 340px; }
+  .mselbtn { display: flex; align-items: center; gap: 5px; min-width: 0; padding: 2px 6px; text-align: left; font-weight: 400; background: var(--sunk); }
+  .mselbtn.on, .mselbtn[aria-expanded="true"] { border-color: var(--accent); }
+  .mselv { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mselbtn:not(.on) .mselv { color: var(--muted); }
+  .mseln { flex: none; padding: 0 5px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); font-weight: 600; font-size: .85em; }
+  .mselmenu { grid-column: 1 / -1; padding: 5px 7px; border: 1px solid var(--accent); border-radius: 4px; background: var(--surface); }
+  .mselmenu[hidden] { display: none; }
+  .mselgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px 10px; }
+  .mselgrid.more { margin-top: 5px; padding-top: 5px; border-top: 1px solid var(--line); }
+  .mselmenu .eff { color: var(--muted); font-size: .85em; }
+  .mselfoot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 5px; padding-top: 4px; border-top: 1px solid var(--line); }
   .cslotbtn { display: flex; align-items: center; gap: 8px; width: 100%; padding: 4px 8px; text-align: left; font-weight: 500; background: var(--sunk); }
   .cslotbtn.on { border-color: var(--accent); background: var(--accent-soft); }
   .cslotbtn .ico, .cslotmenu .ico, .cempty { width: 28px; height: 28px; flex: none; }

@@ -65,9 +65,10 @@
       // 3: step 5, in both page layouts, also from far down
       for (var i = 0; i < 2; i++) {
         f.style.width = i ? '1024px' : '1400px'; await sleep(300);
-        var cb = d.getElementById('cbody'), row = d.querySelector('#settings .tabrow'), at = {};
-        [7, 5].forEach(function (n) { w.scrollTo(0, 0); cb.scrollTop = 0; w.WL.NEWUI.focusStep(n); at[n] = row.getBoundingClientRect().top; });
-        ok(Math.abs(at[5] - at[7]) < 4 && w.scrollY + cb.scrollTop > 50, f.style.width + ': step 5 brings its tab where step 7 does', JSON.stringify(at) + ' ' + w.scrollY + ' ' + cb.scrollTop);
+        var cb = d.getElementById('cbody'), row = d.querySelector('#settings .tabrow'), at = {}, pageEnd = false;
+        [7, 5].forEach(function (n) { w.scrollTo(0, 0); cb.scrollTop = 0; w.WL.NEWUI.focusStep(n); at[n] = row.getBoundingClientRect().top;
+          if (n === 7) pageEnd = w.scrollY > 0 && w.scrollY + w.innerHeight >= d.documentElement.scrollHeight - 2; });   // round 394: the short Fight tab may end the page before its tab row is at the top
+        ok((Math.abs(at[5] - at[7]) < 4 || (pageEnd && at[7] > at[5] && at[7] < w.innerHeight / 2)) && w.scrollY + cb.scrollTop > 50, f.style.width + ': step 5 brings its tab where step 7 does', JSON.stringify(at) + ' ' + w.scrollY + ' ' + cb.scrollTop);
         var y = w.scrollY + cb.scrollTop; w.scrollBy(0, 700); cb.scrollTop += 700; w.WL.NEWUI.focusStep(5);
         ok(Math.abs(w.scrollY + cb.scrollTop - y) < 4 && !row.style.position, f.style.width + ': and back up to it from below');
       }

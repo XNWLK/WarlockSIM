@@ -210,10 +210,12 @@
 /* ---------- narrow columns (phones; a column dragged narrow): the slots stay two columns and the weapons three, as in M
    (long names end in "…"); the tables get tighter ---------- */
 @container gear (max-width: 440px) {
+  #gear .gbmodes button { padding: 2px 5px; }   /* round 394: the four presets fit the narrowest column */
   #gear .gbhead .gbfold { order: 2; margin-left: auto; }   /* Hide next to the tick box; Value for and Take everything off on the next line */
   #gear .gbhead label.c { order: 3; }
   #gear .gbhead .gbclear { order: 4; }
   #gear table.gbtab th, #gear table.gbtab td { padding-inline: 3px; }
+  #gear table.gbtab th { white-space: normal; }
   #gear table.gbtab td:first-child { white-space: normal; }
 }
 /* touch screens and phone-narrow windows (classic.css makes the selects 16 px there): the tick box of "Use this gear for my
@@ -232,3 +234,16 @@
 :is(#gear, #gbNext, .dgear) [style*="color:#0070dd"] { color: var(--q3) !important; }
 :is(#gear, #gbNext, .dgear) [style*="color:#a335ee"] { color: var(--q4) !important; }
 :is(#gear, #gbNext, .dgear) [style*="color:#ff8000"] { color: var(--q5) !important; }
+
+/* ---------- a wide column (round 394; column.css's container cbody): the trinket texts two a row, then the gear sums beside the slots ---------- */
+@container cbody (min-width: 760px) {
+  #gbTrinkets { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 22px; }
+  #gbTrinkets > h3, #gbTrinkets > p.meta { grid-column: 1 / -1; }
+}
+@container cbody (min-width: 1060px) {   /* the sums' table needs 433 px */
+  #gear.card:not(.folded) { grid-template-columns: minmax(0, 1fr) max(440px, 36%); column-gap: 18px; grid-auto-flow: row dense; align-items: start; }
+  #gear.card:not(.folded) > * { grid-column: 1 / -1; }
+  #gear.card:not(.folded) > .gbdoll { grid-column: 1; }
+  #gear.card:not(.folded) > #gbMid { grid-column: 2; }   /* next to the slots, also while a slot's editor is open under them */
+}
+@container gear (max-width: 370px) { #gear table.gbtab th, #gear table.gbtab td { padding-inline: 1px; font-size: var(--fs-s); } #gear table.gbtab th { font-size: var(--fs-xs); letter-spacing: 0; text-transform: none; } }   /* the narrowest drag */

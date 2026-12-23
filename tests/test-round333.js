@@ -49,8 +49,8 @@
     // Dreambound's chest; item scan of round 360); Onyxia's Lair before, by guess
     T.ok(WL.ITEMS[278419].raid === 'Hyjal Summit' && WL.ITEMS[278504].raid === 'Hyjal Summit' && WL.ITEMS[278476].raid === 'Hyjal Summit', 'raids: Old Gloomlurker Eye, Gharalis\' Nightmare and Bark of the Scale Hyjal Summit (Bark of the Scale: Dreambound Cache, 2026-12-15; Onyxia\'s Lair before, by guess)');
     var pend = Object.keys(WL.ITEMS).filter(function (id) { return WL.ITEMS[id].raid === 'Pending'; });
-    T.ok(WL.ITEMS[278304].raid === 'Hyjal Summit' && WL.ITEMS[278254].raid === 'Hyjal Summit' && pend.length >= 1 && pend.every(function (id) { return +id >= 278000 && +id < 280000 && WL.ITEMS[id].quality === 'epic' && !WL.ITEMS[id].src; }),
-      'the raids\' loot whose raid is not known yet: raid "Pending" (' + pend.length + ' items; Prism of Duality and Footwraps of the Fallen Watch, known since the second scan of 2026-12-10, are Hyjal Summit)');
+    T.ok(WL.ITEMS[278304].raid === 'Hyjal Summit' && WL.ITEMS[278254].raid === 'Hyjal Summit' && !pend.length,
+      'no raid loot with an unknown raid ("Pending") is left (round 394: ' + pend.length + ' items; Prism of Duality and Footwraps of the Fallen Watch, known since the second scan of 2026-12-10, are Hyjal Summit)');
     T.ok(WL.ITEM_SETS[241] &&WL.ITEM_SETS[241].items.indexOf(278476) >= 0 && WL.ITEM_SETS[241].items.indexOf(17064) >= 0, 'Scale of the Gods lists both pieces');
     T.ok(WL.pickSchool(['nature', 'arcane'], 0.2) === 'nature' && WL.pickSchool(['nature', 'arcane'], 0.7) === 'arcane' && WL.pickSchool(['nature', 'arcane'], 0.999999) === 'arcane' && WL.pickSchool('fire', 0.5) === 'fire', 'pickSchool: half each');
     T.ok(WL.schoolName(['nature', 'arcane']) === 'Nature or Arcane' && WL.schoolName('shadow') === 'Shadow', 'schoolName');

@@ -1161,7 +1161,8 @@ or never. Trinkets are off the global cooldown. A mana trinket is used when its 
 in a kind of area. Boss type lists the creature types (Beast, Demon, Dragonkin, Elemental, Giant, Humanoid, Mechanical,
 Undead) and every kind of enemy a trinket names (a Satyr counts as a Demon too, a Murloc or an Elf as a Humanoid, a Dinosaur
 as a Beast). Other gear and set bonuses with spell power against a kind of enemy use it too (below). Zone lists every kind of area a trinket names: Forest / Grassland, Marsh / Swamp, Mountainous, Snowy, Volcanic,
-Desert, Wasteland, Haunted, Stronghold / City. Nothing else in the sim depends on them. A few effects work only against
+Desert, Wasteland, Haunted, Stronghold / City. Each list takes any number of ticks: all of them count together, and an effect that
+two of them raise is raised once, by the larger. Nothing else in the sim depends on them. A few effects work only against
 one kind of enemy (Scented Runewood Brooch, Dismantle): with any other boss type, or none set, they do nothing.
 
 **Time of day** (Fight & pets → Encounter; Day by default, or Night): for item effects that count at night only. Today that is

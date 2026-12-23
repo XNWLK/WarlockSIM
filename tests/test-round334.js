@@ -79,7 +79,7 @@
   // 2026-12-22 (round 388: Arcanum of Rapidity on both Incinerate heads, Prism of Duality 2.6 a minute): 1190.5 / 1095.7 / 1068.5 / 1054.6 Undead / 1102; 2026-12-23 (round 390, the audit): 1190.7 / 1095.8 / 1068.6 / 1054.6 / 1102;
   // 2026-12-23 (rounds 391 + 392, talents that multiply): 1190.8 / 1096.7 / 1070.2 / 1056.1 / 1104.3; the BiS page itself shows round 390's until its next rerun
   var PAGE = { demo_pact_succ_sb: ['orc', 1190.8], demo_pact_fire: ['orc', 1096.7], destro_incin_succ: ['orc', 1070.2], destro_incin_ds: ['undead', 1056.1], wrack_ds: ['orc', 1104.3] };
-  var PAGE_BIS = { demo_pact_succ_sb: ['orc', 1190.7], demo_pact_fire: ['orc', 1095.8], destro_incin_succ: ['orc', 1068.6], destro_incin_ds: ['undead', 1054.6], wrack_ds: ['orc', 1102] };
+  var PAGE_BIS = { demo_pact_succ_sb: ['orc', 1190.8], demo_pact_fire: ['orc', 1096.7], destro_incin_succ: ['orc', 1070.2], destro_incin_ds: ['undead', 1056.1], wrack_ds: ['orc', 1104.3] };
 
   T.run('round 334: Phase 1 BiS lists and gear', function () {
     var P = WL.P1_BIS, PE = WL.P1_BIS_ENCHANTS, G = WL.P1_BIS_GEAR;

@@ -32,18 +32,20 @@
     // Blackthorne; Band of the Bound Wyrm: the Dreambound Cache), so three items Wowhead still names no source for take their place
     // 2026-12-19 (round 371, Xn: "try to find out where they are from"): Wowhead names a source for those three now (below), so the items
     // still without one take their place: Grips of Tortured Worlds (raid Pending), Drape of the Black March and Demonheart Gloves (Hyjal Summit)
-    [['278923', 'Grips of Tortured Worlds'], ['278917', 'Drape of the Black March'], ['280888', 'Demonheart Gloves']].forEach(function (x) {
-      T.ok(IT[x[0]] && srcOf(x[0]) === NOSRC, x[1] + ': "' + NOSRC + '"', IT[x[0]] && srcOf(x[0])); });
+    // 2026-12-23 (round 394): those three have their boss now; no raid item is without a source, so the fallback is checked on a made-up one
+    [['278923', 'Grips of Tortured Worlds', 'Drop: Umbrinoth'], ['278917', 'Drape of the Black March', 'Drop: Umbrinoth'], ['280888', 'Demonheart Gloves', 'Token: Corrupted Gloves of the Harbinger (Ravus and Darlissa)']].forEach(function (x) {
+      T.ok(IT[x[0]] && srcOf(x[0]) === x[2], x[1] + ': "' + x[2] + '"', IT[x[0]] && srcOf(x[0])); });
+    IT._t = { raid: 'Barrow Deeps' }; T.eq(srcOf('_t'), NOSRC, 'a raid item without a source: the text'); delete IT._t;
     [['280208', 'Bracers of the Unmade King', 'Drop: Valdrus Blackthorne'], ['278495', "King's Covenant", 'Drop: Valdrus Blackthorne'], ['278395', 'Band of the Bound Wyrm', 'Drop: Dreambound Cache'],
      ['278946', 'Deepburn Mantle', 'Drop: Umbrinoth'], ['278964', "Darlissa's Embrace", 'Drop: Darlissa']].forEach(function (x) {
       T.ok(IT[x[0]] && srcOf(x[0]) === x[2], x[1] + ': "' + x[2] + '" (2026-12-17, round 364: Wowhead / Xn)', IT[x[0]] && srcOf(x[0])); });
-    [['278980', "Hunter's Trophy", 'Drop: Cache of the Warden'], ['278556', 'Sayaadstep Sandals', 'Drop: Darlissa'], ['278940', 'Circlet of Preserved Moments', "Drop: Del'lynar's Effects"],
+    [['278980', "Hunter's Trophy", 'Drop: Cache of the Warden'], ['278940', 'Circlet of Preserved Moments', "Drop: Del'lynar's Effects"],
      ['278986', 'Defiance Waistcord', 'Drop: Umbrinoth']].forEach(function (x) {
       T.ok(IT[x[0]] && srcOf(x[0]) === x[2] && IT[x[0]].raid === 'Barrow Deeps', x[1] + ': "' + x[2] + '", Barrow Deeps (2026-12-19, round 371: Wowhead)', IT[x[0]] && srcOf(x[0])); });
     // 2026-12-12, Xn: "shriekstep slippers ... they're from kathris"
     T.ok(IT['278463'] && srcOf('278463') === 'Drop: Kathris' && IT['278463'].raid === 'Hyjal Summit', 'Shriekstep Slippers: Drop: Kathris (Hyjal Summit)', IT['278463'] && srcOf('278463'));
     var pend = Object.keys(IT).filter(function (id) { return IT[id].raid === 'Pending'; });
-    T.ok(pend.length > 0 && pend.every(function (id) { return srcOf(id) && srcOf(id) !== 'Source not listed'; }), 'every raid "Pending" item on the page shows a source (' + pend.length + ')');
+    T.eq(pend.length, 0, 'no raid item on the page without its raid (round 394)');
     T.ok(Object.keys(IT).every(function (id) { var it = IT[id]; return !!srcOf(id) && (it.from || (it.raid ? srcOf(id) === NOSRC : srcOf(id) === 'Source not listed')); }), 'no item on the page has a blank source');
     T.ok(IT['280887'] && IT['280887'].raid === "Onyxia's Lair" && /Onyxia/.test(IT['280887'].from), 'Demonheart Skullcap: Onyxia\'s Lair (token from Onyxia)', IT['280887'] && IT['280887'].raid);
     T.ok(IT['280883'] && /The Wild King/.test(IT['280883'].from), 'Demonheart Robes: The Wild King', IT['280883'] && IT['280883'].from);

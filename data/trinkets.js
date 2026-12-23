@@ -72,13 +72,20 @@ WL.ZONE_TYPES = [
   { key: 'snowy', name: 'Snowy' }, { key: 'volcanic', name: 'Volcanic' }, { key: 'desert', name: 'Desert' },
   { key: 'wasteland', name: 'Wasteland' }, { key: 'haunted', name: 'Haunted' }, { key: 'city', name: 'Stronghold / City' },
 ];
-// Is the boss of this type (its own key, or the creature type it belongs to)?
+// Round 394 (user: "since we can have multiple biomes and multiple boss types, give me an option to select multiple of those"):
+// fight.bossType and fight.zone hold any number of keys, comma-separated ('demon,undead'); one key or '' as before. [A113]
+WL.kindList = function (v) { return (Array.isArray(v) ? v : String(v || '').split(',')).filter(function (k) { return !!k; }); };
+// … the keys of a list (WL.BOSS_TYPES / WL.ZONE_TYPES) in that list's order, as it is stored; keys it does not have are left out
+WL.kindValue = function (list, keys) { return list.filter(function (x) { return x.key && keys.indexOf(x.key) >= 0; }).map(function (x) { return x.key; }).join(','); };
+WL.kindNames = function (list, v) { var l = WL.kindList(v); return list.filter(function (x) { return x.key && l.indexOf(x.key) >= 0; }).map(function (x) { return x.name; }); };
+// Is the boss of this type (one of its own keys, or the creature type one belongs to)?
 WL.bossIs = function (cfg, type) {
-  var k = cfg && cfg.fight && cfg.fight.bossType; if (!k) return false;
-  if (k === type) return true;
-  var b = WL.BOSS_TYPES.filter(function (x) { return x.key === k; })[0];
-  return !!(b && b.is === type);
+  return !!type && WL.kindList(cfg && cfg.fight && cfg.fight.bossType).some(function (k) {
+    return k === type || WL.BOSS_TYPES.some(function (x) { return x.key === k && x.is === type; });
+  });
 };
+// Is the fight in this kind of area?
+WL.inZone = function (cfg, zone) { return !!zone && WL.kindList(cfg && cfg.fight && cfg.fight.zone).indexOf(zone) >= 0; };
 // Does a use / proc effect count in this fight (round 241: onlyVs needs one of its vs types; anything else always)?
 WL.fxOn = function (cfg, o) {
   return !(o && o.onlyVs && o.vs) || Object.keys(o.vs).some(function (k) { return WL.bossIs(cfg, k); });
@@ -90,16 +97,16 @@ WL.isNight = function (cfg) { return !!(cfg && cfg.fight && cfg.fight.timeOfDay 
 // The multiplier of an effect's vs / zones conditions in this fight (1 = none apply; 0 = an onlyVs effect that does not count).
 WL.fxMult = function (cfg, o) {
   if (!WL.fxOn(cfg, o)) return 0;
-  var m = 1, z = cfg && cfg.fight && cfg.fight.zone;
+  var m = 1, up = 1, down = 1;
   if (o && o.vs) Object.keys(o.vs).forEach(function (k) { if (WL.bossIs(cfg, k)) m = Math.max(m, o.vs[k]); });
-  if (o && o.zones && z && o.zones[z] != null) m *= o.zones[z];
-  return m;
+  // several areas at once: an effect doubled in two of them is doubled once (as with vs), and one halved in a third is halved too
+  if (o && o.zones) Object.keys(o.zones).forEach(function (k) { if (WL.inZone(cfg, k)) { up = Math.max(up, o.zones[k]); down = Math.min(down, o.zones[k]); } });
+  return m * up * down;
 };
 // Does an equip effect's condition hold (no condition = always)?
 WL.fxHolds = function (cfg, o) {
-  var z = cfg && cfg.fight && cfg.fight.zone;
   if (o.vs && !Object.keys(o.vs).some(function (k) { return WL.bossIs(cfg, k); })) return false;
-  if (o.zones && !(z && o.zones[z])) return false;
+  if (o.zones && !Object.keys(o.zones).some(function (k) { return o.zones[k] && WL.inZone(cfg, k); })) return false;
   if (o.night && !WL.isNight(cfg)) return false;
   if (o.still && !(WL.stillShare(cfg, o.still) > 0)) return false;
   return true;

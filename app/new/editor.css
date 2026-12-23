@@ -343,3 +343,14 @@
   #editor .edsum table.edsteps td:first-child { width: 40%; }
 }
 @media (max-width: 374px) { #editor .trees { grid-template-columns: repeat(2, max-content); } }   /* round 382: three trees need 323px: the third one goes under */
+
+/* ---------- a wide column (round 394; column.css's container cbody): larger talent cells, then two sections a row ---------- */
+@container cbody (min-width: 760px) { #editor .trees { --tc: 28px; } }
+@container cbody (min-width: 900px) {
+  #editor.card::details-content { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }   /* #editor is a <details>: its content box is the grid */
+  #editor.card > * { grid-column: 1 / -1; }
+  @supports selector(::details-content) { #editor.card > * + * { margin-top: 0; } }   /* a browser without it keeps one section a row */
+  #editor.card > #bs-1, #editor.card > #bs-3 { grid-column: 1; }
+  #editor.card > #bs-2, #editor.card > #bs-4 { grid-column: 2; }
+  #editor.card > .bsec { align-content: start; }
+}

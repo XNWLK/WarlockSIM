@@ -10,10 +10,10 @@
 (function () {
   function src(path) { try { var x = new XMLHttpRequest(); x.open('GET', path, false); x.send(); return x.status === 200 || x.status === 0 ? x.responseText : ''; } catch (e) { return ''; } }
   var NEW = [
-    { id: 278922, name: 'Legion Commander Mantle', slot: 'shoulder', icon: 'inv_shoulder_09', stats: { sp: 16, int: 19, sta: 15 }, raid: 'Pending' },
-    { id: 278923, name: 'Grips of Tortured Worlds', slot: 'hands', icon: 'inv_gauntlets_24', stats: { sp: 11, critPct: 1.5, int: 23, spi: -15, sta: 15 }, raid: 'Pending' },
+    { id: 278922, name: 'Legion Commander Mantle', slot: 'shoulder', icon: 'inv_shoulder_09', stats: { sp: 16, int: 19, sta: 15 }, raid: 'Barrow Deeps', from: 'Drop: Umbrinoth' },
+    { id: 278923, name: 'Grips of Tortured Worlds', slot: 'hands', icon: 'inv_gauntlets_24', stats: { sp: 11, critPct: 1.5, int: 23, spi: -15, sta: 15 }, raid: 'Barrow Deeps', from: 'Drop: Umbrinoth' },
     { id: 278986, name: 'Defiance Waistcord', slot: 'waist', icon: 'inv_belt_29', stats: { sp: 11, critPct: 1, int: 12, spi: 19, sta: 11 }, raid: 'Barrow Deeps', from: 'Drop: Umbrinoth' },   // round 371: Wowhead names Umbrinoth now
-    { id: 278917, name: 'Drape of the Black March', slot: 'back', icon: 'inv_cape_cloth_raidpriesthyjalc60_d_01', stats: { sp: 9, critPct: 1.5, int: 6, sta: 8 }, raid: 'Hyjal Summit' }
+    { id: 278917, name: 'Drape of the Black March', slot: 'back', icon: 'inv_cape_cloth_raidpriesthyjalc60_d_01', stats: { sp: 9, critPct: 1.5, int: 6, sta: 8 }, raid: 'Barrow Deeps', from: 'Drop: Umbrinoth' }   // round 394: the loot tables name Umbrinoth for these three
   ];
   var IDS = NEW.map(function (x) { return x.id; });
   function same(a, b) { var ka = Object.keys(a).sort(), kb = Object.keys(b).sort(); return ka.join() === kb.join() && ka.every(function (k) { return a[k] === b[k]; }); }
@@ -26,7 +26,7 @@
       T.ok(!!it && it.name === x.name && it.slot === x.slot && it.quality === 'epic' && it.ilvl === 72 && it.req === 60, x.name + ' (' + x.id + '): epic ' + x.slot + ', item level 72, requires 60', it && JSON.stringify(it));
       T.ok(!!it && same(it.stats, x.stats), x.name + ': stats ' + JSON.stringify(x.stats) + ' (spell damage = the tooltip\'s damage part)', it && JSON.stringify(it.stats));
       T.ok(!!it && WL.ITEM_ICONS.names[it.icon] === x.icon, x.name + ': icon ' + x.icon, it && WL.ITEM_ICONS.names[it.icon]);
-      T.ok(!!it && (x.from ? it.from === x.from : !it.from && !it.src) && it.raid === x.raid, x.name + ': ' + (x.from ? x.from + ' (round 371)' : 'no source on Wowhead yet') + ', raid "' + x.raid + '"', it && (it.from + ' / ' + it.raid));
+      T.ok(!!it && (x.from ? it.from === x.from : !it.from && !it.src) && it.raid === x.raid, x.name + ': ' + (x.from ? x.from + ' (rounds 371, 394)' : 'no source on Wowhead yet') + ', raid "' + x.raid + '"', it && (it.from + ' / ' + it.raid));
       T.ok(!!it && !it.set && !it.phase, x.name + ': no item set, Phase 1');
     });
     T.ok(WL.gearFits('back', I[278917]) && WL.gearFits('waist', I[278986]) && WL.gearFits('hands', I[278923]) && WL.gearFits('shoulder', I[278922]), 'each fits its slot in the gear builder');

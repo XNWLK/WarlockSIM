@@ -38,12 +38,12 @@
     T.ok(raidNow.length >= 100 && !miss.length, 'Phase ' + WL.PHASE_NOW + ' offers every raid item of the phase (' + raidNow.length + ': Onyxia\'s Lair, Hyjal Summit, Barrow Deeps, Pending)', 'missing: ' + miss.join(', '));
     T.ok(raidNow.every(function (id) { return !WL.nextGearListed(id, I[id], B); }), 'Pre-BiS offers none of them');
     T.ok(all.every(function (id) { var it = I[id]; return !(it.raid && (it.phase || 1) > WL.PHASE_NOW) || !WL.nextGearListed(id, it, P); }), 'no raid item of a later phase (Blackwing Lair … Naxxramas, Molten Core)');
-    T.ok(NOSRC.every(function (id) { return I[id] && I[id].raid && !I[id].from && !I[id].src && WL.nextGearListed(id, I[id], P) && !WL.nextGearListed(id, I[id], B); }),
-      'raid loot with no known source yet is offered under Phase ' + WL.PHASE_NOW + ' (Demonheart Leggings / Gloves, Drape of the Black March, the 3 items still Pending)');
+    T.ok(NOSRC.every(function (id) { return I[id] && I[id].raid && !!I[id].from && WL.nextGearListed(id, I[id], P) && !WL.nextGearListed(id, I[id], B); }),
+      'the raid loot that had no known source until round 394 is offered under Phase ' + WL.PHASE_NOW + ' (Demonheart Leggings / Gloves, Drape of the Black March, the 3 items once Pending)');
     T.ok(Object.keys(FOUND).every(function (id) { var it = I[id]; return it && it.raid === 'Barrow Deeps' && it.from === FOUND[id] && WL.nextGearListed(id, it, P) && !WL.nextGearListed(id, it, B); }),
       'five of the eight Pending items have their source now (Barrow Deeps: Darlissa, Umbrinoth ×2, Del\'lynar\'s Effects, Cache of the Warden), offered under Phase ' + WL.PHASE_NOW,
       Object.keys(FOUND).map(function (id) { return id + ' ' + (I[id] && I[id].raid + ' / ' + I[id].from); }).join('; '));
-    T.ok([278922, 278923, 278985].every(function (id) { return I[id] && I[id].raid === 'Pending' && (I[id].phase || 1) === 1; }), 'the other three stay \'Pending\', Phase 1 (no source on Wowhead yet)');
+    T.ok([278922, 278923, 278985].every(function (id) { return I[id] && I[id].raid === 'Barrow Deeps' && I[id].from === 'Drop: Umbrinoth' && (I[id].phase || 1) === 1; }), 'the other three: Umbrinoth, Phase 1 (round 394)');
     T.ok(!WL.nextGearListed(1, { name: 'A', slot: 'head' }, P), 'an item with no source and no raid: still never offered');
 
     T.group('Round 371: the page (app/app.js)');

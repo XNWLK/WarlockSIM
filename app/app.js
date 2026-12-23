@@ -365,6 +365,7 @@
     // The preset stays shown after choosing it (it used to jump back to "— choose —", which looked like it did nothing —
     // user report, round 40); editing one of the fields it sets shows "— choose —" again.
     if (t.id === 'durVarMode') durVarUi();   // round 315
+    if (t.hasAttribute('data-mkind')) mselRead(t.getAttribute('data-mkind').split(':')[0]);   // round 394
     if (t.id === 'encPreset') applyEncounter(t.value);
     else if (['duration', 'durVar', 'durVarMode', 'durVarSec', 'latencyMs', 'channelEndDelayMs', 'o_clipReact', 'moveEvery', 'moveDuration', 'hitEvery', 'distance', 'targets', 'o_multiDot'].indexOf(t.id) >= 0) $('encPreset').value = '';
     // Consumables: one per group - ticking one unticks the rest of its group [A57]
@@ -544,10 +545,7 @@
     $('precast').value = WL.PRECAST_SPELLS.indexOf(cfg.fight.precast) >= 0 ? cfg.fight.precast : '';
     $('durVarMode').value = cfg.fight.durationVarMode === 'sec' ? 'sec' : 'pct'; durVarUi();   // round 315
     // Round 209 (user): boss type and zone — for the trinket effects that depend on them
-    $('bossType').innerHTML = WL.BOSS_TYPES.map(function (b, i) { return (i === 9 ? '<option disabled>──────────</option>' : '') + '<option value="' + b.key + '">' + esc(b.name + (b.is ? ' (' + cap1(b.is) + ')' : '')) + '</option>'; }).join('');
-    $('bossType').value = cfg.fight.bossType || '';
-    $('zone').innerHTML = WL.ZONE_TYPES.map(function (z) { return '<option value="' + z.key + '">' + esc(z.name) + '</option>'; }).join('');
-    $('zone').value = cfg.fight.zone || '';
+    mselFill('bossType', cfg.fight.bossType); mselFill('zone', cfg.fight.zone);   // round 394: tick any number of them
     $('timeOfDay').innerHTML = WL.TIMES_OF_DAY.map(function (x) { return '<option value="' + x.key + '">' + esc(x.name) + '</option>'; }).join('');   // round 377
     $('timeOfDay').value = WL.isNight(cfg) ? 'night' : 'day';
     gbSync();                                             // gear builder on (a loaded code): its sums into the sheet
@@ -578,6 +576,45 @@
       });
     });
   }
+  // ---------- Boss type and Zone (round 394, user: "maybe the drop down should have checkboxes so it can apply both") ----------
+  // The hidden field #bossType / #zone holds the ticked keys (comma-separated); its button names them, its list has a box each.
+  var MSEL = { bossType: function () { return WL.BOSS_TYPES; }, zone: function () { return WL.ZONE_TYPES; } };
+  function mselFill(id, v) {
+    var l = MSEL[id](), on = WL.kindList(v), box = function (x) {
+      return '<label class="c"><input type="checkbox" data-mkind="' + id + ':' + esc(x.key) + '"' + (on.indexOf(x.key) >= 0 ? ' checked' : '') + '> ' + esc(x.name) + (x.is ? ' <span class="eff">' + esc(cap1(x.is)) + '</span>' : '') + '</label>';
+    };
+    var main = l.filter(function (x, i) { return x.key && (id !== 'bossType' || i < 9); }), more = l.filter(function (x, i) { return id === 'bossType' && i >= 9; });
+    $(id + 'Menu').innerHTML = '<div class="mselgrid">' + main.map(box).join('') + '</div>' + (more.length ? '<div class="mselgrid more">' + more.map(box).join('') + '</div>' : '') +
+      '<div class="mselfoot"><span class="meta">All ticked ones count together</span><button type="button" class="resetbtn" data-mclear="' + id + '">Clear</button></div>';
+    $(id).value = WL.kindValue(l, on); mselBtn(id);
+  }
+  function mselBtn(id) {
+    var n = WL.kindNames(MSEL[id](), $(id).value), b = $(id + 'Btn'), t = n.length ? n.join(', ') : 'Not set';
+    b.innerHTML = '<span class="mselv">' + esc(t) + '</span>' + (n.length > 1 ? '<span class="mseln">' + n.length + '</span>' : '') + '<span class="cslotcaret" aria-hidden="true">▾</span>';
+    b.classList.toggle('on', n.length > 0); b.title = n.length > 1 ? t : '';
+    var c = document.querySelector('[data-mclear="' + id + '"]'); if (c) c.disabled = !n.length;
+  }
+  // the hidden field from the ticked boxes (before the change handler of the settings reads it)
+  function mselRead(id) {
+    var on = Array.prototype.filter.call(document.querySelectorAll('#' + id + 'Menu [data-mkind]'), function (x) { return x.checked; }).map(function (x) { return x.getAttribute('data-mkind').split(':')[1]; });
+    $(id).value = WL.kindValue(MSEL[id](), on); mselBtn(id);
+  }
+  function mselOpen(id, open) {
+    Object.keys(MSEL).forEach(function (k) { var o = k === id && open, m = $(k + 'Menu'); if (m) { m.hidden = !o; $(k + 'Btn').setAttribute('aria-expanded', o ? 'true' : 'false'); } });
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target, b = t.closest && t.closest('.mselbtn'), c = t.closest && t.closest('[data-mclear]');
+    if (b) { var id = b.id.replace(/Btn$/, ''); mselOpen(id, $(id + 'Menu').hidden); return; }
+    if (c) {
+      var k = c.getAttribute('data-mclear'); Array.prototype.forEach.call(document.querySelectorAll('#' + k + 'Menu [data-mkind]'), function (x) { x.checked = false; });
+      mselRead(k); $(k).dispatchEvent(new Event('change', { bubbles: true })); $(k + 'Btn').focus(); return;
+    }
+    if (!(t.closest && t.closest('.msel'))) mselOpen(null, false);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    Object.keys(MSEL).forEach(function (k) { var m = $(k + 'Menu'); if (m && !m.hidden) { var f = m.contains(document.activeElement); mselOpen(null, false); if (f) $(k + 'Btn').focus(); } });
+  });
   function closeConsMenus() { Array.prototype.forEach.call(document.querySelectorAll('.cslotmenu'), function (m) { m.hidden = true; }); Array.prototype.forEach.call(document.querySelectorAll('[data-cslot]'), function (b) { b.setAttribute('aria-expanded', 'false'); }); }
   document.addEventListener('click', function (e) {
     var t = e.target, b = t.closest && t.closest('[data-cslot]'), p = t.closest && t.closest('[data-cpick]');
@@ -4894,8 +4931,8 @@
     function cond(o, equip) {
       var out = [];
       if (o.vs) { var ks = Object.keys(o.vs), now = ks.some(function (k) { return WL.bossIs(cfg, k); }); out.push((equip ? 'against ' : o.onlyVs ? 'only against ' : '×' + o.vs[ks[0]] + ' against ') + ks.map(bt).join(' / ') + (now ? ' (now)' : o.onlyVs ? ' (not in this fight: set Boss type in Fight & pets)' : '')); }   // round 241: onlyVs (Scented Runewood Brooch)
-      if (o.zones) Object.keys(o.zones).forEach(function (k) { out.push((equip ? 'in ' : (o.zones[k] < 1 ? '×' + o.zones[k] + ' in ' : '×' + o.zones[k] + ' in ')) + zn(k) + ' areas' + (cfg.fight.zone === k ? ' (now)' : '')); });
-      if (o.castsZones) Object.keys(o.castsZones).forEach(function (k) { out.push('half as many spells in ' + zn(k) + ' areas' + (cfg.fight.zone === k ? ' (now)' : '')); });
+      if (o.zones) Object.keys(o.zones).forEach(function (k) { out.push((equip ? 'in ' : (o.zones[k] < 1 ? '×' + o.zones[k] + ' in ' : '×' + o.zones[k] + ' in ')) + zn(k) + ' areas' + (WL.inZone(cfg, k) ? ' (now)' : '')); });
+      if (o.castsZones) Object.keys(o.castsZones).forEach(function (k) { out.push('half as many spells in ' + zn(k) + ' areas' + (WL.inZone(cfg, k) ? ' (now)' : '')); });
       return out.length ? ' — ' + out.join(', ') : '';
     }
     var u = fx.use, p = fx.proc, q = fx.equip;

@@ -324,6 +324,7 @@ body.dkdrag iframe { pointer-events: none; }
 .dock .manabox svg { max-height: 280px; }
 
 /* ---------- a narrow dock (the column dragged wide, phones): no tab icons, no facts (M 887-893) ---------- */
+@container dock (max-width: 1070px) { .dktabs button svg { display: none; } .dktabs button { padding-left: 8px; padding-right: 8px; } }   /* round 394: the tab strip fits beside a wide column */
 @container dock (max-width: 900px) {
   .dktabs button { padding-left: 7px; padding-right: 7px; gap: 0; }
   .dktabs button svg { display: none; }
@@ -332,7 +333,7 @@ body.dkdrag iframe { pointer-events: none; }
 @container dock (max-width: 600px) { .dockbar .who .dkold { display: none; } }   /* phones: no room for it; the dimmed body and the Sim bar say it */
 /* the editing column (dock about 630 px at 1280): short labels keep the eight tabs on one line ("Compare n/4" in sight);
    should they still not fit, the row wraps (never a hidden sideways scroller) */
-@container dock (max-width: 760px) {
+@container dock (max-width: 850px) {   /* round 394: 760 before; the full labels need 838 px */
   .dktabs .lb[data-sh]::before { content: attr(data-sh); }   /* "Talents" for "Talents & rotation" (the text stays the full label) */
   .dktabs .lb[data-sh] > span { display: none; }
   .dktabs { flex-wrap: wrap; overflow: visible; }

@@ -81,7 +81,7 @@ body.cdrag iframe { pointer-events: none; }
 #char:not([data-view="build"]) .widetog { display: none; }
 
 /* the body: scrolls inside the column */
-#cbody { overflow: auto; min-height: 0; padding: 6px 7px 10px; display: grid; gap: 7px; align-content: start; background: var(--ground); scrollbar-width: thin; }
+#cbody { container: cbody / inline-size; overflow: auto; min-height: 0; padding: 6px 7px 10px; display: grid; gap: 7px; align-content: start; background: var(--ground); scrollbar-width: thin; }
 #cbody > * { min-width: 0; }
 #cvChar { display: grid; gap: 0; min-width: 0; }
 #settings { display: grid; gap: 7px; min-width: 0; }
@@ -234,6 +234,11 @@ body.cdrag iframe { pointer-events: none; }
 #pane_fight label.f { grid-template-columns: minmax(0, 1fr) auto !important; justify-content: stretch; gap: 2px 8px; font-size: var(--fs-m); min-height: 22px; max-width: 300px; }
 #pane_fight label.f > input[type=number] { width: 72px; justify-self: end; }
 #pane_fight label.f > select { width: 170px; justify-self: end; }
+/* Boss type and Zone (round 394): the button as wide as the other lists; its tick boxes on the left of their names */
+#pane_fight .f.msel { grid-template-columns: minmax(0, 1fr) 170px; font-size: var(--fs-m); min-height: 22px; max-width: 300px; }
+#pane_fight .mselbtn { font-size: var(--fs-m); padding: 1px 5px; border: 1px solid var(--line2); border-radius: 3px; min-height: 22px; }
+#pane_fight .mselbtn.on, #pane_fight .mselbtn[aria-expanded="true"] { border-color: var(--accent); }
+#pane_fight .fcols .mselmenu label.c { flex-direction: row; justify-content: flex-start; gap: 5px; max-width: none; }
 /* Targets: M's 1 | 2 | 3 switch (column.js); app.js's #targets stays in the label, out of sight */
 #pane_fight label.f[for="targets"] { position: relative; }
 #pane_fight label.f > #targets { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; opacity: 0; pointer-events: none; }
@@ -259,10 +264,32 @@ body.cdrag iframe { pointer-events: none; }
 #pane_fight .cdbox { border-top: 1px solid var(--line); padding-top: 6px; gap: 5px; }
 #pane_fight .cdhead { font-size: var(--fs-s); }
 #pane_fight .cdhead label.c { font-size: var(--fs-m); gap: 4px 8px; }
+#pane_fight .cdhead, #pane_fight .cdhead label.c { min-width: 0; max-width: 100%; }   /* round 394: the long list made the column scroll sideways */
 #pane_fight .cdhead select { max-width: 100%; }
 /* the timeline's axis: "ends 175–185 s" gets a line of its own (in the column's narrower lanes it ran into the last ticks) */
 #pane_fight .cdaxis { height: 37px; }
 #pane_fight .cdaxis i.end { top: 24px; }
+
+/* ================= a wide column (round 394, user: "when you drag the right side to make it bigger, stuff actually adjusts and we
+   dont end up with a bunch of empty space"): the tabs lay themselves out by the column's own width ================= */
+@container cbody (min-width: 500px) {   /* Fight & pets: two columns, Encounter on the right, Options across */
+  #pane_fight .fcols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 22px; align-items: start; }
+  #pane_fight .fcols label.f, #pane_fight .fcols label.c, #pane_fight .f.msel { max-width: none; }
+  #pane_fight > .fcols { grid-template-rows: auto auto 1fr auto; }
+  #pane_fight > .fcols > fieldset:nth-child(4) { grid-column: 2; grid-row: 1 / span 3; }
+  #pane_fight > .fcols > fieldset:nth-child(5) { grid-column: 1 / -1; grid-row: 4; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 22px; align-items: center; }
+  #cheatList { max-width: 520px; }
+}
+@container cbody (min-width: 860px) {   /* three: Encounter two rows wide on the right, Options under it */
+  #pane_fight .fcols { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #pane_fight > .fcols { grid-template-rows: auto 1fr auto; }
+  #pane_fight > .fcols > fieldset:nth-child(3) { grid-column: 1; grid-row: 3; }
+  #pane_fight > .fcols > fieldset:nth-child(4) { grid-column: 2 / 4; grid-row: 1 / span 2; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 22px; align-items: start; }
+  #pane_fight > .fcols > fieldset:nth-child(5) { grid-column: 2 / 4; grid-row: 3; align-items: start; }
+  #buffBoxes, #debuffBoxes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@container cbody (min-width: 680px) { #consBoxes.cslots { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container cbody (min-width: 980px) { #consBoxes.cslots { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
 /* ================= the folded column: a slim rail ================= */
 .crail { display: none; }

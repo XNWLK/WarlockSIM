@@ -3,6 +3,17 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v296
+
+**Several boss types and zones at once, a wider right column on big screens, and where the rest of the raid loot drops. The builds' DPS stays exactly as it was.**
+
+- **Boss type and Zone (Fight & pets) are lists with tick boxes now.** Tick as many as fit the fight, for example Demon and Undead: every item that works against one of them counts. An effect that two of them raise is raised once. Settings codes and links carry all of them; older ones still work.
+- **Every raid item has its raid and its boss (or trash).** Demonheart Gloves (Ravus and Darlissa) and Leggings (Sonya Darkhallow) come from the Barrow Deeps, not Hyjal Summit, and so does Drape of the Black March (Umbrinoth). Legion Commander Mantle, Grips of Tortured Worlds and Felbrand: Umbrinoth. Despair's End and Gorget of Remorse: Nythus the Dreambound. Moonscribe Trousers: Time-Lost Battalion.
+- **About 40 dungeon, quest and vendor items name their source** instead of just "Drop" or "Vendor".
+- **The right column is wider on big screens.** It grows with the window now (620 px at 1920, 742 at 2560, up to 900) instead of staying at 580, and you can drag its edge up to 45% of the window instead of 600 px. A double-click on the edge still brings the default back.
+- **The right column uses the width you give it.** Fight & pets goes from one column to two or three, Buffs and Consumables show up to four a row, the Gear tab puts the gear sums next to the slots, and the build editor shows its steps side by side with larger talent icons. While you edit a build, the column only gets as much wider as the ranking can spare.
+- The Fight & pets card no longer scrolls sideways by a few pixels.
+
 ## v295
 
 **Four damage corrections, measured in raid combat logs. Wrack DS gains about 2 DPS in a 3 minute fight (up to 10 in short ones), both Incinerate builds about 1.5; the order of the builds stays.**

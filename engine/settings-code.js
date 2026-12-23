@@ -68,6 +68,7 @@ var FIGHT_LIMITS = { duration: [1, 3600], iterations: [1, 1000000], weightIterat
   durationVarPct: [0, 100], durationVarSec: [0, 3600], petDevourPerMin: [0, 60], petSacrificeBelow: [0, 100], leechFactor: [0, 10] };
 var EVERY = { moveEvery: 1, hitEvery: 1, healEvery: 1, tankHitEvery: 1, soulHarvestEvery: 1 };   // "every … s": 0 = never, else at least 0.1 s
 // The settings that are lists or tables (options): each keeps its own shape; undefined = the default.
+var KINDS = /^(?:[\w-]{1,40}(?:,[\w-]{1,40}){0,39})?$/;   // round 394: boss type and zone, any number of them ('demon,undead')
 var WORD = /^\w[\w:]{0,39}$/;   // with ":" (cheat mode's demon spells: "pet:firebolt")
 function table(x, val) { var o = {}; Object.keys(x && typeof x === 'object' && !Array.isArray(x) ? x : {}).forEach(function (k) { var v = WL.plainKey(k) && WORD.test(k) ? val(x[k]) : undefined; if (v !== undefined) o[k] = v; }); return o; }
 var SHAPE = {
@@ -93,7 +94,7 @@ WL.cleanSettings = function (o) {
           y = num(x); if (y === undefined) y = d;
           if (k === 'fight') { var lim = FIGHT_LIMITS[f] || [0, 1e7]; y = Math.min(lim[1], Math.max(lim[0], y)); if (EVERY[f] && y > 0 && y < 0.1) y = 0.1; }
         } else if (typeof d === 'boolean') y = typeof x === 'boolean' ? x : x === 1 || x === 'true' ? true : x === 0 || x === 'false' ? false : d;
-        else if (typeof d === 'string') y = k === 'gear' ? (typeof x === 'string' ? WL.plainText(x, 200) : d) : typeof x === 'string' && /^[\w-]{0,40}$/.test(x) ? x : d;   // gear.name is free text, the others are choices
+        else if (typeof d === 'string') y = k === 'gear' ? (typeof x === 'string' ? WL.plainText(x, 200) : d) : typeof x === 'string' && (f === 'bossType' || f === 'zone' ? KINDS : /^[\w-]{0,40}$/).test(x) ? x : d;   // gear.name is free text, the others are choices
         else if (d && typeof d === 'object') { y = SHAPE[f] && x && typeof x === 'object' ? SHAPE[f](x) : undefined; if (y === undefined) y = JSON.parse(JSON.stringify(d)); }
         else y = WL.plainData(x);                                           // not a setting of this version: only its name is shown
         if (y !== undefined) sec[WL.plainText(f, 60)] = y;
