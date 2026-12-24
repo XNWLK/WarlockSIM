@@ -13,7 +13,7 @@
   var NOSRC = [280886, 280888, 278917, 278922, 278923, 278985];
   // Xn: "pending ones count as phase 1. try to find out where they are from but if they're available in this phase but we dont know which
   // boss then it's fine to include them". Wowhead Forever's item pages (2026-12-19) name a source for five of the eight (tools/gen-items.js).
-  var FOUND = { 278556: 'Drop: Darlissa', 278970: 'Drop: Umbrinoth', 278986: 'Drop: Umbrinoth', 278940: "Drop: Del'lynar's Effects", 278980: 'Drop: Cache of the Warden' };
+  var FOUND = { 278556: 'Drop: Darlissa', 278970: 'Drop: Umbrinoth', 278986: 'Drop: Umbrinoth', 278940: "Drop: Del'lynar's Effects", 278980: 'Drop: Sonya Darkhallow' };
 
   T.run('Round 371: "What should I get next?" Items: Pre-BiS / Phase 1', function () {
     T.group('Round 371: the choices');
@@ -41,7 +41,7 @@
     T.ok(NOSRC.every(function (id) { return I[id] && I[id].raid && !!I[id].from && WL.nextGearListed(id, I[id], P) && !WL.nextGearListed(id, I[id], B); }),
       'the raid loot that had no known source until round 394 is offered under Phase ' + WL.PHASE_NOW + ' (Demonheart Leggings / Gloves, Drape of the Black March, the 3 items once Pending)');
     T.ok(Object.keys(FOUND).every(function (id) { var it = I[id]; return it && it.raid === 'Barrow Deeps' && it.from === FOUND[id] && WL.nextGearListed(id, it, P) && !WL.nextGearListed(id, it, B); }),
-      'five of the eight Pending items have their source now (Barrow Deeps: Darlissa, Umbrinoth ×2, Del\'lynar\'s Effects, Cache of the Warden), offered under Phase ' + WL.PHASE_NOW,
+      'five of the eight Pending items have their source now (Barrow Deeps: Darlissa, Umbrinoth ×2, Del\'lynar\'s Effects, Sonya Darkhallow), offered under Phase ' + WL.PHASE_NOW,
       Object.keys(FOUND).map(function (id) { return id + ' ' + (I[id] && I[id].raid + ' / ' + I[id].from); }).join('; '));
     T.ok([278922, 278923, 278985].every(function (id) { return I[id] && I[id].raid === 'Barrow Deeps' && I[id].from === 'Drop: Umbrinoth' && (I[id].phase || 1) === 1; }), 'the other three: Umbrinoth, Phase 1 (round 394)');
     T.ok(!WL.nextGearListed(1, { name: 'A', slot: 'head' }, P), 'an item with no source and no raid: still never offered');

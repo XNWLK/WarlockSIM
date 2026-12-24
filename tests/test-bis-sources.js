@@ -36,10 +36,10 @@
     [['278923', 'Grips of Tortured Worlds', 'Drop: Umbrinoth'], ['278917', 'Drape of the Black March', 'Drop: Umbrinoth'], ['280888', 'Demonheart Gloves', 'Token: Corrupted Gloves of the Harbinger (Ravus and Darlissa)']].forEach(function (x) {
       T.ok(IT[x[0]] && srcOf(x[0]) === x[2], x[1] + ': "' + x[2] + '"', IT[x[0]] && srcOf(x[0])); });
     IT._t = { raid: 'Barrow Deeps' }; T.eq(srcOf('_t'), NOSRC, 'a raid item without a source: the text'); delete IT._t;
-    [['280208', 'Bracers of the Unmade King', 'Drop: Valdrus Blackthorne'], ['278495', "King's Covenant", 'Drop: Valdrus Blackthorne'], ['278395', 'Band of the Bound Wyrm', 'Drop: Dreambound Cache'],
+    [['280208', 'Bracers of the Unmade King', 'Drop: Valdrus Blackthorne'], ['278495', "King's Covenant", 'Drop: Valdrus Blackthorne'], ['278395', 'Band of the Bound Wyrm', 'Drop: Nythus the Dreambound'],
      ['278946', 'Deepburn Mantle', 'Drop: Umbrinoth'], ['278964', "Darlissa's Embrace", 'Drop: Darlissa']].forEach(function (x) {
       T.ok(IT[x[0]] && srcOf(x[0]) === x[2], x[1] + ': "' + x[2] + '" (2026-12-17, round 364: Wowhead / Xn)', IT[x[0]] && srcOf(x[0])); });
-    [['278980', "Hunter's Trophy", 'Drop: Cache of the Warden'], ['278940', 'Circlet of Preserved Moments', "Drop: Del'lynar's Effects"],
+    [['278980', "Hunter's Trophy", 'Drop: Sonya Darkhallow'], ['278940', 'Circlet of Preserved Moments', "Drop: Del'lynar's Effects"],
      ['278986', 'Defiance Waistcord', 'Drop: Umbrinoth']].forEach(function (x) {
       T.ok(IT[x[0]] && srcOf(x[0]) === x[2] && IT[x[0]].raid === 'Barrow Deeps', x[1] + ': "' + x[2] + '", Barrow Deeps (2026-12-19, round 371: Wowhead)', IT[x[0]] && srcOf(x[0])); });
     // 2026-12-12, Xn: "shriekstep slippers ... they're from kathris"

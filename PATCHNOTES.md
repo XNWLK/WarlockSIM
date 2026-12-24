@@ -3,6 +3,12 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v297
+
+**The boss behind six raid items. The builds' DPS stays exactly as it was.**
+
+- **Six raid items name their boss instead of a chest:** Band of the Bound Wyrm, Dreamless Sky Epaulets, Lucid Slumber Leggings, Secare'alas and Bark of the Scale drop from Nythus the Dreambound (Hyjal Summit), Hunter's Trophy from Sonya Darkhallow (Barrow Deeps). The BiS page shows them too; no list changed.
+
 ## v296
 
 **Several boss types and zones at once, a wider right column on big screens, and where the rest of the raid loot drops. The builds' DPS stays exactly as it was.**

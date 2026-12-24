@@ -176,7 +176,7 @@ function from(x) {                                         // a short "where it 
   // round 256 (user: "make it say vendor: pix xizzix"): Wowhead's NPC source of a vendor item is the vendor, not a drop
   if (m && m.n && m.t === 1) return (src.indexOf(5) >= 0 && src.indexOf(2) < 0 ? 'Vendor: ' : 'Drop: ') + m.n;
   if (m && m.n && m.t === 5) return 'Quest: ' + m.n;
-  if (m && m.n && m.t === 2 && RAID_CHEST[m.n]) return 'Drop: ' + m.n;   // item scan 2026-12-17: a raid chest by its name ("Drop: Dreambound Cache"), not the bare raid
+  if (m && m.n && m.t === 2 && RAID_CHEST[m.n]) return 'Drop: ' + CHEST_BOSS[m.n];   // round 395: the boss whose chest it is (rounds 364–394: the chest's name)
   if (src.indexOf(5) >= 0) return 'Vendor';
   if (src.indexOf(4) >= 0) return 'Quest';
   if (src.indexOf(2) >= 0) return 'Drop';
@@ -229,6 +229,9 @@ const RAID_BOSS = { 'Onyxia': "Onyxia's Lair",
 // Round 360 (item scan 2026-12-15): raid loot Wowhead lists from a chest (an object, no zone). The Dreambound Cache: Hyjal
 // Summit's Nythus the Dreambound (by its name; Wowhead names no zone for it).
 const RAID_CHEST = { 'Dreambound Cache': 'Hyjal Summit' };
+// Round 395 (2026-12-24, Xn): the boss whose death leaves the chest (public evidence notes: Nythus leaves the Dreambound Cache, Sonya
+// Darkhallow the Cache of the Warden).
+const CHEST_BOSS = { 'Dreambound Cache': 'Nythus the Dreambound' };
 const RAID_GUIDE = { 278299: 'Anara Chillwind', 278305: 'Anara Chillwind', 278514: 'Old Gloomlurker', 278419: 'Old Gloomlurker', 278240: 'Ancient of Decay',
   272403: 'Ancient of Decay', 278509: 'Bandalar', 278211: 'Bandalar',
   278504: 'Gharalis the Abyssal', 278476: 'Onyxia',
@@ -284,7 +287,7 @@ RAID_LINKED[278556] = ['Barrow Deeps', 'Drop: Darlissa'];                // Saya
 RAID_LINKED[278970] = ['Barrow Deeps', 'Drop: Umbrinoth'];               // Legwraps of Gathering Flame
 RAID_LINKED[278986] = ['Barrow Deeps', 'Drop: Umbrinoth'];               // Defiance Waistcord
 RAID_LINKED[278940] = ['Barrow Deeps', "Drop: Del'lynar's Effects"];     // Circlet of Preserved Moments (a chest)
-RAID_LINKED[278980] = ['Barrow Deeps', 'Drop: Cache of the Warden'];     // Hunter's Trophy (a chest)
+RAID_LINKED[278980] = ['Barrow Deeps', 'Drop: Sonya Darkhallow'];        // Hunter's Trophy (her chest, the Cache of the Warden; round 395)
 FROM_FIX[278254] = 'Drop: Time-Lost Battalion';   // item scan 2026-12-11: Footwraps of the Fallen Watch (Wowhead's Hyjal loot guide; Wowhead's own drop list names no boss)
 FROM_FIX[278463] = 'Drop: Kathris';          // 2026-12-12, Xn: Shriekstep Slippers are from Kathris (see RAID_GUIDE)
 FROM_FIX[278964] = 'Drop: Darlissa'; FROM_FIX[278981] = 'Drop: Sonya Darkhallow';   // round 362 (see RAID_GUIDE)
