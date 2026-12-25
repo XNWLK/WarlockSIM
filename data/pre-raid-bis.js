@@ -348,11 +348,11 @@ WL.P1_BIS = {
     neck: 278495,       // King's Covenant (raid, boss not yet known)
     shoulder: 278946,  // Deepburn Mantle (Barrow Deeps). 2026-12-16 BiS rerun (round 362: item sets and ring / trinket pairs tried in real fights, the 7 new Barrow Deeps items): Demonheart Spaulders → Deepburn Mantle
     back: 278270,  // Decayer's Drape (Hyjal Summit, Ancient of Decay). 2026-12-18 BiS rerun (round 368: Demonic Brand 2/3, Fel Domination; the item-level raises): Astral Veil → Decayer's Drape, +0.33 ± 0.09 DPS (40 × 1,000 paired fights); Astral Veil since round 362
-    chest: 278236,      // Robe of Withered Boughs (Hyjal Summit, Ancient of Decay). 2026-12-14 raid item buff: Demonheart Robes → Robe of Withered Boughs (+2.7 ± 0.1 DPS in the search with the head, tier round 1, p1-lists.json log)
+    chest: 280883,  // Demonheart Robes. Round 398 (2026-12-25, Xn: the 4-piece Demonheart set as the default): Robe of Withered Boughs → Demonheart Robes; with the Leggings +0.1 ± 0.2 DPS on a boss of no kind and +17.6 against a Demon (set 4: +21 Spell Power vs Demons), 5 × 1,000 paired fights
     wrist: 279047,      // Black Court Bindings (Onyxia's Lair)
     hands: 278971,      // Gloves of Distant Self (Barrow Deeps, one of the last three bosses). 2026-12-15 BiS rerun: Demonheart Gloves → Gloves of Distant Self (Spell Power +6 and Armor +40 as before)
     waist: 18405,       // Belt of the Archmage
-    legs: 278389,  // Wildweave Pants (Hyjal Summit, Tracker Stillwind). 2026-12-16 BiS rerun (round 362: item sets and ring / trinket pairs tried in real fights, the 7 new Barrow Deeps items): Demonheart Leggings → Wildweave Pants
+    legs: 280886,  // Demonheart Leggings. Round 398 (2026-12-25, Xn), as the chest: Wildweave Pants → Demonheart Leggings; the search around the 4 pieces changed no other slot or enchant
     feet: 280889,  // Demonheart Boots (Hyjal Summit, token Corrupted Boots of the Harbinger (Tracker Stillwind)). Round 365 (2026-12-17, Xn, as the head): Shriekstep Slippers → Demonheart Boots, the user's pick (the BiS page shows Shriekstep Slippers + Crown of the Hollow Queen as the feet ▲ for raid bosses)
     finger1: 278981,  // Signet of Darkhallow (Barrow Deeps, Sonya Darkhallow). 2026-12-16 BiS rerun (round 362: item sets and ring / trinket pairs tried in real fights, the 7 new Barrow Deeps items): Band of the Bound Wyrm → Signet of Darkhallow
     finger2: 278395,  // Band of the Bound Wyrm (raid). 2026-12-16 BiS rerun (round 362: item sets and ring / trinket pairs tried in real fights, the 7 new Barrow Deeps items): Channeler's Ring → Band of the Bound Wyrm

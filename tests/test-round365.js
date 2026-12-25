@@ -22,13 +22,13 @@
     if (P && WL.ITEM_SETS && WL.ITEM_SETS[2100]) {
       var gb = { on: true, slots: {}, enchants: {}, manual: {} }; Object.keys(P).forEach(function (s) { gb.slots[s] = { id: P[s] }; });
       var x = WL.gearSets(gb).filter(function (y) { return y.id === 2100; })[0];
-      T.eq(x ? x.worn : 0, 2, 'the list wears 2 Demonheart Raiment pieces (the 2-piece bonus)');
+      T.eq(x ? x.worn : 0, 4, 'the list wears 4 Demonheart Raiment pieces (round 398; 2 since round 365)');
     }
 
     T.group('Round 365: notes.js, alts-lib.js, p1-search.js (private/bis-page, local only)');
     if (!ps || !al || !lib || !nt || !dt || !tp) { T.warn('private/bis-page not readable here'); return; }
     T.ok(/round 365 \(2026-12-17, Xn: "can you change fire demo to the 2p demonheart instead/.test(nt), 'notes.js quotes the request (dated round 365)');
-    T.ok(/PICK: \{ demo_pact_fire: \{ head: 280887, feet: 280889 \} \}/.test(nt), 'notes.js P1.PICK: Fire Demo head Demonheart Skullcap, feet Demonheart Boots');
+    T.ok(/PICK: \{ demo_pact_fire: \{ head: 280887, feet: 280889, chest: 280883, legs: 280886 \} \}/.test(nt), 'notes.js P1.PICK: Fire Demo the Demonheart Skullcap, Boots and (round 398) Robes and Leggings');
     // round 368 (2026-12-18, Xn: "remove it if it's not an upgrade"): the pair measured −0.45 ± 0.09 with the new Demonology build
     T.ok(/\n    UP_PAIR: \{\} \}/.test(nt) && /round 368 \(2026-12-18, Xn: "remove it if it's not an upgrade"\)/.test(nt), 'notes.js P1.UP_PAIR is empty since round 368 (Fire Demo\'s Slippers + Crown ▲ removed, it was no upgrade)');
     T.ok(/o\.PICK = Object\.assign\(\{\}, P\.PICK\); o\.UP_PAIR = Object\.assign\(\{\}, P\.UP_PAIR\);/.test(lib), 'alts-lib notesOf(\'p1\') passes P1.PICK and P1.UP_PAIR through');

@@ -4,6 +4,8 @@
 // and can redo it with your own settings. Like the default results, the file records the SHA-256 of every engine / data
 // file it was made from; tests/test-round166.js fails when one changed since — then run this again:
 //   node tools/gen-length-table.js            (from the project root; uses every CPU core)
+//   node tools/gen-length-table.js --builds a,b   round 398: only these builds are fought again, for a change of their default gear
+//     (data/pre-bis-gear.js) and nothing else: any other changed file stops it, and so does a sample of the kept builds that moved
 const { Worker, isMainThread, parentPort, workerData } = require('worker_threads');
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), os = require('os');
 const { load, SOURCE_FILES } = require('./load-wl.js');
@@ -41,10 +43,22 @@ function runJobs(jobs) {
 }
 (async () => {
   const t0 = Date.now(), jobs = [];
-  TARGETS.forEach(t => builtins.forEach(b => WL.SIM_RACE_KEYS.forEach(race => DURATIONS.forEach(d => jobs.push({ key: b.key, race, d, t, i: jobs.length })))));
+  const at = process.argv.indexOf('--builds'), only = at > 0 ? process.argv[at + 1].split(',') : null;
+  let old = null; if (only) {
+    const w = { WL: {} }; new Function('window', 'WL', fs.readFileSync(path.join(root, 'data/length-table.js'), 'utf8').replace(/window\.WL = window\.WL \|\| \{\};/, ''))(w, w.WL); old = w.WL.LENGTH_TABLE;
+    const ch = SOURCE_FILES.filter(f => f !== 'data/pre-bis-gear.js' && old.src[f] !== hash(f)), un = only.filter(k => !builtins.some(b => b.key === k));
+    if (ch.length || un.length) { console.error('--builds: not possible, ' + (un.length ? 'no such build: ' + un.join(', ') : 'also changed: ' + ch.join(', ') + ' (run without --builds)')); process.exit(1); }
+  }
+  const oldRow = (t, k, race) => (t === 1 ? old.rows : old.targets[t]).find(r => r.build === k && r.race === race);
+  // the kept builds: every race once, over the lengths and target counts
+  if (only) builtins.filter(b => only.indexOf(b.key) < 0).forEach(b => WL.SIM_RACE_KEYS.forEach((race, n) => jobs.push({ key: b.key, race, d: DURATIONS[n % DURATIONS.length], t: TARGETS[n % TARGETS.length], i: jobs.length, probe: true })));
+  TARGETS.forEach(t => builtins.filter(b => !only || only.indexOf(b.key) >= 0).forEach(b => WL.SIM_RACE_KEYS.forEach(race => DURATIONS.forEach(d => jobs.push({ key: b.key, race, d, t, i: jobs.length })))));
   const dps = await runJobs(jobs);
+  const moved = jobs.filter(j => j.probe && Math.round(10 * dps[j.i]) / 10 !== oldRow(j.t, j.key, j.race).dps[DURATIONS.indexOf(j.d)]);
+  if (moved.length) { console.error('--builds: other builds moved too (' + moved.map(j => j.key + ' ' + j.race).slice(0, 5).join(', ') + '): run without --builds; nothing written'); process.exit(1); }
   const rowsFor = t => { const rows = []; builtins.forEach(b => WL.SIM_RACE_KEYS.forEach(race => {
-    rows.push({ build: b.key, race, dps: DURATIONS.map(d => Math.round(10 * dps[jobs.find(j => j.key === b.key && j.race === race && j.d === d && j.t === t).i]) / 10) });
+    if (only && only.indexOf(b.key) < 0) { rows.push(oldRow(t, b.key, race)); return; }
+    rows.push({ build: b.key, race, dps: DURATIONS.map(d => Math.round(10 * dps[jobs.find(j => !j.probe && j.key === b.key && j.race === race && j.d === d && j.t === t).i]) / 10) });
   })); return rows; };
   const rows = rowsFor(1), targets = {}; TARGETS.filter(t => t > 1).forEach(t => { targets[t] = rowsFor(t); });
   const src = {}; SOURCE_FILES.forEach(f => { src[f] = hash(f); });

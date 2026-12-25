@@ -3,6 +3,13 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v299
+
+**Fire Demo's Phase 1 gear wears four Demonheart pieces now. Every other build's DPS stays exactly as it was.**
+
+- **Fire Demo, Phase 1 BiS:** Demonheart Robes and Demonheart Leggings replace Robe of Withered Boughs and Wildweave Pants, next to the Skullcap and Boots it already wore. On most bosses that is as good as before (within about 1 DPS). Against a Demon the four-piece bonus (+21 spell power) makes it about 18 DPS better. The rest of the list was searched again around the four pieces and stays the same.
+- **The BiS page shows what to swap against one kind of enemy:** under every list there is a new box with the swaps that are worth it against Demons, Undead, Beasts and so on, and what they cost on every other boss.
+
 ## v298
 
 **Six raid items do more against their kind of enemy, as in the game now, and enchanted gear shows what the item and the enchant are worth. Without a Boss type set in Fight & pets, every DPS number stays exactly as it was.**

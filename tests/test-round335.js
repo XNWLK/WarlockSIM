@@ -92,12 +92,13 @@
     // 2026-12-15 BiS rerun (round 361): only Incinerate DS keeps 5; Fire Demo 4 (Gloves of Distant Self), Incinerate Pandemic 2
     // 2026-12-16 BiS rerun (round 362): both Incinerate lists 5, Shadow Demo 2, Fire Demo and Wrack DS none (x[2]: the count before)
     // 2026-12-17 (round 365, Xn: "can you change fire demo to the 2p demonheart instead …"): Fire Demo 2 (Skullcap, Boots; none before)
-    [['demo_pact_succ_sb', 2, 2], ['demo_pact_fire', 2, 0], ['destro_incin_succ', 5, 2], ['destro_incin_ds', 5, 5], ['wrack_ds', 0, 1]].forEach(function (x) {
+    // 2026-12-25 (round 398, Xn: the 4-piece set as the default): Fire Demo 4 (+ Robes, Leggings; 2 before)
+    [['demo_pact_succ_sb', 2, 2], ['demo_pact_fire', 4, 2], ['destro_incin_succ', 5, 2], ['destro_incin_ds', 5, 5], ['wrack_ds', 0, 1]].forEach(function (x) {
       var k = x[0], tap = x[1] >= 5 ? 20 : 0;
       if (!p1[k]) return;
       var c = JSON.parse(JSON.stringify(PAGE)); c.gearMode = 'p1Bis';
       var cf = WL.cfgFor(WL.BUILDS.filter(function (b) { return b.key === k; })[0], c);
-      T.ok((WL.setPiecesWorn(cf)[2100] || 0) === x[1] && WL.gearTapPct(cf) === tap, k + ': Phase 1 BiS wears ' + x[1] + ' Demonheart pieces → Life Tap +' + tap + '% (' + (x[0] === 'demo_pact_fire' ? '2026-12-17 (round 365)' : '2026-12-16 rerun (round 362)') + '; ' + x[2] + ' pieces, +' + (x[2] >= 5 ? 20 : 0) + '% before)');
+      T.ok((WL.setPiecesWorn(cf)[2100] || 0) === x[1] && WL.gearTapPct(cf) === tap, k + ': Phase 1 BiS wears ' + x[1] + ' Demonheart pieces → Life Tap +' + tap + '% (' + (x[0] === 'demo_pact_fire' ? '2026-12-25 (round 398)' : '2026-12-16 rerun (round 362)') + '; ' + x[2] + ' pieces, +' + (x[2] >= 5 ? 20 : 0) + '% before)');
     });
   });
 
