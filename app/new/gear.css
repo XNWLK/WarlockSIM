@@ -92,9 +92,10 @@
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--vq) 25%, transparent), 0 0 10px -2px color-mix(in srgb, var(--vq) 55%, transparent), inset 0 0 0 1px #0007; }
 #gear .gbslot .gbico { border-radius: 5px; }
 #gear .gbtxt { flex: 1 1 auto; display: grid; min-width: 0; line-height: 1.2; }
-#gear .gbsn { font-size: var(--fs-xs); color: var(--muted); text-transform: uppercase; letter-spacing: .07em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#gear .gbval { display: inline-block; margin-left: 5px; padding: 0 5px; border-radius: 999px; line-height: 14px; text-transform: none; letter-spacing: 0;
+#gear .gbsn { font-size: var(--fs-xs); color: var(--muted); text-transform: uppercase; letter-spacing: .07em; }   /* round 397: the value goes to its own line where the slot is too narrow (it was cut off) */
+#gear .gbval { display: inline-block; margin-left: 1px; white-space: nowrap; padding: 0 5px; border-radius: 999px; line-height: 14px; text-transform: none; letter-spacing: 0;
                color: var(--good); font-family: var(--f-num); font-weight: 600; background: color-mix(in srgb, var(--good) 14%, transparent); }
+#gear .gbval .gbve, #gear .gbhv.en { color: var(--c-haste); }   /* round 397: an enchant's value is blue, an item's green */
 #gear .gbin { font-size: var(--fs-m); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #gear .gbslot:not(.full) .gbin { color: var(--muted); font-style: normal; font-weight: 400; }
 #gear .gbslot.blocked .gbin { font-style: italic; }

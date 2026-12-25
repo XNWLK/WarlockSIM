@@ -4734,6 +4734,12 @@
     var id = e && (e.id != null ? e.id : e.custom && e.custom.id), fx = id != null && WL.ITEM_FX[id];
     return fx ? WL.itemFxText(fx, cfg) : '';
   }
+  // Round 397 (Xn): an enchanted slot shows both values, the item's in green and the enchant's in blue (as the enchant list counts it).
+  function gbEnchSp(e, en, ctx) {
+    if (!ctx || !en) return null;
+    var v = WL.gearValue(en.stats, ctx.w, ctx.share), fx = e && !e.custom && e.id != null && ctx.w.sp > 0 ? WL.enchantAbout(e.id, ctx.b) : 0;
+    var sp = (v.sp || 0) + (fx || 0); return sp ? { sp: sp, text: fmt(sp, Math.abs(sp) < 10 ? 1 : 0).replace(/\.0$/, ''), long: gbValText(en.stats, ctx, true, fx) } : null;
+  }
   function gbSlotHtml(s, ctx) {
     var g = gb(), e = g.slots[s.key], it = WL.gearItem(e), off = s.key === 'offHand' && WL.gearOffHandBlocked(g);
     var sel = gbSel === s.key, shown = it && !off, en = shown && s.enchant ? WL.gearEnchant(g.enchants[s.key]) : null;
@@ -4742,11 +4748,12 @@
     var fxw = shown ? WL.itemFxWorth(e.id != null && !e.custom ? e.id : e.custom && e.custom.id, cfg) : 0;   // round 349: its effect's rough worth, as the item list counts it
     var unc = shown && ctx ? WL.itemFxUncounted(e.id != null && !e.custom ? e.id : e.custom && e.custom.id, cfg) : '';   // round 385
     var stats = shown ? gbStatText(it.stats) : '', val = shown ? gbValText(vst, ctx, false, fxw) : '';
+    var ev = gbEnchSp(g.enchants[s.key], en, val ? ctx : null);
     // Round 376 (Xn liked mockup 4): the slot carries its item's quality (data-q: the icon frame's colour in gear.css) and level (.gbil)
     return '<button type="button" class="gbslot' + (shown ? ' full' : '') + (off ? ' blocked' : '') + (sel ? ' sel' : '') + '" data-gslot="' + s.key + '"' + (shown && it.quality ? ' data-q="' + esc(it.quality) + '"' : '') + ' aria-expanded="' + sel + '" aria-controls="gbEdit"' +
-      (shown ? ' data-gx="' + esc([en ? 'Enchant: ' + en.name + (gbStatText(en.stats) ? ' (' + gbStatText(en.stats) + ')' : '') : '', fxT ? 'In the sim: ' + fxT : '', val ? gbValText(vst, ctx, true, fxw) : '', gbUncText(unc)].filter(Boolean).join('\n')) + '"' : '') + '>' +   // round 210: in-game tooltip on hover (gbTip)
+      (shown ? ' data-gx="' + esc([en ? 'Enchant: ' + en.name + (gbStatText(en.stats) ? ' (' + gbStatText(en.stats) + ')' : '') : '', fxT ? 'In the sim: ' + fxT : '', val ? gbValText(vst, ctx, true, fxw) : '', ev && ev.long ? 'Its enchant: ' + ev.long : '', gbUncText(unc)].filter(Boolean).join('\n')) + '"' : '') + '>' +   // round 210: in-game tooltip on hover (gbTip)
       gbIconHtml(shown ? it : null, 34, shown ? it.name.charAt(0).toUpperCase() : '') +
-      '<span class="gbtxt"><span class="gbsn">' + esc(s.name) + (val ? ' <span class="gbval">' + esc(val.replace(' spell power', ' SP')) + '</span>' : '') + gbUncHtml(unc) + '</span>' +
+      '<span class="gbtxt"><span class="gbsn">' + esc(s.name) + (val ? ' <span class="gbval">' + esc(val.replace(' spell power', '')) + (ev ? '<span class="gbve">' + (ev.sp < 0 ? '−' + esc(ev.text.replace(/^[-−]/, '')) : '+' + esc(ev.text)) + '</span>' : '') + ' SP</span>' : '') + gbUncHtml(unc) + '</span>' +
       '<span class="gbin"' + (shown ? ' style="color:' + (GB_QUALITY[it.quality] || 'var(--ink)') + '"' : '') + '>' + name + '</span>' +
       (en ? '<span class="gben">' + esc(en.name) + '</span>' : '') + '</span>' +
       (shown && it.ilvl ? '<span class="gbil" title="Item level ' + esc(it.ilvl) + '">' + esc(it.ilvl) + '</span>' : '') + '</button>';
@@ -4816,7 +4823,7 @@
       return '<li class="gbhitli' + (worn ? ' worn' : '') + '"><button type="button" class="gbhit" ' + attr + '="' + esc(h.x.id) + '"' + (worn ? ' aria-current="true"' : '') + (isItem ? ' data-gx="' + esc(gx) + '" aria-label="' + esc(it.name + (st ? ': ' + st : '')) + '"' : ' aria-label="' + esc(it.name) + '" data-tip="' + esc('<div class="tt-name">' + esc(it.name) + '</div>' + (it.text ? '<div class="tt-body">' + esc(it.text) + '</div>' : '') +   // round 210: an enchant in the game's layout
         '<div class="tt-rule">' + esc([st, it.twoHand ? 'Two-handed weapons only' : '', it.from ? 'From: ' + it.from : '', h.v && h.v.sp != null ? gbValText(it.stats, ctx, true) : ''].filter(Boolean).join(' · ')) + '</div>') + '"') + '>' + gbIconHtml(it, 28, it.name.charAt(0).toUpperCase()) +
         '<span class="gbhn" style="color:' + (GB_QUALITY[it.quality] || 'var(--ink)') + '">' + (warn.length ? '<span class="gbwarn" aria-label="Warning">⚠</span> ' : '') + esc(it.name) + (worn ? ' <span class="gbworn">on</span>' : '') + '</span>' +
-        '<span class="gbhm">' + esc(meta) + '</span><span class="gbhv">' + (h.v && h.v.sp != null && h.v.dps ? '≈ ' + fmt(h.v.sp, Math.abs(h.v.sp) < 10 ? 1 : 0) + ' SP' : '') + gbUncHtml(unc) + '</span></button>' + side + '</li>';
+        '<span class="gbhm">' + esc(meta) + '</span><span class="gbhv' + (isItem ? '' : ' en') + '">' + (h.v && h.v.sp != null && h.v.dps ? '≈ ' + fmt(h.v.sp, Math.abs(h.v.sp) < 10 ? 1 : 0) + ' SP' : '') + gbUncHtml(unc) + '</span></button>' + side + '</li>';
     }).join('') : '<li class="meta">Nothing for this slot has that name.</li>') + '</ul>';
   }
   function gbHitsDraw() {                                 // round 383: the item list again, at the place it was scrolled to (a star clicked)

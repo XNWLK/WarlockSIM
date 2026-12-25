@@ -31,4 +31,16 @@
     if (!s) return;
     T.ok(!!s.querySelector('.gbil'), 'a worn item shows its level');
   });
+
+  T.run('round 397: an enchanted slot shows both values', function () {   // Xn: the item's value green, the enchant's blue
+    T.group('round 397: css and code');
+    var g = src('../app/new/gear.css'), a = src('../app/app.js');
+    T.ok(/#gear \.gbval \.gbve, #gear \.gbhv\.en \{ color: var\(--c-haste\)/.test(g), 'the enchant\'s value is blue, in the slot and in the enchant list');
+    T.ok(/#gear \.gbval \{[^}]*color: var\(--good\)/.test(g) && /#gear \.gbhv \{[^}]*color: var\(--good\)/.test(g), 'the item\'s value stays green');
+    T.ok(!/#gear \.gbsn \{[^}]*(nowrap|overflow)/.test(g) && /#gear \.gbval \{[^}]*white-space: nowrap/.test(g), 'a value without room goes to its own line, never cut off');
+    T.ok(/function gbEnchSp\(e, en, ctx\)/.test(a) && /WL\.enchantAbout\(e\.id, ctx\.b\)/.test(a), 'a weapon enchant\'s effect counts as in the enchant list');
+    if (typeof document === 'undefined' || !document.getElementById('gear')) return;
+    var v = document.querySelector('#gear .gbslot.full .gbve');
+    if (v) T.ok(/^≈ [\d,.]+[+−][\d,.]+ SP$/.test(v.parentNode.textContent), 'e.g. ≈ 130+65 SP: ' + v.parentNode.textContent);
+  });
 })();

@@ -24,6 +24,7 @@
     if (!tips[278976] && !n) T.warn('no item tooltips loaded', 'data/item-tips.js');
     else T.ok(n >= 20 && !bad.length, 'all ' + n + ' tooltip lines are in the data (equip sp = N against that type)', bad.join(', '));
     T.eq((WL.ITEM_FX[278976].equip || {}).sp, 30, 'Footpads of Final Judgment (no Wowhead tooltip): +30 against Humanoids');
+    T.ok((function (e) { return e && e.sp === 28 && e.vs && e.vs.beast === 1; })((WL.ITEM_FX[278659] || {}).equip), 'Webwoven Sash (round 396, not on its saved tooltip): +28 against Beasts');
     [[13249, 'mainHand'], [279880, 'offHand'], [278395, 'finger'], [278541, 'chest']].forEach(function (x) {
       T.eq(WL.ITEM_FX[x[0]].slot, x[1], WL.ITEM_FX[x[0]].name + ': slot ' + x[1]);
     });
@@ -35,7 +36,7 @@
     T.ok(one.length === 1 && one[0].slot === 'finger2' && one[0].id === 278395, 'Band of the Bound Wyrm in the second ring slot');
     T.eq(two.length, 2, 'in both ring slots: twice, as in the game');
     var c = { gearBuilder: gbOf({ finger2: 278395 }), fight: { bossType: 'demon' } };
-    T.ok(WL.trinketEquipFx(c).some(function (x) { return x.name === 'Band of the Bound Wyrm' && x.sp === 12; }), 'its +12 reaches the fight against a Demon');
+    T.ok(WL.trinketEquipFx(c).some(function (x) { return x.name === 'Band of the Bound Wyrm' && x.sp === 28; }), 'its +28 reaches the fight against a Demon (12 before the tooltip of 2026-12-25)');
     c.fight.bossType = 'satyr';
     T.ok(WL.trinketEquipFx(c).some(function (x) { return x.name === 'Band of the Bound Wyrm'; }), '… and a Satyr (a Demon)');
     c.fight.bossType = 'undead';

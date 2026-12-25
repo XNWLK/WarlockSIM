@@ -3,6 +3,14 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v298
+
+**Six raid items do more against their kind of enemy, as in the game now, and enchanted gear shows what the item and the enchant are worth. Without a Boss type set in Fight & pets, every DPS number stays exactly as it was.**
+
+- **Five Hyjal Summit items were raised by the game:** Eventide Blade +26 spell power against Undead (12 before), Band of the Bound Wyrm +28 against Demons (12), Astralthorn Dagger +28 against Elementals (14), Gharalis' Nightmare +30 against Undead (23), Vest of Unshackled Beasts +21 against Humanoids (11). Their tooltips show the new numbers too.
+- **Webwoven Sash (Barrow Deeps) has +28 spell power against Beasts.** The sim did not count it before.
+- **Enchanted gear shows both values in the gear builder,** for example ≈ 130+65 SP: the item in green, its enchant in blue. The enchant list shows its values in blue too. A value that does not fit beside the slot name moves to its own line instead of being cut off.
+
 ## v297
 
 **The boss behind six raid items. The builds' DPS stays exactly as it was.**

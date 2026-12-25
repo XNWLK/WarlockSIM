@@ -548,10 +548,10 @@ WL.ITEM_FX = {
   278229: { name: 'Soulrip Staff', slot: 'mainHand', about: 3,
             proc: { kind: 'ppmCast', rollsRev: true, procsPerMin: 2, minCast: 1.5, icd: 1, min: 82, max: 114, school: 'shadow', vs: { undead: 3 } } },
   // Spell power against one kind of enemy (equip, like a trinket's; only with that Boss type in Fight & pets):
-  278221: { name: 'Eventide Blade', slot: 'mainHand', equip: { sp: 12, vs: { undead: 1 } } },               // Hyjal Summit, main hand
+  278221: { name: 'Eventide Blade', slot: 'mainHand', equip: { sp: 26, vs: { undead: 1 } } },               // Hyjal Summit, main hand (12 → 26: Wowhead Forever tooltip 2026-12-25)
   278254: { name: 'Footwraps of the Fallen Watch', slot: 'feet', equip: { sp: 19, vs: { undead: 1 } } },   // Hyjal Summit
   278976: { name: 'Footpads of Final Judgment', slot: 'feet', equip: { sp: 30, vs: { humanoid: 1 } } },   // Barrow Deeps (round 362, its tooltip: +30 damage done to Humanoids by magical spells and effects)
-  278504: { name: "Gharalis' Nightmare", slot: 'neck', equip: { sp: 23, vs: { undead: 1 } } },           // Hyjal Summit; + 42 attack power against Undead and Charm resistance do nothing here
+  278504: { name: "Gharalis' Nightmare", slot: 'neck', equip: { sp: 30, vs: { undead: 1 } } },           // Hyjal Summit; + 51 attack power against Undead and Charm resistance do nothing here (23 / 42 → 30 / 51: tooltip 2026-12-25)
   // Round 374 (a player: Footpads of Final Judgment's extra damage to Humanoids is missing from its tooltip; the user: "not all
   // items have their extra type dmg implemented"): every other item whose Wowhead Forever tooltip has "Equip: Increases damage
   // done to <type> by magical spells and effects by up to N" (data/item-tips.js, 2026-12-20). A two-hander counts in the main hand.
@@ -571,9 +571,9 @@ WL.ITEM_FX = {
   278223: { name: 'Fang of the Forlorn', slot: 'mainHand', equip: { sp: 6, zones: { snowy: 1 } } },
   279863: { name: 'Black Horn Necklace', slot: 'neck', equip: { sp: 4, zones: { city: 1 } } },
   279892: { name: 'Wisdom of Ursol', slot: 'back', equip: { mp5: 4, zones: { forest: 1 } } },   // round 383: "Restores 4 Mana per 5 sec in Forest and Grassland areas"
-  278395: { name: 'Band of the Bound Wyrm', slot: 'finger', equip: { sp: 12, vs: { demon: 1 } } },
-  278454: { name: 'Astralthorn Dagger', slot: 'mainHand', equip: { sp: 14, vs: { elemental: 1 } } },
-  278541: { name: 'Vest of Unshackled Beasts', slot: 'chest', equip: { sp: 11, vs: { humanoid: 1 } } },
+  278395: { name: 'Band of the Bound Wyrm', slot: 'finger', equip: { sp: 28, vs: { demon: 1 } } },       // 12 → 28 (Wowhead Forever tooltip 2026-12-25)
+  278454: { name: 'Astralthorn Dagger', slot: 'mainHand', equip: { sp: 28, vs: { elemental: 1 } } },     // 14 → 28 (tooltip 2026-12-25)
+  278541: { name: 'Vest of Unshackled Beasts', slot: 'chest', equip: { sp: 21, vs: { humanoid: 1 } } },  // 11 → 21 (tooltip 2026-12-25)
   279833: { name: "Courier's Clasp", slot: 'neck', equip: { sp: 10, vs: { humanoid: 1 } } },
   279835: { name: "Vine Pruner's Cloak", slot: 'back', equip: { sp: 5, vs: { elemental: 1 } } },
   279880: { name: 'Ancient Voodoo Pouch', slot: 'offHand', equip: { sp: 12, vs: { undead: 1 } } },
@@ -581,6 +581,7 @@ WL.ITEM_FX = {
   287035: { name: "Demon Worshipper's Necklace", slot: 'neck', equip: { sp: 11, vs: { demon: 1 } } },
   287037: { name: "Shaper's Robe", slot: 'chest', equip: { sp: 26, vs: { beast: 1 } } },
   4771:   { name: 'Harvest Cloak', slot: 'back', equip: { sp: 4, vs: { beast: 1 } } },
+  278659: { name: 'Webwoven Sash', slot: 'waist', equip: { sp: 28, vs: { beast: 1 } } },                 // Barrow Deeps; the game's item data of 2026-12-14 (+28 against Beasts), not on the saved Wowhead tooltip
   6695:   { name: 'Stygian Bone Amulet', slot: 'neck', equip: { sp: 12, vs: { undead: 1 } } },
 };
 // Round 300: the pre-pull buffs of the worn items: [{ name, int, spi, sta }] (only while the gear builder is on).
