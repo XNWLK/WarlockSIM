@@ -5025,7 +5025,8 @@
   // A locked slot keeps what you wear. Each combination = your settings with the Sheet (gear) values changed by what the
   // swap changes (as in "compare"), simulated for the "Value for" build on the same fights. Up to GB_OPT_ALL combinations
   // are all simulated; more: one slot at a time (every candidate of that slot with the others as they are), repeated
-  // until a whole pass finds nothing better.
+  // until a whole pass finds nothing better. Round 399: then whole item sets at once (WL.gearSetMoves), and the slots again after
+  // each set that wins.
   var gbBag = (function (b) { return (Array.isArray(b) ? b : []).map(WL.cleanGearEntry).filter(Boolean); })(gbLoadJson('wfs.gbBag', [])), gbOpt = { lock: {}, off: {} }, gbOptRes = null, gbOptRunning = false, GB_OPT_ALL = 240;
   var GB_GROUPS = [['head'], ['neck'], ['shoulder'], ['back'], ['chest'], ['wrist'], ['hands'], ['waist'], ['legs'], ['feet'], ['finger1', 'finger2'], ['trinket1', 'trinket2'], ['mainHand', 'offHand'], ['ranged']];
   function gbEntryKey(e) { return e ? (e.id != null && !e.custom ? 'i' + e.id : 'c' + JSON.stringify(e.custom)) : 'none'; }
@@ -5097,9 +5098,26 @@
       var allOk = all.map(merge).filter(uniqOk); total = allOk.length;   // round 241: unique-equipped categories
       evalAll(allOk, function () { finish('all'); });
     } else {                                              // one slot group at a time, from what you wear
-      var best = groups.map(function (o) { return o[0]; }), gi = 0, pass = 0, changed = false;
+      var best = groups.map(function (o) { return o[0]; }), gi = 0, pass = 0, changed = false, setRounds = 0;
+      var keyOf = function (p) { return JSON.stringify(Object.keys(p).sort().map(function (s) { return s + ':' + gbEntryKey(p[s]); })); };
+      var setStep = function () {                         // round 399: several pieces of a set at once
+        if (setRounds++ >= 4) return finish('greedy');
+        var at = function (i, o) { var x = best.slice(); x[i] = o; var v = seen[keyOf(merge(x))]; return v == null || v < 0 ? null : v; };
+        var start = function () {
+          var mv = WL.gearSetMoves(groups, best, at).filter(function (m) { return uniqOk(merge(m.best)); });
+          evalAll(mv.map(function (m) { return merge(m.best); }), function () {
+            var bv = seen[keyOf(merge(best))], win = null;
+            mv.forEach(function (m) { var v = seen[keyOf(merge(m.best))]; if (v > bv + 1e-9) { bv = v; win = m; } });
+            if (!win) return finish('greedy');
+            best = win.best.slice(); gi = 0; pass = 0; changed = false; step();
+          });
+        };
+        // the single changes against `best` (all known when the last pass changed nothing)
+        var one = []; groups.forEach(function (opts, i) { opts.forEach(function (o) { var x = best.slice(); x[i] = o; x = merge(x); if (o === best[i] || uniqOk(x)) one.push(x); }); });
+        evalAll(one, start);
+      };
       var step = function () {
-        if (gi >= groups.length) { pass++; if (!changed || pass >= 4) return finish('greedy'); gi = 0; changed = false; }
+        if (gi >= groups.length) { pass++; if (!changed || pass >= 4) return setStep(); gi = 0; changed = false; }
         var g0 = gi++, opts = groups[g0]; if (opts.length < 2) return step();
         var picks = opts.map(function (o) { var x = best.slice(); x[g0] = o; return merge(x); });
         var okAt = picks.map(function (p, i) { return opts[i] === best[g0] || uniqOk(p); });   // round 241: unique-equipped categories
@@ -5141,7 +5159,7 @@
       'Untick a candidate to leave it out; lock a slot to keep what you wear. Simulated for ' + (ctx ? esc(ctx.b.short) + ' (' + esc(WL.RACES[ctx.race].name) + ')' : 'the "Value for" build') + ', ' + fmt(cfg.fight.weightIterations) + ' fights each, the same fights for every combination.</p>' +
       '<div class="scroll"><table class="gbotab"><tbody>' + rows + '</tbody></table></div>' +
       '<div class="btnrow"><button type="button" class="primary" id="gbOptGo"' + (total > 1 ? '' : ' disabled') + '>Find the best combination</button><span class="meta">' + fmt(total) + ' combination' + (total === 1 ? '' : 's') +
-      (total > GB_OPT_ALL ? ' — too many to try all: it improves one slot at a time instead' : '') + '</span></div>';
+      (total > GB_OPT_ALL ? ' — too many to try all: it improves one slot at a time, then tries whole item sets' : '') + '</span></div>';
     if (R && R.msg) h += '<p class="meta">' + esc(R.msg) + '</p>';
     else if (R && R.busy) h += '<p class="meta">' + esc(R.busy) + '</p>';
     else if (R && R.top) {
@@ -5151,7 +5169,7 @@
         return '<tr><td>' + (i + 1) + '</td><td>' + (ch.length ? esc(ch.join(' · ')) : '<span class="meta">what you wear now</span>') + '</td><td class="n">' + fmt(x.dps, 1) + '</td>' +
           '<td class="n" style="color:var(' + (d > 0 ? '--good' : d < 0 ? '--bad' : '--muted') + ')">' + (d == null ? '–' : (d >= 0 ? '+' : '') + fmt(d, 1) + ' (' + (d >= 0 ? '+' : '') + (100 * d / R.base).toFixed(2) + '%)') + '</td>' +
           '<td>' + (ch.length ? '<button type="button" class="resetbtn" data-gowear="' + i + '">Wear this</button>' : '') + '</td></tr>';
-      }).join('') + '</tbody></table></div><p class="meta">' + fmt(R.sims) + ' combination' + (R.sims === 1 ? '' : 's') + ' simulated' + (R.mode === 'greedy' ? ' (one slot at a time, out of ' + fmt(R.total) + ')' : '') + ' for ' + esc(R.b.short) + ' in ' + R.secs + ' s. ' +
+      }).join('') + '</tbody></table></div><p class="meta">' + fmt(R.sims) + ' combination' + (R.sims === 1 ? '' : 's') + ' simulated' + (R.mode === 'greedy' ? ' (one slot at a time and whole item sets, out of ' + fmt(R.total) + ')' : '') + ' for ' + esc(R.b.short) + ' in ' + R.secs + ' s. ' +
         'Enchants stay where they are, except that another weapon in the main hand gets its enchant as when you put it on: a two-hander +65 Spell Power (unless yours is a two-hand enchant). Differences below the ± of the run are noise.</p>';   // round 252
     }
     box.innerHTML = h;

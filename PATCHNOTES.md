@@ -3,6 +3,14 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v300
+
+**"Best combination" finds item sets now, and six Barrow Deeps items name the boss they drop from. No DPS number changed.**
+
+- **Best combination (gear builder) tries whole item sets:** with more than 240 combinations it only swapped one slot at a time, so it missed sets: the first piece alone is a loss, the bonus only comes with the second or fourth. Now it also puts on enough pieces at once for each bonus of every set among your favourites and bag items, and tries taking off a set you wear. Up to 240 combinations it already tried them all.
+- **Where they drop:** Gloves of Distant Self, Parallax, Inverted Stopwatch and Circlet of Preserved Moments come from Del'lynar Songwood, Locket of Forbidden Love from Darlissa, and Footpads of Final Judgment from Sonya Darkhallow. Five of them only said "one of the last three bosses" before.
+- **The BiS page's "Against one kind of enemy" box is easier to read:** it starts with the best combination, to wear all together. The single swaps follow below, as a choice for when you don't have all of it.
+
 ## v299
 
 **Fire Demo's Phase 1 gear wears four Demonheart pieces now. Every other build's DPS stays exactly as it was.**

@@ -140,6 +140,59 @@ WL.gearUniqueWarnings = function (gb, slotKey, id, item) {
   return uw ? [uw] : [];
 };
 
+// Round 399 (a player, by way of Xn: "when you look for best items from bags/favorites it doesn't account for the set bonuses"): the
+// moves of the best-combination search (app.js gbOptRun) that change several slots at once. One slot at a time never reaches a
+// set bonus: the first piece alone only costs DPS. groups = per slot group its options ({ slot: entry|null }), best = the option
+// worn per group, val(i, option) = the DPS with only group i changed (known from the last pass; null = not allowed).
+// → a list of { best: [option per group], set, n }: per set and bonus the cheapest pieces that reach it (by the sum of the single
+// changes), and the same with each chosen slot left out once; and for a set whose bonus is on: down to each lower bonus, or off.
+WL.gearSetMoves = function (groups, best, val) {
+  var S = WL.ITEM_SETS || {}, count = function (o, sid) {
+    var seen = {}, n = 0; Object.keys(o).forEach(function (k) { var e = o[k], it = e && WL.gearItem(e), id = it && (e.custom ? it.id : e.id); if (it && String(it.set) === sid && !seen[id]) { seen[id] = 1; n++; } }); return n; };
+  var sids = {}; groups.forEach(function (opts) { opts.forEach(function (o) { Object.keys(o).forEach(function (k) { var it = o[k] && WL.gearItem(o[k]); if (it && it.set && S[it.set]) sids[it.set] = 1; }); }); });
+  var base = val(0, best[0]), out = [], seen = {};
+  function add(b, sid, n) {
+    var k = b.map(function (o, i) { return groups[i].indexOf(o); }).join(); if (seen[k] || b.every(function (o, i) { return o === best[i]; })) return;
+    seen[k] = 1; out.push({ best: b, set: +sid, n: n });
+  }
+  Object.keys(sids).forEach(function (sid) {
+    var needs = {}; (S[sid].bonuses || []).forEach(function (b) { needs[b.n] = 1; }); needs = Object.keys(needs).map(Number).sort(function (a, b) { return a - b; });
+    var cur = best.map(function (o) { return count(o, sid); }), worn = cur.reduce(function (a, n) { return a + n; }, 0);
+    // per group: the best option for each number of pieces → { pieces: { o, d } }
+    var by = groups.map(function (opts, i) {
+      var m = {}; opts.forEach(function (o) { var v = o === best[i] ? base : val(i, o); if (v == null) return; var n = count(o, sid), d = v - base; if (!m[n] || d > m[n].d) m[n] = { o: o, d: d }; });
+      return m;
+    });
+    // the pieces that reach `need` at the smallest loss; group `skip` keeps out of it
+    function reach(need, skip) {
+      var st = { 0: { d: 0, b: [] } };
+      by.forEach(function (m, i) {
+        var nx = {}, put = function (n, d, b) { n = Math.min(n, need); if (!nx[n] || d > nx[n].d) nx[n] = { d: d, b: b }; };
+        Object.keys(st).forEach(function (n0) {
+          var s = st[n0]; put(+n0 + (i === skip ? 0 : cur[i]), s.d, s.b.concat([best[i]]));
+          if (i !== skip) Object.keys(m).forEach(function (p) { if (+p > cur[i]) put(+n0 + +p, s.d + m[p].d, s.b.concat([m[p].o])); });
+        });
+        st = nx;
+      });
+      return st[need] ? st[need].b : null;
+    }
+    needs.forEach(function (need) {
+      if (need <= worn) return;
+      var b = reach(need, -1); if (!b) return;
+      add(b, sid, need);
+      b.forEach(function (o, i) { if (o !== best[i]) { var v = reach(need, i); if (v) add(v, sid, need); } });
+    });
+    // a set you wear: off, or down to a lower bonus (the slots whose other item is best first)
+    if (needs.length && worn >= needs[0]) [0].concat(needs.filter(function (n) { return n < worn; })).forEach(function (keep) {
+      var b = best.slice(), n = worn;
+      by.map(function (m, i) { return { i: i, x: cur[i] && m[0] }; }).filter(function (y) { return y.x; }).sort(function (p, q) { return q.x.d - p.x.d; })
+        .forEach(function (y) { if (n - cur[y.i] >= keep) { b[y.i] = y.x.o; n -= cur[y.i]; } });
+      add(b, sid, n);
+    });
+  });
+  return out;
+};
+
 // Everything the builder shows: per stat the naked value, the items' sum, the enchants' sum, your own additions and the
 // resulting sheet value (rounded to 2 decimals); `crit from Int` separately; which slots / enchants count. (Until round 149
 // also the main hand's weapon type, for Sword Specialization; Ruthless needs no sword.)

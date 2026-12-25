@@ -286,7 +286,11 @@ RAID_LINKED[278990] = ['Barrow Deeps', 'Drop: Umbrinoth'];
 RAID_LINKED[278556] = ['Barrow Deeps', 'Drop: Darlissa'];                // Sayaadstep Sandals
 RAID_LINKED[278970] = ['Barrow Deeps', 'Drop: Umbrinoth'];               // Legwraps of Gathering Flame
 RAID_LINKED[278986] = ['Barrow Deeps', 'Drop: Umbrinoth'];               // Defiance Waistcord
-RAID_LINKED[278940] = ['Barrow Deeps', "Drop: Del'lynar's Effects"];     // Circlet of Preserved Moments (a chest)
+// Round 399 (2026-12-25, a reader's hint by way of Xn): the chest Del'lynar's Effects is Del'lynar Songwood's loot (named after the boss,
+// as round 395 does with the other chests); public game data and the Wowhead pages read in round 371 agree.
+for (const id of [278940, 278671, 278971, 278975]) RAID_LINKED[id] = ['Barrow Deeps', "Drop: Del'lynar Songwood"];   // Circlet of Preserved Moments, Parallax, Gloves of Distant Self, Inverted Stopwatch
+RAID_LINKED[279498] = ['Barrow Deeps', 'Drop: Darlissa'];               // Locket of Forbidden Love
+RAID_LINKED[278976] = ['Barrow Deeps', 'Drop: Sonya Darkhallow'];       // Footpads of Final Judgment (her chest, the Cache of the Warden)
 RAID_LINKED[278980] = ['Barrow Deeps', 'Drop: Sonya Darkhallow'];        // Hunter's Trophy (her chest, the Cache of the Warden; round 395)
 FROM_FIX[278254] = 'Drop: Time-Lost Battalion';   // item scan 2026-12-11: Footwraps of the Fallen Watch (Wowhead's Hyjal loot guide; Wowhead's own drop list names no boss)
 FROM_FIX[278463] = 'Drop: Kathris';          // 2026-12-12, Xn: Shriekstep Slippers are from Kathris (see RAID_GUIDE)
