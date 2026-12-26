@@ -274,9 +274,12 @@ WL.computeStats = function (build, raceKey, cfg) {
   var hastePct = add('hastePct', 'Gear', gear.hastePct || 0)
                + add('hastePct', 'Stat-weight test', ex.hastePct || 0)
                + oilStat('hastePct') + conStat('hastePct');
+  // Round 401 (2026-12-26, the same log study, EV-0302; Xn: "yes, add the demon haste") [A152]: the part of it that is attack speed
+  // too — items, enchants, flask, not the Spellstone's spell haste. Your demon casts with all of hastePct and swings with this.
+  var attackHastePct = hastePct - oils.reduce(function (a, o) { return a + (o.hastePct || 0); }, 0);
   // Round 359 (2026-12-15, a public combat-log study, EV-0302; Xn: "yes") [A153]: cast speed as a factor of its own (the world
   // buff's 15%), not in hastePct: engine/sim.js multiplies your haste factor by it (as Berserking's) and your demon's cast and
-  // swing speed (which take none of hastePct) [A152]. 1 = none.
+  // swing speed [A152]. 1 = none.
   var speedMult = cons.reduce(function (a, c) { return c.speedPct ? a * (1 + add('speedPct', c.name, c.speedPct) / 100) : a; }, 1);
   var pierce = add('pierce', 'Gear', gear.pierce || 0) + add('pierce', 'Stat-weight test', ex.pierce || 0)
              + trEq.reduce(function (a, q) { return a + add('pierce', q.name, q.pierce || 0); }, 0);              // round 210: Rune of Perfection in its zone
@@ -309,7 +312,7 @@ WL.computeStats = function (build, raceKey, cfg) {
 
   return {
     lowCrit: lowCrit, race: raceKey, int: int, spi: spi, sta: sta, maxMana: maxMana, maxHealth: maxHealth,
-    sp: sp, dkSp: dkSp, schoolSp: schoolSp, hitPct: hitPct, hitPctUncapped: hitRaw, critPct: critPct, hastePct: hastePct, speedMult: speedMult, mp5: mp5, mp5Tick: mp5Tick, gearCritPct: gearCritPct, pierce: pierce, spellPen: spellPen,
+    sp: sp, dkSp: dkSp, schoolSp: schoolSp, hitPct: hitPct, hitPctUncapped: hitRaw, critPct: critPct, hastePct: hastePct, attackHastePct: attackHastePct, speedMult: speedMult, mp5: mp5, mp5Tick: mp5Tick, gearCritPct: gearCritPct, pierce: pierce, spellPen: spellPen,
     mult: mult, petActive: petActive, sacrificeActive: sacrificeActive, oilName: oils.length ? oils.map(function (o) { return o.name; }).join(' + ') : WL.OILS.none.name, breakdown: bd,
   };
 };

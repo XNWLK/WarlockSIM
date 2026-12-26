@@ -105,7 +105,7 @@
     var cw = WL.cfgFor(WL.BUILDS.filter(function (x) { return x.key === 'demo_pact_fire'; })[0], c);
     T.ok(ce.gearBuilder.enchants.mainHand.id === 2504 && !WL.equippedEnchantFx(ce).length && cw.gearBuilder.enchants.mainHand.id === 2504 && !WL.equippedEnchantFx(cw).length && cw.gearBuilder.enchants.offHand.id === 7661,
       'round 387: in the fight Shadow Demo\'s Sageblade wears Spell Power +30 like Fire Demo\'s (no effect; Revelation from 2026-12-10 to round 386), the off hand +6 Intellect +5 Spirit (round 251–: +65 Spell Power, no weapon effect)');
-    T.eq(WL.cfgFor(WL.BUILDS[0], c).gear.hastePct, 1, '+1% haste from the gloves (' + WL.BUILDS[0].key + ')');
+    T.eq(WL.cfgFor(WL.BUILDS[0], c).gear.hastePct, 3, '+1% haste each from the gloves, head and legs (round 401: Shadow Demo; the gloves alone before) (' + WL.BUILDS[0].key + ')');
     T.ok([2544, 8218, 8492, 931, 2504, 8217, 7665, 7661].every(function (id) { return WL.enchantPhase(id) === 1; }) && WL.enchantPhase(7655) === 2 && WL.enchantPhase(7659) === 1 && WL.enchantPhase(2721) === 6 && WL.enchantPhase(2605) === 4 && WL.enchantPhase(7645) > 1, 'enchant phases: the lists\' enchants Phase 1 (Spell Power +30 since 2026-12-10, was +65 Spell Power; +12 SP wrist Phase 2; +9 Int off-hand Phase 1 again since 2026-12-15 (a Phase 1 quest teaches it); was: +12 SP wrist and +9 Int off-hand Phase 2 since 2026-12-10); Scourge 6, Zandalar 4, Living Stats later');
     T.ok(Object.keys(WL.ENCHANTS).every(function (id) { return WL.ENCHANT_PHASE_GUESS[id] != null; }), 'every enchant has a phase guess (data/enchant-phases.js)');
     var custom = { key: 'my_build_x', talents: {} };

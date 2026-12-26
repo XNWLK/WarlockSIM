@@ -165,6 +165,8 @@ WL.PRE_RAID_BIS_ENCHANTS_BY_BUILD = {
   demo_pact_fire: { hands: 8492 },
   // Round 247 had Wrack DS's one-hander on Intellect +22 (2568); round 251: every build's staff wore +65 Spell Power; 2026-12-10: Sageblade with +30.
   wrack_ds: { hands: 8492 },
+  demo_pact_succ_sb: { head: 2543, legs: 2543 },   // round 401
+  destro_incin_succ: { head: 2543 },   // round 401
 };
 WL.preRaidBisEnchants = function (buildKey) {
   var r = {}, o = WL.PRE_RAID_BIS_ENCHANTS_BY_BUILD[buildKey] || {};
@@ -428,8 +430,10 @@ WL.P1_BIS = {
 // instead of Arcanum of Focus (Spell Power +8): +3.6 (DS) and +1.9 (Pandemic) DPS over 2 to 5 minute fights; not on the legs.
 // Round 400 (2026-12-26, user: "in the p1 bis swap them from the armor kit to speed as well"): Speed on the boots of every list, for the run
 // speed; the kit's Spell Power +6 is about 5 DPS more on a boss that stands still. The Max Pre-BiS lists keep the kit.
+// Round 401 (2026-12-26, Xn: "Change all three"): your haste reaches your demon now, so Shadow Demo wears Haste +1% on head and legs
+// (+2.5 DPS on average over 2 to 5 minute fights; pre-raid list too, +1.8) and Incinerate Pandemic's pre-raid list on the head (+1.5).
 WL.P1_BIS_ENCHANTS = {
-  demo_pact_succ_sb: { head: 2544, neck: 8218, chest: 8492, wrist: 7665, hands: 931, legs: 2544, feet: WL.SPEED_BOOTS, mainHand: 7662 },
+  demo_pact_succ_sb: { head: 2543, neck: 8218, chest: 8492, wrist: 7665, hands: 931, legs: 2543, feet: WL.SPEED_BOOTS, mainHand: 7662 },
   demo_pact_fire: { head: 2544, neck: 8218, chest: 8492, wrist: 7665, hands: 8492, legs: 2544, feet: WL.SPEED_BOOTS, mainHand: 7662 },
   destro_incin_succ: { head: 2543, neck: 8218, chest: 8492, wrist: 7665, hands: 931, legs: 2544, feet: WL.SPEED_BOOTS, mainHand: 7662 },
   destro_incin_ds: { head: 2543, neck: 8218, chest: 8492, wrist: 7665, hands: 931, legs: 2544, feet: WL.SPEED_BOOTS, mainHand: 7662 },

@@ -12,9 +12,10 @@
     var gb = function (h, l) { return { on: true, slots: { head: { id: 22267 }, legs: { id: 22342 } }, enchants: { head: { id: h }, legs: { id: l } }, manual: {} }; }, c = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG));
     var a = WL.gearSheet(gb(2544, 2544), c).enchants, b = WL.gearSheet(gb(2543, 2543), c).enchants;
     T.ok(a.sp === 16 && !a.hastePct && !b.sp && b.hastePct === 2, 'worn on both slots: 2% haste instead of 16 spell power');
-    var P = WL.P1_BIS_ENCHANTS, inc = ['destro_incin_succ', 'destro_incin_ds'];
-    Object.keys(P).forEach(function (k) { T.ok(P[k].head === (inc.indexOf(k) >= 0 ? 2543 : 2544) && P[k].legs === 2544, k + ' (Phase 1): head ' + P[k].head + ', legs ' + P[k].legs); });
-    T.ok(Object.keys(WL.PRE_RAID_BIS).every(function (k) { return WL.preRaidBisEnchants(k).head === 2544; }), 'the pre-raid lists keep Spell Power +8 on the head');
+    var P = WL.P1_BIS_ENCHANTS, inc = ['destro_incin_succ', 'destro_incin_ds', 'demo_pact_succ_sb'];   // round 401: Shadow Demo on both
+    Object.keys(P).forEach(function (k) { T.ok(P[k].head === (inc.indexOf(k) >= 0 ? 2543 : 2544) && P[k].legs === (k === 'demo_pact_succ_sb' ? 2543 : 2544), k + ' (Phase 1): head ' + P[k].head + ', legs ' + P[k].legs); });
+    var PRE = { demo_pact_succ_sb: [2543, 2543], destro_incin_succ: [2543, 2544] };   // round 401
+    Object.keys(WL.PRE_RAID_BIS).forEach(function (k) { var e = WL.preRaidBisEnchants(k), w = PRE[k] || [2544, 2544]; T.ok(e.head === w[0] && e.legs === w[1], k + ' (pre-raid): head ' + e.head + ', legs ' + e.legs); });
   });
   T.run('round 388: Prism of Duality', function () { T.eq(WL.TRINKET_FX[278304].proc.ppm, 2.6, '2.6 procs a minute'); });
   T.run('round 388: the original PvP rank gear', function () {

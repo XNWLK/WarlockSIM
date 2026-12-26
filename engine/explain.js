@@ -84,9 +84,9 @@ window.WL = window.WL || {};
         values.hit = pv;
         if (hasCoe) { step('With Curse of the Elements on the boss', f(pv) + ' ' + x2(coe), f(pv * coe)); values.onBoss = pv * coe; }
         step('A crit', petCritText(false) + ' = ' + f(petCritOf(false), 2) + '%, deals × ' + cb.critMultiplier, f((values.onBoss || pv) * cb.critMultiplier));   // round 244
-        // Round 359 (2026-12-15, a public combat-log study, EV-0302; Xn: "yes") [A152]: the cast follows your Berserking and the world buff, not your gear's haste.
-        var psm = stats.speedMult || 1;
-        notes.push('It misses with your miss chance (' + f(100 - stats.hitPct) + '%). ' + (ps.cast ? ps.cast + ' s cast' + (psm !== 1 ? ' ÷ ' + psm.toFixed(2) + ' world buff = ' + f(ps.cast / psm, 2) + ' s' : '') + '; your Berserking (Troll) shortens it while up, your gear\'s haste does not' : 'Instant, ' + ps.cd + ' s cooldown') + ', ' + ps.cost + ' mana of the demon\'s own.');
+        // Round 359 (2026-12-15, a public combat-log study, EV-0302; Xn: "yes") [A152]: the cast follows your Berserking and the world buff; round 401: and your haste.
+        var psm = stats.speedMult || 1, psh = 1 + stats.hastePct / 100;
+        notes.push('It misses with your miss chance (' + f(100 - stats.hitPct) + '%). ' + (ps.cast ? ps.cast + ' s cast' + (psh !== 1 ? ' ÷ ' + f(psh, 3) + ' your haste' : '') + (psm !== 1 ? ' ÷ ' + psm.toFixed(2) + ' world buff' : '') + (psh * psm !== 1 ? ' = ' + f(ps.cast / psh / psm, 2) + ' s' : '') + '; your Berserking (Troll) shortens it more while up' : 'Instant, ' + ps.cd + ' s cooldown') + ', ' + ps.cost + ' mana of the demon\'s own.');
         notes.push('The demon\'s spell power follows yours as it is at that moment: a Spellblasting potion or Blood Fury raises it.');
         var drgP = WL.activeConsumables(cfg).filter(function (c) { return c.guardian; })[0];   // round 332 [A147]
         if (drgP && ps.school === 'fire') { values.fbPerStack = drgP.guardian.flameBuffet.perStack * ps.coef; notes.push(drgP.name + ' (on): each Flame Buffet stack on the boss adds ' + f(values.fbPerStack) + ' (' + drgP.guardian.flameBuffet.perStack + ' × ' + ps.coef + ') to every hit, after the demon\'s bonuses and before Curse of the Elements, resists and the crit.'); }
@@ -112,9 +112,9 @@ window.WL = window.WL || {};
         step('Crit', (m.critPct ? m.critPct + '% own + ' : '') + (m.inheritSpellCrit ? petCritText(true) : '') + ' − ' + tbm.critSuppressionPct + '%; deals × 2', f(critCh, 2) + '% → ' + f(sw * 2));
         step('Normal hit', 'the rest', f(Math.max(0, 100 - miss - tbm.dodgePct - tbm.glancePct - critCh), 2) + '% → ' + f(sw));
         notes.push('Master Demonologist and Curse of the Elements do not apply to melee. ' + (PCR.fromOwner ? 'Her crit is your spell crit (the same as for her spells, without spell-specific talents such as Malevolence)' : 'Her crit is her own ' + PCR.ownMeleePct + '% plus your gear\'s crit (as live; your Intellect, buffs and consumables do not count)') + ', less 4.8% against a level-63 boss.');
-        // Round 359 (2026-12-15, a public combat-log study, EV-0302; Xn: "yes") [A152]: the swing interval; a swing's damage stays the same.
-        var msm = stats.speedMult || 1;
-        notes.push('A swing every ' + m.swing + ' s' + (msm !== 1 ? ' ÷ ' + msm.toFixed(2) + ' world buff = ' + f(m.swing / msm, 2) + ' s' : '') + '; your Berserking (Troll) makes them faster while up, your gear\'s haste does not. A faster swing deals the same damage.');
+        // Round 359 (2026-12-15, a public combat-log study, EV-0302; Xn: "yes") [A152]: the swing interval; a swing's damage stays the same. Round 401: your haste too, without the Spellstone's.
+        var msm = stats.speedMult || 1, msh = 1 + stats.attackHastePct / 100;
+        notes.push('A swing every ' + m.swing + ' s' + (msh !== 1 ? ' ÷ ' + f(msh, 3) + ' your haste' : '') + (msm !== 1 ? ' ÷ ' + msm.toFixed(2) + ' world buff' : '') + (msh * msm !== 1 ? ' = ' + f(m.swing / msh / msm, 2) + ' s' : '') + '; your Berserking (Troll) makes them faster while up, the Spellstone\'s spell haste does not. A faster swing deals the same damage.');
         return { title: pc.name + ' melee', steps: steps, notes: notes, values: values };
       }
       if (pk === 'brand') {

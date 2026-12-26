@@ -3,6 +3,17 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v302
+
+**Your haste speeds up your demon now, and Shadow Demo wears more of it. Fire Demo, Wrack DS and Incinerate DS keep their numbers.**
+
+- **Demons take your haste:** a public study of Warcraft Logs reports shows that Imps cast and Succubi swing faster by the haste on your items, and by the "Haste +1%" enchants. The sim gave your demon only Berserking and the world buff until now. The Spellstone's 2% is spell haste, so it speeds up the Imp's Firebolt but not a demon's swings.
+- **What it is worth:** with the gear of v301, about 1 DPS for Shadow Demo and Incinerate Pandemic in a 3-minute fight. Builds that sacrifice their demon don't change, and neither does Fire Demo, whose gear has no haste.
+- **Shadow Demo's enchants:** Haste +1% (Arcanum of Rapidity) on head and legs instead of Spell Power +8, in the Phase 1 and the Realistic Pre-BiS gear: about 2 DPS more on average over 2 to 5 minute fights.
+- **Incinerate Pandemic, Realistic Pre-BiS:** Haste +1% on the head too, about 1.5 DPS more. Its Phase 1 gear already had it.
+- **Default results:** Shadow Demo 1,187.1 (was 1,185.0), Incinerate Pandemic 1,066.5 (was 1,065.1). The order of the builds and their best races stay the same.
+- **Show the maths** for Firebolt and for a demon's melee lists your haste.
+
 ## v301
 
 **The boots of the Phase 1 and pre-raid gear wear the Speed enchant (+8% movement speed). Phase 1 numbers are 5 to 6 DPS lower for it.**

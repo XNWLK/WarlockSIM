@@ -1,6 +1,6 @@
 // Round 359 (2026-12-15, a public combat-log study, EV-0302; Xn: "yes") [A152][A153]: (1) your demon casts and swings at your
 // speed from your Berserking (10%) and the world buff (15%) — the Imp's Firebolt 2.0 s → 1.82 s under Berserking, → 1.739 s
-// with the world buff; a demon's swing interval the same. Your gear / consumable haste is not given to it (not measured).
+// with the world buff; a demon's swing interval the same. Round 401: your gear / consumable haste too (tests/test-round401.js).
 // (2) Warchief's Blessing / Might of Stormwind as a consumable (data/consumables.js worldBuff, off by default): 15% cast speed
 // for you as a factor of its own (like Berserking's), +300 health, 10 mana every 5 s. The Arcanite Dragonling (a guardian) is
 // not touched.
@@ -69,10 +69,10 @@
   });
 
   T.run('round 359: the Imp\'s Firebolt', function () {
-    T.group('round 359: Firebolt 2.0 s; ÷ 1.10 under your Berserking, ÷ 1.15 with the world buff; not your gear haste');
+    T.group('round 359: Firebolt 2.0 s; ÷ 1.10 under your Berserking, ÷ 1.15 with the world buff, and by your haste (round 401)');
     var b = tb(['shadowBolt'], 'imp');
     T.ok(all(fbGaps(fight(b, 'human', det())), 2, 1e-3), 'Human, nothing: every 2.0 s');
-    T.ok(all(fbGaps(fight(b, 'human', det(function (c) { c.gear.hastePct = 20; }))), 2, 1e-3), '20% gear haste: still 2.0 s (not given to the demon)');
+    T.ok(all(fbGaps(fight(b, 'human', det(function (c) { c.gear.hastePct = 20; }))), 2 / 1.2, 1e-3), '20% gear haste: every 1.667 s (round 401; still 2.0 s before)');
     T.ok(all(fbGaps(fight(b, 'human', wb())), 2 / 1.15, 1e-3), 'world buff: every ' + (2 / 1.15).toFixed(3) + ' s (the logs: 1.74 s)');
     var tg = fbGaps(fight(b, 'troll', det(), 60));
     var inBk = tg.filter(function (x) { return Math.abs(x - 2 / 1.1) < 1e-3; }), rest = tg.filter(function (x) { return Math.abs(x - 2) < 1e-3; });
@@ -88,7 +88,7 @@
       var r0 = fight(b, 'human', det()), r1 = fight(b, 'human', wb()), rh = fight(b, 'human', det(function (c) { c.gear.hastePct = 20; }));
       T.eq(swings(r0), swingCount(60, function () { return 2; }), pet + ': ' + swings(r0) + ' swings in 60 s (every 2.0 s)');
       T.eq(swings(r1), swingCount(60, function () { return 2 / 1.15; }), pet + ', world buff: ' + swings(r1) + ' swings (every ' + (2 / 1.15).toFixed(3) + ' s)');
-      T.eq(swings(rh), swings(r0), pet + ', 20% gear haste: the same swings');
+      T.eq(swings(rh), swingCount(60, function () { return 2 / 1.2; }), pet + ', 20% gear haste: ' + swings(rh) + ' swings (every 1.667 s; round 401)');
       var rt = fight(b, 'troll', det()), bk = rt.log.filter(function (e) { return e.type === 'racial'; })[0];
       var t0 = bk ? bk.t : 0, end = t0 + BK.duration;
       var a = swingCount(60, function (t) { return t >= t0 - 1e-9 && t < end - 1e-6 ? 2 / 1.1 : 2; }), z = swingCount(60, function (t) { return t > t0 + 1e-9 && t < end - 1e-6 ? 2 / 1.1 : 2; });
