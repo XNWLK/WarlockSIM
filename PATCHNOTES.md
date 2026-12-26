@@ -3,6 +3,14 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v301
+
+**The boots of the Phase 1 and pre-raid gear wear the Speed enchant (+8% movement speed). Phase 1 numbers are 5 to 6 DPS lower for it.**
+
+- **Phase 1 BiS (the default gear):** Speed on the boots instead of the Mystic Rugged Armor Kit (+6 spell power). The kit is worth 5 to 6 DPS on a boss that stands still, so every build's number drops by that much. The order of the builds and their best races stay the same. If you never have to move, put the kit back in the gear builder.
+- **Realistic Pre-BiS:** Speed instead of Minor Speed (+4%). Neither has a stat, so no DPS number changes.
+- **Max Pre-BiS** keeps the armor kit: it is the list for the most DPS possible.
+
 ## v300
 
 **"Best combination" finds item sets now, and six Barrow Deeps items name the boss they drop from. No DPS number changed.**

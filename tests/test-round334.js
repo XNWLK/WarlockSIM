@@ -79,8 +79,9 @@
   // 2026-12-22 (round 388: Arcanum of Rapidity on both Incinerate heads, Prism of Duality 2.6 a minute): 1190.5 / 1095.7 / 1068.5 / 1054.6 Undead / 1102; 2026-12-23 (round 390, the audit): 1190.7 / 1095.8 / 1068.6 / 1054.6 / 1102;
   // 2026-12-23 (rounds 391 + 392, talents that multiply): 1190.8 / 1096.7 / 1070.2 / 1056.1 / 1104.3; the BiS page itself shows round 390's until its next rerun
   // 2026-12-25 (round 398, Fire Demo's four Demonheart pieces): Fire Demo 1097.3 (was 1096.7), the others the same
-  var PAGE = { demo_pact_succ_sb: ['orc', 1190.8], demo_pact_fire: ['orc', 1097.3], destro_incin_succ: ['orc', 1070.2], destro_incin_ds: ['undead', 1056.1], wrack_ds: ['orc', 1104.3] };
-  var PAGE_BIS = { demo_pact_succ_sb: ['orc', 1190.8], demo_pact_fire: ['orc', 1097.3], destro_incin_succ: ['orc', 1070.2], destro_incin_ds: ['undead', 1056.1], wrack_ds: ['orc', 1104.3] };
+  // 2026-12-26 (round 400, Speed on the boots instead of the armor kit's Spell Power +6): 1185 / 1092.3 / 1065.1 / 1050.9 / 1099 (were 1190.8 / 1097.3 / 1070.2 / 1056.1 / 1104.3)
+  var PAGE = { demo_pact_succ_sb: ['orc', 1185], demo_pact_fire: ['orc', 1092.3], destro_incin_succ: ['orc', 1065.1], destro_incin_ds: ['undead', 1050.9], wrack_ds: ['orc', 1099] };
+  var PAGE_BIS = { demo_pact_succ_sb: ['orc', 1185], demo_pact_fire: ['orc', 1092.3], destro_incin_succ: ['orc', 1065.1], destro_incin_ds: ['undead', 1050.9], wrack_ds: ['orc', 1099] };
 
   T.run('round 334: Phase 1 BiS lists and gear', function () {
     var P = WL.P1_BIS, PE = WL.P1_BIS_ENCHANTS, G = WL.P1_BIS_GEAR;
@@ -94,7 +95,7 @@
       Object.keys(L).forEach(function (s) { var it = WL.ITEMS[L[s]]; if (!it || !WL.gearFits(s, it) || (it.phase || 1) > 1) bad.push(s + ' ' + L[s]); });
       T.ok(!bad.length, k + ': ' + Object.keys(L).length + ' items, each in the item list, fits its slot, Phase 1', bad.join(', '));
       T.ok(!(two && L.offHand) && !WL.gearUniqueOver(gbOf(L)).length, k + ': no off hand with a two-hander, no unique-equipped category worn too often');
-      var eb = Object.keys(PE[k]).filter(function (s) { var en = WL.ENCHANTS[PE[k][s]]; return !L[s] || !en || (en.slots || []).indexOf(s) < 0 || WL.enchantPhase(PE[k][s]) !== 1 || (en.twoHand && !two); });
+      var eb = Object.keys(PE[k]).filter(function (s) { if (s === 'feet' && PE[k][s] === WL.SPEED_BOOTS) return !L[s]; var en = WL.ENCHANTS[PE[k][s]]; return !L[s] || !en || (en.slots || []).indexOf(s) < 0 || WL.enchantPhase(PE[k][s]) !== 1 || (en.twoHand && !two); });
       T.ok(!eb.length, k + ': ' + Object.keys(PE[k]).length + ' enchants, each Phase 1, for a worn slot', eb.join(', '));
       T.ok(Object.keys(L).some(function (s) { return WL.ITEMS[L[s]].raid; }), k + ': raid loot in it (' + Object.keys(L).filter(function (s) { return WL.ITEMS[L[s]].raid; }).length + ' pieces)');
     });
@@ -129,8 +130,9 @@
       D.p1.builds.forEach(function (b) {
         var srt = function (o) { var r = {}; Object.keys(o).sort().forEach(function (s) { r[s] = o[s]; }); return JSON.stringify(r); };
         T.eq(srt(P[b.key]), srt(b.slots), b.short + ': the same items in the same slots');
-        var e = {}; Object.keys(b.ench).forEach(function (s) { e[s] = D.enchants[b.ench[s]] && D.enchants[b.ench[s]].id; });
-        T.eq(srt(PE[b.key]), srt(e), b.short + ': the same enchants');
+        var e = {}; Object.keys(b.ench).forEach(function (s) { var x = D.enchants[b.ench[s]]; e[s] = x && (x.id || x.name); });
+        var pe = {}; Object.keys(PE[b.key]).forEach(function (s) { var x = PE[b.key][s]; pe[s] = x.custom ? x.custom.name : x; });   // round 400: Speed by its name
+        T.eq(srt(pe), srt(e), b.short + ': the same enchants');
         T.ok(PAGE_BIS[b.key] && PAGE_BIS[b.key][1] === b.dps && WL.RACES[PAGE_BIS[b.key][0]].name === b.race, b.short + ': the page\'s DPS ' + b.dps + ' (' + b.race + ') as this test pins it');
       });
     }
@@ -140,7 +142,7 @@
     var c0 = WL.pageDefaultConfig();
     KEYS.forEach(function (k) {
       T.eq(JSON.stringify(G[k].slots), JSON.stringify(P[k]), k + ': the items of the list');
-      var en = {}; Object.keys(PE[k]).forEach(function (s) { en[s] = { id: PE[k][s] }; });
+      var en = {}; Object.keys(PE[k]).forEach(function (s) { en[s] = typeof PE[k][s] === 'number' ? { id: PE[k][s] } : PE[k][s]; });
       T.eq(JSON.stringify(G[k].enchants), JSON.stringify(en), k + ': the enchants of the list');
       var sh = WL.gearSheet(gbOf(P[k], PE[k]), c0), ok = WL.GEAR_STAT_KEYS.every(function (st) { return Math.abs((G[k].sums[st] || 0) - Math.round((sh.items[st] + sh.sets[st] + sh.enchants[st]) * 100) / 100) < 1e-9; });
       T.ok(ok, k + ': the stat sums are the gear builder\'s (items, set bonuses, enchants): ' + JSON.stringify(G[k].sums));
@@ -308,11 +310,12 @@
       await sleep(300);
       var g = w.WL.APP.cfg.gearBuilder, ids = {}, en = {};
       Object.keys(g.slots || {}).forEach(function (s) { if (g.slots[s]) ids[s] = g.slots[s].id; });
-      Object.keys(g.enchants || {}).forEach(function (s) { if (g.enchants[s] && ids[s]) en[s] = g.enchants[s].id; });
+      Object.keys(g.enchants || {}).forEach(function (s) { if (g.enchants[s] && ids[s]) en[s] = g.enchants[s].custom ? JSON.stringify(g.enchants[s]) : g.enchants[s].id; });
       var want = {}; Object.keys(WL.P1_BIS.wrack_ds).forEach(function (s) { want[s] = WL.P1_BIS.wrack_ds[s]; });
       var same = function (a, b) { return Object.keys(a).sort().join() === Object.keys(b).sort().join() && Object.keys(a).every(function (k) { return a[k] === b[k]; }); };
       T.ok(g.on && same(ids, want), 'loading "Phase 1 BiS · Wrack DS" puts on its items', JSON.stringify(ids));
-      T.ok(same(en, WL.P1_BIS_ENCHANTS.wrack_ds), '… and its enchants', JSON.stringify(en));
+      var wantE = {}; Object.keys(WL.P1_BIS_ENCHANTS.wrack_ds).forEach(function (s) { var e = WL.P1_BIS_ENCHANTS.wrack_ds[s]; wantE[s] = typeof e === 'number' ? e : JSON.stringify(e); });   // round 400: the boots' Speed has no id
+      T.ok(same(en, wantE), '… and its enchants', JSON.stringify(en));
     })().catch(function (e) { T.ok(false, 'round 334 live test stopped', String(e && e.stack || e)); }).then(function () {
       if (f.parentNode) f.parentNode.removeChild(f);
       done();

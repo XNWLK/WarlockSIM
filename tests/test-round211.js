@@ -97,7 +97,7 @@
     });
     T.group('Phase 1 enchants (round 213)');
     var E = WL.PRE_RAID_BIS_ENCHANTS, ce = WL.cfgFor(WL.BUILDS[0], c);
-    T.ok(E.head === 2544 && E.legs === 2544 && E.neck === 8218 && E.chest === 8492 && E.hands === 931 && E.mainHand === 2504 && E.wrist === 7665 && E.offHand === 7661 && E.feet.custom, 'head / legs 8 SP, neck 6 SP, chest Mystic Rugged Armor Kit (round 214), gloves haste, Spell Power +30 on Sageblade (2026-12-10; round 251–: +65 Spell Power on the staff; before: Revelation), wrist +16 Spell Power (round 214), off hand +6 Intellect +5 Spirit (2026-12-10; none round 251–), boots run speed');
+    T.ok(E.head === 2544 && E.legs === 2544 && E.neck === 8218 && E.chest === 8492 && E.hands === 931 && E.mainHand === 2504 && E.wrist === 7665 && E.offHand === 7661 && E.feet.custom && E.feet.custom.name === 'Speed', 'head / legs 8 SP, neck 6 SP, chest Mystic Rugged Armor Kit (round 214), gloves haste, Spell Power +30 on Sageblade (2026-12-10; round 251–: +65 Spell Power on the staff; before: Revelation), wrist +16 Spell Power (round 214), off hand +6 Intellect +5 Spirit (2026-12-10; none round 251–), boots run speed');
     var gl = {}; WL.BUILDS.forEach(function (x) { if (WL.PRE_RAID_BIS[x.key]) gl[x.key] = WL.preRaidBisEnchants(x.key).hands; });
     T.ok(gl.demo_pact_fire === 8492 && gl.wrack_ds === 8492 && gl.demo_pact_succ_sb === 931 && gl.destro_incin_succ === 931 && gl.destro_incin_ds === 931, 'gloves per build (round 214): the armor kit for Fire Demo and Wrack DS, haste for the others (whichever simmed higher)');
     T.eq(WL.PRE_BIS_GEAR.wrack_ds.enchants.hands.id, 8492, 'the generated Pre-BiS gear has the per-build gloves');

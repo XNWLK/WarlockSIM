@@ -140,6 +140,9 @@ WL.PRE_RAID_BIS = {
 // list (the same for each build). Enchant ids of data/item-db.js WL.ENCHANTS; the boots' run speed has no stat and no effect
 // in the sim, so it is a named entry only. Wrist: +6 spell damage (8209) — my pick (the Phase 1 82xx set of the neck and
 // Revelation; +7 Intellect is the classic alternative). Phases of all enchants: data/enchant-phases.js.
+// Enchant Boots - Speed (enchant 8737, Enchanting 280): run speed +8% in Forever (Minor Speed, 911: +4%). No stat, so it is not in
+// data/item-db.js; a named entry. Round 400 (2026-12-26): the boots of the Realistic and the Phase 1 lists.
+WL.SPEED_BOOTS = { custom: { name: 'Speed', stats: {}, text: 'Movement speed +8% (no effect in the sim).' } };
 WL.PRE_RAID_BIS_ENCHANTS = {
   head: 2544,         // Arcanum of Focus: +8 spell damage and healing
   neck: 8218,         // +6 Spell Power
@@ -147,7 +150,7 @@ WL.PRE_RAID_BIS_ENCHANTS = {
   wrist: 7665,        // +16 Spell Power (round 214, user)
   hands: 931,         // Haste +1% (casting speed)
   legs: 2544,         // Arcanum of Focus: +8 spell damage and healing
-  feet: { custom: { name: 'Minor Speed', stats: {}, text: 'Run speed increased slightly (no effect in the sim).' } },
+  feet: WL.SPEED_BOOTS,   // Speed (round 400, user: "swap the boots enchant in the pre bis list from minor speed to speed")
   mainHand: 2504,     // Spell Power +30 (2026-12-10: Phase 1 since the raid release, every list wields Sageblade; was +65 Spell Power 7662 on a staff, round 251)
   offHand: 7661,      // +6 Intellect and +5 Spirit (2026-12-10, the off hand of every list)
 };
@@ -423,11 +426,13 @@ WL.P1_BIS = {
 // 2026-12-15 BiS rerun (round 361): unchanged in every list (the new gloves and Key to the Kingdom take the enchants of the items before them).
 // Round 388 (2026-12-22, Xn): Arcanum of Rapidity (Haste +1%, casting speed since that day's hotfix) on the head of both Incinerate lists
 // instead of Arcanum of Focus (Spell Power +8): +3.6 (DS) and +1.9 (Pandemic) DPS over 2 to 5 minute fights; not on the legs.
+// Round 400 (2026-12-26, user: "in the p1 bis swap them from the armor kit to speed as well"): Speed on the boots of every list, for the run
+// speed; the kit's Spell Power +6 is about 5 DPS more on a boss that stands still. The Max Pre-BiS lists keep the kit.
 WL.P1_BIS_ENCHANTS = {
-  demo_pact_succ_sb: { head: 2544, neck: 8218, chest: 8492, wrist: 7665, hands: 931, legs: 2544, feet: 8492, mainHand: 7662 },
-  demo_pact_fire: { head: 2544, neck: 8218, chest: 8492, wrist: 7665, hands: 8492, legs: 2544, feet: 8492, mainHand: 7662 },
-  destro_incin_succ: { head: 2543, neck: 8218, chest: 8492, wrist: 7665, hands: 931, legs: 2544, feet: 8492, mainHand: 7662 },
-  destro_incin_ds: { head: 2543, neck: 8218, chest: 8492, wrist: 7665, hands: 931, legs: 2544, feet: 8492, mainHand: 7662 },
-  wrack_ds: { head: 2544, neck: 8218, chest: 8492, wrist: 7665, hands: 8492, legs: 2544, feet: 8492, mainHand: 7662 },
+  demo_pact_succ_sb: { head: 2544, neck: 8218, chest: 8492, wrist: 7665, hands: 931, legs: 2544, feet: WL.SPEED_BOOTS, mainHand: 7662 },
+  demo_pact_fire: { head: 2544, neck: 8218, chest: 8492, wrist: 7665, hands: 8492, legs: 2544, feet: WL.SPEED_BOOTS, mainHand: 7662 },
+  destro_incin_succ: { head: 2543, neck: 8218, chest: 8492, wrist: 7665, hands: 931, legs: 2544, feet: WL.SPEED_BOOTS, mainHand: 7662 },
+  destro_incin_ds: { head: 2543, neck: 8218, chest: 8492, wrist: 7665, hands: 931, legs: 2544, feet: WL.SPEED_BOOTS, mainHand: 7662 },
+  wrack_ds: { head: 2544, neck: 8218, chest: 8492, wrist: 7665, hands: 8492, legs: 2544, feet: WL.SPEED_BOOTS, mainHand: 7662 },
 };
 // ---- end Phase 1 BiS ----

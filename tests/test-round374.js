@@ -7,7 +7,7 @@
 //  * app/vs-gear.js: the situations, the swaps per slot by the weights, pairs, what the weights cannot count; the card (#gbVs).
 (function () {
   function src(path) { try { var x = new XMLHttpRequest(); x.open('GET', path, false); x.send(); return x.status === 200 || x.status === 0 ? x.responseText : ''; } catch (e) { return ''; } }
-  function gbOf(slots, ench) { var g = { on: true, slots: {}, enchants: {}, manual: {} }; Object.keys(slots).forEach(function (k) { g.slots[k] = { id: slots[k] }; }); Object.keys(ench || {}).forEach(function (k) { g.enchants[k] = { id: ench[k] }; }); return g; }
+  function gbOf(slots, ench) { var g = { on: true, slots: {}, enchants: {}, manual: {} }; Object.keys(slots).forEach(function (k) { g.slots[k] = { id: slots[k] }; }); Object.keys(ench || {}).forEach(function (k) { g.enchants[k] = typeof ench[k] === 'number' ? { id: ench[k] } : ench[k]; }); return g; }
   var TYPE = { Undead: 'undead', Demons: 'demon', Humanoids: 'humanoid', Beasts: 'beast', Dragonkin: 'dragonkin', Elementals: 'elemental', Giants: 'giant', Mechanical: 'mechanical' };
 
   T.run('round 374: every "damage done to <type>" item has its effect', function () {
