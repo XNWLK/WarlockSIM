@@ -300,6 +300,8 @@ WL.computeStats = function (build, raceKey, cfg) {
   // here: they add up per spell and modifier group in engine/spelltable.js (round 43, A68).
   var mult = { shadow: 1, fire: 1, all: 1 };
   function mul(school, source, pct) { if (pct) { mult[school] *= 1 + pct / 100; add(school + 'DmgPct', source, pct); } }
+  // sacPct: the bonus for an item's hit that is Shadow and Fire at once (Left Tusk of Umbrinoth, engine/sim.js trHit) [A157]
+  var sacPct = sacrificeActive && (build.sacrifice === 'imp' || build.sacrifice === 'succubus') ? 15 : 0;
   if (sacrificeActive && build.sacrifice === 'imp') mul('shadow', 'Demonic Sacrifice (Imp)', 15);
   if (sacrificeActive && build.sacrifice === 'succubus') mul('fire', 'Demonic Sacrifice (Succubus)', 15);
   if (petActive && build.pet === 'succubus') mul('shadow', 'Master Demonologist (Succubus)', tv('masterDemonologist', 'schoolPct'));
@@ -313,6 +315,6 @@ WL.computeStats = function (build, raceKey, cfg) {
   return {
     lowCrit: lowCrit, race: raceKey, int: int, spi: spi, sta: sta, maxMana: maxMana, maxHealth: maxHealth,
     sp: sp, dkSp: dkSp, schoolSp: schoolSp, hitPct: hitPct, hitPctUncapped: hitRaw, critPct: critPct, hastePct: hastePct, attackHastePct: attackHastePct, speedMult: speedMult, mp5: mp5, mp5Tick: mp5Tick, gearCritPct: gearCritPct, pierce: pierce, spellPen: spellPen,
-    mult: mult, petActive: petActive, sacrificeActive: sacrificeActive, oilName: oils.length ? oils.map(function (o) { return o.name; }).join(' + ') : WL.OILS.none.name, breakdown: bd,
+    mult: mult, petActive: petActive, sacrificeActive: sacrificeActive, sacPct: sacPct, oilName: oils.length ? oils.map(function (o) { return o.name; }).join(' + ') : WL.OILS.none.name, breakdown: bd,
   };
 };

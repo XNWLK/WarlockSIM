@@ -3,6 +3,14 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v303
+
+**Left Tusk of Umbrinoth does more against Demons. No other number changes.**
+
+- **How often it procs:** 2.6 times a minute on your cast time instead of 2. That is the rate measured for Prism of Duality, which works the same way, and it fits a Warlock's log of two fights against Demons (17 procs).
+- **Its damage:** Shadowflame is Shadow and Fire at once, not one of them at random. So Demonic Sacrifice's 15% counts, with an Imp or a Succubus sacrificed, and so does Curse of the Elements. Every hit in the log fits.
+- Against anything that is not a Demon it still only brings its spell hit.
+
 ## v302
 
 **Your haste speeds up your demon now, and Shadow Demo wears more of it. Fire Demo, Wrack DS and Incinerate DS keep their numbers.**

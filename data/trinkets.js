@@ -228,12 +228,14 @@ WL.TRINKET_FX = {
   17064:  { name: 'Shard of the Scale',                 equip: { sp: 33, vs: { dragonkin: 1 } } },
   // Left Tusk of Umbrinoth (Barrow Deeps, + 1.1% spell hit as item stats; Unique-Equipped: Tusk of Umbrinoth (1)): "Harmful spell
   // casts against Demons have a chance to deal 368 to 416 Shadowflame damage. (100ms cooldown)" (spell 1309321, Fire + Shadow).
-  // Nothing unless the boss is a Demon (onlyVs). No rate is known: Wowhead lists "Aura proc chance 100%", as it does for Prism of
-  // Duality, which public combat logs show at about 2 procs a minute — so Prism's rule: 2 a minute on the cast time of the cast
-  // that launched the landing, at least 1.5 s, a GUESS. "Harmful spell casts" as the Scented Runewood Brooch's: curses roll it too
-  // (onCurse), once per enemy a spell lands on (perTarget). Shadowflame: Shadow or Fire at random (half each, Prism's style;
-  // Curse of the Elements counts on both). The Right Tusk is its melee twin (not for Warlocks).
-  278990: { name: 'Left Tusk of Umbrinoth',             proc: { kind: 'dmg', rollsRev: true, ppm: 2, minCast: 1.5, icd: 0.1, min: 368, max: 416, school: ['shadow', 'fire'], vs: { demon: 1 }, onlyVs: true, onCurse: true, perTarget: true } },
+  // Nothing unless the boss is a Demon (onlyVs). Round 402 (2026-12-27; Xn: "yes"; one Warlock's Warcraft Logs report, 17 procs in two
+  // fights against Demons) [A157]: 15 procs on 188 landed casts = 8.0% (4.9-12.7%), 3.2 a minute on 1.5 s (2.0-5.1) → Prism of
+  // Duality's measured 2.6 a minute (rounds 366-401: 2, a guess), on the cast time of the cast that launched the landing, at least
+  // 1.5 s. Curses roll it (onCurse: one proc 0.42 s after a Curse of the Elements), once per enemy a spell lands on (perTarget).
+  // Shadowflame = Shadow and Fire at once (rounds 366-401: one of them at random): all 16 hits are 368-416 × 1.15 (Demonic
+  // Sacrifice's bonus, sacBonus: an Imp's or a Succubus's, once) × 1.10 where Curse of the Elements was up, crits × 1.5; no Shadow
+  // Mastery. A sacrificed Succubus (Fire) was not seen: taken as the Imp's (Shadow). The Right Tusk is its melee twin.
+  278990: { name: 'Left Tusk of Umbrinoth',             proc: { kind: 'dmg', rollsRev: true, ppm: 2.6, minCast: 1.5, icd: 0.1, min: 368, max: 416, school: 'shadowflame', sacBonus: true, vs: { demon: 1 }, onlyVs: true, onCurse: true, perTarget: true } },
 };
 // Not here (no effect on a Warlock's damage in the sim): threat, defence, resistance, movement and utility trinkets, pets of
 // their own (the Mechanical and Mithril dragonlings, Vanquished Tentacle; round 332: the Arcanite Dragonling is simulated, as

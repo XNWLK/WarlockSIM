@@ -945,7 +945,7 @@ window.WL = window.WL || {};
     // Round 209 (user) [A113]: the fight's boss type / zone multiply an effect (WL.fxMult); new kinds hit, stats, costRed,
     // dmgOver, the Intellect a trinket adds or takes (crit), procs that deal damage.
     var KM = P0.KM;                                                      // Kings on a trinket's attributes
-    var COE_SCHOOLS = { shadow: 1, fire: 1, arcane: 1, frost: 1 };                                      // the schools Curse of the Elements raises
+    var COE_SCHOOLS = { shadow: 1, fire: 1, arcane: 1, frost: 1, shadowflame: 1 };                                      // the schools Curse of the Elements raises
     function trMult(o) { return WL.fxMult(cfg, o); }
     function trHitPct() { var h = 0, l = P0.trHitL; for (var i = 0; i < l.length; i++) if (trUp(l[i])) h += l[i].u.pct; return h; }
     function hitNow() { var h = trHitPct(); return h ? Math.min(cb.maxHitPct, stats.hitPctUncapped + h) : stats.hitPct; }
@@ -992,6 +992,7 @@ window.WL = window.WL || {};
       var amt = (u.min + (u.max - u.min) * R.proc()) * trMult(u);            // round 209: × boss type / zone
       var sc = Array.isArray(u.school) ? WL.pickSchool(u.school, R.proc()) : u.school;   // round 333: Prism of Duality — Nature or Arcane at random [A150]
       if ((ti > 1 ? S.xDebLeft(ti, 'coe') > 0 : S.buff('coe')) && COE_SCHOOLS[sc || 'fire']) amt *= 1 + SPELLS.curseOfElements.dmgTakenPct / 100;   // round 209: not on Holy / Nature
+      if (u.sacBonus) amt *= 1 + stats.sacPct / 100;                      // round 402: Left Tusk of Umbrinoth — Shadow and Fire at once [A157]
       if (sc === 'physical') amt *= 1 - armorRed;                       // round 241 (user: "implement everything"): Everlook Pathcarver — the boss's armor after debuffs, as for your demon's melee [A129]
       var crit = R.crit() * 100 < itemCrit(ti); if (crit) amt *= cb.critMultiplier;
       deal(key, amt, crit, false, ti > 1 ? ti : undefined);
