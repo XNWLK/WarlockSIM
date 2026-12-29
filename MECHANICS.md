@@ -1355,6 +1355,7 @@ every target, as "Keep DoTs on the extra targets"; Bane of Havoc as usual).
 - Direct hits deal their average damage, and the boss's health falls in a straight line.
 - Touch of the Grave is never resisted. In the game it can be partly resisted in the seconds before the curse is up.
 - Spirit regeneration is added smoothly instead of in 2-second steps.
+- The end-of-fight DoT check compares damage, not seconds. The seconds shown when you hover over "still pays off" in the rotation priority are read from it in a few extra fights with your settings (the last 40 s of each).
 - The end-of-fight DoT check does not count mana, Touch of the Grave, Judgement of Wisdom or extra Improved Shadow Bolt time.
 
 **Not simulated**

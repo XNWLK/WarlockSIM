@@ -3,6 +3,13 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v304
+
+**The rotation now tells you how long "still pays off" is. No DPS number changes.**
+
+- **Hover over "still pays off"** in a build's priority list: near the end of the fight a DoT is recast only if the ticks that still land do at least as much damage as your next spell would in the same time. The hover text says so, and lists the seconds for each of the build's DoTs.
+- **The seconds are worked out for your own gear and settings.** With the default settings, Wrack DS recasts Corruption and Bane of Agony with about 4 s left, Siphon Life with about 8 s, and waits for about 12 s while a Nightfall Shadow Bolt is ready.
+
 ## v303
 
 **Left Tusk of Umbrinoth does more against Demons. No other number changes.**

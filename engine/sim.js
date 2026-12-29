@@ -2499,8 +2499,10 @@ window.WL = window.WL || {};
     };
 
     function isSwap(k) { return SPELLS[k] === undefined && k.indexOf('swap:') === 0; }
+    var payProbe = opt.payProbe || null;                                 // round 403: WL.dotEndTimes looks at the DoT check near the end (reads only)
     function pickAction(excludeFrom, fitBy) {   // fitBy (timeline gaps, round 70): only casts that end by then (channels are clipped)
       var list = ROT;                                                    // build priority (+ multiDot if the option is on)
+      if (payProbe !== null && dur - S.t < WL.PAY_WINDOW_S) payProbe(S, dotValue, table, dur - S.t);
       for (var i = 0; i < list.length; i++) {
         if (excludeFrom != null && i >= excludeFrom) return null;
         var a = ACTS[i];
@@ -2860,6 +2862,53 @@ window.WL = window.WL || {};
     Object.defineProperty(r, 'firstFight', { get: get, enumerable: false, configurable: true });
     Object.defineProperty(r, 'log', { get: function () { return get().log; }, enumerable: false, configurable: true });
     return r;
+  };
+
+  // Round 403 (Xn: "how long is "pays off" though"): from how much fight time left a DoT recast is worth it, in seconds, for this
+  // build with these settings. The end-of-fight check [A69] compares damage, not seconds, so the seconds are read from it: over the
+  // last PAY_WINDOW_S of `fights` fights, at every decision, "would a recast of this DoT pay off now?" from its own line of the
+  // priority. Rows { spell, trance, lo, hi }: below lo it (nearly) never pays off, from hi on it (nearly) always does; in between it
+  // depends on what is ready. trance: a Shadow Trance (Nightfall) bolt is waiting. null: the check is off, or no DoT is kept up.
+  // Reads only: the fights roll the same.
+  WL.PAY_WINDOW_S = 40;
+  WL.dotEndTimes = function (build, raceKey, cfg, opt) {
+    opt = opt || {};
+    if (cfg.options && cfg.options.dotEndCheck === false) return null;
+    var cfgG = WL.cfgFor(build, cfg), stats = WL.computeStats(build, raceKey, cfgG), pre = prep(build, raceKey, cfgG, stats, WL.buildSpellTable(build, stats, cfgG));
+    var at = {}, order = [], got = {};
+    pre.ROT.forEach(function (a, i) {                                          // a DoT's first line in the priority
+      var A = pre.ACTS[i], k = WL.DOT_ACTIONS[a] || (A && A.rule && WL.RULE_DOTS.indexOf(A.rule.spell) >= 0 && A.rule.spell !== 'baneOfDoom' ? A.rule.spell : null);
+      if (k && pre.table[k] && at[k] === undefined) { at[k] = i; order.push(k); }
+    });
+    if (!order.length) return null;
+    var probe = function (S, dotValue, table, left) {
+      var idx = S.actionIndex, tr = S.buff('shadowTrance') ? 1 : 0;
+      for (var q = 0; q < order.length; q++) {
+        var k = order[q]; S.actionIndex = at[k];
+        var v = dotValue(k, 0), nf = tr && v.filler && WL.isShadowBolt(v.filler) ? 1 : 0;
+        (got[k + nf] = got[k + nf] || []).push([left, v.worth ? 1 : 0]);
+      }
+      S.actionIndex = idx;
+    };
+    var n = opt.fights || Math.max(30, Math.min(120, Math.round(21600 / cfg.fight.duration)));
+    for (var i = 0; i < n; i++) { var fp = WL.fightParams(cfg, i); WL.simulateOnce(build, raceKey, cfg, { pre: pre, seed: fp.seed, duration: fp.duration, payProbe: probe }); }
+    var rows = [];
+    order.forEach(function (k) {
+      [0, 1].forEach(function (nf) {
+        var a = got[k + nf]; if (!a || a.length < 20) return;
+        a.sort(function (x, y) { return x[0] - y[0]; });
+        // the share "worth it" by time left, made to only go up (pool adjacent violators): lo = first at 15%, hi = first at 85%
+        var bl = [];
+        a.forEach(function (x) {
+          bl.push([x[0], x[1], 1]);
+          while (bl.length > 1 && bl[bl.length - 2][1] / bl[bl.length - 2][2] >= bl[bl.length - 1][1] / bl[bl.length - 1][2]) { var z = bl.pop(), y = bl[bl.length - 1]; y[1] += z[1]; y[2] += z[2]; }
+        });
+        var first = function (p) { for (var j = 0; j < bl.length; j++) if (bl[j][1] / bl[j][2] >= p) return bl[j][0]; return null; };
+        var lo = first(0.15), hi = first(0.85);
+        if (hi !== null) rows.push({ spell: k, trance: nf === 1, lo: lo, hi: hi });
+      });
+    });
+    return rows.length ? rows : null;
   };
 
   WL.simulate = function (build, raceKey, cfg, opt) {

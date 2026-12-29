@@ -331,9 +331,43 @@
     return WL.SPELLS[k] ? spellBlock(k, b) : '';
   }
   var tipEl = null;
+  // Round 403 (Xn: "how long is "pays off" though"): "still pays off" in the shown priority explains itself, with the seconds for
+  // this build, gear and settings (WL.dotEndTimes: a few fights, worked out at the first hover).
+  var payRuns = {}, payAt = null;                                       // id → { b, race, cfg, tip }; payAt: the words under the mouse
+  function payLabel(html, r, b) {                                       // html: a priority label, escaped
+    var id = b.key + ':' + r.race, p = payRuns[id];
+    if (!p || p.b !== b || p.cfg !== runCfg) p = payRuns[id] = { b: b, race: r.race, cfg: runCfg, tip: null };
+    return html.replace(/still pays off/g, '<span class="hashelp" title="" data-pay="' + esc(id) + '" data-tip="' + esc(p.tip || payTip(p, undefined)) + '">$&</span>');
+  }
+  function payTip(p, rows) {                                            // rows: undefined = not worked out yet, null = none
+    var off = p.cfg.options && p.cfg.options.dotEndCheck === false, h = '<div class="tt-name">Still pays off</div><div class="tt-body">';
+    if (off) return h + 'The end-of-fight DoT check is off (Fight &amp; pets → Options): a DoT is recast while at least 2 ticks fit, Bane of Agony while 12 s are left.</div>';
+    h += 'Near the end a DoT cannot run its full time any more. It is recast only if the ticks that still land do at least as much damage as your next spell would in the same time.</div>';
+    if (rows === undefined) return h + '<div class="tt-meta">Working out the seconds for this build …</div>';
+    if (!rows) return h;
+    var hv = function (x) { return Math.round(2 * x) / 2; };
+    return h + '<table><tr><td><b>Recast if the boss lives at least</b></td><th></th></tr>' + rows.map(function (x) {
+      var lo = hv(x.lo), hi = hv(x.hi);
+      return '<tr><td>' + esc(spellName(x.spell)) + (x.trance ? ' (Nightfall bolt ready)' : '') + '</td><th>' + (hi - lo > 1 ? lo + ' to ' + hi : 'about ' + hi) + ' s</th></tr>';
+    }).join('') + '</table>' + (rows.some(function (x) { return hv(x.hi) - hv(x.lo) > 1; }) ? '<div class="tt-rule">A range: it depends on which spell is ready at that moment.</div>' : '') +
+      '<div class="tt-rule">For the gear and settings of this run.</div>';
+  }
+  function payFill(t) {                                                 // the first hover: show the text at once, then the seconds
+    var id = t.getAttribute('data-pay'), p = payRuns[id]; if (!p || p.tip || p.busy) return;
+    p.busy = true;
+    setTimeout(function () {
+      var rows = null; try { rows = WL.dotEndTimes(p.b, p.race, p.cfg); } catch (e) { rows = null; }
+      p.tip = payTip(p, rows); p.busy = false;
+      if (payRuns[id] !== p) return;
+      Array.prototype.forEach.call(document.querySelectorAll('[data-pay]'), function (x) { if (x.getAttribute('data-pay') === id) x.setAttribute('data-tip', p.tip); });
+      if (payAt && payAt.t.getAttribute('data-pay') === id && document.contains(payAt.t)) tipShow(payAt.e);
+    }, 30);
+  }
   function tipShow(e) {
     var t = e.target.closest && e.target.closest('[data-tip]');
     if (!t) return;
+    payAt = t.hasAttribute('data-pay') ? { t: t, e: { target: t, clientX: e.clientX, clientY: e.clientY } } : null;
+    if (payAt) payFill(t);
     if (!tipEl) { tipEl = document.createElement('div'); tipEl.id = 'tip'; tipEl.setAttribute('role', 'tooltip'); document.body.appendChild(tipEl); }
     tipEl.innerHTML = t.getAttribute('data-tip');
     var notes = Array.prototype.map.call(tipEl.querySelectorAll('.tt-rule'), function (n) { var h = n.innerHTML; n.parentNode.removeChild(n); return h; });   // round 210
@@ -343,6 +377,7 @@
   }
   function tipMove(e) {
     if (!tipEl || tipEl.hidden) return;
+    if (payAt) { payAt.e.clientX = e.clientX; payAt.e.clientY = e.clientY; }
     var pad = 14, w = tipEl.offsetWidth, h = tipEl.offsetHeight;
     var x = e.clientX + pad, y = e.clientY + pad;
     if (x + w > window.innerWidth - 8) x = Math.max(8, e.clientX - w - pad);
@@ -353,7 +388,7 @@
     if (!tipEl) return;
     var to = e.relatedTarget;
     if (to && to.closest && to.closest('[data-tip]')) return;
-    tipEl.hidden = true;
+    payAt = null; tipEl.hidden = true;
   }
   document.addEventListener('mouseover', tipShow);
   document.addEventListener('mousemove', tipMove);
@@ -1925,7 +1960,7 @@
       (rcd ? '<li>' + icon(RACIAL_ICON[rcd.name], rcd.name, '', racialTip(rcd)) + ' ' + esc(rcd.name) + ': ' + esc(racialRule(rcd).replace(/^Used /, '')) + '</li>' : '') +
       ampLine(b, '') +   // round 316
       rotShown.map(function (a) {
-      return '<li>' + icon(actIcon(a, b), actLabel(a, b), '', actionTip(a, b)) + ' ' + esc(actLabel(a, b)) +
+      return '<li>' + icon(actIcon(a, b), actLabel(a, b), '', actionTip(a, b)) + ' ' + payLabel(esc(actLabel(a, b)), r, b) +
         (a === 'curseOfElements' && b.rotation[0] === 'curseOfElements' ? ' <span class="meta">(needs to be first because other casters need it immediately)</span>' :   // round 316 (user)
          a === 'havocAuto' ? ' <span class="meta">(added by Targets ≥ 2)</span>' :
          a === 'harvestAuto' ? ' <span class="meta">(added by Add dies under Drain Soul every (s))</span>' :   // round 330
