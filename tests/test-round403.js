@@ -15,6 +15,12 @@
     T.ok(a.every(function (x) { return x.lo <= x.hi && x.hi < WL.PAY_WINDOW_S; }), 'lo ≤ hi, inside the window');
     T.ok(JSON.stringify(a) === JSON.stringify(WL.dotEndTimes(b, 'orc', c)), 'the same settings give the same seconds');
     WL.BUILDS.forEach(function (x) { if (!x.custom) T.ok((WL.dotEndTimes(x, 'orc', c, { fights: 40 }) || []).length > 0, x.key + ': has seconds'); });
+    // Round 404 (found in the addon chat): a DoT weaker than the filler is still always recast while its whole time fits, as S.dotWorth does.
+    [['gear.pierce 60', function (x) { x.gear.pierce = 60; }], ['100 Fire spell power', function (x) { x.gear.fireSp = 100; }]].forEach(function (z) {
+      var weak = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG)); z[1](weak);
+      var w = row(WL.dotEndTimes(build('destro_incin_ds'), 'orc', weak), 'corruption'), full = WL.SPELLS.corruption.duration + 2;
+      T.ok(w && w.hi <= full, 'Incinerate DS with ' + z[0] + ': Corruption from ' + (w ? w.hi.toFixed(1) : '?') + ' s at the latest, not later than its full time');
+    });
     T.ok(WL.dotEndTimes(b, 'orc', cfg(function (x) { x.options.dotEndCheck = false; })) === null, 'the end-of-fight check off: none');
     T.ok(WL.dotEndTimes({ key: 't403', short: 't', name: 't', notes: '', talents: {}, pet: null, sacrifice: null, oil: 'none', rotation: ['shadowBolt'] }, 'orc', c) === null, 'a build without DoTs: none');
   });

@@ -2886,7 +2886,8 @@ window.WL = window.WL || {};
       for (var q = 0; q < order.length; q++) {
         var k = order[q]; S.actionIndex = at[k];
         var v = dotValue(k, 0), nf = tr && v.filler && WL.isShadowBolt(v.filler) ? 1 : 0;
-        (got[k + nf] = got[k + nf] || []).push([left, v.worth ? 1 : 0]);
+        var fits = S.castTime(k) + pre.spells[k].duration <= left + EPS;                  // round 404: as S.dotWorth, a DoT that still runs its full time is always recast
+        (got[k + nf] = got[k + nf] || []).push([left, fits || v.worth ? 1 : 0]);
       }
       S.actionIndex = idx;
     };

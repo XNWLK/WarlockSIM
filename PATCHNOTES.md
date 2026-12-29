@@ -3,6 +3,12 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v305
+
+**A fix for the seconds behind "still pays off". No DPS number changes.**
+
+- With gear that makes your main spell much stronger than a DoT, for example a lot of Fire spell power with Incinerate DS, the hover text could show too many seconds for that DoT. The sim always recasts a DoT while it can still run its full time, and the text now counts that too.
+
 ## v304
 
 **The rotation now tells you how long "still pays off" is. No DPS number changes.**
