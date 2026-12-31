@@ -31,6 +31,13 @@ $out = New-Object System.Text.StringBuilder
 # Talents changed by the patch of 2026-10-16 (after the archive): text from the patch notes, in the archive's wording.
 # Grim Reach took Malediction's place in the tree (data/talents.js keeps Malediction's wid for it).
 $talOverride = @{
+  # Round 405 (GitHub issue 4: Improved Drains still named Wrack): the game's texts after the hotfixes, build 1.60.1.71619.
+  'improvedDrains' = @('Increases Health drained, damage done, or Mana drained by your Drain Life, Drain Soul, and Drain Mana spells by 7%.', 'Increases Health drained, damage done, or Mana drained by your Drain Life, Drain Soul, and Drain Mana spells by 13%.', 'Increases Health drained, damage done, or Mana drained by your Drain Life, Drain Soul, and Drain Mana spells by 20%.')
+  'soulHarvesting' = @('Killing a non-trivial target afflicted by your Drain Soul increases your Mana regeneration by 50% for 10 sec and allows 50% of normal Mana regeneration to continue while casting.', 'Killing a non-trivial target afflicted by your Drain Soul increases your Mana regeneration by 100% for 10 sec and allows 100% of normal Mana regeneration to continue while casting.')
+  'felConcentration' = @('Gives your Drain Life, Drain Mana, Drain Soul, and Wrack spells a 23% chance to not lose casting time when you take damage.', 'Gives your Drain Life, Drain Mana, Drain Soul, and Wrack spells a 47% chance to not lose casting time when you take damage.', 'Gives your Drain Life, Drain Mana, Drain Soul, and Wrack spells a 70% chance to not lose casting time when you take damage.')
+  'intensity' = @('Gives your Destruction spells a 23% chance to not lose casting time when you take damage.', 'Gives your Destruction spells a 47% chance to not lose casting time when you take damage.', 'Gives your Destruction spells a 70% chance to not lose casting time when you take damage.')
+  'felDomination' = @('Your next Imp, Voidwalker, Succubus, Incubus, or Felhunter Summon spell has its casting time reduced by 5.5 sec and its Mana cost reduced by 50%.')
+  'demonicBrand' = @('Your Searing Pain generates 17% less threat and brands the target for 10 sec. Your pet''s next 2 attacks against the target deal 65 to 68 (+7.8% of Spell Power) Fire or Shadow damage based on the pet. If Shadow damage is dealt, it has high threat.', 'Your Searing Pain generates 33% less threat and brands the target for 10 sec. Your pet''s next 4 attacks against the target deal 65 to 68 (+7.8% of Spell Power) Fire or Shadow damage based on the pet. If Shadow damage is dealt, it has high threat.', 'Your Searing Pain generates 50% less threat and brands the target for 10 sec. Your pet''s next 6 attacks against the target deal 65 to 68 (+7.8% of Spell Power) Fire or Shadow damage based on the pet. If Shadow damage is dealt, it has high threat.')
   'shadowMastery' = @(2, 4, 6, 8, 10 | ForEach-Object { "Increases the damage dealt or life drained by your Shadow spells by $_%." })
   'grimReach' = @(10, 20 | ForEach-Object { "Increases the range of your Affliction spells by $_%." })
   'destructiveReach' = @(10, 20 | ForEach-Object { "Increases the range of your Destruction spells by $_%." })   # was 'your damaging spells'
@@ -61,6 +68,10 @@ foreach ($f in 'spells.js', 'races.js', 'config.js') { foreach ($m in [regex]::M
 # Spells whose tooltip changed after the archive was taken (2026-09-23). Text copied from the live Wowhead Forever
 # spell page; the reason is in docs/01_SOURCES.md (S12) and docs/03_BUILD_LOG.md.
 $override = @{
+  # Round 405: the archive's raw formulas in words, and the game's wording of Curse of the Elements.
+  '11689' = 'Converts 430 Health into 430 (+100% of Spirit) Mana for you. Spirit increases the amount converted.'
+  '25309' = 'Burns the enemy for (20% of Spell Power) Fire damage and then an additional (65% of Spell Power) Fire damage over 15 sec.'
+  '1311680' = 'Curses the target for 5 min, reducing Magic resistances by 75 and increasing Magic damage taken by 10%. Only one Curse per Warlock can be active on any one target.'
   # Patch 2026-10-16: live Wowhead Forever tooltips of 2026-10-16 (Eureka! until then: 'Your next 3 damaging abilities have
   # their Mana cost reduced by 10% and deal 10% more damage.', beta build 2026-09-24). Its 8 s are not in the text.
   '1316697' = 'Tears the target apart from within for 6 sec, inflicting 60 Shadow damage (+20% of Spell Power) every 1 sec. While channeling, your Siphon Life, Corruption, and Bane of Agony effects on the target deal their periodic damage 100% faster.'   # Wrack, patch of 2026-11-10 (live Wowhead Forever 2026-11-11)

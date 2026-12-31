@@ -3,6 +3,15 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v306
+
+**Tooltips that still showed old game texts. No DPS number changes: the sim already used the right rules.**
+
+- **Improved Drains** no longer names Wrack (reported on GitHub, thank you). It raises Drain Life, Drain Soul and Drain Mana.
+- **Fel Domination** says 5.5 seconds, not 6.
+- **Demonic Brand and Life Tap** show plain numbers instead of a raw formula, and so does the Immolate book rank.
+- **Soul Harvesting, Fel Concentration, Intensity and Curse of the Elements** have the game's current wording.
+
 ## v305
 
 **A fix for the seconds behind "still pays off". No DPS number changes.**
