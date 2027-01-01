@@ -51,7 +51,7 @@ const TALENT_NOTES = {
   demonicAegis: 'Multiplies your Demon Armor (Fight & pets, on by default) by 1.15 / 1.30: its 15 health per 5 s become 17.25 / 19.5 (section 10). Its armor and Shadow resistance are only listed (the boss does not hit you); no damage of its own.',   // round 330 [A141]
   improvedVoidwalker: 'The Voidwalker\'s Torment and Suffering threat and its Sacrifice shield are 10 / 20 / 30% larger (with those settings on, Your demon). Consume Shadows is out of combat only and never cast.',
   felVitality: 'Multiplies your maximum mana (times the Gnome\'s Expansive Mind), your demon\'s maximum mana and your demon\'s maximum health (see Pets: demon health).',
-  demonicEnergies: 'When you Life Tap, your demon gains 50 / 100% of the mana you actually gained (after the cap at your maximum mana). Your demon is healed for 8 / 15% of all damage you deal (not the demon\'s own, not Bane of Havoc\'s copy).',
+  demonicEnergies: 'When you Life Tap, your demon gains 50 / 100% of the mana the tap gives, also of what your full mana bar wastes. Your demon is healed for 8 / 15% of all damage you deal (not the demon\'s own, not Bane of Havoc\'s copy).',
   improvedSayaad: 'Raises Lash of Pain\'s base value by 10 / 20 / 30%; its spell-power part is not raised. Soothing Kiss lowers 10 / 20 / 30% more threat (with its setting on, Your demon). The longer Seduction and Lesser Invisibility count for nothing: neither is cast in a boss fight.',
   demonicSacrifice: 'The demon is sacrificed before the pull. Imp: +15% Shadow damage. Succubus: +15% Fire damage (auras: they multiply). Voidwalker: 2% of your maximum mana every 4 s. Felhunter: 3% of your maximum health every 4 s. Without Demonic Pact it only counts with no demon out.',
   masterSummoner: 'Only used when a demon is summoned in the fight (the mid-fight pet swap, or a dead demon summoned again): summon 2 / 4 s faster and 20 / 40% cheaper.',
@@ -75,7 +75,7 @@ const TALENT_NOTES = {
   agonizingFlames: 'More crit chance for Searing Pain, and the damage value is added to both talent groups of every Destruction spell: direct hits and ticks (Immolate\'s burn, Rain of Fire) - except Hellfire.',
   conflagrate: 'Gives the spell Conflagrate.',
   pyroclasm: 'A landed Soul Fire stuns with its chance; Rain of Fire and Hellfire roll on every tick for every target they damage, at the per-tick share that makes the chance over the whole channel. The boss is immune to stuns (counted); extra targets are stunned for 3 s. No damage effect.',
-  baneOfHavoc: 'Only with 2 or 3 targets: Bane of Havoc sits on target 2, and 15% of everything you (not your demon) deal to the other targets is dealt to it as well.',
+  baneOfHavoc: 'Only with 2 or 3 targets: Bane of Havoc sits on target 2, and 15% of everything you (not your demon) deal to the other targets is dealt to it as well (× 0.916 on level 63 enemies).',
   fireAndBrimstone: 'Adds to Conflagrate\'s crit chance.',
   shadowAndFlame: 'A landed Conflagrate gives this much more Shadow damage for 20 s, a landed Shadowburn this much more Fire damage for 20 s (auras: they multiply). Second values: the chance that Conflagrate does not consume Immolate, and that Shadowburn refunds its soul shard.',
   incinerate: 'Gives the spell Incinerate.',
@@ -125,7 +125,7 @@ const SPELL_NOTES = {
   corruption: 'A DoT with a cast time, unless Improved Corruption makes it instant.',
   baneOfAgony: 'The ticks ramp up: its base damage counts 50% in ticks 1-4, 100% in ticks 5-8 and 150% in ticks 9-12; the part from spell power is the same in every tick. One Bane per target.',
   baneOfDoom: 'One hit after 60 s. It counts as a periodic tick (periodic talent group, it can crit). Only cast when at least 60 s of the fight are left. One Bane per target.',
-  baneOfHavoc: 'Takes a global cooldown (patch of November 10); only cast with 2 or 3 targets, on target 2; without the mana for it you Life Tap first. While it is up, 15% of what you deal to the other targets is also dealt to target 2.',
+  baneOfHavoc: 'Takes a global cooldown (patch of November 10); only cast with 2 or 3 targets, on target 2; without the mana for it you Life Tap first. While it is up, 15% of what you deal to the other targets is also dealt to target 2 (× 0.916 on level 63 enemies: a copy loses the health the enemy\'s level adds).',
   siphonLife: 'A DoT that heals you for the damage it deals × the leech factor.',
   drainLife: 'Channel; heals you for the damage it deals × the leech factor.',
   drainSoul: 'No priority action casts it. With Soul Harvesting and "Add dies under Drain Soul every (s)" set it is cast on the dying adds (see Soul Harvesting): those casts deal no damage here.',   // round 330 [A140]
@@ -409,13 +409,13 @@ B.examples = (function () {
   P('');
 
   // Life Tap
-  // Round 335: + Demonheart Raiment (5) of the build's gear (added to Improved Life Tap, as engine/sim.js K.tap and engine/explain.js)
+  // Round 335: + Demonheart Raiment (5) of the build's gear (× Improved Life Tap since round 406, as engine/sim.js K.tap and engine/explain.js)
   const ilt = tv(build, 'improvedLifeTap', 'manaPct'), stp = WL.gearTapPct ? WL.gearTapPct(WL.cfgFor(build, cfg)) : 0;
-  const tapBase = SP.lifeTap.manaBase + st.spi, tap = tapBase * (1 + (ilt + stp) / 100);
+  const tapBase = SP.lifeTap.manaBase + st.spi, tap = tapBase * (1 + ilt / 100) * (1 + stp / 100);
   P('#### 7. Life Tap');
-  P((ilt || stp ? '(' : '') + SP.lifeTap.manaBase + ' + ' + n(st.spi) + ' Spirit' + (ilt || stp ? ') × ' + (1 + (ilt + stp) / 100).toFixed(2) + ' ' + [ilt ? 'Improved Life Tap' : '', stp ? 'Demonheart Raiment (5)' : ''].filter(Boolean).join(' + ') : '') +
+  P((ilt || stp ? '(' : '') + SP.lifeTap.manaBase + ' + ' + n(st.spi) + ' Spirit' + (ilt || stp ? ') × ' + [ilt ? (1 + ilt / 100).toFixed(2) + ' Improved Life Tap' : '', stp ? (1 + stp / 100).toFixed(2) + ' Demonheart Raiment (5)' : ''].filter(Boolean).join(' × ') : '') +
     ' = **' + n(tap) + ' mana** for ' + SP.lifeTap.healthCost + ' + ' + n(st.spi) + ' Spirit = ' + n(SP.lifeTap.healthCost + st.spi) + ' health (Improved Life Tap raises only the mana) and one global cooldown' +
-    (ilt ? '.' : ' (this build has no Improved Life Tap; with 2/2 it would be ' + n(tapBase * (1 + (20 + stp) / 100)) + ').'));
+    (ilt ? '.' : ' (this build has no Improved Life Tap; with 2/2 it would be ' + n(tapBase * 1.2 * (1 + stp / 100)) + ').'));
   P('');
 
   // Destruction: additive talent group
@@ -449,8 +449,8 @@ B.examples = (function () {
   // Round 249: the 1% cut (engine/resist.js WL.pierceBonusOn).
   const p5 = WL.spellResist(cfg, 5, 'shadow', true, 0, 'shadowBolt', false), p6 = WL.spellResist(cfg, 6, 'shadow', true, 0, 'shadowBolt', false);
   if (p5.mean !== 0 || !(p6.mean > 0)) throw new Error('worked example differs from the engine: the 1% Spell Pierce cut');
-  P('- Spell Pierce gives no bonus while its share ' + 'Pierce ÷ (Pierce + 8 × level + 19) is under 1%: at level 60, 5 Spell Pierce make ' + n(WL.fittedShare(5, 60) * 100, 2) + '% and add nothing, 6 make ' +
-    n(WL.fittedShare(6, 60) * 100, 2) + '% and add +' + n(p6.mean * 100, 2) + '% on average to direct hits.');
+  P('- Spell Pierce gives no bonus while its share ' + 'Pierce ÷ (Pierce + 8 × level + 19) is under 1%: at level 60, 5 Spell Pierce make ' + n(-WL.fittedShare(-5, 60) * 100, 2) + '% and add nothing, 6 make ' +
+    n(-WL.fittedShare(-6, 60) * 100, 2) + '% and add +' + n(p6.mean * 100, 2) + '% on average to direct hits.');
   // Round 358 (2026-12-15, a public combat-log study, EV-0301; Xn: "yes") [A151]: binary spells hit 1/6% more a point of
   // Spell Pierce beyond the resistance (engine/resist.js WL.binaryPierceHit).
   const h15 = WL.binaryPierceHit(WL.effectiveResist(cfg, 15, 'fire', true, 0)), h5 = WL.binaryPierceHit(WL.effectiveResist(cfg, 5, 'fire', true, 0)),

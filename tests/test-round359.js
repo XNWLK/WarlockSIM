@@ -69,6 +69,7 @@
   });
 
   T.run('round 359: the Imp\'s Firebolt', function () {
+    var stepWas = WL.PET_STEP_S; WL.PET_STEP_S = 0; try {   // round 406: a demon acts on 0.81 s steps (tests/test-round406.js); off here, this is about the cast itself
     T.group('round 359: Firebolt 2.0 s; ÷ 1.10 under your Berserking, ÷ 1.15 with the world buff, and by your haste (round 401)');
     var b = tb(['shadowBolt'], 'imp');
     T.ok(all(fbGaps(fight(b, 'human', det())), 2, 1e-3), 'Human, nothing: every 2.0 s');
@@ -79,6 +80,7 @@
     T.ok(inBk.length + rest.length === tg.length && inBk.length >= Math.floor(BK.duration / (2 / 1.1)) - 1 && rest.length > 0, 'Troll: ' + inBk.length + ' gaps of ' + (2 / 1.1).toFixed(3) + ' s under Berserking (the logs: 1.82 s), then 2.0 s');
     var tw = fbGaps(fight(b, 'troll', wb(), 60));
     T.ok(tw.every(function (x) { return Math.abs(x - 2 / 1.265) < 1e-3 || Math.abs(x - 2 / 1.15) < 1e-3; }) && tw.some(function (x) { return Math.abs(x - 2 / 1.265) < 1e-3; }), 'Troll with the world buff: 2 / (1.15 × 1.10) under Berserking, 2 / 1.15 after');
+    } finally { WL.PET_STEP_S = stepWas; }
   });
 
   T.run('round 359: a demon\'s swings', function () {

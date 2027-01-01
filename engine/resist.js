@@ -63,8 +63,11 @@ WL.levelResist = function (cfg) {
 //   each hit rolls whole tenths: up to a = 10%: 0 / 1 / 2 tenths at 1 − 7.5a, 5a, 2.5a; past it every tenth within 20% of a
 //   at 0.5 − 2.5 × its distance (mirrored from 90%); a DoT tick rolls a tenth of a. [A115] Round 241: a resisted step
 //   above 75% is a 75% partial (WL.resistProfile) [A130].
+// Round 406 (2027-01-01, a public combat-log study, EV-0352: resisted hits of mobs and players over thousands of reports; Xn: "do all of them"):
+//   resistance LEFT (R > 0) resists along a line, a = 0.75 × R / (5 × your level) (75 at level 60: 18.75%; the curve above gave 13.1%); past
+//   the resistance (R < 0) the Spell Pierce bonus keeps the curve and its 1% cut.
 // 'classic' (rounds 39–209): the mean 0.75 × R / 300, 25% resist chunks / 10% bonus steps around it, ticks as hits.
-WL.fittedShare = function (R, level) { return R / (Math.abs(R) + 8 * (level || 60) + 19); };
+WL.fittedShare = function (R, level) { return R > 0 ? Math.min(1, 0.75 * R / (5 * (level || 60))) : R / (Math.abs(R) + 8 * (level || 60) + 19); };
 WL.tenthsDist = function (a) {                            // a ≥ 0 → [{ tenths, p }]
   if (!(a > 1e-12)) return [{ tenths: 0, p: 1 }];
   if (a <= 0.1) return [{ tenths: 0, p: 1 - 7.5 * a }, { tenths: 1, p: 5 * a }, { tenths: 2, p: 2.5 * a }];
@@ -140,7 +143,7 @@ WL.spellResist = function (cfg, pierce, school, coeActive, pen, key, tick) {
 // |R| / (|R| + 8 × your level + 19) is under 1%; from 1% the bonus follows the share as before. At level 60, 5 Spell Pierce
 // make 0.992% (no bonus) and 6 make 1.19% (a bonus). The share is not rounded. Rounds 239–248: any R < 0 gave a bonus.
 WL.PIERCE_MIN_SHARE = 0.01;
-WL.pierceBonusOn = function (cfg, R) { return R < 0 && WL.fittedShare(-R, cfg.combat.casterLevel || 60) >= WL.PIERCE_MIN_SHARE; };
+WL.pierceBonusOn = function (cfg, R) { return R < 0 && -WL.fittedShare(R, cfg.combat.casterLevel || 60) >= WL.PIERCE_MIN_SHARE; };
 // Round 358 (2026-12-15, a public combat-log study, EV-0301; Xn: "yes") [A151]: each point of Spell Pierce beyond the
 // target's resistance (−R, R from WL.effectiveResist: Spell Penetration and Eye of Moam only clear the resistance down to
 // 0, Curse of the Elements and level resistance off leave all of the Pierce) gives a BINARY spell (WL.RESIST_RULES binary)

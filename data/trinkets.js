@@ -214,7 +214,8 @@ WL.TRINKET_FX = {
   // dots that land with damage over time do (Corruption, Wrack, Bane of Agony, Siphon Life). Rounds 333–362: onCurse (curses
   // rolled it). The rate stayed the sim's 2 a minute (Xn, 2026-12-13).
   // Round 388 (Xn, 2026-12-22): 2.6 a minute, as the study now measures it (8,850 procs of 90 casters; Warlocks alone 2.75). [A154]
-  278304: { name: 'Prism of Duality',                   proc: { kind: 'dmg', rollsRev: true, ppm: 2.6, minCast: 1.5, icd: 0.1, min: 123, max: 185, school: ['nature', 'arcane'], vs: { elf: 3 }, perTarget: true, noRoll: { baneOfDoom: 1 } } },
+  // Round 406 (2027-01-01, the same study counted again without wand shots; Xn: "do all of them"): 2.65 (fit 2.663, 2.580-2.748; Warlocks alone 2.88).
+  278304: { name: 'Prism of Duality',                   proc: { kind: 'dmg', rollsRev: true, ppm: 2.65, minCast: 1.5, icd: 0.1, min: 123, max: 185, school: ['nature', 'arcane'], vs: { elf: 3 }, perTarget: true, noRoll: { baneOfDoom: 1 } } },
   // Round 366 (2026-12-18, user: "wild god's blessing … and bark of the scale are missing in the trinkets. maybe more are missing?
   // check"; Wowhead Forever tooltips read again 2026-12-18):
   // Wild God's Blessing (Hyjal Summit, Valdrus Blackthorne): "Increases damage done to Beasts by magical spells and effects by up
@@ -235,7 +236,9 @@ WL.TRINKET_FX = {
   // Shadowflame = Shadow and Fire at once (rounds 366-401: one of them at random): all 16 hits are 368-416 × 1.15 (Demonic
   // Sacrifice's bonus, sacBonus: an Imp's or a Succubus's, once) × 1.10 where Curse of the Elements was up, crits × 1.5; no Shadow
   // Mastery. A sacrificed Succubus (Fire) was not seen: taken as the Imp's (Shadow). The Right Tusk is its melee twin.
-  278990: { name: 'Left Tusk of Umbrinoth',             proc: { kind: 'dmg', rollsRev: true, ppm: 2.6, minCast: 1.5, icd: 0.1, min: 368, max: 416, school: 'shadowflame', sacBonus: true, vs: { demon: 1 }, onlyVs: true, onCurse: true, perTarget: true } },
+  // Round 406 (2027-01-01, a public combat-log study, EV-0348: 9 wearers, 216 procs; Xn: "do all of them"): 2.15 a minute (casters 1.79-2.46;
+  // rounds 402-405: 2.6, as Prism of Duality). The rest as read in round 402: two Warlocks' hits 423-479 = × 1.15, curses roll it.
+  278990: { name: 'Left Tusk of Umbrinoth',             proc: { kind: 'dmg', rollsRev: true, ppm: 2.15, minCast: 1.5, icd: 0.1, min: 368, max: 416, school: 'shadowflame', sacBonus: true, vs: { demon: 1 }, onlyVs: true, onCurse: true, perTarget: true } },
 };
 // Not here (no effect on a Warlock's damage in the sim): threat, defence, resistance, movement and utility trinkets, pets of
 // their own (the Mechanical and Mithril dragonlings, Vanquished Tentacle; round 332: the Arcanite Dragonling is simulated, as
@@ -365,11 +368,15 @@ WL.setEquipFx = function (cfg) {
 // Life Tap's extra mana in % from the sets you wear (Demonheart Raiment 5: 20).
 // Round 390: what +20% mana from Life Tap (Demonheart Raiment 5) is roughly worth in spell power, per build (4,000 fights each, Phase 1 BiS:
 // +16.7 / +13.6 / +7.3 / +1.6 / 0.0 DPS), for the estimates of a gear swap; another build: the middle. The fights always counted it.
-WL.TAP_ABOUT = { about: 9, by: { destro_incin_ds: 19, destro_incin_succ: 16, demo_pact_fire: 9, wrack_ds: 2, demo_pact_succ_sb: 0 } };
+// Round 406: measured again with the two Life Tap bonuses multiplied (+13.3 / +12.5 / +8.4 / +4.6 / +2.4 DPS).
+WL.TAP_ABOUT = { about: 12, by: { destro_incin_ds: 18, destro_incin_succ: 18, demo_pact_fire: 12, wrack_ds: 6, demo_pact_succ_sb: 3 } };
 WL.gearTapWorth = function (cfg, build) {
   var p = WL.gearTapPct(cfg), k = build && (build.gearOf || build.key), v = WL.TAP_ABOUT.by[k];
   return p ? p / 20 * (v != null ? v : WL.TAP_ABOUT.about) : 0;
 };
+// Life Tap's mana factor: Improved Life Tap × Demonheart Raiment (5). Round 406 (2027-01-01, a public combat-log study, EV-0349: 201 taps with
+// both gave 1.44 × the health, none 1.40; Xn: "do all of them"): they multiply (rounds 333-405: added). [A150]
+WL.tapMult = function (cfg, build) { return (1 + WL.talentValue(build, 'improvedLifeTap', 'manaPct') / 100) * (1 + WL.gearTapPct(cfg) / 100); };
 WL.gearTapPct = function (cfg) {
   var n = WL.setPiecesWorn(cfg), pct = 0;
   Object.keys(n).forEach(function (sid) { var t = WL.SET_FX[sid].tapAt || {}; Object.keys(t).forEach(function (need) { if (n[sid] >= +need) pct += t[need]; }); });
@@ -486,12 +493,13 @@ WL.revelationChancePct = function (cb, critPct) {
 WL.AREA_CAST_S = 1;   // round 314: the cast time an area channel's cast (Rain of Fire) is priced on, on each enemy (ppmCast items)
 WL.ITEM_FX = {
   // Round 390 (user: "fix everything you find, even if the difference is small"): the low-level gear whose Wowhead Forever tooltip has an
-  // effect that did nothing here. Rates of the two leeches: a public combat-log study (Forever, 2026-12): Spire of Hakkar 1.85 a minute on cast
-  // time, at least 1.5 s (2,304 procs, 77 casters), Farraki Kris 1.75 (2,545 procs, 81 casters), rolled on each enemy a harmful spell of yours
+  // effect that did nothing here. Rates of the two leeches: a public combat-log study (Forever, 2026-12): Spire of Hakkar 2 a minute on cast
+  // time, at least 1.5 s (2,304 procs, 75 casters), Farraki Kris 1.8 (2,545 procs, 80 casters; round 406, 2027-01-01: counted again without wand
+  // shots, 1.85 and 1.75 before; the Spire rolls nothing on a curse (0 of 423) or on Rain of Fire's cast, dmgOnly), rolled on each enemy a harmful spell of yours
   // lands on. Their ticks are ASSUMED never to crit, and the healing is not counted. Spire: "steal 112 life over 8 sec", 4 ticks of 28 ASSUMED. Zum'rah's Vexing Cane
   // (18082, a chance to summon a troll for 20 s) stays without its effect: neither its rate nor the troll's damage is known. [A127]
-  10844:  { name: 'Spire of Hakkar', slot: 'mainHand', about: 4, proc: { kind: 'ppmCast', procsPerMin: 1.85, minCast: 1.5, icd: 0.01, min: 28, max: 28, ticks: 4, every: 2, school: 'shadow' } },
-  274647: { name: 'Farraki Kris', slot: 'mainHand', about: 2, proc: { kind: 'ppmCast', procsPerMin: 1.75, minCast: 1.5, icd: 0.1, min: 19, max: 19, ticks: 3, every: 2, school: 'shadow' } },
+  10844:  { name: 'Spire of Hakkar', slot: 'mainHand', about: 4, proc: { kind: 'ppmCast', procsPerMin: 2, dmgOnly: true, minCast: 1.5, icd: 0.01, min: 28, max: 28, ticks: 4, every: 2, school: 'shadow' } },
+  274647: { name: 'Farraki Kris', slot: 'mainHand', about: 2, proc: { kind: 'ppmCast', procsPerMin: 1.8, minCast: 1.5, icd: 0.1, min: 19, max: 19, ticks: 3, every: 2, school: 'shadow' } },
   273003: { name: 'Searing Dagger', slot: 'mainHand', about: 3, proc: { kind: 'ppmCast', chancePct: 100, minCast: 1.5, icd: 0.01, min: 7, max: 7, school: 'fire' } },   // "Harmful spell casts sear the target for 7 Fire damage"
   9492:   { name: 'Electromagnetic Gigaflux Reactivator', slot: 'head', about: 1, use: { kind: 'dmg', aoe: true, min: 189, max: 209, school: 'nature', cd: 300 } },   // the barrier does nothing here
   14134:  { name: 'Cloak of Fire', slot: 'back', about: 0, use: { kind: 'dmgOver', aoe: true, min: 25, max: 25, shots: 3, every: 5, school: 'fire', cd: 120, range: 10 } },   // "to all nearby enemies": within 10 yd (ASSUMED)

@@ -19,7 +19,7 @@
     var a = 15 / 514;
     T.near(p15.dist[1].p, 5 * a, 1e-12, '+10% at 5a'); T.near(p15.dist[2].p, 2.5 * a, 1e-12, '+20% at 2.5a (half as often)');
     T.near(WL.resistProfile(D, 15, 'shadow', true, 0, true).mean, a / 10, 1e-12, 'a DoT tick rolls a tenth of it');
-    T.near(WL.resistProfile(D, 0, 'shadow', false).mean, -24 / (24 + 499), 1e-12, 'level resistance 24 without the curse: ' + (24 / 523 * 100).toFixed(2) + '% resisted');
+    T.near(WL.resistProfile(D, 0, 'shadow', false).mean, -24 / 400, 1e-12, 'level resistance 24 without the curse: ' + (24 / 400 * 100).toFixed(2) + '% resisted');
     T.eq(WL.resistProfile(D, 0, 'shadow', true).mean, 0, 'with the curse: nothing');
     var d25 = WL.tenthsDist(0.25), m25 = d25.reduce(function (s, x) { return s + x.p * x.tenths / 10; }, 0);
     T.ok(d25.length === 4 && Math.abs(m25 - 0.25) < 1e-12 && Math.abs(d25.reduce(function (s, x) { return s + x.p; }, 0) - 1) < 1e-12, 'past 10%: every tenth within 20% of the average, mean exact');

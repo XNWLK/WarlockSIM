@@ -52,7 +52,7 @@
     var cn = det(function (c) { c.combat.levelResist.on = true; }), resisted = 0, hits = 0;
     for (var s2 = 1; s2 <= 30; s2++) WL.simulateOnce(tb(['shadowBolt']), 'human', cn, { seed: s2, duration: 40, log: true }).log.forEach(function (e) {
       if (e.type === 'hit' && e.spell === 'shadowBolt') { hits++; if (e.resistPct) resisted++; } });
-    T.ok(resisted > 0.1 * hits && resisted < 0.35 * hits, 'without the curse some hits are partly resisted (' + resisted + ' of ' + hits + ')');
+    T.ok(resisted > 0.3 * hits && resisted < 0.6 * hits, 'without the curse some hits are partly resisted (' + resisted + ' of ' + hits + ')');
 
     T.group('soul shards never run out');
     var rs = WL.simulateOnce(tb(['shadowburn', 'shadowBolt'], { shadowburn: 1 }), 'human', det(), { seed: 1, duration: 600, log: true });

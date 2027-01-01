@@ -98,8 +98,8 @@
     c.combat.levelResist.on = true;   // round 336: off by default; these numbers are with the 24 level resistance
     var sb = function (p, cfg) { return WL.spellResist(cfg || c, p, 'shadow', true, 0, 'shadowBolt', false); };
     T.group('the cut');
-    T.near(WL.fittedShare(5, 60), 5 / 504, 1e-12, '5 Spell Pierce at level 60: share 5 / 504');
-    T.ok(WL.fittedShare(5, 60) < 0.01 && WL.fittedShare(6, 60) >= 0.01, '… 0.992% is under 1%, 6 / 505 = 1.19% is not');
+    T.near(-WL.fittedShare(-5, 60), 5 / 504, 1e-12, '5 Spell Pierce at level 60: share 5 / 504');
+    T.ok(-WL.fittedShare(-5, 60) < 0.01 && -WL.fittedShare(-6, 60) >= 0.01, '… 0.992% is under 1%, 6 / 505 = 1.19% is not');
     T.eq(WL.PIERCE_MIN_SHARE, 0.01, 'the cut is a 1% share');
     var p5 = sb(5), p6 = sb(6);
     T.ok(p5.R === -5 && p5.mean === 0 && p5.dist.length === 1 && p5.dist[0].pct === 0, '5 Spell Pierce at level 60: Shadow Bolt gets no bonus (R ' + p5.R + ', mean ' + p5.mean + ')');
@@ -107,7 +107,7 @@
     T.near(p6.mean, 6 / 505, 1e-9, '… that follows the share as before (no rounding, no step at the cut)');
     T.ok(sb(4).mean === 0 && sb(1).mean === 0 && sb(15).mean > 0, '1 and 4 give none, 15 gives a bonus');
     var c52 = JSON.parse(JSON.stringify(c)); c52.combat.casterLevel = 52;
-    T.ok(WL.fittedShare(5, 52) >= 0.01 && sb(5, c52).mean > 0, 'the cut is a share, not a number of points: 5 Spell Pierce at level 52 (1.14%) give a bonus');
+    T.ok(-WL.fittedShare(-5, 52) >= 0.01 && sb(5, c52).mean > 0, 'the cut is a share, not a number of points: 5 Spell Pierce at level 52 (1.14%) give a bonus');
     T.group('which spells take it (unchanged)');
     ['deathCoil', 'shadowburn'].forEach(function (k) {
       T.ok(WL.spellResist(c, 6, 'shadow', true, 0, k, false).mean > 0 && WL.spellResist(c, 5, 'shadow', true, 0, k, false).mean === 0, k + ': a bonus at 6, none at 5');
@@ -129,6 +129,6 @@
     // round 251: Shadow Demo's off hand (Obsidian Bauble, 4 Spell Pierce) left with the one-handers — 2 Spell Pierce now, under the cut
     T.ok(d.pierce === 0 && WL.spellResist(pc, 2, 'shadow', true, d.spellPen, 'shadowBolt', false).mean === 0, 'Shadow Demo: no Spell Pierce since round 259 (Don Mauricio\'s for Songstone of Ironforge, Rune Band of Wizardry since round 312; 2 in rounds 251–258, 6 with Obsidian Bauble before): 2 would give no bonus');
     T.ok(WL.spellResist(pc, 6, 'shadow', true, d.spellPen, 'shadowBolt', false).mean > 0, '… 6 Spell Pierce on the same settings would still give the bonus');
-    T.ok(pc.weightDeltas.pierce === 20 && WL.fittedShare(w.pierce + pc.weightDeltas.pierce, 60) >= 0.01, 'the stat weight\'s +20 lifts Wrack DS over the cut');
+    T.ok(pc.weightDeltas.pierce === 20 && -WL.fittedShare(-w.pierce - pc.weightDeltas.pierce, 60) >= 0.01, 'the stat weight\'s +20 lifts Wrack DS over the cut');
   });
 })();

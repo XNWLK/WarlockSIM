@@ -3,6 +3,16 @@
 What each version added or changed, newest first. Version = the version of the
 [live page](https://claude.ai/artifact/WzHGwM25MtG9kXFG8rcW9W).
 
+## v307
+
+**Your Imp casts slower than the sim thought: Fire Demo drops by about 39 DPS. Plus smaller corrections, all from measured combat logs.**
+
+- **Demons pick their next spell only every 0.81 seconds.** So the Imp's Firebolt goes out every 2.43 seconds, not every 2. From about 23.5% haste on (your haste, Berserking and the world buff together) it fits into 1.62 seconds, which is worth about 70 DPS to Fire Demo. Lash of Pain comes every 12.15 seconds.
+- **Life Tap:** Improved Life Tap and Demonheart Raiment (5) multiply, so both together give 44% more mana instead of 40%. With Demonic Energies your demon gets its share of the whole tap, even when your own mana is full.
+- **Bane of Havoc** copies about 8% less onto level 63 enemies. Incinerate builds lose about 12 DPS with 2 targets.
+- **Left Tusk of Umbrinoth** procs 2.15 times a minute (was 2.6). **Prism of Duality** 2.65 (was 2.6), **Spire of Hakkar** 2 (was 1.85, and never on a curse), **Farraki Kris** 1.8 (was 1.75).
+- **Resistance:** an enemy with resistance left resists more: 75 resistance take 18.75% of your damage on average (was 13.1%). Nothing changes by default, because bosses have no resistance unless you set it.
+
 ## v306
 
 **Tooltips that still showed old game texts. No DPS number changes: the sim already used the right rules.**

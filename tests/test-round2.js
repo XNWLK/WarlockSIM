@@ -92,6 +92,7 @@
   T.run('life tap for pet', function () {
     T.group('Life Tap to feed the pet (Demonic Energies)');
     var c = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG)); c.fight.duration = 180;
+    c.pets.imp.mana = 1200;   // round 406: a Firebolt every 2.43 s empties the Imp's own pool more slowly; a smaller one runs dry as before
     var base = tb(['shadowBolt'], { demonicEnergies: 2 }, { pet: 'imp' });
     var feed = tb(['lifeTapPet', 'shadowBolt'], { demonicEnergies: 2 }, { pet: 'imp' });
     var r0 = WL.simulateOnce(base, 'human', c, { log: true }), r1 = WL.simulateOnce(feed, 'human', c, { log: true });

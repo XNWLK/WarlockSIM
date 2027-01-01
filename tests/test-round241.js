@@ -142,7 +142,7 @@
   // Round 241 (user picked "Rain of Fire ticks: a tenth" and "Cap partials at 75%"; public evidence notes of live-realm
   // combat logs and Warcraft Logs reports (Forever 1.60.1.70862–71037, 2026-09-27 to 2026-11-22)) [A130].
   T.run('round 241: Rain of Fire ticks and the 75% partial cap', function () {
-    var D = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG)), A = 24 / 523;
+    var D = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG)), A = 24 / 400;
     D.combat.levelResist.on = true;   // round 336: off by default; this block is about the 24 level resistance (and 150 + 24 below)
     function hi(res, f) { var c = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG)); c.combat.levelResist.on = true; c.combat.targetResist.fire = res; c.combat.targetResist.shadow = res; if (f) f(c); return c; }
     function avg(p) { return p.dist.reduce(function (s, d) { return s + d.p * d.pct / 100; }, 0); }
@@ -154,16 +154,16 @@
     T.near(avg(rof), rof.mean, 1e-12, '… and its steps average that');
     T.near(hf.mean, sb.mean, 1e-12, 'Hellfire\'s ticks: the full share, like a hit (' + (-hf.mean * 100).toFixed(2) + '%)');
     T.eq(rof.landP, 1, 'Rain of Fire is not binary');
-    var H = hi(300);
-    T.near(WL.spellResist(H, 0, 'fire', false, 0, 'rainOfFire', false).mean, WL.spellResist(H, 0, 'fire', false, 0, 'hellfire', false).mean / 10, 1e-12, '300 Fire resistance: still a tenth of Hellfire\'s');
+    var H = hi(150);
+    T.near(WL.spellResist(H, 0, 'fire', false, 0, 'rainOfFire', false).mean, WL.spellResist(H, 0, 'fire', false, 0, 'hellfire', false).mean / 10, 1e-12, '150 Fire resistance: still a tenth of Hellfire\'s');
     T.eq(WL.spellResist(D, 15, 'fire', true, 0, 'rainOfFire', false).mean, 0, 'Spell Pierce past 0: still no bonus');
     var cl = JSON.parse(JSON.stringify(D)); cl.combat.resistModel = 'classic';
     T.near(WL.spellResist(cl, 0, 'fire', false, 0, 'rainOfFire', false).mean, WL.spellResist(cl, 0, 'fire', false, 0, 'hellfire', false).mean, 1e-12, 'the classic model rolls ticks like hits (unchanged)');
 
     T.group('no partial resist above 75%');
-    var X = hi(1000, function (c) { c.options.useCurseOfElements = false; }), a = 1024 / (1024 + 499);
+    var X = hi(276, function (c) { c.options.useCurseOfElements = false; }), a = 0.75 * 300 / 300;   // round 406: 300 resistance = 75% on the line (1,000 + 24 = 67% before)
     var px = WL.spellResist(X, 0, 'shadow', false, 0, 'shadowBolt', false), raw = WL.tenthsDist(a);
-    T.ok(raw.some(function (d) { return d.tenths > 7.5; }), '1000 Shadow resistance, no curse: share ' + (a * 100).toFixed(1) + '%, tenths above 75% before the cap');
+    T.ok(raw.some(function (d) { return d.tenths > 7.5; }), '300 Shadow resistance, no curse: share ' + (a * 100).toFixed(1) + '%, tenths above 75% before the cap');
     T.ok(px.dist.every(function (d) { return d.pct >= -75; }) && px.dist.some(function (d) { return d.pct === -75; }), 'Shadow Bolt: no step above 75% (' + px.dist.map(function (d) { return -d.pct + '%'; }).join(' / ') + ')');
     T.ok(px.dist.every(function (d) { return d.pct % 10 === 0 || d.pct === -75; }), '… steps of 10% up to 70%, or exactly 75%');
     T.near(px.dist.reduce(function (s, d) { return s + d.p; }, 0), 1, 1e-12, '… chances add to 1');
@@ -186,7 +186,7 @@
       return WL.simulateOnce({ key: 't', name: 't', talents: {}, pet: pet || null, sacrifice: null, oil: 'none', rotation: rot }, 'human', c, { seed: 4, duration: 1200, log: true });
     }
     function meanRes(r, key, type) { var t = r.log.filter(function (e) { return e.spell === key && e.type === type; }); return { n: t.length, m: t.reduce(function (s, e) { return s + (e.resistPct || 0); }, 0) / Math.max(1, t.length) / 100 }; }
-    var res150 = function (c) { c.combat.targetResist.fire = 150; }, s150 = 174 / (174 + 499);
+    var res150 = function (c) { c.combat.targetResist.fire = 150; }, s150 = 0.75 * 174 / 300;
     var rr = meanRes(fight(['rainOfFire'], res150), 'rainOfFire', 'tick'), hh = meanRes(fight(['hellfire'], res150), 'hellfire', 'tick');
     T.near(rr.m, s150 / 10, 0.006, 'Rain of Fire ticks, 150 Fire resistance: ' + (rr.m * 100).toFixed(2) + '% resisted on average over ' + rr.n + ' ticks (a tenth of ' + (s150 * 100).toFixed(1) + '%)');
     T.near(hh.m, s150, 0.02, 'Hellfire ticks: ' + (hh.m * 100).toFixed(1) + '% over ' + hh.n + ' (the full share)');

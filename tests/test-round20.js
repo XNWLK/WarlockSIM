@@ -43,7 +43,7 @@
     var hv = a2.bySpell.baneOfHavoc, own = Object.keys(a2.bySpell).filter(function (k) { return k.indexOf('pet:') !== 0 && k !== 'baneOfHavoc'; })
       .reduce(function (s, k) { return s + a2.bySpell[k].dmg; }, 0);
     T.ok(!!hv, 'Havoc damage line exists (' + hb.short + ')');
-    T.near(hv.dmg, 0.15 * own, 1e-6, 'Havoc damage = 15% of the Warlock\'s own damage');
+    T.near(hv.dmg, 0.15 * 0.916 * own, 1e-6, 'Havoc damage = 15% × 0.916 (level 63, round 406) of the Warlock\'s own damage');
     T.eq(casts(a2, 'baneOfHavoc').map(function (e) { return e.t; }).join(','), '0', 'Bane of Havoc cast once, at the pull');
     // Patch of 2026-11-10 (round 199): Bane of Havoc takes a global cooldown (until then off the GCD, the in-game bug).
     var hc = casts(a2, 'baneOfHavoc')[0], first = casts(a2).filter(function (e) { return e.spell !== 'baneOfHavoc'; })[0];

@@ -324,7 +324,7 @@
   }
   // Round 384: b = the build whose fights are shown: its own spell rank and range (Shadow Demo's Shadow Bolt is Rank 2), not the highest rank's.
   function spellTipByKey(k, b) {
-    if (k === 'pet:firebolt') return '<div class="tt-name">Firebolt (Imp)</div><div class="tt-meta">2 s cast · 115 mana</div><div class="tt-body">' + para(PET_TEXT.firebolt) + '</div>';
+    if (k === 'pet:firebolt') return '<div class="tt-name">Firebolt (Imp)</div><div class="tt-meta">2 s cast · 115 mana</div><div class="tt-body">' + para(PET_TEXT.firebolt + '\nYour demon picks its next spell only every ' + WL.PET_STEP_S + ' s, so a Firebolt goes out every 2.43 s (every 1.62 s from about 23.5% haste on).') + '</div>';
     if (k === 'pet:lashOfPain') return '<div class="tt-name">Lash of Pain (Succubus)</div><div class="tt-meta">Instant · 160 mana · 12 s cooldown</div><div class="tt-body">' + para(PET_TEXT.lashOfPain) + '</div>';
     if (k === 'pet:brand') return talentTip(WL.TALENT_BY_KEY.demonicBrand, 3);
     if (k === 'pet:fireShield') return '<div class="tt-name">Fire Shield (Imp)</div><div class="tt-meta">Instant · 165 mana · on the tank</div><div class="tt-body">' + para(PET_TEXT.fireShield) + '</div>';   // round 330 [A139]

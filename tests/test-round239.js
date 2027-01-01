@@ -10,7 +10,7 @@
     return c;
   }
   function tb(rot, pet) { return { key: 't', name: 't', talents: {}, pet: pet || null, sacrifice: null, oil: 'none', rotation: rot }; }
-  var A = 24 / 523;                                                       // level resistance 24 at level 60: 24 / (24 + 499)
+  var A = 24 / 400;                                                       // level resistance 24 at level 60: 0.75 × 24 / (5 × 60) (round 406; 24 / 523 before)
 
   T.run('round 239: resist rules per spell', function () {
     var D = base();
@@ -51,7 +51,9 @@
     var res = lg.filter(function (e) { return e.type === 'miss' && e.resisted; });
     T.ok(res.some(function (e) { return e.spell === 'immolate'; }) && res.some(function (e) { return e.spell === 'incinerate'; }), 'Immolate and Incinerate are fully resisted at times (' + res.length + ')');
     T.ok(!lg.some(function (e) { return (e.spell === 'immolate' || e.spell === 'incinerate') && e.resistPct; }), '… and never partially');
-    var share = 174 / (174 + 499), casts = r.bySpell.incinerate.casts, rate = (r.bySpell.incinerate.resisted || 0) / casts;
+    var share = 0.75 * 174 / 300, rs = 0, casts = 0;
+    for (var sd = 3; sd <= 8; sd++) { var ri = fight(['immolate', 'incinerate'], noCoe, null, sd, inc.talents).bySpell.incinerate; rs += ri.resisted || 0; casts += ri.casts - (ri.misses - (ri.resisted || 0)); }   // six fights, the casts that did not miss
+    var rate = rs / casts;
     T.near(rate, share, 0.05, 'Incinerate resisted ' + (rate * 100).toFixed(1) + '% of ' + casts + ' casts (share ' + (share * 100).toFixed(1) + '%)');
     var s = fight(['shadowBolt'], noCoe);
     T.ok(s.log.some(function (e) { return e.spell === 'shadowBolt' && e.resistPct; }) && !s.log.some(function (e) { return e.resisted; }), 'Shadow Bolt: partial resists, never a full one');

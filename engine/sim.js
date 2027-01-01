@@ -91,7 +91,7 @@ window.WL = window.WL || {};
       snf: tv('shadowAndFlame'), snfF: 1 + tv('shadowAndFlame', 'schoolPct') / 100, snfProc: tv('shadowAndFlame', 'procPct'),
       nf: tv('nightfall'), nfProc: tv('nightfall', 'procPct'), dec: tv('decimation'), decDmg: tv('decimation', 'dmgPct'), decCast: 1 - tv('decimation', 'sfCastRedPct') / 100,
       ss: tv('soulSiphon'), ssPer: tv('soulSiphon', 'perEffectPct'), ssMax: tv('soulSiphon', 'maxPct'), amp: tv('amplifyCurse'), ampF: 1 + tv('amplifyCurse', 'boaPct') / 100,
-      brand: tv('demonicBrand'), brandN: tv('demonicBrand', 'charges'), tap: 1 + (tv('improvedLifeTap', 'manaPct') + (WL.gearTapPct ? WL.gearTapPct(cfg) : 0)) / 100,   // round 333: + Demonheart Raiment 5 (added to the talent) [A150]
+      brand: tv('demonicBrand'), brandN: tv('demonicBrand', 'charges'), tap: WL.tapMult(cfg, build),   // round 333: + Demonheart Raiment 5; round 406: × the talent's [A150]
       unholy: 1 + tv('unholyPower', 'petDmgPct') / 100, md: 1 + tv('masterDemonologist', 'schoolPct') / 100,
       sayaad: 1 + tv('improvedSayaad', 'lashPct') / 100, imp: 1 + tv('improvedImp', 'firebolt') / 100,
       energies: tv('demonicEnergies'), energiesPct: tv('demonicEnergies', 'tapPct'),
@@ -198,6 +198,10 @@ window.WL = window.WL || {};
     var amt = (hp5 + da) * hr.tickS / 5 + troll;
     return amt > 0 ? { tick: hr.tickS, amt: amt, hp5: hp5, da: da, troll: troll } : null;
   };
+  WL.PET_STEP_S = 0.81;                                                  // round 406 [A26]
+  WL.petStepAt = function (t) { return WL.PET_STEP_S > 0 ? Math.ceil(t / WL.PET_STEP_S - 1e-6) * WL.PET_STEP_S : t; };   // the first step at or after t
+  WL.LEVEL_COPY = [1, 0.971, 0.943, 0.916];                              // round 406 [A61]: by the levels the enemy is above you
+  WL.levelCopyFactor = function (cfg) { return WL.LEVEL_COPY[Math.max(0, Math.min(3, Math.round((cfg.combat.levelResist || {}).levelDiff || 0)))]; };
   WL.simulateOnce = function (build, raceKey, cfg, opt) {
     opt = opt || {};
     var P0 = opt.pre, stats, table;
@@ -913,9 +917,10 @@ window.WL = window.WL || {};
     // Round 314 (a public combat-log study: an area channel's cast landing on each enemy is priced on 1 s, Moonshadow Stave's
     // 2.7% a Hurricane roll; the Kindling Stave and Blade of Eternal Darkness notes take it): aoe = Rain of Fire's cast, on
     // the boss and on each enemy in its area, priced on WL.AREA_CAST_S (1 s, below minCast; rounds 235–313: 1.5 s).
-    function itemOnLand(ti, castT, areaCast, aoe) {                  // areaCast (round 265): an extra target of an area channel's cast
+    function itemOnLand(ti, castT, areaCast, aoe, noDmg) {                  // areaCast (round 265): an extra target of an area channel's cast
       IFX.forEach(function (x) {
         var p = x.fx.proc, st = ifs[x.id];
+        if (p.dmgOnly && (aoe || noDmg)) return;                         // round 406: Spire of Hakkar, no roll on a curse or Rain of Fire's cast
         if (p.kind !== 'ppmCast' || S.t < st.icdUntil - EPS || (areaCast && !p.areaCastPerTarget)) return;
         if (p.chancePct ? p.chancePct < 100 && R.proc() * 100 >= p.chancePct   // round 390: a chance per landing (Searing Dagger: always)
           : R.proc() >= p.procsPerMin * (aoe ? WL.AREA_CAST_S : Math.max(p.minCast, castT || 0)) / 60) return;
@@ -1265,6 +1270,9 @@ window.WL = window.WL || {};
     // carry none of the boss's debuffs (Curse of the Elements, Improved Shadow Bolt); your own buffs still apply.
     var NT = Math.max(1, Math.min(3, cfg.fight.targets || 1));
     var HAV_T = HAV ? 2 : 0;
+    // Round 406 (2027-01-01, a public combat-log study, EV-0355; Xn: "do all of them") [A61]: a copy of a hit loses the health the enemy's level
+    // adds: × 0.971 / 0.943 / 0.916 at level 61 / 62 / 63 (871 copies at 63: 0.914), 1 at level 60.
+    var LEVEL_F = WL.levelCopyFactor(cfg);
     var ROT = P0.ROT, ACTS = P0.ACTS;                                      // round 157: built-in actions and the build's rules
     TRK_APL = ROT.indexOf('activateTrinket') >= 0;                         // round 219
     var ACT_HASFILL = P0.hasFill;                                          // round 248: has the priority a filler (the opener rule)? (2026-12-18: found in prep)
@@ -1326,7 +1334,7 @@ window.WL = window.WL || {};
       r.dmg += amount; res.total += amount;
       if (isTick) { r.ticks++; if (crit) r.tickCrits++; } else { r.hits++; if (crit) r.crits++; }
       var copied = 0;
-      if (HAV && !ki.pet && !ki.grd && target !== HAV_T && BU.havoc > S.t + EPS) { var h = row('baneOfHavoc'); copied = amount * HAV; h.dmg += copied; h.hits++; res.total += copied; }
+      if (HAV && !ki.pet && !ki.grd && target !== HAV_T && BU.havoc > S.t + EPS) { var h = row('baneOfHavoc'); copied = amount * HAV * LEVEL_F; h.dmg += copied; h.hits++; res.total += copied; }
       if (S.targetHpPct < EXEC_PCT) res.exDmg += amount + copied;                    // execute-phase damage (round 44)
       if (TRD.length && !ki.pet && !ki.item && !ki.grd) trOnDamage();   // round 209
       if (ki.grd) return;                                                           // round 332: the dragonling's own threat, not yours [A147]
@@ -1568,7 +1576,7 @@ window.WL = window.WL || {};
       if (missRoll(key, ti)) { r.misses++; L('miss', rk); return false; }
       if (binResisted(key, ti)) { r.misses++; r.resisted = (r.resisted || 0) + 1; L('miss', rk, { resisted: true }); return false; }   // round 239 [A128]
       r.landed++;
-      if (IFX.length) itemOnLand(ti, landCT);                              // Blade of Eternal Darkness (round 235)
+      if (IFX.length) itemOnLand(ti, landCT, false, false, s.kind === 'utility');   // Blade of Eternal Darkness (round 235)
       if (key === 'baneOfAgony') S.ampUp = false;                                        // Amplify Curse spent on a landed Bane (round 200)
       if (s.kind === 'utility') {                                         // your Curse of the Elements on this target
         if (key === 'curseOfElements') { if (S.xDebLeft(ti, 'coex') > 0) curseOn(ti, key); xdebSet(ti, 'coe', S.t + s.duration); L('debuff', rk); if (TRC) trOnCurse(key, ti); }   // round 273; round 318: on that target
@@ -1664,7 +1672,7 @@ window.WL = window.WL || {};
       if (missRoll(key)) { r.misses++; L('miss', key); return false; }                  // [A01][A17]; cheat mode (round 166)
       if (binResisted(key, 0)) { r.misses++; r.resisted = (r.resisted || 0) + 1; L('miss', key, { resisted: true }); return false; }   // a binary spell fully resisted (round 239) [A128]
       r.landed++;
-      if (IFX.length) itemOnLand(0, landCT);                              // Blade of Eternal Darkness (round 235) [A127]
+      if (IFX.length) itemOnLand(0, landCT, false, false, s.kind === 'utility');   // Blade of Eternal Darkness (round 235) [A127]
       if (key === 'baneOfAgony') S.ampUp = false;                                        // Amplify Curse spent on a landed Bane (round 200)
       if (s.kind === 'utility') {
         if (key === 'curseOfElements') { if (BU.coex > S.t + EPS) curseOn(0, key); BU.coe = S.t + s.duration; bset(B_COE); L('debuff', key); if (TRC) trOnCurse(key); }   // round 273
@@ -1866,8 +1874,8 @@ window.WL = window.WL || {};
       res.tapTime = (res.tapTime || 0) + S.gcd();                           // GCD time spent on Life Tap (W3)
       if (moving) res.movingTaps = (res.movingTaps || 0) + 1;
       if (logOn) L('cast', 'lifeTap', { gain: Math.round(S.mana - before), castTime: 0, gcd: +(S.gcdReady - S.t).toFixed(3), moving: moving || undefined });
-      if (P && K.energies) {   // Demonic Energies: the pet gains X% of "the Mana you gain" (actual gain, after the cap)
-        petRegen(); P.mana = Math.min(P.maxMana, P.mana + (S.mana - before) * K.energiesPct / 100); petWake();
+      if (P && K.energies) {   // Demonic Energies: the pet gains X% of the tap's mana. Round 406 (EV-0349; Xn: "do all of them"): the whole tap's, also what your full mana bar wasted (before: only what you gained)
+        petRegen(); P.mana = Math.min(P.maxMana, P.mana + gain * K.energiesPct / 100); petWake();
       }
       scheduleDecide(S.gcdReady);
     }
@@ -2029,8 +2037,12 @@ window.WL = window.WL || {};
       res.petOomTime -= Math.min(o.t, dur) - Math.min(S.t, dur);
       o.gen = -1; petSleep(P.oomCost, wait);              // gen −1: the old event does nothing
     }
+    // Round 406 (2027-01-01, a public combat-log study, EV-0187: 227 Warlocks' Imps, about 78,000 Firebolts; Xn: "do all of them") [A26]: a demon
+    // picks its next spell only every WL.PET_STEP_S. A Firebolt of more than 1.62 s therefore goes out every 2.43 s (three steps), a shorter
+    // one every 1.62 s; Lash of Pain every 12.15 s. Before: each Firebolt right after the last. The steps are counted from the pull (ASSUMED).
     function petAct() {                                   // spell-casting decision (Firebolt spam / Lash on cooldown)
       if (!P || !P.c.spell || S.t >= dur - EPS) return;   // no new pet actions at/after the end of the fight
+      var stp = WL.petStepAt(S.t); if (stp > S.t + 1e-6) { H.push(evGen(stp, 2, 'petAct', P.gen)); return; }   // round 406: only on a step
       petRegen();
       var sp = P.c.spell;
       if (FS && P.key === 'imp' && P.fsUntil <= S.t + EPS && fireShieldCast()) return;   // round 330 [A139]
@@ -2531,7 +2543,7 @@ window.WL = window.WL || {};
         if (P0.trManaCastL.length && table.baneOfHavoc.cost > 0) trOnManaCast();   // round 314 [A116]
         if (table.baneOfHavoc.cost > 0) S.lastSpend = S.t;
         row('baneOfHavoc').casts++; row('baneOfHavoc').castTime += hg; if (logOn) L('cast', 'baneOfHavoc', { castTime: 0, gcd: +hg.toFixed(3) });
-        if (IFX.length) itemOnLand(HAV_T, 0);                            // a curse on target 2 (round 235)
+        if (IFX.length) itemOnLand(HAV_T, 0, false, false, true);                            // a curse on target 2 (round 235)
         if (TRC) { landCT = 0; trOnCurse('baneOfHavoc', HAV_T); }        // round 273: a harmful cast (Draconic Infused Emblem); round 318: an instant on target 2 (the Brooch's chance on 1.5 s)
         S.busyUntil = S.t; S.gcdReady = S.t + hg; scheduleDecide(S.gcdReady); return;
       }

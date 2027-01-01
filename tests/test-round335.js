@@ -9,7 +9,7 @@
 //     same item in two slots counts once.
 //  3. The gear modes: for every build and every list (Phase 1 BiS, Pre-BiS, Max Pre-BiS) the baked gear (data/pre-bis-gear.js,
 //     WL.cfgFor) = the gear builder's live numbers, and the engine counts the same pieces as the gear builder.
-//  4. The fight: with the Phase 1 BiS gear the sheet stays and only the pieces change — Life Tap gives × 1.20 (× 1.40 / 1.20 with
+//  4. The fight: with the Phase 1 BiS gear the sheet stays and only the pieces change — Life Tap gives × 1.20 (round 406: also with
 //     Improved Life Tap 2/2), the same fight with 4 or 3 pieces is the same fight unless the boss is a Demon (then + 21 spell power).
 //  5. "What should I get next?" (app/next-gear.js): the weights count Demonheart (4) against a Demon, and a piece that turns on
 //     Demonheart (5) is always fought.
@@ -122,7 +122,7 @@
     // 2026-12-16 BiS rerun (round 362): Fire Demo wears no Demonheart piece now, so its fights put on five (head, shoulder, chest,
     // hands, legs; Demonheart Gloves alone before); Incinerate DS as it was (5 pieces)
     // 2026-12-17 (round 365): Fire Demo wears Demonheart Boots now, so its fights put Shriekstep Slippers on the feet (still five pieces)
-    [['demo_pact_fire', 1.2, { head: 280887, shoulder: 280882, chest: 280883, hands: 280888, legs: 280886, feet: 278463 }], ['destro_incin_ds', 1.4 / 1.2]].forEach(function (x) {
+    [['demo_pact_fire', 1.2, { head: 280887, shoulder: 280882, chest: 280883, hands: 280888, legs: 280886, feet: 278463 }], ['destro_incin_ds', 1.2]].forEach(function (x) {
       if (!(WL.P1_BIS || {})[x[0]]) return;
       var a = x[2], f5 = fight(x[0], null, '', a), f4 = fight(x[0], ['head'], '', a), f3 = fight(x[0], ['head', 'shoulder'], '', a);
       var f4d = fight(x[0], ['head'], 'demon', a), f3d = fight(x[0], ['head', 'shoulder'], 'demon', a), f4s = fight(x[0], ['head'], 'satyr', a);

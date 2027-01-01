@@ -21,7 +21,7 @@
   T.run('Round 402: Left Tusk of Umbrinoth', function () {
     T.group('Round 402: Left Tusk of Umbrinoth');
     var p = WL.TRINKET_FX[TUSK].proc;
-    T.ok(p.ppm === 2.6 && p.ppm === WL.TRINKET_FX[PRISM].proc.ppm && p.school === 'shadowflame' && p.sacBonus === true && p.onCurse === true, '2.6 a minute as Prism of Duality, Shadow and Fire at once, curses roll it');
+    T.ok(p.ppm === 2.15 && p.school === 'shadowflame' && p.sacBonus === true && p.onCurse === true, '2.15 a minute (round 406; 2.6 before), Shadow and Fire at once, curses roll it');
     T.eq(WL.schoolName(p.school), 'Shadowflame', 'its name on the page');
     var st = function (b) { return WL.computeStats(b, 'human', cfg(TUSK)).sacPct; };
     T.ok(st(tb('imp')) === 15 && st(tb('succubus')) === 15 && st(tb(null)) === 0 && st(tb('imp', 'imp')) === 0, 'sacPct: 15 with an Imp or a Succubus sacrificed, 0 without or with a demon out');
@@ -35,7 +35,7 @@
     // Curse of the Elements, page builds: the log's own window, 368–416 × 1.15 × 1.10
     var w = WL.BUILDS.filter(function (b) { return b.key === 'wrack_ds'; })[0], h = hits(TUSK, w, true).filter(function (x) { return x.t > 5; });
     T.ok(span(h, 465.5, 526.2), 'Wrack DS with Curse of the Elements: 466–526, as in the log (468–524)');
-    // the rate: 6.5% on a cast at most 1.5 s, 13% on a 3 s Shadow Bolt
-    T.near(WL.procChancePct(p, WL.SPELLS.wrack, 0), 6.5, 1e-9, 'a Wrack cast: 6.5% (the log: 8.0%, 4.9–12.7%)');
+    // the rate: 5.375% on a cast at most 1.5 s, 10.75% on a 3 s Shadow Bolt
+    T.near(WL.procChancePct(p, WL.SPELLS.wrack, 0), 5.375, 1e-9, 'a Wrack cast: 5.375% (the log: 8.0%, 4.9–12.7%)');
   });
 })();

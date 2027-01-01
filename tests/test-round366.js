@@ -23,7 +23,7 @@
     T.ok(F[BARK] && F[BARK].equip.sp === 33 && F[BARK].equip.vs.dragonkin === 1, 'Bark of the Scale: equip +33 against Dragonkin');
     T.ok(F[SHARD] && F[SHARD].equip.sp === 33 && F[SHARD].equip.vs.dragonkin === 1, 'Shard of the Scale: equip +33 against Dragonkin');
     var p = F[TUSK] && F[TUSK].proc;
-    T.ok(!!p && p.kind === 'dmg' && p.min === 368 && p.max === 416 && p.ppm === 2.6 && p.minCast === 1.5 && p.icd === 0.1, 'Left Tusk of Umbrinoth: 368–416, 2.6 a minute (round 402; 2 before) on cast time (at least 1.5 s), 100 ms cooldown');
+    T.ok(!!p && p.kind === 'dmg' && p.min === 368 && p.max === 416 && p.ppm === 2.15 && p.minCast === 1.5 && p.icd === 0.1, 'Left Tusk of Umbrinoth: 368–416, 2.15 a minute (round 406; 2.6 before) on cast time (at least 1.5 s), 100 ms cooldown');
     T.ok(!!p && p.school === 'shadowflame' && p.sacBonus === true && p.vs.demon === 1 && p.onlyVs === true && p.onCurse === true && p.perTarget === true, 'Left Tusk: Shadowflame (both at once, round 402), Demons only, curses roll it, once per enemy');
     T.ok(WL.ITEM_HP5[BARK] == null, 'Bark of the Scale: no health per 5 sec any more (WL.ITEM_HP5)');
     T.ok(F[EMB].proc.oneBuff === true, 'Draconic Infused Emblem keeps oneBuff (harmless now that it is Unique-Equipped)');
@@ -33,7 +33,7 @@
     T.eq(eqSp([BARK], 'dragonkin'), 33, 'Bark alone vs Dragonkin: +33'); T.eq(eqSp([SHARD], 'dragonkin'), 33, 'Shard alone vs Dragonkin: +33');
     T.eq(eqSp([BARK, SHARD], 'dragonkin'), 119, 'both vs Dragonkin: 33 + 33 + Scale of the Gods (2) 53 = 119'); T.eq(eqSp([BARK, SHARD], ''), 0, 'both, no boss type: nothing');
     T.ok(WL.fxOn({ fight: { bossType: 'demon' } }, p) && WL.fxOn({ fight: { bossType: 'satyr' } }, p) && !WL.fxOn({ fight: { bossType: '' } }, p) && !WL.fxOn({ fight: { bossType: 'undead' } }, p), 'Left Tusk counts against Demons (a Satyr too), nowhere else');
-    T.near(WL.procChancePct(p, null, 3), 13, 1e-9, 'Left Tusk: 13% on a 3 s cast'); T.near(WL.procChancePct(p, null, 0), 6.5, 1e-9, '… 6.5% on an instant');
+    T.near(WL.procChancePct(p, null, 3), 10.75, 1e-9, 'Left Tusk: 10.75% on a 3 s cast'); T.near(WL.procChancePct(p, null, 0), 5.375, 1e-9, '… 5.375% on an instant');
     var b = WL.BUILDS.filter(function (x) { return x.key === 'demo_pact_succ_sb'; })[0];
     if (b) {
       var fight = function (boss) { var c = JSON.parse(JSON.stringify(WL.DEFAULT_CONFIG)); c.fight.iterations = 40; c.fight.seed = 366; c.fight.bossType = boss; c.gearBuilder = gb([TUSK]); return WL.simulate(b, 'orc', c, { log: false }); };
@@ -75,7 +75,7 @@
     T.ok(m.pair.join() === BARK + ',' + SHARD && m.set === 'Scale of the Gods' && m.cond === 'vs Dragonkin' && /Scale of the Gods \(2\)/.test(m.note) && !m.only, 'its page data: both ids, the set, its condition, a note; not "only" (Shard\'s MP5 counts anywhere)');
     T.ok(L.signature(PAIR) === 'pair#241' && !byId[PAIR].sameAs, 'its own signature: measured on its own');
     T.ok(L.settings(WGB)[0].label === 'vs Beast' && L.onlyIdeal(WGB) && L.settings(TUSK)[0].label === 'vs Demon' && !L.onlyIdeal(TUSK) && L.onlyIdeal(BARK), "Wild God's Blessing only vs Beast; Left Tusk vs Demon (its hit counts anywhere); Bark only vs Dragonkin");
-    T.ok(/2\.6 procs a minute on cast time/.test(L.meta(byId[TUSK]).note || ''), 'Left Tusk\'s row says where its rate is from');
+    T.ok(/2\.15 procs a minute on cast time/.test(L.meta(byId[TUSK]).note || ''), 'Left Tusk\'s row says where its rate is from');
     T.ok(/else if \(T\.pairOf\(id\)\) \{ const p = T\.pairOf\(id\); gb\.slots\.trinket1 = \{ id: p\.ids\[0\] \}; gb\.slots\.trinket2 = \{ id: p\.ids\[1\] \}; \}/.test(run), 'trinkets.js: a pair wears both trinket slots');
     T.ok(/const pr = TL\.pairOf\(id\);/.test(dt) && /m\.pair = pr\.ids\.slice\(\)/.test(dt), 'data.js: a pair row\'s two items and both sources');
     T.ok(/pr = m\.pair \|\| null/.test(tp) && /<span class="tag pair"/.test(tp) && /\.tag\.pair \{/.test(tp) && /class="tkpair"/.test(tp), 'template.html: two icons, two names and a "Pair" tag');

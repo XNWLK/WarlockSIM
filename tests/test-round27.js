@@ -50,7 +50,7 @@
     T.ok(!h.bySpell['x2:baneOfAgony'] && !!h.bySpell['x3:baneOfAgony'], 'no Bane of Agony on the Havoc target, Bane of Agony on target 3');
     var own = Object.keys(h.bySpell).filter(function (k) { return k.indexOf('pet:') !== 0 && k.indexOf('x2:') !== 0 && k !== 'baneOfHavoc'; })
       .reduce(function (s, k) { return s + h.bySpell[k].dmg; }, 0);
-    T.near(h.bySpell.baneOfHavoc.dmg, 0.15 * own, 1e-6, 'Havoc copies 15% of the damage dealt to the OTHER targets (target-2 damage not copied)');
+    T.near(h.bySpell.baneOfHavoc.dmg, 0.15 * 0.916 * own, 1e-6, 'Havoc copies 15% × 0.916 (level 63, round 406) of the damage dealt to the OTHER targets (target-2 damage not copied)');
     var single = WL.simulateOnce(hb, 'gnome', cfgWith(2, false), { seed: 22, duration: 150 });
     T.ok(h.dps > single.dps, '3 targets + multi-DoT beat 2 targets Havoc only (' + h.dps.toFixed(1) + ' vs ' + single.dps.toFixed(1) + ')');
     T.eq(WL.validateBuild(Object.assign({}, top, { rotation: ['multiDot'].concat(top.rotation) })).join(' | '), '', 'multiDot is a legal priority action in the editor');

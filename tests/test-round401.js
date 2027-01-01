@@ -31,6 +31,7 @@
   });
 
   T.run('Round 401: the Imp', function () {
+    var stepWas = WL.PET_STEP_S; WL.PET_STEP_S = 0; try {   // round 406: a demon acts on 0.81 s steps (tests/test-round406.js); off here, this is about the cast itself
     T.group('Round 401: Firebolt ÷ your haste');
     T.ok(every(fb(fight('imp', haste(0))), 2), 'no haste: 2.0 s');
     T.ok(every(fb(fight('imp', haste(2))), 2 / 1.02), '2%: ' + (2 / 1.02).toFixed(3) + ' s (the logs: 1.964 s)');
@@ -38,6 +39,7 @@
     T.ok(every(fb(fight('imp', haste(10, on('worldBuff')))), 2 / 1.1 / 1.15), '10% and the world buff: 2 / (1.10 × 1.15)');
     var t = fb(fight('imp', haste(5), 'troll'));
     T.ok(t.every(function (x) { return Math.abs(x - 2 / 1.05 / 1.1) < 1e-3 || Math.abs(x - 2 / 1.05) < 1e-3; }) && t.some(function (x) { return Math.abs(x - 2 / 1.05 / 1.1) < 1e-3; }), 'Troll with 5%: 2 / (1.05 × 1.10) under Berserking, 2 / 1.05 after');
+    } finally { WL.PET_STEP_S = stepWas; }
   });
 
   T.run('Round 401: swings', function () {

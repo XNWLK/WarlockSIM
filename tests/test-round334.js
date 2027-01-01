@@ -81,8 +81,9 @@
   // 2026-12-25 (round 398, Fire Demo's four Demonheart pieces): Fire Demo 1097.3 (was 1096.7), the others the same
   // 2026-12-26 (round 400, Speed on the boots instead of the armor kit's Spell Power +6): 1185 / 1092.3 / 1065.1 / 1050.9 / 1099 (were 1190.8 / 1097.3 / 1070.2 / 1056.1 / 1104.3)
   // 2026-12-26 (round 401, your haste reaches your demon; Shadow Demo Haste +1% on head and legs): Shadow Demo 1187.1, Incinerate Pandemic 1066.5, the others the same
-  var PAGE = { demo_pact_succ_sb: ['orc', 1187.1], demo_pact_fire: ['orc', 1092.3], destro_incin_succ: ['orc', 1066.5], destro_incin_ds: ['undead', 1050.9], wrack_ds: ['orc', 1099] };
-  var PAGE_BIS = { demo_pact_succ_sb: ['orc', 1187.1], demo_pact_fire: ['orc', 1092.3], destro_incin_succ: ['orc', 1066.5], destro_incin_ds: ['undead', 1050.9], wrack_ds: ['orc', 1099] };
+  // 2027-01-01 (round 406: demon steps, Life Tap x set, proc rates; the lists unchanged): 1186.9 / 1053.4 / 1068.1 / 1054.2 / 1099
+  var PAGE = { demo_pact_succ_sb: ['orc', 1186.9], demo_pact_fire: ['orc', 1053.4], destro_incin_succ: ['orc', 1068.1], destro_incin_ds: ['undead', 1054.2], wrack_ds: ['orc', 1099] };
+  var PAGE_BIS = { demo_pact_succ_sb: ['orc', 1186.9], demo_pact_fire: ['orc', 1053.4], destro_incin_succ: ['orc', 1068.1], destro_incin_ds: ['undead', 1054.2], wrack_ds: ['orc', 1099] };
 
   T.run('round 334: Phase 1 BiS lists and gear', function () {
     var P = WL.P1_BIS, PE = WL.P1_BIS_ENCHANTS, G = WL.P1_BIS_GEAR;

@@ -120,7 +120,7 @@ WL.DEFAULT_CONFIG = {
     levelResist: { on: false, perLevel: 8, levelDiff: 3 },
     coeResistReduction: 75,                  // Curse of the Elements R4 (cannot go below 0)
     // Round 210 (user: "play around with [a Spell Piercing calculator] to get the math on spell pierce"): 'fitted' = the share
-    // R / (|R| + 8 × your level + 19) fitted to Forever combat logs, rolled in tenths, a DoT tick a tenth of it [A115];
+    // R / (|R| + 8 × your level + 19) fitted to Forever combat logs, rolled in tenths, a DoT tick a tenth of it [A115]; round 406: resistance left (R > 0) = 0.75 × R / (5 × your level);
     // 'classic' = rounds 39–209 (the three values below). engine/resist.js. User (round 210): "keep the new model. have the
     // old model hidden. we dont need it but it also shouldnt be deleted forever" → no setting on the page; a settings code
     // (resModel) or this value can still choose it.

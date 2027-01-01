@@ -76,7 +76,7 @@
     T.ok(ticks(hx, 'hellfire').every(function (e) { return e.dmg === hcoe; }) && ticks(hx, 'x2:hellfire').every(function (e) { return e.dmg === hv; }),
       'Curse of the Elements counts only on the target that has it (' + hcoe + ' vs ' + hv + ')');
     var hh = run(['hellfire'], { baneOfHavoc: 1 }, det(2));
-    T.ok(hh.bySpell.baneOfHavoc && Math.abs(hh.bySpell.baneOfHavoc.dmg - 0.15 * hh.bySpell.hellfire.dmg) < 1, 'Bane of Havoc copies 15% of what target 1 takes to target 2 (' +
+    T.ok(hh.bySpell.baneOfHavoc && Math.abs(hh.bySpell.baneOfHavoc.dmg - 0.15 * 0.916 * hh.bySpell.hellfire.dmg) < 1, 'Bane of Havoc copies 15% (× 0.916 at level 63, round 406) of what target 1 takes to target 2 (' +
       Math.round(hh.bySpell.baneOfHavoc.dmg) + '), on top of target 2\'s own ticks');
 
     T.group('live effects');

@@ -86,7 +86,7 @@ window.WL = window.WL || {};
         step('A crit', petCritText(false) + ' = ' + f(petCritOf(false), 2) + '%, deals × ' + cb.critMultiplier, f((values.onBoss || pv) * cb.critMultiplier));   // round 244
         // Round 359 (2026-12-15, a public combat-log study, EV-0302; Xn: "yes") [A152]: the cast follows your Berserking and the world buff; round 401: and your haste.
         var psm = stats.speedMult || 1, psh = 1 + stats.hastePct / 100;
-        notes.push('It misses with your miss chance (' + f(100 - stats.hitPct) + '%). ' + (ps.cast ? ps.cast + ' s cast' + (psh !== 1 ? ' ÷ ' + f(psh, 3) + ' your haste' : '') + (psm !== 1 ? ' ÷ ' + psm.toFixed(2) + ' world buff' : '') + (psh * psm !== 1 ? ' = ' + f(ps.cast / psh / psm, 2) + ' s' : '') + '; your Berserking (Troll) shortens it more while up' : 'Instant, ' + ps.cd + ' s cooldown') + ', ' + ps.cost + ' mana of the demon\'s own.');
+        notes.push('It misses with your miss chance (' + f(100 - stats.hitPct) + '%). ' + (ps.cast ? ps.cast + ' s cast' + (psh !== 1 ? ' ÷ ' + f(psh, 3) + ' your haste' : '') + (psm !== 1 ? ' ÷ ' + psm.toFixed(2) + ' world buff' : '') + (psh * psm !== 1 ? ' = ' + f(ps.cast / psh / psm, 2) + ' s' : '') + '; your Berserking (Troll) shortens it more while up. Your demon picks its next spell only every ' + WL.PET_STEP_S + ' s, so this one goes out every ' + f(WL.petStepAt(ps.cast / psh / psm), 2) + ' s' : 'Instant, ' + ps.cd + ' s cooldown (every ' + f(WL.petStepAt(ps.cd), 2) + ' s: your demon picks its next spell only every ' + WL.PET_STEP_S + ' s)') + ', ' + ps.cost + ' mana of the demon\'s own.');
         notes.push('The demon\'s spell power follows yours as it is at that moment: a Spellblasting potion or Blood Fury raises it.');
         var drgP = WL.activeConsumables(cfg).filter(function (c) { return c.guardian; })[0];   // round 332 [A147]
         if (drgP && ps.school === 'fire') { values.fbPerStack = drgP.guardian.flameBuffet.perStack * ps.coef; notes.push(drgP.name + ' (on): each Flame Buffet stack on the boss adds ' + f(values.fbPerStack) + ' (' + drgP.guardian.flameBuffet.perStack + ' × ' + ps.coef + ') to every hit, after the demon\'s bonuses and before Curse of the Elements, resists and the crit.'); }
@@ -165,7 +165,7 @@ window.WL = window.WL || {};
       return { title: 'Touch of the Grave', steps: steps, notes: notes, values: values };
     }
     if (bk === 'baneOfHavoc') {
-      step('Copy', SPELLS.baneOfHavoc.havocPct + '% of everything you deal to the other targets', 'dealt to target 2 as well');
+      step('Copy', SPELLS.baneOfHavoc.havocPct + '% of everything you deal to the other targets' + (WL.levelCopyFactor(cfg) < 1 ? ' × ' + WL.levelCopyFactor(cfg) + ' (level ' + (60 + cb.levelResist.levelDiff) + ' enemy)' : ''), 'dealt to target 2 as well');
       notes.push('Your demon\'s damage is not copied. Bane of Havoc is cast (one global cooldown) as soon as it is not up.');
       var rnv = rangeNote(); if (rnv) notes.push(rnv);   // round 331 [A146]
       return { title: 'Bane of Havoc', steps: steps, notes: notes, values: values };
@@ -223,8 +223,8 @@ window.WL = window.WL || {};
       return { title: it.name, steps: steps, notes: notes, values: values };
     }
     if (bk === 'lifeTap') {
-      var ilt = tv('improvedLifeTap', 'manaPct'), stp = WL.gearTapPct ? WL.gearTapPct(cfg) : 0, gain = (SPELLS.lifeTap.manaBase + stats.spi) * (1 + (ilt + stp) / 100);   // round 333: + Demonheart Raiment 5 [A150]
-      step('Mana gained', (ilt || stp ? '(' : '') + SPELLS.lifeTap.manaBase + ' + ' + f(stats.spi) + ' Spirit' + (ilt || stp ? ') × ' + (1 + (ilt + stp) / 100).toFixed(2) + ' ' + [ilt ? 'Improved Life Tap' : '', stp ? 'Demonheart Raiment (5)' : ''].filter(Boolean).join(' + ') : ''), f(gain));
+      var ilt = tv('improvedLifeTap', 'manaPct'), stp = WL.gearTapPct ? WL.gearTapPct(cfg) : 0, gain = (SPELLS.lifeTap.manaBase + stats.spi) * WL.tapMult(cfg, build);   // round 333: + Demonheart Raiment 5 [A150]
+      step('Mana gained', (ilt || stp ? '(' : '') + SPELLS.lifeTap.manaBase + ' + ' + f(stats.spi) + ' Spirit' + (ilt || stp ? ') × ' + [ilt ? (1 + ilt / 100).toFixed(2) + ' Improved Life Tap' : '', stp ? (1 + stp / 100).toFixed(2) + ' Demonheart Raiment (5)' : ''].filter(Boolean).join(' × ') : ''), f(gain));
       values.mana = gain;
       step('Cost', SPELLS.lifeTap.healthCost + ' + ' + f(stats.spi) + ' Spirit health and one global cooldown', f(SPELLS.lifeTap.healthCost + stats.spi) + ' health');   // round 368 (game data 1.60.1.71542, Xn: fix): health = rank value + Spirit (was 424 flat)
       notes.push('Cast by itself whenever the next spell costs more mana than you have. It does not restart the 5-second rule, and nothing reduces its health cost.');
@@ -377,7 +377,7 @@ window.WL = window.WL || {};
       notes.push((hasCoe && lost(pr0) > 0 ? 'Before the curse is on the ' + (extra ? 'target' : 'boss') + ', ' + f(lost(pr0) * 100, 1) + '% is lost to resists on average. ' : '') +
         (how ? how.charAt(0).toUpperCase() + how.slice(1) : pr.mean > 0 ? 'Spell Pierce adds ' + f(pr.mean * 100, 2) + '% on average.' : hasCoe ? 'With the curse up nothing is resisted.' : '') +
         (pr.R < 0 && pr.mean === 0 ? (tk ? ' Ticks get no Spell Pierce bonus damage.' : rl.noBonus ? ' Rain of Fire gets no Spell Pierce bonus damage.'
-          : !WL.pierceBonusOn(cfg, pr.R) ? ' Spell Pierce gives no bonus damage while its share is under 1% (' + f(WL.fittedShare(-pr.R, cb.casterLevel || 60) * 100, 2) + '%; 6 Spell Pierce at level 60).' : '') : ''));   // round 249
+          : !WL.pierceBonusOn(cfg, pr.R) ? ' Spell Pierce gives no bonus damage while its share is under 1% (' + f(-WL.fittedShare(pr.R, cb.casterLevel || 60) * 100, 2) + '%; 6 Spell Pierce at level 60).' : '') : ''));   // round 249
     }
     if (extra) notes.push('On an extra target only its own Curse of the Elements and Improved Shadow Bolt count; Wrack\'s and Soul Siphon\'s bonuses do not apply there.');
     // Round 332 [A147]: Flame Buffet's stacks (the Arcanite Dragonling, data/consumables.js) on the boss
